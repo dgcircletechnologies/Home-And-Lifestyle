@@ -1,0 +1,1 @@
+export const theme = { colors: { background:'#f6f1e8', surface:'#fffdf9', elevated:'#ffffff', primary:'#264b3d', primaryHover:'#183a2d', accent:'#a85f42', ink:'#26302a', muted:'#6d7068', border:'#ded7ca', price:'#27684d', oldPrice:'#a3372c' }, spacing:{xs:4,sm:8,md:16,lg:24,xl:32}, typography:{display:'Georgia',body:'Arial'} } as const;

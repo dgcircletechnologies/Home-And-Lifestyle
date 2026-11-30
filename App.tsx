@@ -1,0 +1,2 @@
+import React from 'react';import {StatusBar} from 'expo-status-bar';import {SafeAreaProvider} from 'react-native-safe-area-context';import {AppNavigation} from './src/navigation';import {AuthProvider} from './src/state/AuthProvider';import {CartProvider} from './src/state/CartProvider';
+export default function App(){return <SafeAreaProvider><AuthProvider><CartProvider><StatusBar style="dark"/><AppNavigation/></CartProvider></AuthProvider></SafeAreaProvider>}

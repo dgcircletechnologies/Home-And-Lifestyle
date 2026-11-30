@@ -1,0 +1,2 @@
+import { apiClient } from './apiClient'; import type {Category,Product,Promotion} from '../types';
+export const catalogApi={home:()=>apiClient<{categories:Category[];products:Product[];videoProducts?:Product[]}>('storefront/home',{auth:false}),categories:()=>apiClient<Category[]>('storefront/navigation',{auth:false}),products:()=>apiClient<{items:Product[]}>('storefront/shop',{auth:false}),offers:()=>apiClient<Promotion[]>('storefront/offers',{auth:false})};

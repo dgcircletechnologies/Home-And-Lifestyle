@@ -1,0 +1,1 @@
+import {apiClient} from './apiClient'; import type {Order} from '../types'; export const orderApi={list:()=>apiClient<Order[]>('orders'),detail:(id:string)=>apiClient<Order>(`orders/${id}`),checkout:(body:unknown)=>apiClient('orders/checkout',{method:'POST',body}),retry:(id:string)=>apiClient(`orders/${id}/retry-payment`,{method:'POST'})};

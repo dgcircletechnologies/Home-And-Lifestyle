@@ -9,6 +9,13 @@ coverage/
 *.log
 .DS_Store
 backend/generated/
+app/node_modules/
+app/.expo/
+app/android/
+app/ios/
+app/dist/
+app/build/
+app/.env
 
 playwright-report/
 test-results/

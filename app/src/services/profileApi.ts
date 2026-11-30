@@ -1,0 +1,1 @@
+import {apiClient} from './apiClient'; import type {User} from '../types'; export const profileApi={me:()=>apiClient<User>('auth/me'),update:(name:string)=>apiClient<User>('account/profile',{method:'PATCH',body:{name}})};

@@ -1,0 +1,3 @@
+import {apiClient,setAccessToken} from './apiClient'; import type {User} from '../types';
+type Session={user:User;accessToken:string;expiresIn:number};
+export const authApi={login:async(email:string,password:string)=>{const session=await apiClient<Session>('auth/login',{method:'POST',body:{email,password},auth:false});await setAccessToken(session.accessToken);return session.user;},register:(name:string,email:string,password:string)=>apiClient('auth/register',{method:'POST',body:{name,email,password},auth:false}),logout:async()=>{try{await apiClient('auth/logout',{method:'POST'});}finally{await setAccessToken(null);}}};

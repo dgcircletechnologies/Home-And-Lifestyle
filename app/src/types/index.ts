@@ -1,0 +1,9 @@
+export type Category={id:string;name:string;slug:string;parentId:string|null;image?:{url:string;altText:string|null}|null};
+export type ProductVariant={id:string;sku:string;pricePaise:number;effectivePricePaise:number;compareAtPricePaise:number|null;stockQuantity:number;attributes:{title:string;value:string}[];available:boolean};
+export type Product={id:string;name:string;slug:string;description:string;story:string|null;image:{url:string;altText:string|null}|null;images:{url:string;altText:string|null}[];minPricePaise:number|null;maxPricePaise:number|null;compareAtPricePaise:number|null;variantCount:number;available:boolean;variants:ProductVariant[];categories:Category[]};
+export type Cart={currency:'INR';items:unknown[];itemCount:number;subtotalPaise:number;estimatedTotalPaise:number};
+export type Address={id:string;fullName:string;phone:string;line1:string;line2:string|null;city:string;state:string;pinCode:string;label:string|null;isDefault:boolean};
+export type Order={id:string;orderNumber:string;createdAt:string;status:string;paymentStatus:string;currency:'INR';totalPaise:number;lines:unknown[]};
+export type Promotion={id:string;title:string;description?:string|null};
+export type User={id:string;name:string;email:string;role:'CUSTOMER'|'ADMIN';emailVerifiedAt?:string|null};
+export type StoreSettings={storeName:string;supportEmail:string|null;supportPhone:string|null;publicAddress:string|null;businessHours:string|null;market:string;currency:string;language:string;timezone:string};
