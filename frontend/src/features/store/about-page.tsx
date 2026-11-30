@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, Mail, MapPin, Phone } from 'lucide-react';
+import { ArrowRight, Gift, Headphones, Mail, MapPin, Phone, ShieldCheck, Truck } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../../lib/api';
 import type { PublicStoreConfig } from './use-store-config';
@@ -28,6 +28,7 @@ export function AboutPage() {
   const email = store?.supportEmail?.trim();
   const phone = store?.supportPhone?.trim();
   const hasContact = Boolean(address || email || phone);
+  const storeName = store?.storeName?.trim() || 'Home & Lifestyle';
 
   return <div className="store-about">
     <section className="store-about-hero" aria-labelledby="about-title">
@@ -35,6 +36,12 @@ export function AboutPage() {
       <div className="store-about-hero-image"><Image src="/images/home-hero-placeholder.png" alt="Sunlit living room with a sculptural lamp, cushions and a ceramic vase" fill priority sizes="(max-width: 760px) 100vw, 52vw"/></div>
     </section>
     <section className="store-about-section" aria-labelledby="about-philosophy"><div className="store-about-heading"><p className="store-kicker">What guides us</p><h2 id="about-philosophy">Good things, thoughtfully chosen.</h2></div><div className="store-about-pillars">{pillars.map(pillar=><article key={pillar.number}><span aria-hidden="true">{pillar.number}</span><h3>{pillar.title}</h3><p>{pillar.body}</p></article>)}</div></section>
+    <section className="store-about-values" aria-labelledby="about-values-title"><div className="store-about-values-heading"><div><p className="store-kicker">A little more to love</p><h2 id="about-values-title">Why shop with {storeName}?</h2><p>Curated home décor and kitchenware for everyday Indian living.</p></div><Link className="store-home-cta" href="/shop">Shop Now <span aria-hidden="true">›</span></Link></div><div className="store-about-value-strip" role="region" aria-label="Why shop with us">
+      <article><Truck aria-hidden="true"/><h3>Shipping Included</h3><p>Pan-India delivery included in product cost with no hidden shipping fees.</p></article>
+      <article><Headphones aria-hidden="true"/><h3>Online Support</h3><p className="tabular-nums">{store?.businessHours?.trim() || (email || phone ? 'Dedicated assistance via email & phone.' : 'Dedicated assistance for your questions.')}{email&&<> <a href={`mailto:${email}`}>{email}</a></>}{phone&&<> <a className="tabular-nums" href={`tel:${phone.replace(/[^+\d]/g,'')}`}>{phone}</a></>}</p></article>
+      <article><ShieldCheck aria-hidden="true"/><h3>Secure Payments</h3><p>Safe online payments via UPI, cards &amp; netbanking powered by Razorpay.</p></article>
+      <article><Gift aria-hidden="true"/><h3>Thoughtful Packaging</h3><p>Protective packaging for fragile pieces, with optional gift wrapping &amp; custom notes.</p></article>
+    </div></section>
     <section className="store-about-contact" aria-labelledby="about-contact"><div><p className="store-kicker">Come say hello</p><h2 id="about-contact">Visit &amp; contact us.</h2><p>Have a question about a piece or your order? We would love to hear from you.</p></div><div className="store-about-contact-details" aria-live="polite">{loading?<p role="status">Loading store details…</p>:error?<p role="alert">Contact details are temporarily unavailable. <button className="store-about-retry" onClick={load}>Try again</button></p>:hasContact?<>
       {address&&<div className="store-about-contact-item"><MapPin aria-hidden="true" size={21}/><div><h3>Our address</h3><address>{address}</address></div></div>}
       {email&&<div className="store-about-contact-item"><Mail aria-hidden="true" size={21}/><div><h3>Email us</h3><a href={`mailto:${email}`}>{email}</a></div></div>}
