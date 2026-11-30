@@ -1,6 +1,43 @@
-import React from 'react';import {ActivityIndicator,Image,Pressable,Text,View} from 'react-native';import type {Product,Category} from '../types';import {theme} from '../config/theme';
-export function AppButton({title,onPress}:{title:string;onPress:()=>void}){return <Pressable onPress={onPress} style={{backgroundColor:theme.colors.primary,padding:14,borderRadius:12,alignItems:'center'}}><Text style={{color:'#fff',fontWeight:'700'}}>{title}</Text></Pressable>}
-export function PriceDisplay({product}:{product:Product}){return <Text style={{color:theme.colors.price,fontVariant:['tabular-nums'],fontWeight:'700'}}>{product.minPricePaise===null?'Price on request':`₹${(product.minPricePaise/100).toFixed(2)}`}</Text>}
-export function ProductCard({product}:{product:Product}){return <View style={{backgroundColor:theme.colors.surface,borderRadius:14,padding:12,width:190}}>{product.image&&<Image source={{uri:product.image.url}} style={{height:150,borderRadius:10}}/>}<Text numberOfLines={1} style={{color:theme.colors.ink,fontWeight:'700',marginVertical:8}}>{product.name}</Text><PriceDisplay product={product}/></View>}
-export function CategoryCard({category}:{category:Category}){return <View style={{padding:14,backgroundColor:theme.colors.surface,borderRadius:12}}><Text style={{color:theme.colors.ink,fontWeight:'700'}}>{category.name}</Text></View>}
-export function LoadingState(){return <ActivityIndicator color={theme.colors.primary}/>};export function EmptyState({message}:{message:string}){return <Text style={{color:theme.colors.muted}}>{message}</Text>}
+import React from 'react';import {Text,View} from 'react-native';import {SafeAreaView} from 'react-native-safe-area-context';import {theme} from '../config/theme';
+export type PlaceholderProps={name?:string};
+function ComponentPlaceholder({name}:{name:string}){return <SafeAreaView style={{backgroundColor:theme.colors.background}}><View style={{padding:theme.spacing.md,borderColor:theme.colors.border,borderWidth:1,borderRadius:theme.spacing.sm,backgroundColor:theme.colors.surface}}><Text style={{color:theme.colors.ink,fontFamily:theme.typography.display,fontSize:18}}>{name}</Text><Text style={{marginTop:theme.spacing.xs,color:theme.colors.muted}}>Placeholder — Pending implementation</Text></View></SafeAreaView>}
+export const AppButton=()=> <ComponentPlaceholder name="AppButton"/>;
+export const ProductCard=()=> <ComponentPlaceholder name="ProductCard"/>;
+export const ReelVideoCard=()=> <ComponentPlaceholder name="ReelVideoCard"/>;
+export const CategoryCard=()=> <ComponentPlaceholder name="CategoryCard"/>;
+export const PriceDisplay=()=> <ComponentPlaceholder name="PriceDisplay"/>;
+export const ImageGallery=()=> <ComponentPlaceholder name="ImageGallery"/>;
+export const MediaCarousel=()=> <ComponentPlaceholder name="MediaCarousel"/>;
+export const LoadingState=()=> <ComponentPlaceholder name="LoadingState"/>;
+export const EmptyState=({message}:{message:string})=> <ComponentPlaceholder name={`EmptyState: ${message}`}/>;
+export const ErrorState=()=> <ComponentPlaceholder name="ErrorState"/>;
+export const AppHeader=()=> <ComponentPlaceholder name="AppHeader"/>;
+export const BreadcrumbHeader=()=> <ComponentPlaceholder name="BreadcrumbHeader"/>;
+export const AppFooter=()=> <ComponentPlaceholder name="AppFooter"/>;
+export const HomeHeroCarousel=()=> <ComponentPlaceholder name="HomeHeroCarousel"/>;
+export const OffersMarqueeStrip=()=> <ComponentPlaceholder name="OffersMarqueeStrip"/>;
+export const ShopByCategorySection=()=> <ComponentPlaceholder name="ShopByCategorySection"/>;
+export const ShopInMotionReelsSection=()=> <ComponentPlaceholder name="ShopInMotionReelsSection"/>;
+export const FeaturedPiecesSection=()=> <ComponentPlaceholder name="FeaturedPiecesSection"/>;
+export const EditorialCollectionsSection=()=> <ComponentPlaceholder name="EditorialCollectionsSection"/>;
+export const CategoryProductRow=()=> <ComponentPlaceholder name="CategoryProductRow"/>;
+export const ThoughtfulGestureSection=()=> <ComponentPlaceholder name="ThoughtfulGestureSection"/>;
+export const FilterDrawer=()=> <ComponentPlaceholder name="FilterDrawer"/>;
+export const SortModal=()=> <ComponentPlaceholder name="SortModal"/>;
+export const SearchBar=()=> <ComponentPlaceholder name="SearchBar"/>;
+export const PaginationControls=()=> <ComponentPlaceholder name="PaginationControls"/>;
+export const VariantPriceSelector=()=> <ComponentPlaceholder name="VariantPriceSelector"/>;
+export const ProductAboutTab=()=> <ComponentPlaceholder name="ProductAboutTab"/>;
+export const ProductReviewsTab=()=> <ComponentPlaceholder name="ProductReviewsTab"/>;
+export const WriteReviewForm=()=> <ComponentPlaceholder name="WriteReviewForm"/>;
+export const StarRating=()=> <ComponentPlaceholder name="StarRating"/>;
+export const CartItemRow=()=> <ComponentPlaceholder name="CartItemRow"/>;
+export const GiftWrapOption=()=> <ComponentPlaceholder name="GiftWrapOption"/>;
+export const CouponBox=()=> <ComponentPlaceholder name="CouponBox"/>;
+export const OrderSummaryCard=()=> <ComponentPlaceholder name="OrderSummaryCard"/>;
+export const AddressCard=()=> <ComponentPlaceholder name="AddressCard"/>;
+export const AddressFormModal=()=> <ComponentPlaceholder name="AddressFormModal"/>;
+export const OrderCard=()=> <ComponentPlaceholder name="OrderCard"/>;
+export const OrderStatusBadge=()=> <ComponentPlaceholder name="OrderStatusBadge"/>;
+export const OrderStatusTimeline=()=> <ComponentPlaceholder name="OrderStatusTimeline"/>;
+export const PolicyLayout=()=> <ComponentPlaceholder name="PolicyLayout"/>;

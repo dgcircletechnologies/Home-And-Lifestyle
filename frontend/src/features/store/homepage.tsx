@@ -20,7 +20,7 @@ export function Homepage() {
   const giftingCollection=data.collections.find(item=>/gift/i.test(item.name));
   const giftProducts=data.giftable.length?data.giftable:giftingCollection?.products??[];
   const giftingHref=giftingCollection?`/collections/${giftingCollection.slug}`:'/shop?giftable=true';
-  const categoryRows=data.categories.map(category=>({category,products:data.categoryRows?.find(row=>row.slug===category.slug)?.products??[]})).filter(row=>row.products.length);
+  const categoryRows=data.categories.filter(category=>category.showOnHomePage===true).map(category=>({category,products:data.categoryRows?.find(row=>row.slug===category.slug)?.products??[]})).filter(row=>row.products.length);
   const offers=data.offers??[];
   const categoryOffers=new Map(offers.filter(offer=>offer.targetType==='CATEGORY').map(offer=>[offer.targetId,offer]));
   return <div className="store-home"><HomeHeroCarousel products={data.heroProducts ?? data.latest.filter(product => product.primaryImage ?? product.image).slice(0,4)}/>

@@ -1,3 +1,27 @@
-import React,{useEffect,useState} from 'react';import {ScrollView,Text,View} from 'react-native';import {catalogApi} from '../services/catalogApi';import type {Category,Product,Promotion} from '../types';import {CategoryCard,EmptyState,LoadingState,ProductCard} from '../components';import {theme} from '../config/theme';
-export function HomeScreen(){const [data,setData]=useState<{categories:Category[];products:Product[];offers:Promotion[]}|null>(null);const [error,setError]=useState('');useEffect(()=>{let active=true;Promise.all([catalogApi.home(),catalogApi.offers()]).then(([home,offers])=>{if(active)setData({categories:home.categories??[],products:home.products??[],offers})}).catch(e=>{if(active)setError(e.message)});return()=>{active=false}},[]);if(error)return <EmptyState message={`Could not load store: ${error}`}/>;if(!data)return <LoadingState/>;return <ScrollView style={{flex:1,backgroundColor:theme.colors.background}} contentContainerStyle={{padding:16,gap:14}}><Text style={{fontSize:28,fontFamily:theme.typography.display,color:theme.colors.ink}}>Home & Lifestyle</Text><Text style={{fontSize:20,color:theme.colors.ink}}>Categories</Text><View style={{gap:10}}>{data.categories.map(c=><CategoryCard key={c.id} category={c}/>)}</View><Text style={{fontSize:20,color:theme.colors.ink}}>Offers</Text>{data.offers.map((offer,i)=><Text key={offer.id??i} style={{color:theme.colors.muted}}>{offer.title}</Text>)}<Text style={{fontSize:20,color:theme.colors.ink}}>Discover pieces</Text>{data.products.map(p=><ProductCard key={p.id} product={p}/>)}</ScrollView>}
-export function BasicScreen({title}:{title:string}){return <View style={{flex:1,justifyContent:'center',alignItems:'center',backgroundColor:theme.colors.background}}><Text style={{fontSize:24,color:theme.colors.ink}}>{title}</Text></View>}
+import React,{useEffect,useState} from 'react';import {ScrollView,Text} from 'react-native';import {catalogApi} from '../services/catalogApi';import type {Category,Product,Promotion} from '../types';import {EmptyState,LoadingState} from '../components';import {theme} from '../config/theme';import {PlaceholderScreen} from './PlaceholderScreen';
+export function HomeScreen(){const [data,setData]=useState<{categories:Category[];products:Product[];offers:Promotion[]}|null>(null);const [error,setError]=useState('');useEffect(()=>{let active=true;Promise.all([catalogApi.home(),catalogApi.offers()]).then(([home,offers])=>{if(active)setData({categories:home.categories??[],products:home.featured??[],offers})}).catch(e=>{if(active)setError(e.message)});return()=>{active=false}},[]);if(error)return <EmptyState message={`Could not load store: ${error}`}/>;if(!data)return <LoadingState/>;return <ScrollView style={{flex:1,backgroundColor:theme.colors.background}} contentContainerStyle={{padding:16,gap:14}}><Text style={{fontSize:28,fontFamily:theme.typography.display,color:theme.colors.ink}}>Home & Lifestyle</Text><Text style={{fontSize:20,color:theme.colors.ink}}>Home screen — live API smoke test</Text><Text style={{color:theme.colors.muted}}>{data.categories.length} categories · {data.products.length} featured products · {data.offers.length} offers</Text></ScrollView>}
+export const ShopScreen=()=> <PlaceholderScreen title="Shop All"/>;
+export const SearchScreen=()=> <PlaceholderScreen title="Search"/>;
+export const CartScreen=()=> <PlaceholderScreen title="Cart"/>;
+export const AccountScreen=()=> <PlaceholderScreen title="Account"/>;
+export const CategoryProductsScreen=()=> <PlaceholderScreen title="Category Products"/>;
+export const CollectionProductsScreen=()=> <PlaceholderScreen title="Collection Products"/>;
+export const ProductDetailScreen=()=> <PlaceholderScreen title="Product Details"/>;
+export const CheckoutScreen=()=> <PlaceholderScreen title="Checkout"/>;
+export const PaymentResultScreen=()=> <PlaceholderScreen title="Payment Result"/>;
+export const OrderListScreen=()=> <PlaceholderScreen title="My Orders"/>;
+export const OrderDetailScreen=()=> <PlaceholderScreen title="Order Details"/>;
+export const AddressListScreen=()=> <PlaceholderScreen title="Addresses"/>;
+export const AddressFormScreen=()=> <PlaceholderScreen title="Address Form"/>;
+export const ProfileEditScreen=()=> <PlaceholderScreen title="Edit Profile"/>;
+export const LoginScreen=()=> <PlaceholderScreen title="Login"/>;
+export const RegisterScreen=()=> <PlaceholderScreen title="Register"/>;
+export const ActivationScreen=()=> <PlaceholderScreen title="Email Activation"/>;
+export const AboutScreen=()=> <PlaceholderScreen title="About"/>;
+export const ContactScreen=()=> <PlaceholderScreen title="Contact"/>;
+export const FAQScreen=()=> <PlaceholderScreen title="FAQ"/>;
+export const ShippingPolicyScreen=()=> <PlaceholderScreen title="Shipping Policy"/>;
+export const ReturnsPolicyScreen=()=> <PlaceholderScreen title="Cancellation & Returns"/>;
+export const PrivacyPolicyScreen=()=> <PlaceholderScreen title="Privacy Policy"/>;
+export const TermsScreen=()=> <PlaceholderScreen title="Terms & Conditions"/>;
+export const AccessDeniedScreen=()=> <PlaceholderScreen title="Access Denied"/>;

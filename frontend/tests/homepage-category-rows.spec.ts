@@ -12,9 +12,9 @@ const kitchen = Array.from({ length: 4 }, (_, index) => product(index + 5, 'Kitc
 const planters = Array.from({ length: 4 }, (_, index) => product(index + 9, 'Planters & Greenery'));
 const home = {
   categories: [
-    { id: 'lighting', name: 'Lighting', slug: 'lighting', parentId: null, image },
-    { id: 'kitchen', name: 'Kitchen', slug: 'kitchen', parentId: null, image },
-    { id: 'planters', name: 'Planters & Greenery', slug: 'planters', parentId: null, image },
+    { id: 'lighting', name: 'Lighting', slug: 'lighting', parentId: null, showOnHomePage: true, image },
+    { id: 'kitchen', name: 'Kitchen', slug: 'kitchen', parentId: null, showOnHomePage: true, image },
+    { id: 'planters', name: 'Planters & Greenery', slug: 'planters', parentId: null, showOnHomePage: true, image },
   ],
   featured: lighting, latest: kitchen, giftable: [kitchen[0]],
   collections: [{ name: 'The Sunday Edit', slug: 'sunday-edit', description: 'A few pieces for home.', products: [lighting[0]] }],
@@ -206,3 +206,38 @@ test('offers strip items have vertical breathing room with no clipping on hover 
     expect(hasHorizontalOverflow).toBe(false);
   }
 });
+
+test('homepage renders Shop <Category> rows only for categories with showOnHomePage === true', async ({ page }) => {
+  const selectiveHome = {
+    ...home,
+    categories: [
+      { id: 'lighting', name: 'Lighting', slug: 'lighting', parentId: null, showOnHomePage: true, image },
+      { id: 'kitchen', name: 'Kitchen', slug: 'kitchen', parentId: null, showOnHomePage: false, image },
+      { id: 'planters', name: 'Planters & Greenery', slug: 'planters', parentId: null, showOnHomePage: true, image },
+    ],
+  };
+  await page.route('**/api/storefront/home', route => route.fulfill({ json: selectiveHome }));
+  await page.goto('/');
+  await expect(page.locator('.store-home-category-row')).toHaveCount(2);
+  await expect(page.getByRole('heading', { name: 'Shop Lighting' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Shop Planters & Greenery' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Shop Kitchen' })).toHaveCount(0);
+});
+
+test('homepage cleanly omits all Shop <Category> rows when zero categories have showOnHomePage === true', async ({ page }) => {
+  const noHomeRows = {
+    ...home,
+    categories: [
+      { id: 'lighting', name: 'Lighting', slug: 'lighting', parentId: null, showOnHomePage: false, image },
+      { id: 'kitchen', name: 'Kitchen', slug: 'kitchen', parentId: null, showOnHomePage: false, image },
+      { id: 'planters', name: 'Planters & Greenery', slug: 'planters', parentId: null, showOnHomePage: false, image },
+    ],
+  };
+  await page.route('**/api/storefront/home', route => route.fulfill({ json: noHomeRows }));
+  await page.goto('/');
+  await expect(page.locator('.store-home-category-row')).toHaveCount(0);
+  // Other sections like categories, featured pieces, gifting remain visible and undisturbed
+  await expect(page.getByRole('heading', { name: 'Shop by category' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Featured pieces' })).toBeVisible();
+});
+

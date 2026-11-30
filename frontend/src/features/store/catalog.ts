@@ -1,5 +1,5 @@
 import { api } from '../../lib/api';
-export type StoreCategory = { primaryImage?: { url: string; altText: string | null } | null; secondaryImage?: { url: string; altText: string | null } | null; id: string; name: string; slug: string; parentId: string | null; image: { url: string; altText: string | null } | null };
+export type StoreCategory = { primaryImage?: { url: string; altText: string | null } | null; secondaryImage?: { url: string; altText: string | null } | null; id: string; name: string; slug: string; parentId: string | null; showOnHomePage?: boolean; image: { url: string; altText: string | null } | null };
 export type StoreVariant = { id: string; sku: string; pricePaise: number; effectivePricePaise: number; compareAtPricePaise: number | null; stockQuantity: number; attributes: { title: string; value: string }[]; dimensions?: unknown; optionCombinationKey: string; available: boolean };
 export type StoreProduct = { videoUrl?: string | null; primaryImage?: { url: string; altText: string | null } | null; secondaryImage?: { url: string; altText: string | null } | null; id: string; name: string; slug: string; description: string; story: string | null; isFeatured: boolean; showInHeroCarousel?: boolean; giftWrapEligible: boolean; image: { url: string; altText: string | null } | null; images: { url: string; altText: string | null }[]; minPricePaise: number | null; maxPricePaise: number | null; compareAtPricePaise: number | null; variantCount: number; available: boolean; variants: StoreVariant[]; categories: { name: string; slug: string }[]; materials?: string[]; dimensions?: unknown; careInstructions?: string | null; attributes?: { key: string; value: string }[]; tags?: string[]; collections?: string[] };
 export type StoreReview = { id: string; rating: number; title: string | null; body: string; createdAt: string; reviewerName: string; avatarUrl: string | null; verifiedPurchase: boolean; storeReply: { body: string; createdAt: string | null } | null };
@@ -20,6 +20,7 @@ export const catalog = {
   reviews: (slug: string, page = 1) => api<StoreReviews>(`storefront/products/${slug}/reviews?page=${page}`),
   submitReview: (slug: string, body: { rating: number; title?: string; body: string }) => api<{ id: string; moderationStatus: 'PENDING'; message: string }>(`customer/products/${slug}/reviews`, { method: 'POST', body }),
   category: (slug: string) => api<{ name: string; slug: string; description: string | null; imageUrl: string | null }>(`storefront/categories/${slug}`),
+  categories: (query?: URLSearchParams) => api<StoreCategory[]>(`storefront/categories${query ? `?${query}` : ''}`),
   collection: (slug: string) => api<StoreCollection>(`storefront/collections/${slug}`),
   pin: (pin: string) => api<{ pinCode: string; available: boolean; message: string }>(`storefront/serviceability/${pin}`),
 };

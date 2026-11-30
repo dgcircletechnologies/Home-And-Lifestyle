@@ -16,6 +16,7 @@ model Category {
   status      CategoryStatus    @default(ACTIVE)
   showInStorefrontNav Boolean   @default(false)
   storefrontNavPosition Int?
+  showOnHomePage Boolean        @default(false)
   imageUrl    String?
   imagePublicId String?
   secondaryImageUrl String?
@@ -35,6 +36,7 @@ model Category {
   @@index([parentId])
   @@index([status, deletedAt, name])
   @@index([showInStorefrontNav, storefrontNavPosition])
+  @@index([showOnHomePage])
 }
 
 model ProductCategory {

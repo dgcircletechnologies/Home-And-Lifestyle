@@ -35,6 +35,7 @@ const categoriesData = [
     description: 'Sculptural seating, coffee tables, and decorative objects crafted for calm interiors.',
     showInStorefrontNav: true,
     storefrontNavPosition: 0,
+    showOnHomePage: true,
     imageUrl: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=1200&q=80',
     secondaryImageUrl: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=1200&q=80',
   },
@@ -44,6 +45,7 @@ const categoriesData = [
     description: 'Artisanal dinnerware, hand-forged serveware, and kitchen textiles designed for shared meals.',
     showInStorefrontNav: true,
     storefrontNavPosition: 1,
+    showOnHomePage: true,
     imageUrl: 'https://images.unsplash.com/photo-1617897903246-719242758050?w=1200&q=80',
     secondaryImageUrl: 'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?w=1200&q=80',
   },
@@ -53,6 +55,7 @@ const categoriesData = [
     description: 'Warm fluted glass lamps, sculptural brass pendants, and ambient evening luminaires.',
     showInStorefrontNav: true,
     storefrontNavPosition: 2,
+    showOnHomePage: true,
     imageUrl: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=1200&q=80',
     secondaryImageUrl: 'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?w=1200&q=80',
   },
@@ -62,6 +65,7 @@ const categoriesData = [
     description: 'Hand-thrown stoneware, speckled platters, and terracotta centerpieces with tactile character.',
     showInStorefrontNav: true,
     storefrontNavPosition: 3,
+    showOnHomePage: true,
     imageUrl: 'https://images.unsplash.com/photo-1615486511484-92e172cc4fe0?w=1200&q=80',
     secondaryImageUrl: 'https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?w=1200&q=80',
   },
@@ -71,6 +75,7 @@ const categoriesData = [
     description: 'Pure washed European linen throws, hand-tufted wool covers, and soft woven accents.',
     showInStorefrontNav: true,
     storefrontNavPosition: 4,
+    showOnHomePage: false,
     imageUrl: 'https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?w=1200&q=80',
     secondaryImageUrl: 'https://images.unsplash.com/photo-1600121848594-d8644e57abab?w=1200&q=80',
   },
@@ -80,6 +85,7 @@ const categoriesData = [
     description: 'Organic fluted vases, matte rib planters, and pedestal vessels that celebrate botany.',
     showInStorefrontNav: false,
     storefrontNavPosition: null,
+    showOnHomePage: false,
     imageUrl: 'https://images.unsplash.com/photo-1581783342308-f792dbdd27c5?w=1200&q=80',
     secondaryImageUrl: 'https://images.unsplash.com/photo-1485955900006-10f4d324d411?w=1200&q=80',
   },
@@ -89,6 +95,7 @@ const categoriesData = [
     description: 'Small-batch botanical candles, brass incense vessels, and mindful gifts wrapped with care.',
     showInStorefrontNav: false,
     storefrontNavPosition: null,
+    showOnHomePage: false,
     imageUrl: 'https://images.unsplash.com/photo-1603006905003-be475563bc59?w=1200&q=80',
     secondaryImageUrl: 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=1200&q=80',
   },
@@ -890,6 +897,7 @@ async function main() {
           status: 'ACTIVE',
           showInStorefrontNav: cat.showInStorefrontNav,
           storefrontNavPosition: cat.storefrontNavPosition,
+          showOnHomePage: cat.showOnHomePage,
           imageUrl: cat.imageUrl,
           secondaryImageUrl: cat.secondaryImageUrl,
           deletedAt: null,
@@ -901,13 +909,14 @@ async function main() {
           status: 'ACTIVE',
           showInStorefrontNav: cat.showInStorefrontNav,
           storefrontNavPosition: cat.storefrontNavPosition,
+          showOnHomePage: cat.showOnHomePage,
           imageUrl: cat.imageUrl,
           secondaryImageUrl: cat.secondaryImageUrl,
         },
       });
       categoryMap.set(cat.slug, record.id);
     }
-    console.log(`✓ Seeded ${categoriesData.length} categories (5 active in storefront navbar).`);
+    console.log(`✓ Seeded ${categoriesData.length} categories (5 active in storefront navbar, 4 displayed on homepage).`);
 
     // 4. Collections
     const collectionMap = new Map<string, string>();

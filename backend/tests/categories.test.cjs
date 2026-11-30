@@ -6,7 +6,7 @@ const { v2: cloudinary } = require('cloudinary');
 const { CategoryImageService } = require('../dist/src/categories/category-image.service');
 const { AdminCategoriesService } = require('../dist/src/categories/admin-categories.service');
 
-const category = { id: '11111111-1111-4111-8111-111111111111', name: 'Lighting', slug: 'lighting', description: null, status: 'ACTIVE', parentId: null, imageUrl: 'https://old.test/image.jpg', imagePublicId: 'old-image', imageFormat: 'jpg', imageWidth: 10, imageHeight: 10, imageResourceType: 'image', createdAt: new Date(), updatedAt: new Date(), parent: null, _count: { children: 0, products: 0 } };
+const category = { id: '11111111-1111-4111-8111-111111111111', name: 'Lighting', slug: 'lighting', description: null, status: 'ACTIVE', parentId: null, showInStorefrontNav: false, storefrontNavPosition: null, showOnHomePage: false, imageUrl: 'https://old.test/image.jpg', imagePublicId: 'old-image', imageFormat: 'jpg', imageWidth: 10, imageHeight: 10, imageResourceType: 'image', createdAt: new Date(), updatedAt: new Date(), parent: null, _count: { children: 0, products: 0 } };
 test('category image validates content, uses Cloudinary result, and reports upload failures safely', async () => {
   const previous = { ...process.env }; const original = cloudinary.uploader.upload_stream;
   try {

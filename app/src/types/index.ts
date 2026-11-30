@@ -1,4 +1,4 @@
-export type Category={id:string;name:string;slug:string;parentId:string|null;image?:{url:string;altText:string|null}|null};
+export type Category={id:string;name:string;slug:string;parentId:string|null;showOnHomePage?:boolean;image?:{url:string;altText:string|null}|null};
 export type ProductVariant={id:string;sku:string;pricePaise:number;effectivePricePaise:number;compareAtPricePaise:number|null;stockQuantity:number;attributes:{title:string;value:string}[];available:boolean};
 export type Product={id:string;name:string;slug:string;description:string;story:string|null;image:{url:string;altText:string|null}|null;images:{url:string;altText:string|null}[];minPricePaise:number|null;maxPricePaise:number|null;compareAtPricePaise:number|null;variantCount:number;available:boolean;variants:ProductVariant[];categories:Category[]};
 export type Cart={currency:'INR';items:unknown[];itemCount:number;subtotalPaise:number;estimatedTotalPaise:number};

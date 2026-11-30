@@ -60,7 +60,15 @@ export class ShopService {
     const total=cards.length,totalPages=Math.ceil(total/input.pageSize),page=Math.min(input.page,Math.max(1,totalPages));
     const filters=Object.fromEntries(groups.map(group=>[group,[...options.get(group)!].map(([value,label])=>({value,label})).sort((a,b)=>a.label.localeCompare(b.label))]));
     const onSale = entries.some(entry => entry.variants.some(variant => variant.original !== null));
-    const categoryRows = input.includeCategoryRows ? categories.map(category => ({ slug: category.slug, products: cards.filter(card => card.categorySlugs.includes(category.slug)).slice(0, 4) })).filter(row => row.products.length) : undefined;
+    const homeCategories = categories.filter(category => category.showOnHomePage).sort((a, b) => {
+      const aNav = a.showInStorefrontNav && a.storefrontNavPosition !== null;
+      const bNav = b.showInStorefrontNav && b.storefrontNavPosition !== null;
+      if (aNav && bNav) return (a.storefrontNavPosition ?? 0) - (b.storefrontNavPosition ?? 0);
+      if (aNav) return -1;
+      if (bNav) return 1;
+      return 0;
+    });
+    const categoryRows = input.includeCategoryRows ? homeCategories.map(category => ({ slug: category.slug, products: cards.filter(card => card.categorySlugs.includes(category.slug)).slice(0, 4) })).filter(row => row.products.length) : undefined;
     return {items:cards.slice((page-1)*input.pageSize,page*input.pageSize),total,totalPages,page,pageSize:input.pageSize,filters,onSale,...(categoryRows ? {categoryRows} : {})};
   }
 }

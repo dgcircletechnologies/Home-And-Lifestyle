@@ -2,9 +2,9 @@ import { api } from '../../lib/api';
 
 export type CategoryStatus = 'ACTIVE' | 'INACTIVE';
 export type CategoryImage = { url: string; format: string | null; width: number | null; height: number | null; resourceType: string } | null;
-export type Category = { id: string; name: string; slug: string; description: string | null; status: CategoryStatus; parentId: string | null; showInStorefrontNav: boolean; storefrontNavPosition: number | null; navVisibility?: string; parent?: { id: string; name: string } | null; image: CategoryImage; secondaryImage?: { url: string; altText?: string | null } | null; createdAt: string; updatedAt: string; _count?: { children: number; products: number } };
+export type Category = { id: string; name: string; slug: string; description: string | null; status: CategoryStatus; parentId: string | null; showInStorefrontNav: boolean; storefrontNavPosition: number | null; showOnHomePage: boolean; navVisibility?: string; parent?: { id: string; name: string } | null; image: CategoryImage; secondaryImage?: { url: string; altText?: string | null } | null; createdAt: string; updatedAt: string; _count?: { children: number; products: number } };
 export type CategoryList = { items: Category[]; page: number; pageSize: number; total: number };
-export type CategoryInput = { name: string; slug: string; description?: string | null; parentId?: string | null; showInStorefrontNav?: boolean };
+export type CategoryInput = { name: string; slug: string; description?: string | null; parentId?: string | null; showInStorefrontNav?: boolean; showOnHomePage?: boolean };
 export type StorefrontNavOrder = { version: number; items: { id: string; name: string; slug: string; status: CategoryStatus; position: number | null; visible: boolean; reason: string }[] };
 export type StorefrontNavOption = { id: string; name: string; slug: string; status: CategoryStatus; showInStorefrontNav: boolean; visible: boolean; reason: string };
 export type StorefrontNavOptions = { items: StorefrontNavOption[]; total: number; page: number; pageSize: number };

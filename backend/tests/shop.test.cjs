@@ -1,7 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ShopService } = require('../dist/src/storefront/shop.service.js');
-const category = { id: 'cat', name: 'Vases', slug: 'vases', parentId: null, status: 'ACTIVE', deletedAt: null };
+const category = { id: 'cat', name: 'Vases', slug: 'vases', parentId: null, status: 'ACTIVE', deletedAt: null, showOnHomePage: true };
 const makeVariant = (id, price, stock, colour, size) => ({ id, sku: id.toUpperCase(), pricePaise: price, stockQuantity: stock, attributes: [{ title: 'Colour', value: colour }, { title: 'Size', value: size }], optionCombinationKey: id, images: [], selections: [
   { value: { label: colour, option: { key: 'colour' } } }, { value: { label: size, option: { key: 'size' } } },
 ] });
@@ -69,14 +69,22 @@ test('all five orders sort the full 26-product set before pagination with stable
 test('homepage category rows include descendants, cap cards, and exclude inactive categories', async () => {
   const child = { ...category, id: 'child', name: 'Bowls', slug: 'bowls', parentId: 'cat' };
   const inactive = { ...category, id: 'inactive', name: 'Hidden', slug: 'hidden', status: 'INACTIVE' };
+  const notOnHome = { ...category, id: 'nohome', name: 'Plates', slug: 'plates', parentId: null, showOnHomePage: false };
   const products = Array.from({ length: 6 }, (_, i) => ({
     ...makeProduct(i + 1),
-    categories: [{ categoryId: 'child', category: { name: 'Bowls', slug: 'bowls' } }],
+    categories: [
+      { categoryId: 'child', category: { name: 'Bowls', slug: 'bowls' } },
+      { categoryId: 'nohome', category: { name: 'Plates', slug: 'plates' } },
+    ],
   }));
   products[0].categories.push({ categoryId: 'inactive', category: { name: 'Hidden', slug: 'hidden' } });
   const mocked = db(products);
-  mocked.category.findMany = async () => [category, child, inactive];
-  mocked.productCategory.groupBy = async () => [{ categoryId: 'child', _count: { productId: 6 } }, { categoryId: 'inactive', _count: { productId: 1 } }];
+  mocked.category.findMany = async () => [category, child, inactive, notOnHome];
+  mocked.productCategory.groupBy = async () => [
+    { categoryId: 'child', _count: { productId: 6 } },
+    { categoryId: 'inactive', _count: { productId: 1 } },
+    { categoryId: 'nohome', _count: { productId: 6 } },
+  ];
   const result = await new ShopService(mocked).list(query({ includeCategoryRows: true }));
   assert.deepEqual(result.categoryRows.map(row => row.slug), ['vases', 'bowls']);
   assert.deepEqual(result.categoryRows.map(row => row.products.length), [4, 4]);

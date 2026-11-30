@@ -51,7 +51,7 @@ export class StorefrontService {
     const selected = tree.categories.filter(category => !category.parentId && category.showInStorefrontNav && tree.hasProducts(category.id)).sort((a,b) => (a.storefrontNavPosition ?? 999999) - (b.storefrontNavPosition ?? 999999) || a.name.localeCompare(b.name));
     const ids = new Set<string>();
     for (const root of selected) for (const id of branchIds(tree, root.id)) if (tree.hasProducts(id)) ids.add(id);
-    return [...selected, ...tree.categories.filter(category => ids.has(category.id) && category.parentId)].map(category => ({ id: category.id, name: category.name, slug: category.slug, parentId: category.parentId, image: category.imageUrl ? { url: category.imageUrl, altText: category.name } : null, primaryImage: category.imageUrl ? { url: category.imageUrl, altText: category.name } : null, secondaryImage: category.secondaryImageUrl ? { url: category.secondaryImageUrl, altText: category.name } : null }));
+    return [...selected, ...tree.categories.filter(category => ids.has(category.id) && category.parentId)].map(category => ({ id: category.id, name: category.name, slug: category.slug, parentId: category.parentId, showOnHomePage: category.showOnHomePage, image: category.imageUrl ? { url: category.imageUrl, altText: category.name } : null, primaryImage: category.imageUrl ? { url: category.imageUrl, altText: category.name } : null, secondaryImage: category.secondaryImageUrl ? { url: category.secondaryImageUrl, altText: category.name } : null }));
   }
   async directory() {
     const tree = await categoryVisibility(this.db);
@@ -68,7 +68,14 @@ export class StorefrontService {
     roots.forEach(visit);
     const photos = await this.db.productCategory.findMany({ where: { categoryId: { in: eligible.map(item => item.id) }, product: { status: 'PUBLISHED', images: { some: {} } } }, distinct: ['categoryId'], select: { categoryId: true, product: { select: { images: { orderBy: { position: 'asc' }, take: 1, select: { url: true, altText: true } } } } } });
     const photoByCategory = new Map(photos.map(link => [link.categoryId, link.product.images[0]]));
-    return ordered.map(category => ({ id: category.id, name: category.name, slug: category.slug, parentId: category.parentId, image: category.imageUrl ? { url: category.imageUrl, altText: category.name } : photoByCategory.get(category.id) ?? null, primaryImage: category.imageUrl ? { url: category.imageUrl, altText: category.name } : photoByCategory.get(category.id) ?? null, secondaryImage: category.secondaryImageUrl ? { url: category.secondaryImageUrl, altText: category.name } : null }));
+    return ordered.map(category => ({ id: category.id, name: category.name, slug: category.slug, parentId: category.parentId, showOnHomePage: category.showOnHomePage, image: category.imageUrl ? { url: category.imageUrl, altText: category.name } : photoByCategory.get(category.id) ?? null, primaryImage: category.imageUrl ? { url: category.imageUrl, altText: category.name } : photoByCategory.get(category.id) ?? null, secondaryImage: category.secondaryImageUrl ? { url: category.secondaryImageUrl, altText: category.name } : null }));
+  }
+  async categories(query?: { showOnHomePage?: 'true' }) {
+    const list = await this.directory();
+    if (query?.showOnHomePage === 'true') {
+      return list.filter(item => item.showOnHomePage);
+    }
+    return list;
   }
   async menu() {
     const visible = await this.publicProductWhere();
