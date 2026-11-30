@@ -13,6 +13,7 @@ const pillars = [
   { number: '03', title: 'Everyday rituals', body: 'From morning tea to a slower evening, little objects can make familiar moments feel special.' },
   { number: '04', title: 'Made for India', body: 'A considered edit for the rooms, routines and celebrations we share across India.' },
 ];
+const compactHours = (hours: string) => hours.replace(/Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday/g, day => ({ Monday: 'Mon', Tuesday: 'Tue', Wednesday: 'Wed', Thursday: 'Thu', Friday: 'Fri', Saturday: 'Sat', Sunday: 'Sun' })[day] ?? day);
 
 export function AboutPage() {
   const [store,setStore] = useState<PublicStoreConfig>();
@@ -38,7 +39,7 @@ export function AboutPage() {
     <section className="store-about-section" aria-labelledby="about-philosophy"><div className="store-about-heading"><p className="store-kicker">What guides us</p><h2 id="about-philosophy">Good things, thoughtfully chosen.</h2></div><div className="store-about-pillars">{pillars.map(pillar=><article key={pillar.number}><span aria-hidden="true">{pillar.number}</span><h3>{pillar.title}</h3><p>{pillar.body}</p></article>)}</div></section>
     <section className="store-about-values" aria-labelledby="about-values-title"><div className="store-about-values-heading"><div><p className="store-kicker">A little more to love</p><h2 id="about-values-title">Why shop with {storeName}?</h2><p>Curated home décor and kitchenware for everyday Indian living.</p></div><Link className="store-home-cta" href="/shop">Shop Now <span aria-hidden="true">›</span></Link></div><div className="store-about-value-strip" role="region" aria-label="Why shop with us">
       <article><Truck aria-hidden="true"/><h3>Shipping Included</h3><p>Pan-India delivery included in product cost with no hidden shipping fees.</p></article>
-      <article><Headphones aria-hidden="true"/><h3>Online Support</h3><p className="tabular-nums">{store?.businessHours?.trim() || (email || phone ? 'Dedicated assistance via email & phone.' : 'Dedicated assistance for your questions.')}{email&&<> <a href={`mailto:${email}`}>{email}</a></>}{phone&&<> <a className="tabular-nums" href={`tel:${phone.replace(/[^+\d]/g,'')}`}>{phone}</a></>}</p></article>
+      <article><Headphones aria-hidden="true"/><h3>Online Support</h3><p className="tabular-nums">{store?.businessHours?.trim() ? compactHours(store.businessHours.trim()) : 'Dedicated assistance via email & phone.'}</p></article>
       <article><ShieldCheck aria-hidden="true"/><h3>Secure Payments</h3><p>Safe online payments via UPI, cards &amp; netbanking powered by Razorpay.</p></article>
       <article><Gift aria-hidden="true"/><h3>Thoughtful Packaging</h3><p>Protective packaging for fragile pieces, with optional gift wrapping &amp; custom notes.</p></article>
     </div></section>
