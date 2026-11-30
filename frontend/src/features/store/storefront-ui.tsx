@@ -11,6 +11,16 @@ export function ProductCard({product,shop=false,video=false}:{product:StoreProdu
   useEffect(()=>{ if(!videoRef.current)return; if(motionAllowed) void videoRef.current.play().catch(()=>undefined); else videoRef.current.pause(); },[motionAllowed]);
   const savingPaise = product.compareAtPricePaise !== null && product.minPricePaise !== null
     ? product.compareAtPricePaise - product.minPricePaise : 0;
+  if (video && product.videoUrl) return <article className="store-product-card store-motion-card flex flex-col rounded-2xl">
+    <Link className="store-motion-media" href={productHref(product)}>
+      <video ref={videoRef} src={product.videoUrl} poster={product.primaryImage?.url ?? product.image?.url ?? undefined} autoPlay={motionAllowed} muted loop playsInline preload="metadata" aria-label={`${product.name} product video`}/>
+    </Link>
+    <Link className="store-motion-thumb" href={productHref(product)} aria-label={`View ${product.name}`}><StorePhoto url={product.primaryImage?.url ?? product.image?.url} alt=""/></Link>
+    <div className="store-motion-copy">
+      <Link href={productHref(product)} className="store-product-name truncate block" title={product.name}>{product.name}</Link>
+      <div className="store-price tabular-nums">{product.minPricePaise!==null?<>{product.variantCount>1?'Starts from ':''}{rupees(product.minPricePaise)}{savingPaise > 0 && <del className="tabular-nums">{rupees(product.compareAtPricePaise!)}</del>}</>:<span>Price on request</span>}</div>
+    </div>
+  </article>;
   return <article className="store-product-card flex flex-col h-full rounded-2xl">
     <Link className="store-product-photo" href={productHref(product)}>
       {video && product.videoUrl ? <><ProductImage product={product}/><video ref={videoRef} src={product.videoUrl} poster={product.primaryImage?.url ?? product.image?.url ?? undefined} autoPlay={motionAllowed} muted loop playsInline preload="metadata" aria-label={`${product.name} product video`} className="store-motion-video"/></> : <ProductImage product={product}/>}
