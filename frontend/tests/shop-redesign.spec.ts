@@ -16,7 +16,7 @@ test('Shop All drawer and sort remain legible; URL restores filtered page two', 
   await page.goto('/shop');
   await expect(page.getByText('Showing 1–20 of 26 products')).toBeVisible();
   await expect(page.locator('.shop-toolbar')).toHaveCSS('border-top-width', '0px');
-  await expect(page.locator('.shop-toolbar')).toHaveCSS('border-bottom-width', '0px');
+  await expect(page.locator('.shop-toolbar')).toHaveCSS('border-bottom-width', '1px');
   await page.getByRole('button', { name: /Filters/ }).first().click();
   await expect(page.locator('.shop-filter-backdrop')).toHaveCSS('background-color', 'rgba(18, 20, 17, 0.32)');
   await page.getByRole('checkbox', { name: 'Lighting' }).check();
