@@ -24,6 +24,6 @@ export const catalog = {
   collection: (slug: string) => api<StoreCollection>(`storefront/collections/${slug}`),
   pin: (pin: string) => api<{ pinCode: string; available: boolean; message: string }>(`storefront/serviceability/${pin}`),
 };
-export const rupees = (paise: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: paise % 100 === 0 ? 0 : 2 }).format(paise / 100);
+export const rupees = (paise: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(Math.round(paise / 100));
 export const productHref = (product: StoreProduct) => `/products/${product.slug}`;
 export const categoryHref = (category: Pick<StoreCategory,'slug'>) => `/categories/${category.slug}`;

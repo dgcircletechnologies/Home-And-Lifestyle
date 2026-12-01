@@ -73,3 +73,30 @@ test('discounted cards show a red pulsing corner ribbon; regular cards do not', 
   await offered.locator('.store-product-photo').click();
   await expect(page).toHaveURL(/\/products\/demo-lilac-taper-candle/);
 });
+
+test('New Arrivals view shows New Arrivals heading, Title Case chip, charcoal badge, whole-number INR, and inline result count', async ({ page }) => {
+  await page.route('**/api/storefront/shop?*', route => route.fulfill({
+    json: {
+      items: [{ ...products[0], id: 'na-1', name: 'Handcrafted Lamp', minPricePaise: 764915, maxPricePaise: 764915, compareAtPricePaise: 899900, variantCount: 1 }],
+      total: 1, totalPages: 1, page: 1, pageSize: 20, filters: {}, onSale: true,
+    },
+  }));
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/shop?collection=new-arrivals');
+  await expect(page.locator('.store-breadcrumb')).toContainText('Home/New Arrivals');
+  await expect(page.getByRole('heading', { level: 1, name: 'New Arrivals' })).toBeVisible();
+  await expect(page.locator('.shop-chips')).toContainText('Collection: New Arrivals');
+  const badge = page.locator('.shop-filter-count');
+  await expect(badge).toHaveCSS('background-color', 'rgb(43, 40, 38)');
+  await expect(badge).toHaveCSS('color', 'rgb(250, 246, 240)');
+  await expect(page.locator('.store-price').first()).toContainText('₹7,649');
+  await expect(page.locator('.store-price').first()).not.toContainText('.15');
+  const rowBoxes = await page.evaluate(() => {
+    const filter = document.querySelector('.shop-toolbar-left > button')!.getBoundingClientRect();
+    const count = document.querySelector('.store-result-count')!.getBoundingClientRect();
+    const sort = document.querySelector('.shop-sort > button')!.getBoundingClientRect();
+    return { filterY: filter.top + filter.height / 2, countY: count.top + count.height / 2, sortY: sort.top + sort.height / 2 };
+  });
+  expect(Math.abs(rowBoxes.filterY - rowBoxes.countY)).toBeLessThanOrEqual(4);
+  expect(Math.abs(rowBoxes.filterY - rowBoxes.sortY)).toBeLessThanOrEqual(4);
+});

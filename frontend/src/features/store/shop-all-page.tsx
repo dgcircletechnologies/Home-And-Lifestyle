@@ -26,6 +26,7 @@ const read = (query: URLSearchParams) => Object.fromEntries(keys.map(key => [key
 const count = (draft: Draft) => groups.reduce((sum, key) => sum + (draft[key] ? draft[key].split(',').filter(Boolean).length : 0), 0)
   + Number(Boolean(draft.stock)) + Number(Boolean(draft.sale)) + Number(Boolean(draft.min)) + Number(Boolean(draft.max));
 const pageNumbers = (page: number, total: number) => Array.from(new Set([1, total, page - 1, page, page + 1].filter(n => n >= 1 && n <= total))).sort((a, b) => a - b);
+const formatSlugTitle = (slug: string) => slug.trim().replace(/[-_]+/g, ' ').replace(/\b\w/g, char => char.toUpperCase());
 
 export function ShopAllPage() {
   const router = useRouter(), pathname = usePathname(), params = useSearchParams(), query = params.toString();
@@ -139,12 +140,16 @@ export function ShopAllPage() {
   const filterSummaries: { key: Group | 'price' | 'availability'; label: string }[] = groups.flatMap(group => {
     const selected = applied[group].split(',').filter(Boolean);
     if (!selected.length) return [];
-    const labels = selected.map(value => data?.filters[group]?.find(option => option.value === value)?.label ?? value);
+    const labels = selected.map(value => data?.filters[group]?.find(option => option.value === value)?.label ?? formatSlugTitle(value));
     return [{ key: group, label: `${group === 'category' ? 'Category' : names[group]}: ${labels.join(', ')}` }];
   });
   if (applied.min || applied.max) filterSummaries.push({ key: 'price', label: `Price: ${applied.min ? `from ₹${applied.min}` : ''}${applied.min && applied.max ? ' ' : ''}${applied.max ? `up to ₹${applied.max}` : ''}` });
   if (applied.stock || applied.sale) filterSummaries.push({ key: 'availability', label: `Availability: ${[applied.stock && 'In stock', applied.sale && 'On sale'].filter(Boolean).join(', ')}` });
   const active = count(applied), total = data?.total ?? 0, displayPage = data?.page ?? 1, pageSize = data?.pageSize ?? 20;
+  const pageTitle = applied.collection === 'new-arrivals' ? 'New Arrivals' : 'Shop All';
+  useEffect(() => {
+    document.title = `${pageTitle} | Home & Lifestyle`;
+  }, [pageTitle]);
   const optionGroup = (group: Group) => {
     const options = data?.filters[group] ?? [], chosen = (draft[group] ?? '').split(',').filter(Boolean), visible = [...options];
     for (const value of chosen) if (!visible.some(option => option.value === value)) visible.push({ value, label: value });
@@ -161,15 +166,17 @@ export function ShopAllPage() {
     </section>;
   };
   return <div className="store-browse store-shop">
-    <div className="store-browse-intro"><StoreBreadcrumb current="Shop All"/><h1 ref={heading} tabIndex={-1}>Shop All</h1></div>
-    <div className="shop-toolbar">
-      <button ref={filterTrigger} type="button" onClick={() => openDrawer()}><SlidersHorizontal size={18}/><span>Filters</span>{active > 0 && <span className="shop-filter-count">{active}</span>}</button>
+    <div className="store-browse-intro"><StoreBreadcrumb current={pageTitle}/><h1 ref={heading} tabIndex={-1}>{pageTitle}</h1></div>
+    <div className="shop-toolbar flex flex-wrap items-center justify-between gap-3">
+      <div className="shop-toolbar-left flex flex-wrap items-center gap-3">
+        <button ref={filterTrigger} type="button" onClick={() => openDrawer()}><SlidersHorizontal size={18}/><span>Filters</span>{active > 0 && <span className="shop-filter-count tabular-nums">{active}</span>}</button>
+        <p className="store-result-count tabular-nums" role="status" aria-live="polite">{loading && data ? 'Updating results… ' : ''}{data ? total ? `Showing ${(displayPage - 1) * pageSize + 1}–${Math.min(displayPage * pageSize, total)} of ${total} products` : 'Showing 0 products' : 'Finding pieces…'}</p>
+      </div>
       <div ref={sortBox} className="shop-sort" onKeyDown={sortKey}>
         <button ref={sortTrigger} type="button" aria-expanded={sortOpen} aria-haspopup="listbox" onClick={() => setSortOpen(value => !value)}><ArrowDownUp size={17}/><span>Sort by: <strong>{sorts.find(option => option.value === sort)?.label ?? 'Newest first'}</strong></span><ChevronDown className="shop-sort-chevron" size={15}/></button>
         {sortOpen && <div role="listbox" aria-label="Sort products" className="shop-sort-menu">{sorts.map(option => <button key={option.value} type="button" role="option" aria-selected={sort === option.value} onClick={() => { navigate(next => { next.set('sort', option.value); next.delete('page'); }); setSortOpen(false); }}><span>{option.label}</span>{sort === option.value && <Check size={17}/>}</button>)}</div>}
       </div>
     </div>
-    <p className="store-result-count" role="status" aria-live="polite">{loading && data ? 'Updating results… ' : ''}{data ? total ? `Showing ${(displayPage - 1) * pageSize + 1}–${Math.min(displayPage * pageSize, total)} of ${total} products` : 'Showing 0 products' : 'Finding pieces…'}</p>
     {active > 0 && <div className="shop-chips" aria-label="Applied filters">{filterSummaries.map(filter => <button key={filter.key} type="button" onClick={() => openDrawer(filter.key)} aria-label={`Edit ${filter.label}`}>{filter.label}<ChevronDown size={13}/></button>)}<button className="shop-clear" onClick={clear}>Clear all filters</button></div>}
     {error ? <div className="store-empty" role="alert"><h2>Couldn’t load the catalogue</h2><button onClick={() => setRetry(n => n + 1)}>Try again</button><button onClick={() => router.push('/shop')}>Reset view</button></div>
       : loading && !data ? <div className="store-product-grid" aria-label="Loading products">{Array.from({ length: 8 }, (_, i) => <div className="shop-skeleton" key={i}><div/><span/><span/></div>)}</div>
