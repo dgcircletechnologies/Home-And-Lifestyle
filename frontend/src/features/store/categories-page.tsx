@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { StoreBreadcrumb } from '../../components/store-breadcrumb';
-import { EditorialHeading } from '../../components/editorial-heading';
 import { catalog, type StoreCategory, type StoreOffer } from './catalog';
 import { offerBadge } from './home-offers';
 import { CategoryTile } from './storefront-ui';
@@ -53,7 +52,7 @@ export function CategoriesPage() {
     <div className="store-browse store-categories-page">
       <div className="store-browse-intro">
         <StoreBreadcrumb current="Categories" />
-        <EditorialHeading as="h1" text="Categories"/>
+        <h1>Categories</h1>
         <p>Explore curated collections for every room and corner of your home.</p>
       </div>
 
@@ -65,7 +64,7 @@ export function CategoriesPage() {
         </div>
       ) : error ? (
         <div className="store-empty" role="alert">
-          <EditorialHeading text="Unable to load categories"/>
+          <h2>Unable to load categories</h2>
           <p>{error}</p>
           <button type="button" className="store-home-cta" onClick={load}>
             Try again
@@ -83,7 +82,7 @@ export function CategoriesPage() {
         </div>
       ) : (
         <div className="store-empty">
-          <EditorialHeading text="No categories available yet."/>
+          <h2>No categories available yet.</h2>
           <p>Check back soon or browse everything currently in the shop.</p>
           <Link href="/shop" className="store-home-cta">
             Browse Shop All

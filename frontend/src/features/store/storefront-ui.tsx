@@ -2,7 +2,6 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { EditorialHeading } from '../../components/editorial-heading';
 import { categoryHref, productHref, rupees, type StoreCategory, type StoreProduct } from './catalog';
 export function StorePrice({
   pricePaise,
@@ -81,7 +80,7 @@ export function CategoryTile({category,offerLabel}:{category:StoreCategory;offer
       {offerLabel && <span className="store-category-offer-badge">{offerLabel}</span>}
       <div className="store-category-scrim" aria-hidden="true"/>
       <div className="store-category-content">
-        <EditorialHeading as="h3" className="store-category-name" text={category.name}/>
+        <h3 className="store-category-name">{category.name}</h3>
         <span className="store-category-action">Explore <ArrowRight size={15} className="store-category-arrow"/></span>
       </div>
     </div>
@@ -116,11 +115,11 @@ export function HomeProductSection({
           <p className="store-kicker">{kicker}</p>
           {badge ? (
             <div className="store-home-category-title">
-              <EditorialHeading id={id} text={title}/>
+              <h2 id={id}>{title}</h2>
               <span className="store-category-offer-badge">{badge}</span>
             </div>
           ) : (
-            <EditorialHeading id={id} text={title}/>
+            <h2 id={id}>{title}</h2>
           )}
         </div>
         <Link href={ctaHref} className="store-text-link store-home-cta">

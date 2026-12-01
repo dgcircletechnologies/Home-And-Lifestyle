@@ -13,14 +13,14 @@ export function formatLastWordItalic(text: string): ReactNode {
 
   const match = /^(.*?)(\s+)(\S+)$/.exec(trimmed);
   if (!match) {
-    return <span className="not-italic font-normal">{trimmed}</span>;
+    return <span className="not-italic font-bold">{trimmed}</span>;
   }
 
   const [, leading, , lastWord] = match;
   return (
     <>
-      <span className="not-italic font-normal">{leading}</span>{' '}
-      <span className="italic font-normal">{lastWord}</span>
+      <span className="not-italic font-bold">{leading}</span>{' '}
+      <span className="italic font-bold">{lastWord}</span>
     </>
   );
 }
