@@ -86,7 +86,7 @@ test.describe('Product card elevated 3D design and hover lift', () => {
 
     // Verify green price color on product card
     const priceColor = await card.locator('.store-price').evaluate(el => getComputedStyle(el).color);
-    expect(priceColor).toBe('rgb(40, 97, 58)');
+    expect(priceColor).toBe('rgb(38, 83, 58)');
 
     // Verify muted gray struck-through price when discounted
     const delColor = await card.locator('.store-price del').evaluate(el => getComputedStyle(el).color);
@@ -162,7 +162,7 @@ test.describe('Product card elevated 3D design and hover lift', () => {
     expect(videoPhotoRadius).toBe('15px 15px');
 
     const motionPriceColor = await motionCard.locator('.store-price').evaluate(el => getComputedStyle(el).color);
-    expect(motionPriceColor).toBe('rgb(40, 97, 58)');
+    expect(motionPriceColor).toBe('rgb(38, 83, 58)');
   });
 
   test('Shop All cards use the same unified elevated card surface', async ({ page }) => {
@@ -194,7 +194,7 @@ test.describe('Product card elevated 3D design and hover lift', () => {
     expect(styles.boxShadow).not.toBe('none');
 
     const shopPriceColor = await shopCard.locator('.store-price').evaluate(el => getComputedStyle(el).color);
-    expect(shopPriceColor).toBe('rgb(40, 97, 58)');
+    expect(shopPriceColor).toBe('rgb(38, 83, 58)');
   });
 
   test('mobile horizontal scroll strips have clearance for 3D shadows with zero horizontal page overflow', async ({ page }) => {

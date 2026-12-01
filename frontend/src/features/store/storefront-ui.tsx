@@ -11,14 +11,14 @@ export function ProductCard({product,shop=false,video=false}:{product:StoreProdu
   useEffect(()=>{ if(!videoRef.current)return; if(motionAllowed) void videoRef.current.play().catch(()=>undefined); else videoRef.current.pause(); },[motionAllowed]);
   const savingPaise = product.compareAtPricePaise !== null && product.minPricePaise !== null
     ? product.compareAtPricePaise - product.minPricePaise : 0;
-  if (video && product.videoUrl) return <article className="store-product-card store-motion-card flex flex-col rounded-2xl">
-    <Link className="store-motion-media" href={productHref(product)}>
+  if (video && product.videoUrl) return <article className="store-product-card store-motion-card flex flex-col shrink-0 rounded-2xl">
+    <Link className="store-motion-media overflow-hidden" href={productHref(product)}>
       <video ref={videoRef} src={product.videoUrl} poster={product.primaryImage?.url ?? product.image?.url ?? undefined} autoPlay={motionAllowed} muted loop playsInline preload="metadata" aria-label={`${product.name} product video`}/>
     </Link>
     <Link className="store-motion-thumb" href={productHref(product)} aria-label={`View ${product.name}`}><StorePhoto url={product.primaryImage?.url ?? product.image?.url} alt=""/></Link>
-    <div className="store-motion-copy">
+    <div className="store-motion-copy flex flex-col flex-1 justify-between">
       <Link href={productHref(product)} className="store-product-name truncate block" title={product.name}>{product.name}</Link>
-      <div className="store-price tabular-nums">{product.minPricePaise!==null?<>{product.variantCount>1?'Starts from ':''}{rupees(product.minPricePaise)}{savingPaise > 0 && <del className="tabular-nums">{rupees(product.compareAtPricePaise!)}</del>}</>:<span>Price on request</span>}</div>
+      <div className="store-price tabular-nums">{product.minPricePaise!==null?<><span className="whitespace-nowrap">{product.variantCount>1?'Starts from ':''}{rupees(product.minPricePaise)}</span>{savingPaise > 0 && <del className="tabular-nums whitespace-nowrap">{rupees(product.compareAtPricePaise!)}</del>}</>:<span>Price on request</span>}</div>
     </div>
   </article>;
   return <article className="store-product-card flex flex-col h-full rounded-2xl">
@@ -31,7 +31,7 @@ export function ProductCard({product,shop=false,video=false}:{product:StoreProdu
     <div className="store-product-copy flex flex-col flex-1 p-3.5 sm:p-4">
       <p className="store-product-category">{product.categories[0]?.name??'The collection'}</p>
       <Link href={productHref(product)} className="store-product-name truncate block" title={product.name}>{product.name}</Link>
-      <div className="store-price tabular-nums mt-1.5">{product.minPricePaise!==null?<>{product.variantCount>1?'Starts from ':''}{rupees(product.minPricePaise)}{savingPaise > 0 && <del className="tabular-nums">{rupees(product.compareAtPricePaise!)}</del>}</>:<span>Price on request</span>}</div>
+      <div className="store-price tabular-nums mt-1.5">{product.minPricePaise!==null?<><span className="whitespace-nowrap">{product.variantCount>1?'Starts from ':''}{rupees(product.minPricePaise)}</span>{savingPaise > 0 && <del className="tabular-nums whitespace-nowrap">{rupees(product.compareAtPricePaise!)}</del>}</>:<span>Price on request</span>}</div>
       {!product.available && <p className="store-product-unavailable">Sold out</p>}
       <Link className="store-product-view" href={productHref(product)}>View piece <ArrowRight size={15}/></Link>
     </div>
