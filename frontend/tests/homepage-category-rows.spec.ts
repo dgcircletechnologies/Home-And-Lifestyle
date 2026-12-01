@@ -38,16 +38,24 @@ test('homepage keeps editorial sections and shows shared category cards in deskt
   await expect(page.locator('.store-home-category-row .store-product-grid').first()).toHaveCSS('display', 'grid');
   const ctas = page.locator('.store-home-cta:not([tabindex="-1"])');
   await expect(ctas).toHaveCount(8);
-  const styles = await ctas.evaluateAll(elements => elements.map(element => ({ background: getComputedStyle(element).backgroundColor, image: getComputedStyle(element).backgroundImage, text: getComputedStyle(element).color, border: getComputedStyle(element).borderBottomWidth, radius: getComputedStyle(element).borderRadius })));
-  expect(new Set(styles.map(style => style.background)).size).toBe(1);
-  expect(styles.every(style => style.background === 'rgb(77, 41, 70)' && style.image === 'none' && style.text === 'rgb(255, 253, 248)' && style.border === '0px' && style.radius === '999px')).toBe(true);
+  const categorySectionCta = page.locator('.store-categories .store-home-cta');
+  const featuredCta = page.locator('.store-arrivals .store-home-cta');
+  const rowCta = page.locator('.store-home-category-row').first().locator('.store-home-cta');
+  for (const cta of [categorySectionCta, featuredCta, rowCta]) {
+    await expect(cta).toHaveCSS('background-color', 'rgb(43, 40, 38)');
+    await expect(cta).toHaveCSS('color', 'rgb(250, 246, 240)');
+    await expect(cta).toHaveCSS('border-bottom-width', '0px');
+    await expect(cta).toHaveCSS('border-radius', '999px');
+  }
+  await expect(page.locator('.store-home-category-row').first().locator('.store-product-card').first()).toHaveCSS('border-top-width', '1px');
+  await expect(page.locator('.store-home-category-row').first().locator('.store-price').first()).toHaveCSS('color', 'rgb(38, 83, 58)');
   await expect(page.locator('.store-home-category-row').first().getByRole('link', { name: 'Shop all' })).toHaveAttribute('href', '/categories/lighting');
   await expect(page.getByRole('link', { name: 'Explore the collections' })).toHaveAttribute('href', '/collections/sunday-edit');
   const categoryCta = page.getByRole('link', { name: 'Explore all categories' });
   await categoryCta.focus();
   await expect(categoryCta).toHaveCSS('outline-width', '3px');
   await categoryCta.hover();
-  await expect.poll(() => categoryCta.evaluate(button => getComputedStyle(button).backgroundColor)).not.toBe('rgb(77, 41, 70)');
+  await expect.poll(() => categoryCta.evaluate(button => getComputedStyle(button).backgroundColor)).not.toBe('rgb(43, 40, 38)');
 
   for (const width of [390, 375, 360]) {
     await page.setViewportSize({ width, height: 844 });

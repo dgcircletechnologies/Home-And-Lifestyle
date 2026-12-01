@@ -51,3 +51,55 @@ export function CategoryTile({category,offerLabel}:{category:StoreCategory;offer
     </div>
   </Link>;
 }
+
+export function HomeProductSection({
+  id,
+  className,
+  kicker,
+  title,
+  badge,
+  ctaHref,
+  ctaLabel,
+  products,
+  emptyMessage,
+}: {
+  id: string;
+  className: string;
+  kicker: string;
+  title: string;
+  badge?: string;
+  ctaHref: string;
+  ctaLabel: string;
+  products: StoreProduct[];
+  emptyMessage?: string;
+}) {
+  return (
+    <section className={`store-section ${className}`} aria-labelledby={id}>
+      <div className="store-section-heading">
+        <div>
+          <p className="store-kicker">{kicker}</p>
+          {badge ? (
+            <div className="store-home-category-title">
+              <h2 id={id}>{title}</h2>
+              <span className="store-category-offer-badge">{badge}</span>
+            </div>
+          ) : (
+            <h2 id={id}>{title}</h2>
+          )}
+        </div>
+        <Link href={ctaHref} className="store-text-link store-home-cta">
+          {ctaLabel} <ArrowRight size={17} />
+        </Link>
+      </div>
+      {products.length ? (
+        <div className="store-product-grid" role="region" aria-label={title} tabIndex={0}>
+          {products.map(product => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      ) : emptyMessage ? (
+        <p className="store-no-products">{emptyMessage}</p>
+      ) : null}
+    </section>
+  );
+}
