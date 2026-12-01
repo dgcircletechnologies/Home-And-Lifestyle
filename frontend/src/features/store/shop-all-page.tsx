@@ -1,6 +1,7 @@
 'use client';
 
 import { StoreBreadcrumb } from '../../components/store-breadcrumb';
+import { EditorialHeading, formatLastWordItalic } from '../../components/editorial-heading';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDownUp, Check, ChevronDown, SlidersHorizontal, X } from 'lucide-react';
@@ -166,7 +167,7 @@ export function ShopAllPage() {
     </section>;
   };
   return <div className="store-browse store-shop">
-    <div className="store-browse-intro"><StoreBreadcrumb current={pageTitle}/><h1 ref={heading} tabIndex={-1}>{pageTitle}</h1></div>
+    <div className="store-browse-intro"><StoreBreadcrumb current={pageTitle}/><h1 ref={heading} tabIndex={-1}>{formatLastWordItalic(pageTitle)}</h1></div>
     <div className="shop-toolbar flex flex-wrap items-center justify-between gap-3">
       <div className="shop-toolbar-left flex flex-wrap items-center gap-3">
         <button ref={filterTrigger} type="button" onClick={() => openDrawer()}><SlidersHorizontal size={18}/><span>Filters</span>{active > 0 && <span className="shop-filter-count tabular-nums">{active}</span>}</button>
@@ -178,10 +179,10 @@ export function ShopAllPage() {
       </div>
     </div>
     {active > 0 && <div className="shop-chips" aria-label="Applied filters">{filterSummaries.map(filter => <button key={filter.key} type="button" onClick={() => openDrawer(filter.key)} aria-label={`Edit ${filter.label}`}>{filter.label}<ChevronDown size={13}/></button>)}<button className="shop-clear" onClick={clear}>Clear all filters</button></div>}
-    {error ? <div className="store-empty" role="alert"><h2>Couldn’t load the catalogue</h2><button onClick={() => setRetry(n => n + 1)}>Try again</button><button onClick={() => router.push('/shop')}>Reset view</button></div>
+    {error ? <div className="store-empty" role="alert"><EditorialHeading text="Couldn’t load the catalogue"/><button onClick={() => setRetry(n => n + 1)}>Try again</button><button onClick={() => router.push('/shop')}>Reset view</button></div>
       : loading && !data ? <div className="store-product-grid" aria-label="Loading products">{Array.from({ length: 8 }, (_, i) => <div className="shop-skeleton" key={i}><div/><span/><span/></div>)}</div>
       : data?.items.length ? <><div className="store-product-grid" aria-busy={loading}>{data.items.map(product => <ProductCard key={product.id} product={product} shop/>)}</div>{data.totalPages > 1 && <nav className="shop-pagination" aria-label="Product pages"><button disabled={displayPage === 1} onClick={() => navigate(next => next.set('page', String(displayPage - 1)))}>Previous</button>{pageNumbers(displayPage, data.totalPages).map((number, index, list) => <span key={number}>{index > 0 && number - list[index - 1] > 1 && <span aria-hidden="true">…</span>}<button aria-current={number === displayPage ? 'page' : undefined} aria-label={`Page ${number}`} onClick={() => navigate(next => next.set('page', String(number)))}>{number}</button></span>)}<button disabled={displayPage === data.totalPages} onClick={() => navigate(next => next.set('page', String(displayPage + 1)))}>Next</button></nav>}</>
-        : <div className="store-empty"><h2>{active ? 'No products match these filters' : 'No products yet'}</h2><p>{active ? 'Try clearing a filter to see more pieces.' : 'The public catalogue is empty right now.'}</p>{active && <button onClick={clear}>Clear filters</button>}</div>}
+        : <div className="store-empty"><EditorialHeading text={active ? 'No products match these filters' : 'No products yet'}/><p>{active ? 'Try clearing a filter to see more pieces.' : 'The public catalogue is empty right now.'}</p>{active && <button onClick={clear}>Clear filters</button>}</div>}
     {drawer !== 'closed' && <div className={`shop-filter-layer ${drawer === 'open' ? 'is-open' : 'is-closing'}`} onTransitionEnd={event => { if (drawer === 'closing' && event.target === event.currentTarget) setDrawer('closed'); }}>
       <button className="shop-filter-backdrop" aria-label="Dismiss filter panel" onClick={closeDrawer}/>
       <div ref={filterPanel} role="dialog" aria-modal="true" aria-labelledby="shop-filter-title" className="shop-filter-drawer">

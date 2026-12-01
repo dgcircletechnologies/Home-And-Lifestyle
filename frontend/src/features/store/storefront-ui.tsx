@@ -2,7 +2,43 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
+import { EditorialHeading } from '../../components/editorial-heading';
 import { categoryHref, productHref, rupees, type StoreCategory, type StoreProduct } from './catalog';
+export function StorePrice({
+  pricePaise,
+  compareAtPricePaise,
+  startsFrom = false,
+  variant = 'card',
+  centered = false,
+}: {
+  pricePaise: number | null;
+  compareAtPricePaise?: number | null;
+  startsFrom?: boolean;
+  variant?: 'card' | 'hero';
+  centered?: boolean;
+}) {
+  if (pricePaise === null) {
+    return <span className={variant === 'card' ? 'text-sm font-medium' : undefined}>Price on request</span>;
+  }
+  const hasDiscount = compareAtPricePaise !== null && compareAtPricePaise !== undefined && compareAtPricePaise > pricePaise;
+  const prefixClass = variant === 'hero'
+    ? 'store-price-prefix text-sm sm:text-base font-normal text-white/80'
+    : 'store-price-prefix text-xs font-normal text-[#26533A]/75';
+  const amountClass = variant === 'hero'
+    ? 'store-price-amount text-xl sm:text-2xl font-semibold tabular-nums text-[#FAF6F0] whitespace-nowrap'
+    : 'store-price-amount text-base sm:text-lg font-semibold tabular-nums text-[#26533A] whitespace-nowrap';
+
+  return (
+    <>
+      <span className={`inline-flex items-baseline gap-1.5 flex-wrap${centered ? ' justify-center' : ''}`}>
+        {startsFrom && <span className={prefixClass}>Starts from</span>}
+        <span className={amountClass}>{rupees(pricePaise)}</span>
+      </span>
+      {hasDiscount && <del className="tabular-nums whitespace-nowrap">{rupees(compareAtPricePaise)}</del>}
+    </>
+  );
+}
+
 export function StorePhoto({url,alt,priority=false}:{url:string|null|undefined;alt:string;priority?:boolean}) { const [failed,setFailed]=useState(false); return url&&!failed?<img src={url} alt={alt} loading={priority?'eager':'lazy'} fetchPriority={priority?'high':undefined} onError={()=>setFailed(true)}/>:<div className="store-image-fallback" role="img" aria-label={`No image for ${alt}`}>Home &amp; Lifestyle</div>; }
 export function ProductImage({product,priority=false}:{product:StoreProduct;priority?:boolean}) { return <StorePhoto url={product.image?.url} alt={product.image?.altText||product.name} priority={priority}/>; }
 export function ProductCard({product,shop=false,video=false}:{product:StoreProduct;shop?:boolean;video?:boolean}) {
@@ -18,7 +54,7 @@ export function ProductCard({product,shop=false,video=false}:{product:StoreProdu
     <Link className="store-motion-thumb" href={productHref(product)} aria-label={`View ${product.name}`}><StorePhoto url={product.primaryImage?.url ?? product.image?.url} alt=""/></Link>
     <div className="store-motion-copy flex flex-col flex-1 justify-between">
       <Link href={productHref(product)} className="store-product-name truncate block" title={product.name}>{product.name}</Link>
-      <div className="store-price tabular-nums">{product.minPricePaise!==null?<><span className="whitespace-nowrap">{product.variantCount>1?'Starts from ':''}{rupees(product.minPricePaise)}</span>{savingPaise > 0 && <del className="tabular-nums whitespace-nowrap">{rupees(product.compareAtPricePaise!)}</del>}</>:<span>Price on request</span>}</div>
+      <div className="store-price tabular-nums"><StorePrice pricePaise={product.minPricePaise} compareAtPricePaise={savingPaise > 0 ? product.compareAtPricePaise : null} startsFrom={product.variantCount > 1} centered/></div>
     </div>
   </article>;
   return <article className="store-product-card flex flex-col h-full rounded-2xl">
@@ -31,7 +67,7 @@ export function ProductCard({product,shop=false,video=false}:{product:StoreProdu
     <div className="store-product-copy flex flex-col flex-1 p-3.5 sm:p-4">
       <p className="store-product-category">{product.categories[0]?.name??'The collection'}</p>
       <Link href={productHref(product)} className="store-product-name truncate block" title={product.name}>{product.name}</Link>
-      <div className="store-price tabular-nums mt-1.5">{product.minPricePaise!==null?<><span className="whitespace-nowrap">{product.variantCount>1?'Starts from ':''}{rupees(product.minPricePaise)}</span>{savingPaise > 0 && <del className="tabular-nums whitespace-nowrap">{rupees(product.compareAtPricePaise!)}</del>}</>:<span>Price on request</span>}</div>
+      <div className="store-price tabular-nums mt-1.5"><StorePrice pricePaise={product.minPricePaise} compareAtPricePaise={savingPaise > 0 ? product.compareAtPricePaise : null} startsFrom={product.variantCount > 1}/></div>
       {!product.available && <p className="store-product-unavailable">Sold out</p>}
       <Link className="store-product-view" href={productHref(product)}>View piece <ArrowRight size={15}/></Link>
     </div>
@@ -45,7 +81,7 @@ export function CategoryTile({category,offerLabel}:{category:StoreCategory;offer
       {offerLabel && <span className="store-category-offer-badge">{offerLabel}</span>}
       <div className="store-category-scrim" aria-hidden="true"/>
       <div className="store-category-content">
-        <h3 className="store-category-name">{category.name}</h3>
+        <EditorialHeading as="h3" className="store-category-name" text={category.name}/>
         <span className="store-category-action">Explore <ArrowRight size={15} className="store-category-arrow"/></span>
       </div>
     </div>
@@ -80,11 +116,11 @@ export function HomeProductSection({
           <p className="store-kicker">{kicker}</p>
           {badge ? (
             <div className="store-home-category-title">
-              <h2 id={id}>{title}</h2>
+              <EditorialHeading id={id} text={title}/>
               <span className="store-category-offer-badge">{badge}</span>
             </div>
           ) : (
-            <h2 id={id}>{title}</h2>
+            <EditorialHeading id={id} text={title}/>
           )}
         </div>
         <Link href={ctaHref} className="store-text-link store-home-cta">
