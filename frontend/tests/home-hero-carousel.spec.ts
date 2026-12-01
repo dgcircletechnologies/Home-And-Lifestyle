@@ -7,7 +7,7 @@ const products = [
 ];
 const home = { heroProducts: products, categories: [], featured: [], latest: [], giftable: [], collections: [], categoryRows: [], offers: [] };
 
-test('hero crossfades images, slides forward through wrap, and keeps a compact stacked mobile layout', async ({ page }) => {
+test('hero crossfades images, slides forward through wrap, aligns with navbar, and renders 80vh full-bleed overlay on mobile', async ({ page }) => {
   await page.route('**/api/storefront/home', route => route.fulfill({ json: home }));
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
@@ -23,21 +23,33 @@ test('hero crossfades images, slides forward through wrap, and keeps a compact s
   await expect(hero.locator('.store-hero-dots button')).toHaveCount(2);
   await expect(hero.locator('.store-hero-panel[aria-hidden="false"]').getByText('Starts from ₹1,499')).toBeVisible();
   await expect(hero.locator('.store-hero-panel[aria-hidden="false"] del')).toHaveText('₹1,999');
-  await expect(hero.locator('.store-hero-panel[aria-hidden="false"] .store-hero-price span')).toHaveCSS('color', 'rgb(185, 237, 192)');
-  await expect(hero.locator('.store-hero-panel[aria-hidden="false"] del')).toHaveCSS('color', 'rgb(255, 176, 168)');
+  await expect(hero.locator('.store-hero-panel[aria-hidden="false"] .store-hero-price span')).toHaveCSS('color', 'rgb(250, 246, 240)');
   await expect(hero.locator('.store-hero-panel[aria-hidden="false"] del')).toHaveCSS('text-decoration-line', 'line-through');
   await expect(hero.getByRole('link', { name: 'Shop Now' })).toHaveAttribute('href', '/products/terracotta-vase');
   await expect(panels.nth(1).locator('.store-hero-primary')).toHaveCSS('object-position', '0% 50%');
-  const desktop = await panels.nth(1).evaluate(element => ({ imageWidth: element.querySelector('.store-hero-photo')!.getBoundingClientRect().width, copyLeft: element.querySelector('.store-hero-carousel-copy')!.getBoundingClientRect().left, gradient: getComputedStyle(element, '::after').backgroundImage }));
+  const desktop = await panels.nth(1).evaluate(element => {
+    const logoLeft = document.querySelector('.store-wordmark')!.getBoundingClientRect().left;
+    const dots = document.querySelector('.store-hero-dots')!.getBoundingClientRect();
+    const heroBox = element.closest('.store-hero-carousel')!.getBoundingClientRect();
+    return {
+      imageWidth: element.querySelector('.store-hero-photo')!.getBoundingClientRect().width,
+      copyLeft: element.querySelector('.store-hero-carousel-copy')!.getBoundingClientRect().left,
+      logoLeft,
+      dotsCenterX: dots.left + dots.width / 2,
+      heroCenterX: heroBox.left + heroBox.width / 2,
+      gradient: getComputedStyle(element, '::after').backgroundImage,
+    };
+  });
   expect(Math.round(desktop.imageWidth)).toBe(1280);
-  expect(desktop.copyLeft).toBeLessThan(1280 / 2);
+  expect(Math.abs(desktop.copyLeft - desktop.logoLeft)).toBeLessThanOrEqual(1);
+  expect(Math.abs(desktop.dotsCenterX - desktop.heroCenterX)).toBeLessThanOrEqual(2);
   expect(desktop.gradient).toContain('linear-gradient');
   await expect.poll(async () => panels.nth(1).locator('.store-hero-secondary').getAttribute('class'), { timeout: 4500 }).toContain('is-visible');
   await expect(track).toHaveAttribute('data-forward-slid', 'true', { timeout: 4500 });
   await expect.poll(async () => track.evaluate(element => Math.round(new DOMMatrix(getComputedStyle(element).transform).m41)), { timeout: 2500 }).toBe(-2560);
   await expect(hero.getByRole('heading', { name: products[1].name })).toBeVisible();
   await expect(hero.locator('.store-hero-panel[aria-hidden="false"] .store-hero-tags')).toHaveText('NEW');
-  await expect(hero.locator('.store-hero-panel[aria-hidden="false"] .store-hero-price span')).toHaveCSS('color', 'rgb(185, 237, 192)');
+  await expect(hero.locator('.store-hero-panel[aria-hidden="false"] .store-hero-price span')).toHaveCSS('color', 'rgb(250, 246, 240)');
   await expect(hero.locator('.store-hero-panel[aria-hidden="false"] del')).toHaveCount(0);
   await expect.poll(async () => panels.nth(2).locator('.store-hero-secondary').getAttribute('class'), { timeout: 4500 }).toContain('is-visible');
   await expect(track).toHaveAttribute('data-wrap-slid', 'true', { timeout: 4500 });
@@ -57,23 +69,23 @@ test('hero crossfades images, slides forward through wrap, and keeps a compact s
   await page.setViewportSize({ width: 375, height: 844 });
   expect(Math.round((await hero.boundingBox())?.width ?? 0)).toBe(375);
   await expect(hero.locator('.store-hero-panel[aria-hidden="false"] .store-hero-tags .store-hero-new')).toHaveText(['Handcrafted', 'Limited Edition']);
-  await expect(panels.nth(1).locator('.store-hero-primary')).toHaveCSS('object-position', '50% 0%');
-  await expect(hero.locator('.store-hero-panel[aria-hidden="false"] .store-hero-price span')).toHaveCSS('color', 'rgb(40, 97, 58)');
-  await expect(hero.locator('.store-hero-panel[aria-hidden="false"] del')).toHaveCSS('color', 'rgb(185, 28, 28)');
+  await expect(panels.nth(1).locator('.store-hero-primary')).toHaveCSS('object-position', '50% 50%');
+  await expect(hero.locator('.store-hero-panel[aria-hidden="false"] .store-hero-price span')).toHaveCSS('color', 'rgb(250, 246, 240)');
   const mobile = await panels.nth(1).evaluate(element => {
     const image = element.querySelector('.store-hero-photo')!.getBoundingClientRect();
     const copy = element.querySelector('.store-hero-carousel-copy')!.getBoundingClientRect();
     const hero = element.closest('.store-hero-carousel')!.getBoundingClientRect();
-    return { heroTop: hero.top, heroBottom: hero.bottom, imageTop: image.top, imageBottom: image.bottom, imageWidth: image.width, imageHeight: image.height, copyTop: copy.top, copyBottom: copy.bottom, copyBackground: getComputedStyle(element.querySelector('.store-hero-carousel-copy')!).backgroundColor };
+    return { heroTop: hero.top, heroBottom: hero.bottom, heroHeight: hero.height, imageTop: image.top, imageBottom: image.bottom, imageWidth: image.width, imageHeight: image.height, copyTop: copy.top, copyBottom: copy.bottom, copyLeft: copy.left, copyBackground: getComputedStyle(element.querySelector('.store-hero-carousel-copy')!).backgroundColor };
   });
-  expect(mobile.heroTop).toBe(65);
-  expect(mobile.heroBottom).toBeLessThan(844);
-  expect(mobile.imageTop).toBe(mobile.copyBottom);
+  expect(mobile.heroHeight).toBeCloseTo(844 * 0.8, 0);
+  expect(mobile.imageTop).toBe(mobile.heroTop);
   expect(mobile.imageBottom).toBe(mobile.heroBottom);
-  expect(mobile.copyTop).toBe(mobile.heroTop);
+  expect(mobile.copyTop).toBeGreaterThanOrEqual(mobile.imageTop);
+  expect(mobile.copyBottom).toBeLessThanOrEqual(mobile.imageBottom);
+  expect(mobile.copyLeft).toBe(16);
   expect(mobile.imageWidth).toBe(375);
-  expect(mobile.imageHeight).toBeCloseTo(375 * 10 / 16, 0);
-  expect(mobile.copyBackground).toBe('rgb(255, 253, 248)');
+  expect(mobile.imageHeight).toBeCloseTo(mobile.heroHeight, 0);
+  expect(mobile.copyBackground).toBe('rgba(0, 0, 0, 0)');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   await hero.evaluate(element => {
     const start = new Touch({ identifier: 1, target: element, clientX: 310, clientY: 300 });

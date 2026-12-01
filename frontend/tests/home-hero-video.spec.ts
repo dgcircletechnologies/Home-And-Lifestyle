@@ -39,10 +39,10 @@ test('mobile video fills the photo slot, pauses on hover, and resumes the remain
   const hero = page.locator('.store-hero-carousel');
   const activeVideo = hero.locator('video');
   await expect(activeVideo).toBeVisible();
-  await expect(activeVideo).toHaveCSS('object-position', '50% 0%');
+  await expect(activeVideo).toHaveCSS('object-position', '50% 50%');
   const photoBounds = await hero.locator('.store-hero-panel[aria-hidden="false"] .store-hero-photo').boundingBox();
   expect(Math.round(photoBounds?.width ?? 0)).toBe(375);
-  expect(Math.round(photoBounds?.height ?? 0)).toBe(234);
+  expect(Math.round(photoBounds?.height ?? 0)).toBe(Math.round(844 * 0.8));
   await expect.poll(() => activeVideo.evaluate(element => (element as HTMLVideoElement).currentTime)).toBeGreaterThan(2);
   await hero.hover();
   await expect.poll(() => activeVideo.evaluate(element => (element as HTMLVideoElement).paused)).toBe(true);
