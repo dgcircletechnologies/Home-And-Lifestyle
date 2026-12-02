@@ -25,7 +25,7 @@ export function StorePrice({
     : 'store-price-prefix text-xs font-normal text-[#26533A]/75';
   const amountClass = variant === 'hero'
     ? 'store-price-amount text-xl sm:text-2xl font-semibold tabular-nums text-[#FAF6F0] whitespace-nowrap'
-    : 'store-price-amount text-base sm:text-lg font-semibold tabular-nums text-[#26533A] whitespace-nowrap';
+    : 'store-price-amount text-base sm:text-[17px] font-bold tabular-nums text-[#26533A] whitespace-nowrap';
 
   return (
     <>
@@ -57,16 +57,16 @@ export function ProductCard({product,shop=false,video=false}:{product:StoreProdu
     </div>
   </article>;
   return <article className="store-product-card flex flex-col h-full rounded-2xl">
-    <Link className="store-product-photo" href={productHref(product)}>
+    <Link className="store-product-photo aspect-square overflow-hidden" href={productHref(product)}>
       {video && product.videoUrl ? <><ProductImage product={product}/><video ref={videoRef} src={product.videoUrl} poster={product.primaryImage?.url ?? product.image?.url ?? undefined} autoPlay={motionAllowed} muted loop playsInline preload="metadata" aria-label={`${product.name} product video`} className="store-motion-video"/></> : <ProductImage product={product}/>}
       {shop && savingPaise > 0 && <span className="store-offer-ribbon"><span className="store-offer-ribbon-surface">{rupees(savingPaise)} OFF</span></span>}
       {shop && !product.available && <span className="store-stock-overlay"><strong>Out of stock</strong></span>}
       {!video && (product.secondaryImage ?? product.images?.[1]) && <img className="store-product-alt" src={(product.secondaryImage ?? product.images[1]).url} alt="" loading="lazy"/>}
     </Link>
-    <div className="store-product-copy flex flex-col flex-1 p-3.5 sm:p-4">
+    <div className="store-product-copy flex flex-col flex-1 gap-2 p-3.5 sm:p-4">
       <p className="store-product-category">{product.categories[0]?.name??'The collection'}</p>
-      <Link href={productHref(product)} className="store-product-name truncate block" title={product.name}>{product.name}</Link>
-      <div className="store-price tabular-nums mt-1.5"><StorePrice pricePaise={product.minPricePaise} compareAtPricePaise={savingPaise > 0 ? product.compareAtPricePaise : null} startsFrom={product.variantCount > 1}/></div>
+      <Link href={productHref(product)} className="store-product-name line-clamp-2 min-h-[2.65em] text-[15px] sm:text-base font-semibold leading-snug" title={product.name}>{product.name}</Link>
+      <div className="store-price tabular-nums"><StorePrice pricePaise={product.minPricePaise} compareAtPricePaise={savingPaise > 0 ? product.compareAtPricePaise : null} startsFrom={product.variantCount > 1}/></div>
       {!product.available && <p className="store-product-unavailable">Sold out</p>}
       <Link className="store-product-view" href={productHref(product)}>View piece <ArrowRight size={15}/></Link>
     </div>
