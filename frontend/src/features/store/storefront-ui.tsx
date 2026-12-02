@@ -116,7 +116,7 @@ export function HomeProductSection({
           {badge ? (
             <div className="store-home-category-title">
               <h2 id={id}>{title}</h2>
-              <span className="store-category-offer-badge">{badge}</span>
+              <span className="store-category-offer-badge hidden sm:inline-flex">{badge}</span>
             </div>
           ) : (
             <h2 id={id}>{title}</h2>
