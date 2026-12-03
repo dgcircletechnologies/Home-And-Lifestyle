@@ -161,7 +161,7 @@ export function ShopAllPage() {
           const values = new Set((previous[group] ?? '').split(',').filter(Boolean));
           if (values.has(option.value)) values.delete(option.value); else values.add(option.value);
           return { ...previous, [group]: [...values].join(',') };
-        })}/>{group === 'colour' && <i className="shop-colour-swatch" aria-hidden="true" style={{ backgroundColor: option.value }}/>}<span>{option.label}</span>
+        })}/><span>{option.label}</span>
       </label>)}</div>}
     </section>;
   };

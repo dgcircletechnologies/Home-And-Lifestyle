@@ -21,8 +21,8 @@ export function ProductAboutSection({ product, variant }: { product: StoreProduc
   const measurements = dimensions(variant?.dimensions ?? product.dimensions);
   return <div className="store-about-panel">
     {(product.description || product.story) && <div className="store-about-prose"><p className="store-kicker">The story</p>{product.description && <p>{product.description}</p>}{product.story && <p>{product.story}</p>}</div>}
-    {features.length > 0 && <section><h3>Selected variant features</h3><dl className="store-spec-list">{features.map((item, index) => <div key={`${item.title}-${index}`}><dt>{item.title}</dt><dd>{item.value}</dd></div>)}</dl></section>}
-    {measurements.length > 0 && <section><h3>Dimensions</h3><dl className="store-spec-list">{measurements.map(item => <div key={item.title}><dt>{item.title}</dt><dd>{item.value}</dd></div>)}</dl></section>}
-    {details.length > 0 && <section><h3>Details</h3><dl className="store-spec-list">{details.map((item, index) => <div key={`${item.title}-${index}`}><dt>{item.title}</dt><dd>{item.value}</dd></div>)}</dl></section>}
+    {features.length > 0 && <section><h3 className="store-about-subheading font-semibold">Selected variant features</h3><dl className="store-spec-list">{features.map((item, index) => <div key={`${item.title}-${index}`}><dt>{item.title}</dt><dd>{item.value}</dd></div>)}</dl></section>}
+    {measurements.length > 0 && <section><h3 className="store-about-subheading font-semibold">Dimensions</h3><dl className="store-spec-list">{measurements.map(item => <div key={item.title}><dt>{item.title}</dt><dd>{item.value}</dd></div>)}</dl></section>}
+    {details.length > 0 && <section><h3 className="store-about-subheading font-semibold">Details</h3><dl className="store-spec-list">{details.map((item, index) => <div key={`${item.title}-${index}`}><dt>{item.title}</dt><dd>{item.value}</dd></div>)}</dl></section>}
   </div>;
 }
