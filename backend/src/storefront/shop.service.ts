@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
 import { categoryVisibility, branchIds } from '../categories/category-visibility';
-import { activeAutomaticPromotionWhere } from '../promotions/public-promotion';
+import { activeAutomaticPromotionWhere, promotionDiscountLabel } from '../promotions/public-promotion';
 
 export type ShopInput = { category?: string; material?: string; colour?: string; room?: string; style?: string; size?: string; finish?: string; tag?: string; collection?: string; stock?: 'true'; sale?: 'true'; min?: number; max?: number; sort: 'newest'|'price-asc'|'price-desc'|'name-asc'|'name-desc'; page: number; pageSize: number; search?: string; giftable?: 'true'; includeCategoryRows?: boolean };
 const groups = ['category','material','colour','room','style','size','finish','tag','collection'] as const;
@@ -43,9 +43,11 @@ export class ShopService {
         const facets=new Map<Group,Map<string,string>>(groups.map(group => [group,new Map(common.get(group))]));
         variant.selections.forEach(selection => { const key=selection.value.option.key.toLowerCase() as Group; if(groups.includes(key)) facets.get(key)!.set(selection.value.label.toLowerCase(),selection.value.label); });
         if (Array.isArray(variant.attributes)) variant.attributes.forEach(row => { if (row && typeof row === 'object' && !Array.isArray(row) && 'title' in row && 'value' in row && typeof row.title === 'string' && typeof row.value === 'string') { const key = row.title.toLowerCase() as Group; if (groups.includes(key)) facets.get(key)!.set(row.value.toLowerCase(), row.value); } });
-        const discount=rules.map(rule => ({id:rule.id,amount:saving(rule,variant.pricePaise)})).sort((a,b)=>b.amount-a.amount||a.id.localeCompare(b.id))[0]?.amount ?? 0;
+        const best=rules.map(rule => ({id:rule.id,rule,amount:saving(rule,variant.pricePaise)})).sort((a,b)=>b.amount-a.amount||a.id.localeCompare(b.id))[0];
+        const discount=best?.amount ?? 0;
+        const discountLabel=discount > 0 && best ? promotionDiscountLabel(best.rule) : null;
         for(const group of groups) for(const [value,label] of facets.get(group)!) options.get(group)!.set(value,label);
-        return { ...variant, facets, price:variant.pricePaise-discount, original:discount?variant.pricePaise:null };
+        return { ...variant, facets, price:variant.pricePaise-discount, original:discount?variant.pricePaise:null, discountLabel };
       });
       return { product,ids,variants };
     });
@@ -55,7 +57,7 @@ export class ShopService {
       if(input.collection === 'new-arrivals' && !entry.product.tags.some(link => link.tag.slug === 'new-arrival' || link.tag.slug === 'new-arrivals')) return [];
       return entry.variants.filter(variant => (!input.stock||variant.stockQuantity>0) && (!input.sale||variant.original!==null) && (input.min===undefined||variant.price>=input.min*100) && (input.max===undefined||variant.price<=input.max*100) && groups.every(group => !selected.get(group)!.length || selected.get(group)!.some(value => variant.facets.get(group)!.has(value))));
     };
-    const cards=entries.flatMap(entry => { const variants=match(entry).sort((a,b)=>a.price-b.price||a.id.localeCompare(b.id)); if(!variants.length)return [];const cheapest=variants[0];return [{id:entry.product.id,name:entry.product.name,slug:entry.product.slug,createdAt:entry.product.createdAt,image:entry.product.images[0]??cheapest.images[0]??null,primaryImage:entry.product.images[0]??cheapest.images[0]??null,secondaryImage:entry.product.images[1]??null,images:entry.product.images,minPricePaise:cheapest.price,maxPricePaise:variants.at(-1)!.price,compareAtPricePaise:cheapest.original,variantCount:entry.product.variants.length,variants:entry.variants.map(variant=>({id:variant.id,sku:variant.sku,pricePaise:variant.pricePaise,effectivePricePaise:variant.price,compareAtPricePaise:variant.original,stockQuantity:variant.stockQuantity,available:variant.stockQuantity>0,attributes:variant.attributes??[],optionCombinationKey:variant.optionCombinationKey})),available:variants.some(v=>v.stockQuantity>0),categories:entry.product.categories.filter(link=>activeIds.includes(link.categoryId)).map(link=>link.category),categorySlugs:[...variants[0].facets.get('category')!.keys()]}]; });
+    const cards=entries.flatMap(entry => { const variants=match(entry).sort((a,b)=>a.price-b.price||a.id.localeCompare(b.id)); if(!variants.length)return [];const cheapest=variants[0];return [{id:entry.product.id,name:entry.product.name,slug:entry.product.slug,createdAt:entry.product.createdAt,image:entry.product.images[0]??cheapest.images[0]??null,primaryImage:entry.product.images[0]??cheapest.images[0]??null,secondaryImage:entry.product.images[1]??null,images:entry.product.images,minPricePaise:cheapest.price,maxPricePaise:variants.at(-1)!.price,compareAtPricePaise:cheapest.original,discountLabel:cheapest.discountLabel,variantCount:entry.product.variants.length,variants:entry.variants.map(variant=>({id:variant.id,sku:variant.sku,pricePaise:variant.pricePaise,effectivePricePaise:variant.price,compareAtPricePaise:variant.original,stockQuantity:variant.stockQuantity,available:variant.stockQuantity>0,attributes:variant.attributes??[],optionCombinationKey:variant.optionCombinationKey})),available:variants.some(v=>v.stockQuantity>0),categories:entry.product.categories.filter(link=>activeIds.includes(link.categoryId)).map(link=>link.category),categorySlugs:[...variants[0].facets.get('category')!.keys()]}]; });
     cards.sort((a,b)=>{let order=0;if(input.sort==='price-asc')order=a.minPricePaise-b.minPricePaise;else if(input.sort==='price-desc')order=b.minPricePaise-a.minPricePaise;else if(input.sort==='name-asc')order=a.name.localeCompare(b.name,undefined,{sensitivity:'base'});else if(input.sort==='name-desc')order=b.name.localeCompare(a.name,undefined,{sensitivity:'base'});else order=b.createdAt.getTime()-a.createdAt.getTime();return order||a.id.localeCompare(b.id);});
     const total=cards.length,totalPages=Math.ceil(total/input.pageSize),page=Math.min(input.page,Math.max(1,totalPages));
     const filters=Object.fromEntries(groups.map(group=>[group,[...options.get(group)!].map(([value,label])=>({value,label})).sort((a,b)=>a.label.localeCompare(b.label))]));

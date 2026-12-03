@@ -3,7 +3,7 @@ import { PrismaService } from '../prisma.service';
 import type { Prisma } from '../../generated/prisma/client';
 import { branchIds, categoryVisibility } from '../categories/category-visibility';
 import { ShopService } from './shop.service';
-import { activeAutomaticPromotionWhere } from '../promotions/public-promotion';
+import { activeAutomaticPromotionWhere, promotionDiscountLabel } from '../promotions/public-promotion';
 
 const activeCollection = (now: Date): Prisma.CollectionWhereInput => ({ AND: [{ OR: [{ startsAt: null }, { startsAt: { lte: now } }] }, { OR: [{ endsAt: null }, { endsAt: { gt: now } }] }] });
 const productSelect = {
@@ -17,7 +17,7 @@ const productSelect = {
 } satisfies Prisma.ProductSelect;
 
 type ProductRow = Prisma.ProductGetPayload<{ select: typeof productSelect }>;
-type PriceRules = { rules: { id: string; productId: string | null; categoryId: string | null; kind: string; amountPaise: number | null; percentBasisPoints: number | null }[]; branches: Map<string, string[]> };
+type PriceRules = { rules: { id: string; name: string; productId: string | null; categoryId: string | null; kind: string; amountPaise: number | null; percentBasisPoints: number | null; endsAt: Date | null }[]; branches: Map<string, string[]> };
 
 @Injectable()
 export class StorefrontService {
@@ -27,19 +27,29 @@ export class StorefrontService {
     return { status: 'PUBLISHED', categories: { some: { categoryId: { in: tree.categories.filter(category => tree.isActive(category.id)).map(category => category.id) } } } };
   }
   private async priceRules(): Promise<PriceRules> {
-    const [rules, tree] = await Promise.all([this.db.promotion.findMany({ where: activeAutomaticPromotionWhere(new Date()), select: { id: true, productId: true, categoryId: true, kind: true, amountPaise: true, percentBasisPoints: true } }), categoryVisibility(this.db)]);
+    const [rules, tree] = await Promise.all([this.db.promotion.findMany({ where: activeAutomaticPromotionWhere(new Date()), select: { id: true, name: true, productId: true, categoryId: true, kind: true, amountPaise: true, percentBasisPoints: true, endsAt: true } }), categoryVisibility(this.db)]);
     return { rules, branches: new Map(tree.categories.map(category => [category.id, branchIds(tree, category.id)])) };
   }
   private card(row: ProductRow, pricing: PriceRules) {
     const variants = row.variants.map(variant => {
       const applicable = pricing.rules.filter(rule => rule.productId === row.id || rule.categoryId && row.categories.some(link => pricing.branches.get(rule.categoryId!)?.includes(link.categoryId)));
-      const discount = applicable.map(rule => ({ id: rule.id, amount: Math.min(variant.pricePaise, rule.kind === 'FIXED' ? rule.amountPaise ?? 0 : Math.floor((variant.pricePaise * (rule.percentBasisPoints ?? 0) + 5000) / 10000)) })).sort((a, b) => b.amount - a.amount || a.id.localeCompare(b.id))[0]?.amount ?? 0;
-      return { id: variant.id, sku: variant.sku, pricePaise: variant.pricePaise, effectivePricePaise: variant.pricePaise - discount, compareAtPricePaise: discount ? variant.pricePaise : null, stockQuantity: variant.stockQuantity, attributes: variant.attributes ?? [], dimensions: variant.dimensions, optionCombinationKey: variant.optionCombinationKey, available: variant.stockQuantity > 0 };
+      const best = applicable.map(rule => ({ id: rule.id, rule, amount: Math.min(variant.pricePaise, rule.kind === 'FIXED' ? rule.amountPaise ?? 0 : Math.floor((variant.pricePaise * (rule.percentBasisPoints ?? 0) + 5000) / 10000)) })).sort((a, b) => b.amount - a.amount || a.id.localeCompare(b.id))[0];
+      const discount = best?.amount ?? 0;
+      const discountLabel = discount > 0 && best ? promotionDiscountLabel(best.rule) : null;
+      const offer = discount > 0 && best ? {
+        id: best.rule.id,
+        title: best.rule.name,
+        discountType: best.rule.kind as 'FIXED' | 'PERCENTAGE',
+        discountValue: best.rule.kind === 'FIXED' ? Math.round((best.rule.amountPaise ?? 0) / 100) : (best.rule.percentBasisPoints ?? 0) / 100,
+        discountLabel,
+        endsAt: best.rule.endsAt ? best.rule.endsAt.toISOString() : null,
+      } : null;
+      return { id: variant.id, sku: variant.sku, pricePaise: variant.pricePaise, effectivePricePaise: variant.pricePaise - discount, compareAtPricePaise: discount ? variant.pricePaise : null, discountLabel, offer, stockQuantity: variant.stockQuantity, attributes: variant.attributes ?? [], dimensions: variant.dimensions, optionCombinationKey: variant.optionCombinationKey, available: variant.stockQuantity > 0 };
     }).sort((a, b) => a.effectivePricePaise - b.effectivePricePaise || a.id.localeCompare(b.id));
     const cheapest = variants[0];
     return { id: row.id, name: row.name, slug: row.slug, description: row.description, story: row.story, isFeatured: row.isFeatured, showInHeroCarousel: row.showInHeroCarousel, giftWrapEligible: row.giftWrapEligible,
       image: row.images[0] ?? null, primaryImage: row.images[0] ?? null, secondaryImage: row.images[1] ?? null, images: row.images, videoUrl: row.videoUrl, minPricePaise: cheapest?.effectivePricePaise ?? null, maxPricePaise: variants.at(-1)?.effectivePricePaise ?? null,
-      compareAtPricePaise: cheapest?.compareAtPricePaise ?? null, variantCount: variants.length,
+      compareAtPricePaise: cheapest?.compareAtPricePaise ?? null, discountLabel: cheapest?.discountLabel ?? null, offer: cheapest?.offer ?? null, variantCount: variants.length,
       available: row.variants.some((variant: { stockQuantity: number }) => variant.stockQuantity > 0),
       variants, materials: row.materials, dimensions: row.dimensions, careInstructions: row.careInstructions,
       attributes: row.attributes.map(attribute => ({ key: attribute.key, value: attribute.textValue ?? (attribute.numericValue === null ? null : `${attribute.numericValue}${attribute.unit ? ` ${attribute.unit}` : ''}`) })).filter(attribute => attribute.value),

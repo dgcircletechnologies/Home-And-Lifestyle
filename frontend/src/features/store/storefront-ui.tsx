@@ -46,6 +46,7 @@ export function ProductCard({product,shop=false,video=false}:{product:StoreProdu
   useEffect(()=>{ if(!videoRef.current)return; if(motionAllowed) void videoRef.current.play().catch(()=>undefined); else videoRef.current.pause(); },[motionAllowed]);
   const savingPaise = product.compareAtPricePaise !== null && product.minPricePaise !== null
     ? product.compareAtPricePaise - product.minPricePaise : 0;
+  const offerRibbonLabel = product.discountLabel ?? (savingPaise > 0 ? `${rupees(savingPaise)} OFF` : null);
   if (video && product.videoUrl) return <article className="store-product-card store-motion-card flex flex-col shrink-0 rounded-2xl">
     <Link className="store-motion-media overflow-hidden" href={productHref(product)}>
       <video ref={videoRef} src={product.videoUrl} poster={product.primaryImage?.url ?? product.image?.url ?? undefined} autoPlay={motionAllowed} muted loop playsInline preload="metadata" aria-label={`${product.name} product video`}/>
@@ -59,7 +60,7 @@ export function ProductCard({product,shop=false,video=false}:{product:StoreProdu
   return <article className="store-product-card flex flex-col h-full rounded-2xl">
     <Link className="store-product-photo aspect-square overflow-hidden" href={productHref(product)}>
       {video && product.videoUrl ? <><ProductImage product={product}/><video ref={videoRef} src={product.videoUrl} poster={product.primaryImage?.url ?? product.image?.url ?? undefined} autoPlay={motionAllowed} muted loop playsInline preload="metadata" aria-label={`${product.name} product video`} className="store-motion-video"/></> : <ProductImage product={product}/>}
-      {shop && savingPaise > 0 && <span className="store-offer-ribbon"><span className="store-offer-ribbon-surface">{rupees(savingPaise)} OFF</span></span>}
+      {offerRibbonLabel && <span className="store-offer-ribbon"><span className="store-offer-ribbon-surface">{offerRibbonLabel}</span></span>}
       {shop && !product.available && <span className="store-stock-overlay"><strong>Out of stock</strong></span>}
       {!video && (product.secondaryImage ?? product.images?.[1]) && <img className="store-product-alt" src={(product.secondaryImage ?? product.images[1]).url} alt="" loading="lazy"/>}
     </Link>
