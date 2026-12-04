@@ -97,9 +97,12 @@ test.describe('Category cards editorial redesign and Footer spacing', () => {
     const isScrollable = await categoryGrid.evaluate(el => el.scrollWidth > el.clientWidth);
     expect(isScrollable).toBe(true);
 
-    // Cards should be wider than product cards (at least 70vw)
-    const cardWidth = await page.locator('.store-categories .store-category-tile').first().evaluate(el => el.clientWidth);
-    expect(cardWidth).toBeGreaterThanOrEqual(260);
+    // Compact mobile cards (~54vw, 185px-220px) so a second card clearly peeks in
+    const cardBox = await page.locator('.store-categories .store-category-tile').first().boundingBox();
+    expect(cardBox).not.toBeNull();
+    expect(cardBox!.width).toBeGreaterThanOrEqual(185);
+    expect(cardBox!.width).toBeLessThanOrEqual(220);
+    expect(cardBox!.height).toBeLessThanOrEqual(260);
 
     // Check zero horizontal page overflow
     const hasNoOverflow = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);

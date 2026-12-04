@@ -46,7 +46,7 @@ test('navbar links to /categories, homepage CTA links to /categories, and /categ
   const desktopCols = await page.locator('.store-categories-grid').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
   expect(desktopCols).toBe(3);
 
-  // Mobile (~375px): drawer order and vertical single-column stack (no horizontal scroll)
+  // Mobile (~375px): drawer order and compact 2-column vertical grid (no horizontal scroll)
   await page.setViewportSize({ width: 375, height: 844 });
   await page.locator('.store-hamburger').click();
   const drawerLinks = await page.locator('#store-drawer nav > a').evaluateAll(els => els.map(el => el.textContent?.trim()));
@@ -61,7 +61,11 @@ test('navbar links to /categories, homepage CTA links to /categories, and /categ
       scrollWidth: document.documentElement.scrollWidth,
     };
   });
-  expect(mobileLayout.cols).toBe(1);
+  expect(mobileLayout.cols).toBe(2);
   expect(mobileLayout.overflowX).not.toBe('auto');
   expect(mobileLayout.scrollWidth).toBeLessThanOrEqual(375);
+
+  const mobileCardBox = await cards.first().boundingBox();
+  expect(mobileCardBox).not.toBeNull();
+  expect(mobileCardBox!.height).toBeLessThanOrEqual(200);
 });
