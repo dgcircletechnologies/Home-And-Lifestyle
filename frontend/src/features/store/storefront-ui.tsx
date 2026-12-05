@@ -52,7 +52,7 @@ export function ProductCard({product,shop=false,video=false}:{product:StoreProdu
       <video ref={videoRef} src={product.videoUrl} poster={product.primaryImage?.url ?? product.image?.url ?? undefined} autoPlay={motionAllowed} muted loop playsInline preload="metadata" aria-label={`${product.name} product video`}/>
     </Link>
     <Link className="store-motion-thumb" href={productHref(product)} aria-label={`View ${product.name}`}><StorePhoto url={product.primaryImage?.url ?? product.image?.url} alt=""/></Link>
-    <div className="store-motion-copy flex flex-col flex-1 justify-between">
+    <div className="store-motion-copy flex flex-col gap-0.5">
       <Link href={productHref(product)} className="store-product-name truncate block" title={product.name}>{product.name}</Link>
       <div className="store-price tabular-nums"><StorePrice pricePaise={product.minPricePaise} compareAtPricePaise={savingPaise > 0 ? product.compareAtPricePaise : null} startsFrom={product.variantCount > 1} centered/></div>
     </div>
@@ -74,6 +74,10 @@ export function ProductCard({product,shop=false,video=false}:{product:StoreProdu
   </article>;
 }
 export function CategoryTile({category,offerLabel}:{category:StoreCategory;offerLabel?:string}) {
+  const words = category.name.trim().split(/\s+/);
+  const split = words.length === 1 ? 0 : Math.ceil(words.length / 2);
+  const upright = words.slice(0, split).join(" ");
+  const italic = words.slice(split).join(" ");
   return <Link className="store-category-tile" href={categoryHref(category)}>
     <div className="store-category-photo">
       <StorePhoto url={category.primaryImage?.url ?? category.image?.url} alt={category.name}/>
@@ -81,7 +85,7 @@ export function CategoryTile({category,offerLabel}:{category:StoreCategory;offer
       {offerLabel && <span className="store-category-offer-badge">{offerLabel}</span>}
       <div className="store-category-scrim" aria-hidden="true"/>
       <div className="store-category-content">
-        <h3 className="store-category-name">{category.name}</h3>
+        <h3 className="store-category-name font-semibold">{upright && <><span className="font-semibold not-italic">{upright}</span>{" "}</>}<span className="font-semibold italic">{italic}</span></h3>
         <span className="store-category-action">Explore <ArrowRight size={15} className="store-category-arrow"/></span>
       </div>
     </div>
