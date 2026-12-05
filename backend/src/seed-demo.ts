@@ -101,6 +101,24 @@ const categoriesData = [
   },
 ];
 
+const childCategoriesData = [
+  { name: 'Cushions & Throws', slug: 'cushions-and-throws', parentSlug: 'living-room', images: ['photo-1584100936595-c0654b55a2e2', 'photo-1600121848594-d8644e57abab'] },
+  { name: 'Accent Tables', slug: 'accent-tables', parentSlug: 'living-room', images: ['photo-1499933374294-4584851497cc', 'photo-1493663284031-b7e3aefcae8e'] },
+  { name: 'Mirrors & Wall Art', slug: 'mirrors-and-wall-art', parentSlug: 'living-room', images: ['photo-1618221195710-dd6b41faaea6', 'photo-1579783902614-a3fb3927b6a5'] },
+  { name: 'Decorative Vases', slug: 'vases-and-planters-living', parentSlug: 'living-room', images: ['photo-1578500494198-246f612d3b3d', 'photo-1485955900006-10f4d324d411'] },
+  { name: 'Dinnerware', slug: 'dinnerware', parentSlug: 'kitchen-and-dining', images: ['photo-1610701596007-11502861dcfa', 'photo-1578749556568-bc2c40e68b61'] },
+  { name: 'Serveware', slug: 'serveware', parentSlug: 'kitchen-and-dining', images: ['photo-1490312278390-ab64016e0aa9', 'photo-1544787219-7f47ebab9613'] },
+  { name: 'Cutlery & Barware', slug: 'cutlery-and-barware', parentSlug: 'kitchen-and-dining', images: ['photo-1610701596007-11502861dcfa', 'photo-1603199506016-b9a594b593c0'] },
+  { name: 'Table Linens', slug: 'table-linens', parentSlug: 'kitchen-and-dining', images: ['photo-1603199506016-b9a594b593c0', 'photo-1600566753086-00f18fb6b3ea'] },
+  { name: 'Table Lamps', slug: 'table-lamps', parentSlug: 'lighting', images: ['photo-1507473885765-e6ed057f782c', 'photo-1513506003901-1e6a229e2d15'] },
+  { name: 'Floor Lamps', slug: 'floor-lamps', parentSlug: 'lighting', images: ['photo-1507473885765-e6ed057f782c', 'photo-1507473885765-e6ed057f782c'] },
+  { name: 'Pendant Lights', slug: 'pendant-lights', parentSlug: 'lighting', images: ['photo-1513506003901-1e6a229e2d15', 'photo-1507473885765-e6ed057f782c'] },
+  { name: 'Ceramic Dinnerware', slug: 'ceramic-dinnerware', parentSlug: 'tableware-and-ceramics', images: ['photo-1615486511484-92e172cc4fe0', 'photo-1535585209827-a15fcdbc4c2d'] },
+  { name: 'Serving Bowls & Platters', slug: 'serving-bowls-and-platters', parentSlug: 'tableware-and-ceramics', images: ['photo-1490312278390-ab64016e0aa9', 'photo-1610701596007-11502861dcfa'] },
+  { name: 'Cushion Covers', slug: 'cushion-covers', parentSlug: 'textiles-and-cushions', images: ['photo-1584100936595-c0654b55a2e2', 'photo-1600121848594-d8644e57abab'] },
+  { name: 'Throws & Blankets', slug: 'throws-and-blankets', parentSlug: 'textiles-and-cushions', images: ['photo-1600210492486-724fe5c67fb0', 'photo-1616486338812-3dadae4b4ace'] },
+].map(item => ({ ...item, imageUrls: item.images.map(id => `https://images.unsplash.com/${id}?w=1000&q=80`) }));
+
 // ---------------------------------------------------------------------------
 // 3. Collections & Tags
 // ---------------------------------------------------------------------------
@@ -916,6 +934,16 @@ async function main() {
       });
       categoryMap.set(cat.slug, record.id);
     }
+    for (const cat of childCategoriesData) {
+      const parentId = categoryMap.get(cat.parentSlug);
+      if (!parentId) continue;
+      const record = await db.category.upsert({
+        where: { slug: cat.slug },
+        update: { name: cat.name, parentId, status: 'ACTIVE', showInStorefrontNav: false, storefrontNavPosition: null, showOnHomePage: false, imageUrl: cat.imageUrls[0], secondaryImageUrl: cat.imageUrls[1], deletedAt: null },
+        create: { name: cat.name, slug: cat.slug, parentId, status: 'ACTIVE', showInStorefrontNav: false, showOnHomePage: false, imageUrl: cat.imageUrls[0], secondaryImageUrl: cat.imageUrls[1] },
+      });
+      categoryMap.set(cat.slug, record.id);
+    }
     console.log(`✓ Seeded ${categoriesData.length} categories (5 active in storefront navbar, 4 displayed on homepage).`);
 
     // 4. Collections
@@ -998,6 +1026,17 @@ async function main() {
         create: { productId: productRecord.id, categoryId },
       });
 
+      const siblingChildren = childCategoriesData.filter(child => child.parentSlug === p.categorySlug);
+      if (siblingChildren.length) {
+        const index = productsData.filter(candidate => candidate.categorySlug === p.categorySlug).findIndex(candidate => candidate.slug === p.slug);
+        const childId = categoryMap.get(siblingChildren[index % siblingChildren.length].slug);
+        if (childId) await db.productCategory.upsert({
+          where: { productId_categoryId: { productId: productRecord.id, categoryId: childId } },
+          update: {},
+          create: { productId: productRecord.id, categoryId: childId },
+        });
+      }
+
       // Link to Collections
       for (let i = 0; i < p.collectionSlugs.length; i++) {
         const colId = collectionMap.get(p.collectionSlugs[i]);
@@ -1068,6 +1107,14 @@ async function main() {
             attributes: v.attributes,
           },
         });
+      }
+    }
+    for (const child of childCategoriesData) {
+      const childId = categoryMap.get(child.slug);
+      const fallbackProduct = productsData.find(product => product.categorySlug === child.parentSlug);
+      const productId = fallbackProduct ? productMap.get(fallbackProduct.slug) : undefined;
+      if (childId && productId && !(await db.productCategory.findUnique({ where: { productId_categoryId: { productId, categoryId: childId } }, select: { productId: true } }))) {
+        await db.productCategory.create({ data: { productId, categoryId: childId } });
       }
     }
     console.log(`✓ Seeded ${productsData.length} published products with multi-image galleries, variants, and facets.`);

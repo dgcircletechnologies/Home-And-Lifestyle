@@ -19,6 +19,8 @@ export class AdminCategoriesService {
     if (parentId === null) return;
     let current = await this.db.category.findFirst({ where: { id: parentId, deletedAt: null }, select: { id: true, parentId: true } });
     if (!current) throw conflict('The selected parent category does not exist or has been deleted.');
+    if (current.parentId !== null) throw conflict('Child categories must be placed directly under a top-level category.');
+    if (id && await this.db.category.count({ where: { parentId: id, deletedAt: null } })) throw conflict('A category with children cannot be moved under another category.');
     const seen = new Set<string>();
     while (current) {
       if (current.id === id) throw conflict('A category cannot be moved under one of its descendants.');
@@ -68,18 +70,8 @@ export class AdminCategoriesService {
     return { items: rows.map(row => ({ ...row, navVisibility: row.parentId ? 'Inside parent navigation' : !row.showInStorefrontNav ? 'Not selected' : row.status !== 'ACTIVE' ? 'Selected · inactive' : tree.hasProducts(row.id) ? 'Visible in navbar' : 'Selected · awaiting published products', image: image(row), secondaryImage: row.secondaryImageUrl ? { url: row.secondaryImageUrl, altText: row.name } : null, imageUrl: undefined, imagePublicId: undefined, imageFormat: undefined, imageWidth: undefined, imageHeight: undefined, imageResourceType: undefined })), page: query.page, pageSize: query.pageSize, total };
   }
   async parents(excludeId?: string) {
-    const rows = await this.db.category.findMany({ where: { deletedAt: null }, select: { id: true, name: true, parentId: true, status: true }, orderBy: [{ name: 'asc' }, { id: 'asc' }] });
-    const byId = new Map(rows.map(row => [row.id, row]));
-    const isDescendant = (candidate: typeof rows[number]) => {
-      let current: typeof candidate | undefined = candidate;
-      const seen = new Set<string>();
-      while (current?.parentId) {
-        if (current.parentId === excludeId || seen.has(current.id)) return true;
-        seen.add(current.id); current = byId.get(current.parentId);
-      }
-      return candidate.id === excludeId;
-    };
-    return rows.filter(row => !excludeId || !isDescendant(row)).map(({ id, name, status }) => ({ id, name, status }));
+    const rows = await this.db.category.findMany({ where: { deletedAt: null, parentId: null }, select: { id: true, name: true, status: true }, orderBy: [{ name: 'asc' }, { id: 'asc' }] });
+    return rows.filter(row => row.id !== excludeId).map(({ id, name, status }) => ({ id, name, status }));
   }
   async detail(id: string) { const row = await this.existing(id); return { ...row, image: image(row), secondaryImage: row.secondaryImageUrl ? { url: row.secondaryImageUrl, altText: row.name } : null, imageUrl: undefined, imagePublicId: undefined, imageFormat: undefined, imageWidth: undefined, imageHeight: undefined, imageResourceType: undefined }; }
   async create(input: Required<Pick<CategoryInput, 'name' | 'slug'>> & CategoryInput, uploads?: [CategoryImage, CategoryImage?]) {

@@ -1,11 +1,23 @@
 import type { PrismaService } from '../prisma.service';
 
+export function uniqueCategoryRows<T extends { id: string; slug: string }>(rows: T[]): T[] {
+  const ids = new Set<string>();
+  const slugs = new Set<string>();
+  return rows.filter(row => {
+    if (ids.has(row.id) || slugs.has(row.slug)) return false;
+    ids.add(row.id);
+    slugs.add(row.slug);
+    return true;
+  });
+}
+
 /** Shared eligibility rules for the public category directory and admin navbar preview. */
 export async function categoryVisibility(db: PrismaService) {
-  const [categories, assignments] = await Promise.all([
+  const [categoryRows, assignments] = await Promise.all([
     db.category.findMany({ where: { deletedAt: null }, select: { id: true, name: true, slug: true, parentId: true, status: true, imageUrl: true, secondaryImageUrl: true, showInStorefrontNav: true, storefrontNavPosition: true, showOnHomePage: true }, orderBy: [{ name: 'asc' }, { id: 'asc' }] }),
     db.productCategory.groupBy({ by: ['categoryId'], where: { product: { status: 'PUBLISHED', variants: { some: {} } } }, _count: { productId: true } }),
   ]);
+  const categories = uniqueCategoryRows(categoryRows);
   const byId = new Map(categories.map(category => [category.id, category]));
   const children = new Map<string, string[]>();
   for (const category of categories) if (category.parentId) children.set(category.parentId, [...(children.get(category.parentId) ?? []), category.id]);

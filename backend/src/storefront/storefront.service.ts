@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
 import type { Prisma } from '../../generated/prisma/client';
-import { branchIds, categoryVisibility } from '../categories/category-visibility';
+import { branchIds, categoryVisibility, uniqueCategoryRows } from '../categories/category-visibility';
 import { ShopService } from './shop.service';
 import { activeAutomaticPromotionWhere, promotionDiscountLabel } from '../promotions/public-promotion';
 
@@ -58,17 +58,16 @@ export class StorefrontService {
   }
   async navigation() {
     const tree = await categoryVisibility(this.db);
-    const selected = tree.categories.filter(category => !category.parentId && category.showInStorefrontNav && tree.hasProducts(category.id)).sort((a,b) => (a.storefrontNavPosition ?? 999999) - (b.storefrontNavPosition ?? 999999) || a.name.localeCompare(b.name));
-    const ids = new Set<string>();
-    for (const root of selected) for (const id of branchIds(tree, root.id)) if (tree.hasProducts(id)) ids.add(id);
-    return [...selected, ...tree.categories.filter(category => ids.has(category.id) && category.parentId)].map(category => ({ id: category.id, name: category.name, slug: category.slug, parentId: category.parentId, showOnHomePage: category.showOnHomePage, image: category.imageUrl ? { url: category.imageUrl, altText: category.name } : null, primaryImage: category.imageUrl ? { url: category.imageUrl, altText: category.name } : null, secondaryImage: category.secondaryImageUrl ? { url: category.secondaryImageUrl, altText: category.name } : null }));
+    const selected = uniqueCategoryRows(tree.categories.filter(category => category.parentId === null && category.showInStorefrontNav === true && tree.hasProducts(category.id))).sort((a,b) => (a.storefrontNavPosition ?? 999999) - (b.storefrontNavPosition ?? 999999) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+    const present = (category: typeof selected[number]) => ({ id: category.id, name: category.name, slug: category.slug, parentId: category.parentId, showInStorefrontNav: category.showInStorefrontNav, showOnHomePage: category.showOnHomePage, image: category.imageUrl ? { url: category.imageUrl, altText: category.name } : null, primaryImage: category.imageUrl ? { url: category.imageUrl, altText: category.name } : null, secondaryImage: category.secondaryImageUrl ? { url: category.secondaryImageUrl, altText: category.name } : null });
+    return selected.map(root => ({ ...present(root), children: uniqueCategoryRows((tree.children.get(root.id) ?? []).map(id => tree.byId.get(id)!).filter(child => child && child.parentId === root.id && tree.isActive(child.id) && tree.hasProducts(child.id)).sort((a, b) => (a.storefrontNavPosition ?? 999999) - (b.storefrontNavPosition ?? 999999) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id))).map(present) }));
   }
   async directory() {
     const tree = await categoryVisibility(this.db);
-    const eligible = tree.categories.filter(category => tree.hasProducts(category.id));
+    const eligible = uniqueCategoryRows(tree.categories.filter(category => tree.hasProducts(category.id)));
     const children = new Map<string, typeof eligible>();
     for (const category of eligible) if (category.parentId) children.set(category.parentId, [...(children.get(category.parentId) ?? []), category]);
-    const roots = eligible.filter(category => !category.parentId).sort((a, b) => {
+    const roots = eligible.filter(category => category.parentId === null).sort((a, b) => {
       const aPosition = a.showInStorefrontNav ? a.storefrontNavPosition : null;
       const bPosition = b.showInStorefrontNav ? b.storefrontNavPosition : null;
       return (aPosition ?? Number.MAX_SAFE_INTEGER) - (bPosition ?? Number.MAX_SAFE_INTEGER) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id);
@@ -78,7 +77,7 @@ export class StorefrontService {
     roots.forEach(visit);
     const photos = await this.db.productCategory.findMany({ where: { categoryId: { in: eligible.map(item => item.id) }, product: { status: 'PUBLISHED', images: { some: {} } } }, distinct: ['categoryId'], select: { categoryId: true, product: { select: { images: { orderBy: { position: 'asc' }, take: 1, select: { url: true, altText: true } } } } } });
     const photoByCategory = new Map(photos.map(link => [link.categoryId, link.product.images[0]]));
-    return ordered.map(category => ({ id: category.id, name: category.name, slug: category.slug, parentId: category.parentId, showOnHomePage: category.showOnHomePage, image: category.imageUrl ? { url: category.imageUrl, altText: category.name } : photoByCategory.get(category.id) ?? null, primaryImage: category.imageUrl ? { url: category.imageUrl, altText: category.name } : photoByCategory.get(category.id) ?? null, secondaryImage: category.secondaryImageUrl ? { url: category.secondaryImageUrl, altText: category.name } : null }));
+    return uniqueCategoryRows(ordered).map(category => ({ id: category.id, name: category.name, slug: category.slug, parentId: category.parentId, showOnHomePage: category.showOnHomePage, image: category.imageUrl ? { url: category.imageUrl, altText: category.name } : photoByCategory.get(category.id) ?? null, primaryImage: category.imageUrl ? { url: category.imageUrl, altText: category.name } : photoByCategory.get(category.id) ?? null, secondaryImage: category.secondaryImageUrl ? { url: category.secondaryImageUrl, altText: category.name } : null }));
   }
   async categories(query?: { showOnHomePage?: 'true' }) {
     const list = await this.directory();
@@ -162,7 +161,7 @@ export class StorefrontService {
     const tree = await categoryVisibility(this.db);
     const match = tree.categories.find(item => item.slug === slug);
     if (!match || !tree.isActive(match.id)) throw new NotFoundException('Category not found.');
-    const category = await this.db.category.findFirst({ where: { slug, status: 'ACTIVE', deletedAt: null }, select: { name: true, slug: true, description: true, imageUrl: true, secondaryImageUrl: true } });
+    const category = await this.db.category.findFirst({ where: { slug, status: 'ACTIVE', deletedAt: null }, select: { name: true, slug: true, description: true, imageUrl: true, secondaryImageUrl: true, parent: { select: { name: true, slug: true } } } });
     if (!category) throw new NotFoundException('Category not found.');
     return { ...category, primaryImage: category.imageUrl ? { url: category.imageUrl, altText: category.name } : null, secondaryImage: category.secondaryImageUrl ? { url: category.secondaryImageUrl, altText: category.name } : null };
   }

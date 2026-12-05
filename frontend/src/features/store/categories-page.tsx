@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { StoreBreadcrumb } from '../../components/store-breadcrumb';
-import { catalog, type StoreCategory, type StoreOffer } from './catalog';
+import { catalog, uniqueCategoryRows, type StoreCategory, type StoreOffer } from './catalog';
 import { offerBadge } from './home-offers';
 import { CategoryTile } from './storefront-ui';
 
@@ -18,7 +18,7 @@ export function CategoriesPage() {
     setError('');
     Promise.all([catalog.categories(), catalog.offers().catch(() => [] as StoreOffer[])])
       .then(([cats, activeOffers]) => {
-        setCategories(cats);
+        setCategories(uniqueCategoryRows(cats));
         setOffers(activeOffers);
       })
       .catch(() => setError('We could not load categories right now. Please try again.'))
@@ -30,7 +30,7 @@ export function CategoriesPage() {
     Promise.all([catalog.categories(), catalog.offers().catch(() => [] as StoreOffer[])])
       .then(([cats, activeOffers]) => {
         if (!live) return;
-        setCategories(cats);
+        setCategories(uniqueCategoryRows(cats));
         setOffers(activeOffers);
       })
       .catch(() => {
