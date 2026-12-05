@@ -64,9 +64,9 @@ export function ProductCard({product,shop=false,video=false}:{product:StoreProdu
       {shop && !product.available && <span className="store-stock-overlay"><strong>Out of stock</strong></span>}
       {!video && (product.secondaryImage ?? product.images?.[1]) && <img className="store-product-alt" src={(product.secondaryImage ?? product.images[1]).url} alt="" loading="lazy"/>}
     </Link>
-    <div className="store-product-copy flex flex-col flex-1 gap-2 p-3.5 sm:p-4">
+    <div className="store-product-copy flex flex-col gap-1 p-3.5 sm:p-4">
       <p className="store-product-category">{product.categories[0]?.name??'The collection'}</p>
-      <Link href={productHref(product)} className="store-product-name line-clamp-2 min-h-[2.65em] text-[15px] sm:text-base font-semibold leading-snug" title={product.name}>{product.name}</Link>
+      <Link href={productHref(product)} className="store-product-name line-clamp-2 text-[15px] sm:text-base font-semibold leading-snug" title={product.name}>{product.name}</Link>
       <div className="store-price tabular-nums"><StorePrice pricePaise={product.minPricePaise} compareAtPricePaise={savingPaise > 0 ? product.compareAtPricePaise : null} startsFrom={product.variantCount > 1}/></div>
       {!product.available && <p className="store-product-unavailable">Sold out</p>}
       <Link className="store-product-view" href={productHref(product)}>View piece <ArrowRight size={15}/></Link>
@@ -120,11 +120,11 @@ export function HomeProductSection({
           <p className="store-kicker">{kicker}</p>
           {badge ? (
             <div className="store-home-category-title">
-              <h2 id={id}>{title}</h2>
+              <h2 id={id} className="store-editorial-section-title font-bold italic">{title}</h2>
               <span className="store-category-offer-badge hidden sm:inline-flex">{badge}</span>
             </div>
           ) : (
-            <h2 id={id}>{title}</h2>
+            <h2 id={id} className="store-editorial-section-title font-bold italic">{title}</h2>
           )}
         </div>
         <Link href={ctaHref} className="store-text-link store-home-cta">

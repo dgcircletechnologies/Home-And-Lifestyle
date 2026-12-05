@@ -67,6 +67,8 @@ Status: discovery baseline, 16 November 2026. Sources: the owner's project brief
 
 ## ENG-01 Schema ownership and repository review
 
+- Storefront product card and homepage heading refinement, 5 December 2026 (CAT-01, UX-01, ENG-01): shared standard product cards use natural one- or two-line title height with the INR price immediately below, retaining square media, forest-green prices and the established card surface. Homepage Featured Pieces and Shop <Category> headings use Cormorant Garamond bold with the final word in bold italic, matching the hero treatment; heading and CTA remain aligned on desktop and mobile. This is a presentation change only.
+
 - Shop In Motion card sizing refinement, 5 December 2026 (UX-01, CAT-01, ENG-01): video cards use a 3:4 frame on desktop and mobile, a 44px overlapping thumbnail and a compact footer with adjacent product name and INR prices. Preserve the horizontal row, mobile partial-card view, video behavior, price styling and shadow clearance.
 
 - Category card presentation refinement, 5 December 2026 (UX-01, CAT-01, ENG-01): homepage and category directory use 5:4 category media from 768px (20% shorter than the previous square cards), with two columns until 1024px and three columns thereafter. Preserve existing mobile card dimensions and scrolling modes. Shared category titles use Cormorant Garamond 600 with upright and italic word groups. The category directory uses Navbar-aligned 16/24/32px padding and compact breadcrumb-to-heading spacing.
