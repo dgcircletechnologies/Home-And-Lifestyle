@@ -66,7 +66,7 @@ export function ProductCard({product,shop=false,video=false}:{product:StoreProdu
     </Link>
     <div className="store-product-copy flex flex-col gap-1 p-3.5 sm:p-4">
       <p className="store-product-category">{product.categories[0]?.name??'The collection'}</p>
-      <Link href={productHref(product)} className="store-product-name line-clamp-2 text-[15px] sm:text-base font-semibold leading-snug" title={product.name}>{product.name}</Link>
+      <Link href={productHref(product)} className="store-product-name truncate block text-[15px] sm:text-base font-semibold leading-snug" title={product.name}>{product.name}</Link>
       <div className="store-price tabular-nums"><StorePrice pricePaise={product.minPricePaise} compareAtPricePaise={savingPaise > 0 ? product.compareAtPricePaise : null} startsFrom={product.variantCount > 1}/></div>
       {!product.available && <p className="store-product-unavailable">Sold out</p>}
       <Link className="store-product-view" href={productHref(product)}>View piece <ArrowRight size={15}/></Link>
