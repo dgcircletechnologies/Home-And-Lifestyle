@@ -29,6 +29,7 @@ export function StoreFooter() {
         <Link href="/faq">FAQ</Link>
         <Link href="/account/orders">My Orders</Link>
         <Link href="/about">About Us</Link>
+        <Link href="/blog">Blog</Link>
       </nav>
       <nav aria-label="Policy links" className="flex flex-col items-start text-left">
         <strong>Policies</strong>

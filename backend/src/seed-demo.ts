@@ -1319,6 +1319,166 @@ async function main() {
     }
     console.log(`✓ Seeded ${reviewCount} reviews (${reviewsData.filter(r => r.moderationStatus === 'APPROVED').length} Approved, ${reviewsData.filter(r => r.moderationStatus === 'PENDING').length} Pending).`);
 
+    const blogPosts = [
+      {
+        title: 'Warm Minimalist Dining: Setting a Table for Slow Evenings',
+        slug: 'warm-minimalist-dining-slow-evenings',
+        excerpt: 'How to pair handmade stoneware plates, linen runners, and low candlelight for unhurried Indian dinners at home.',
+        category: 'Dining & Hosting',
+        tags: ['dining', 'tableware', 'hosting'],
+        authorName: 'Home & Lifestyle Editorial',
+        coverImageUrl: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=80',
+        readTimeMinutes: 3,
+        status: 'PUBLISHED' as const,
+        publishedAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000),
+        metaTitle: 'Warm Minimalist Dining Ideas | Home & Lifestyle Journal',
+        metaDescription: 'Set a welcoming minimalist dining table with handcrafted stoneware, natural linen, and soft candlelight.',
+        content: `## Start with an honest base
+
+A memorable dining table rarely needs elaborate centrepieces. Begin with a washed cotton or oatmeal linen runner so the grain of your dining table still peeks through, then anchor each setting with matte stoneware plates.
+
+> Good hosting is less about symmetry and more about warmth—leave space on the table for shared bowls, conversation, and second helpings.
+
+### Three details that elevate everyday meals
+
+- **Low floral moments:** Use two or three small ceramic bud vases instead of one tall arrangement so guests can see across the table.
+- **Mixed serveware:** Pair speckled ceramic platters with warm mango-wood salad bowls for effortless contrast.
+- **Soft evening glow:** Taper candles in brushed brass holders turn a simple weekday dinner into a ritual.
+
+Explore our [Kitchen & Dining collection](/shop) to build a table that feels both calm and lived in.`,
+      },
+      {
+        title: 'Styling Cushions & Throws for Lived-In Living Rooms',
+        slug: 'styling-cushions-and-throws-living-rooms',
+        excerpt: 'A practical guide to mixing slubby cottons, terracotta accents, and odd-numbered cushion groupings on any sofa.',
+        category: 'Interior Styling',
+        tags: ['cushions', 'throws', 'living room'],
+        authorName: 'Ananya Rao, Styling Desk',
+        coverImageUrl: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1200&q=80',
+        readTimeMinutes: 3,
+        status: 'PUBLISHED' as const,
+        publishedAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
+        metaTitle: 'How to Style Cushions & Throws | Home & Lifestyle',
+        metaDescription: 'Learn easy formulas for layering textured cushions and woven throws on sofas and reading chairs.',
+        content: `## Build around texture before colour
+
+When a sofa feels flat, it is usually missing tactile variety rather than brighter shades. Combine **heavyweight slub cotton**, **tufted wool-blend weaves**, and **washed linen** within a focused palette of warm cream, olive, and terracotta.
+
+### Simple cushion formulas that always work
+
+1. **Three-seater sofa:** Place two 20-inch neutral cushions in the outer corners, layer two 18-inch patterned covers slightly inward, and finish with one lumbar cushion.
+2. **Reading armchair:** Drape a lightweight woven throw over one armrest and tuck a single textured square cushion at the back.
+3. **Floor seating:** Stack two oversized floor cushions near a sunny window for instant extra seating when friends visit.
+
+> Choose inserts one size larger than your cushion covers—a 20-inch feather-feel insert inside an 18-inch cover gives that plush, inviting shape.
+
+Browse our latest soft furnishings in [Shop All](/shop) to refresh your favourite corner.`,
+      },
+      {
+        title: 'Caring for Brass, Marble & Handcrafted Stoneware',
+        slug: 'caring-for-brass-marble-and-stoneware',
+        excerpt: 'Gentle weekly habits to keep unlacquered brass, natural stone trays, and artisanal glazes looking timeless.',
+        category: 'Care Guide',
+        tags: ['brass', 'marble', 'stoneware', 'care'],
+        authorName: 'Home & Lifestyle Studio',
+        coverImageUrl: 'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=1200&q=80',
+        readTimeMinutes: 3,
+        status: 'PUBLISHED' as const,
+        publishedAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000),
+        metaTitle: 'Care Guide for Brass, Marble & Stoneware | Home & Lifestyle',
+        metaDescription: 'Simple care routines for handcrafted ceramic tableware, marble coasters, and solid brass home accents.',
+        content: `## Keep natural materials out of harsh detergents
+
+Handcrafted pieces age gracefully when treated gently. Whether it is a kiln-fired mug or a carved marble serving board, mild soap and prompt drying go a long way.
+
+### Material-by-material care checklist
+
+- **Stoneware & Ceramics:** Wash with warm water, mild dish liquid, and a soft sponge. Avoid sudden temperature shocks from freezer to oven.
+- **Unlacquered Brass:** Wipe dust away with a dry microfiber cloth. To restore shine, rub gently with a drop of lemon juice and baking soda, rinse, and buff dry immediately.
+- **Natural Marble:** Wipe spills quickly—especially coffee, citrus, or turmeric—using a damp cloth and pH-neutral soap.
+
+> A subtle patina on solid brass tells the story of a well-loved home; polish it bright for festive evenings or leave it softly muted for everyday calm.
+
+Find enduring pieces crafted from honest materials in [our full catalogue](/shop).`,
+      },
+      {
+        title: 'Thoughtful Gifting Ideas for Housewarmings & Everyday Milestones',
+        slug: 'thoughtful-gifting-ideas-housewarmings',
+        excerpt: 'From sculptural ceramic vases to scented soy candles, discover gifts that feel personal without guesswork.',
+        category: 'Gifting',
+        tags: ['gifting', 'housewarming', 'candles'],
+        authorName: 'Home & Lifestyle Editorial',
+        coverImageUrl: 'https://images.unsplash.com/photo-1513519245088-029295029f61?auto=format&fit=crop&w=1200&q=80',
+        readTimeMinutes: 2,
+        status: 'PUBLISHED' as const,
+        publishedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
+        metaTitle: 'Housewarming & Everyday Gifting Guide | Home & Lifestyle',
+        metaDescription: 'Curated housewarming and milestone gift ideas—from artisanal mugs to sculptural vases and gift wrapping.',
+        content: `## Choose pieces that earn a daily spot
+
+The best housewarming gifts are objects people reach for every morning or notice whenever they walk past a shelf. Think **hand-glazed coffee mugs**, **fluted glass carafes**, or a **warm-toned ceramic vase** that looks sculptural even without fresh stems.
+
+### Easy pairings by budget
+
+- **Small gestures:** A pair of speckled espresso cups or brass incense holders wrapped with a handwritten note.
+- **Host favourites:** A wooden serving tray paired with linen cocktail napkins.
+- **Statement keepsakes:** A sculptural table lamp or handcrafted centrepiece bowl for a new living space.
+
+> A thoughtful gift does not need to be loud—an everyday object made with care carries warmth long after the wrapping paper is folded away.
+
+Explore [giftable finds in our shop](/shop?giftable=true) and add gift wrapping at checkout.`,
+      },
+      {
+        title: 'Layering Ambient Lighting for Cozy Corners',
+        slug: 'layering-ambient-lighting-cozy-corners',
+        excerpt: 'Draft notes on combining table lamps, warm bulbs, and sculptural sconces to soften evening rooms.',
+        category: 'Lighting',
+        tags: ['lighting', 'lamps', 'cozy'],
+        authorName: 'Home & Lifestyle Editorial',
+        coverImageUrl: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=1200&q=80',
+        readTimeMinutes: 2,
+        status: 'DRAFT' as const,
+        publishedAt: null,
+        metaTitle: 'Layering Ambient Lighting | Home & Lifestyle',
+        metaDescription: 'How to use table lamps and warm 2700K bulbs to create cozy evening corners.',
+        content: `## Turn off the overhead glare
+
+Nothing changes the mood of an evening room faster than switching from a single ceiling tube to **two or three low-level lamps**. Aim for warm **2700K bulbs** tucked behind pleated linen or frosted glass shades.
+
+### Where to place accent lamps
+
+- **Sideboard or console:** Adds depth against a textured wall.
+- **Bookshelf niche:** Highlights ceramics and framed prints without harsh shadows.
+- **Bedside table:** Keeps late-night reading gentle on the eyes.
+
+> Light is the quietest layer of interior styling—it shapes how every colour and texture feels after sunset.
+
+Browse upcoming pieces in [Shop All](/shop).`,
+      },
+    ];
+
+    for (const post of blogPosts) {
+      await db.blogPost.upsert({
+        where: { slug: post.slug },
+        create: post,
+        update: {
+          title: post.title,
+          excerpt: post.excerpt,
+          category: post.category,
+          tags: post.tags,
+          authorName: post.authorName,
+          coverImageUrl: post.coverImageUrl,
+          readTimeMinutes: post.readTimeMinutes,
+          status: post.status,
+          publishedAt: post.publishedAt,
+          metaTitle: post.metaTitle,
+          metaDescription: post.metaDescription,
+          content: post.content,
+        },
+      });
+    }
+    console.log(`✓ Seeded ${blogPosts.length} blog posts (${blogPosts.filter(p => p.status === 'PUBLISHED').length} Published, ${blogPosts.filter(p => p.status === 'DRAFT').length} Draft).`);
+
     console.log('=== Demo Data Seeding Completed Successfully! ===');
   } finally {
     await db.$disconnect();

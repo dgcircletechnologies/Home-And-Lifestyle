@@ -1,0 +1,127 @@
+'use client';
+
+import Link from 'next/link';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ApiError } from '../../lib/api';
+import { MarkdownContent } from '../../lib/markdown';
+import { StoreBreadcrumb } from '../../components/store-breadcrumb';
+import { formatBlogDate, publicBlogApi, type PublicBlogCard, type PublicBlogDetail } from './blog-api';
+import { BlogListCard } from './blog-list-page';
+
+export function BlogDetailPage({ slug }: { slug: string }) {
+  const [post, setPost] = useState<PublicBlogDetail | null>(null);
+  const [related, setRelated] = useState<PublicBlogCard[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const ctrl = new AbortController();
+    publicBlogApi
+      .bySlug(slug, ctrl.signal)
+      .then(res => {
+        setPost(res.post);
+        setRelated(res.related);
+      })
+      .catch(err => {
+        if (err instanceof ApiError && err.status === 0) return;
+        setError(
+          err instanceof ApiError && err.status === 404
+            ? 'This article is unavailable or has not been published yet.'
+            : 'Unable to load this article right now.',
+        );
+      })
+      .finally(() => setLoading(false));
+    return () => ctrl.abort();
+  }, [slug]);
+
+  if (loading) {
+    return (
+      <div className="store-browse" role="status">
+        <p className="text-sm text-[#766d66]">Loading article…</p>
+      </div>
+    );
+  }
+
+  if (error || !post) {
+    return (
+      <div className="store-browse store-empty">
+        <h1>Article not found</h1>
+        <p>{error}</p>
+        <Link href="/blog" className="mt-4 inline-flex items-center gap-2 font-bold text-[#4d2946]">
+          <ArrowLeft size={16} /> Back to Blog
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <article className="store-browse text-left">
+      <div className="max-w-3xl text-left">
+        <StoreBreadcrumb current={post.title} parent={{ label: 'Blog', href: '/blog' }} />
+
+        <header className="mt-4 text-left">
+          {post.category && (
+            <span className="inline-block rounded-full border border-black/10 bg-[#FAF6F0] px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-[#3B2D26]">
+              {post.category}
+            </span>
+          )}
+          <h1 className="mt-3 font-[family-name:var(--font-display)] text-4xl font-bold italic leading-tight text-[#2B2826] sm:text-5xl">
+            {post.title}
+          </h1>
+          <p className="mt-3 text-base leading-relaxed text-[#5d5650]">{post.excerpt}</p>
+          <p className="mt-4 text-xs font-medium tracking-wide text-[#766d66] tabular-nums">
+            <span>{post.authorName}</span>
+            {post.publishedAt && <span> · {formatBlogDate(post.publishedAt)}</span>}
+            <span> · {post.readTimeMinutes} min read</span>
+          </p>
+        </header>
+      </div>
+
+      {post.coverImageUrl && (
+        <div className="mt-8 max-w-4xl overflow-hidden rounded-2xl border border-black/10 bg-[#FAF8F5]">
+          <img
+            src={post.coverImageUrl}
+            alt={post.title}
+            className="aspect-[16/9] max-h-[500px] w-full object-cover"
+          />
+        </div>
+      )}
+
+      <div className="store-blog-prose mt-8 max-w-3xl text-left">
+        <MarkdownContent content={post.content} />
+      </div>
+
+      <div className="mt-10 flex max-w-3xl flex-wrap items-center justify-start gap-3 border-t border-black/10 pt-6">
+        <Link
+          href="/shop"
+          className="store-blog-cta-primary inline-flex min-h-11 items-center gap-2 rounded-full px-6 text-sm font-semibold no-underline"
+        >
+          Shop All <ArrowRight size={16} />
+        </Link>
+        <Link
+          href="/blog"
+          className="store-blog-cta-secondary inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold no-underline"
+        >
+          <ArrowLeft size={16} /> Back to Blog
+        </Link>
+      </div>
+
+      {related.length > 0 && (
+        <section className="mt-16 border-t border-black/10 pt-12 text-left" aria-labelledby="more-to-read">
+          <h2
+            id="more-to-read"
+            className="mb-6 font-[family-name:var(--font-display)] text-3xl font-bold italic text-[#2B2826]"
+          >
+            More to Read
+          </h2>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {related.map(item => (
+              <BlogListCard key={item.id} post={item} />
+            ))}
+          </div>
+        </section>
+      )}
+    </article>
+  );
+}

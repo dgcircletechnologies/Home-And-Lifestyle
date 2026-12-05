@@ -1,0 +1,27 @@
+enum BlogPostStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model BlogPost {
+  id                 String         @id @default(uuid())
+  title              String
+  slug               String         @unique
+  excerpt            String
+  content            String         @db.Text
+  coverImageUrl      String?
+  coverImagePublicId String?
+  category           String?
+  tags               String[]       @default([])
+  authorName         String         @default("Home & Lifestyle Editorial")
+  readTimeMinutes    Int            @default(1)
+  status             BlogPostStatus @default(DRAFT)
+  publishedAt        DateTime?
+  metaTitle          String?
+  metaDescription    String?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  @@index([status, publishedAt])
+  @@index([category, publishedAt])
+}
