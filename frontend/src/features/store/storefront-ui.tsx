@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
+import { SectionAmbientAccents } from '../../components/storefront-ambient-backdrop';
 import { categoryHref, productHref, rupees, type StoreCategory, type StoreProduct } from './catalog';
 export function StorePrice({
   pricePaise,
@@ -102,6 +103,7 @@ export function HomeProductSection({
   ctaLabel,
   products,
   emptyMessage,
+  accentVariant = 0,
 }: {
   id: string;
   className: string;
@@ -112,10 +114,12 @@ export function HomeProductSection({
   ctaLabel: string;
   products: StoreProduct[];
   emptyMessage?: string;
+  accentVariant?: number;
 }) {
   return (
-    <section className={`store-section ${className}`} aria-labelledby={id}>
-      <div className="store-section-heading">
+    <section className={`store-section relative overflow-hidden ${className}`} aria-labelledby={id}>
+      <SectionAmbientAccents variant={accentVariant} />
+      <div className="store-section-heading relative z-10">
         <div>
           <p className="store-kicker">{kicker}</p>
           {badge ? (
@@ -132,13 +136,13 @@ export function HomeProductSection({
         </Link>
       </div>
       {products.length ? (
-        <div className="store-product-grid" role="region" aria-label={title} tabIndex={0}>
+        <div className="store-product-grid relative z-10" role="region" aria-label={title} tabIndex={0}>
           {products.map(product => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
       ) : emptyMessage ? (
-        <p className="store-no-products">{emptyMessage}</p>
+        <p className="store-no-products relative z-10">{emptyMessage}</p>
       ) : null}
     </section>
   );

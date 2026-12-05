@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import { Suspense } from 'react';
 import { Header } from './header';
 import { StoreFooter } from './store-footer';
+import { StorefrontAmbientBackdrop } from './storefront-ambient-backdrop';
 
 export function AppFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -15,7 +16,8 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
       <Suspense fallback={<div className="store-header" aria-hidden="true" />}>
         <Header />
       </Suspense>
-      <main id="main" className="flex-1">
+      <main id="main" className="relative flex-1 overflow-x-clip">
+        {storePage && pathname !== '/about' && pathname !== '/' && <StorefrontAmbientBackdrop />}
         {children}
       </main>
       {storePage ? <StoreFooter /> : <footer className="h-auto">Home &amp; Lifestyle · A little more you.</footer>}

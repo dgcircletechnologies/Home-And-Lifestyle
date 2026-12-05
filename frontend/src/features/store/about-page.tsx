@@ -2,52 +2,505 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, Gift, Headphones, Mail, MapPin, Phone, ShieldCheck, Truck } from 'lucide-react';
+import {
+  ArrowRight,
+  Coffee,
+  Feather,
+  Gift,
+  Headphones,
+  Layers,
+  Mail,
+  MapPin,
+  Phone,
+  ShieldCheck,
+  Truck,
+} from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../../lib/api';
 import type { PublicStoreConfig } from './use-store-config';
 
 const pillars = [
-  { number: '01', title: 'Intentional craft', body: 'Useful pieces with character, chosen for the details you notice every day.' },
-  { number: '02', title: 'Tactile materials', body: 'Textures, finishes and forms that make a room feel lived in and loved.' },
-  { number: '03', title: 'Everyday rituals', body: 'From morning tea to a slower evening, little objects can make familiar moments feel special.' },
-  { number: '04', title: 'Made for India', body: 'A considered edit for the rooms, routines and celebrations we share across India.' },
+  {
+    number: '01',
+    title: 'Intentional craft',
+    body: 'Useful pieces with character, chosen for the details you notice every day.',
+    Icon: Feather,
+  },
+  {
+    number: '02',
+    title: 'Tactile materials',
+    body: 'Textures, finishes and forms that make a room feel lived in and loved.',
+    Icon: Layers,
+  },
+  {
+    number: '03',
+    title: 'Everyday rituals',
+    body: 'From morning tea to a slower evening, little objects can make familiar moments feel special.',
+    Icon: Coffee,
+  },
+  {
+    number: '04',
+    title: 'Made for India',
+    body: 'A considered edit for the rooms, routines and celebrations we share across India.',
+    Icon: MapPin,
+  },
 ];
-const compactHours = (hours: string) => hours.replace(/Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday/g, day => ({ Monday: 'Mon', Tuesday: 'Tue', Wednesday: 'Wed', Thursday: 'Thu', Friday: 'Fri', Saturday: 'Sat', Sunday: 'Sun' })[day] ?? day);
+
+const compactHours = (hours: string) =>
+  hours.replace(
+    /Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday/g,
+    day =>
+      ({
+        Monday: 'Mon',
+        Tuesday: 'Tue',
+        Wednesday: 'Wed',
+        Thursday: 'Thu',
+        Friday: 'Fri',
+        Saturday: 'Sat',
+        Sunday: 'Sun',
+      })[day] ?? day,
+  );
+
+function BotanicalShadow({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 240 320"
+      fill="none"
+      aria-hidden="true"
+      className={`pointer-events-none select-none ${className ?? ''}`}
+    >
+      <path
+        d="M36 306C54 224 98 148 186 42"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M96 196C52 172 28 134 26 92C68 104 98 136 108 182"
+        fill="currentColor"
+      />
+      <path
+        d="M126 154C168 144 206 116 226 78C184 82 148 104 126 140"
+        fill="currentColor"
+      />
+      <path
+        d="M72 242C36 228 12 200 6 164C44 172 70 198 78 232"
+        fill="currentColor"
+      />
+      <path
+        d="M154 110C132 76 130 40 144 8C172 34 180 72 164 106"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
 
 export function AboutPage() {
-  const [store,setStore] = useState<PublicStoreConfig>();
-  const [loading,setLoading] = useState(true);
-  const [error,setError] = useState(false);
+  const [store, setStore] = useState<PublicStoreConfig>();
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
   const load = useCallback(() => {
     setLoading(true);
     setError(false);
-    void api<PublicStoreConfig>('store/config').then(setStore).catch(() => setError(true)).finally(() => setLoading(false));
+    void api<PublicStoreConfig>('store/config')
+      .then(setStore)
+      .catch(() => setError(true))
+      .finally(() => setLoading(false));
   }, []);
-  useEffect(() => { let live = true; void api<PublicStoreConfig>('store/config').then(value => { if (live) setStore(value); }).catch(() => { if (live) setError(true); }).finally(() => { if (live) setLoading(false); }); const refresh = () => load(); window.addEventListener('store:config-updated',refresh); return () => { live = false; window.removeEventListener('store:config-updated',refresh); }; }, [load]);
+
+  useEffect(() => {
+    let live = true;
+    void api<PublicStoreConfig>('store/config')
+      .then(value => {
+        if (live) setStore(value);
+      })
+      .catch(() => {
+        if (live) setError(true);
+      })
+      .finally(() => {
+        if (live) setLoading(false);
+      });
+    const refresh = () => load();
+    window.addEventListener('store:config-updated', refresh);
+    return () => {
+      live = false;
+      window.removeEventListener('store:config-updated', refresh);
+    };
+  }, [load]);
+
   const address = store?.publicAddress?.trim();
   const email = store?.supportEmail?.trim();
   const phone = store?.supportPhone?.trim();
   const hasContact = Boolean(address || email || phone);
   const storeName = store?.storeName?.trim() || 'Home & Lifestyle';
 
-  return <div className="store-about">
-    <section className="store-about-hero" aria-labelledby="about-title">
-      <div className="store-about-intro"><p className="store-kicker">The story so far</p><h1 id="about-title">A home that feels a little more <em>you.</em></h1><p>We bring together considered home décor, kitchenware and everyday objects for the spaces you call your own. Rooted in India, our edit is about color, texture and the small rituals that make a place feel like home.</p><Link className="store-home-cta" href="/shop">Explore the collection <ArrowRight size={18}/></Link></div>
-      <div className="store-about-hero-image"><Image src="/images/home-hero-placeholder.png" alt="Sunlit living room with a sculptural lamp, cushions and a ceramic vase" fill priority sizes="(max-width: 760px) 100vw, 52vw"/></div>
-    </section>
-    <section className="store-about-section" aria-labelledby="about-philosophy"><div className="store-about-heading"><p className="store-kicker">What guides us</p><h2 id="about-philosophy">Good things, thoughtfully chosen.</h2></div><div className="store-about-pillars">{pillars.map(pillar=><article key={pillar.number}><span aria-hidden="true">{pillar.number}</span><h3>{pillar.title}</h3><p>{pillar.body}</p></article>)}</div></section>
-    <section className="store-about-values" aria-labelledby="about-values-title"><div className="store-about-values-heading"><div className="store-about-values-header-row"><div><p className="store-kicker">A little more to love</p><h2 id="about-values-title">Why Shop With {storeName}?</h2></div><Link className="store-home-cta" href="/shop">Shop Now <ArrowRight size={17}/></Link></div><p>Curated home décor and kitchenware for everyday Indian living.</p></div><div className="store-about-value-strip" role="region" aria-label="Why shop with us">
-      <article><Truck aria-hidden="true"/><h3>Shipping Included</h3><p>Pan-India delivery included in product cost with no hidden shipping fees.</p></article>
-      <article><Headphones aria-hidden="true"/><h3>Online Support</h3><p className="tabular-nums">{store?.businessHours?.trim() ? compactHours(store.businessHours.trim()) : 'Dedicated assistance via email & phone.'}</p></article>
-      <article><ShieldCheck aria-hidden="true"/><h3>Secure Payments</h3><p>Safe online payments via UPI, cards &amp; netbanking powered by Razorpay.</p></article>
-      <article><Gift aria-hidden="true"/><h3>Thoughtful Packaging</h3><p>Protective packaging for fragile pieces, with optional gift wrapping &amp; custom notes.</p></article>
-    </div></section>
-    <section className="store-about-contact" aria-labelledby="about-contact"><div><p className="store-kicker">Come say hello</p><h2 id="about-contact">Visit &amp; contact us.</h2><p>Have a question about a piece or your order? We would love to hear from you.</p>{store?.businessHours?.trim()&&<p className="store-about-hours tabular-nums"><strong>Studio hours:</strong> {compactHours(store.businessHours.trim())}</p>}<Link className="store-home-cta" href="/contact">Send a Message <ArrowRight size={17}/></Link></div><div className="store-about-contact-details" aria-live="polite">{loading?<p role="status">Loading store details…</p>:error?<p role="alert">Contact details are temporarily unavailable. <button className="store-about-retry" onClick={load}>Try again</button></p>:hasContact?<>
-      {address&&<div className="store-about-contact-item"><MapPin aria-hidden="true" size={21}/><div><h3>Our address</h3><address>{address}</address></div></div>}
-      {email&&<div className="store-about-contact-item"><Mail aria-hidden="true" size={21}/><div><h3>Email us</h3><a href={`mailto:${email}`}>{email}</a></div></div>}
-      {phone&&<div className="store-about-contact-item"><Phone aria-hidden="true" size={21}/><div><h3>Call us</h3><a href={`tel:${phone.replace(/[^+\d]/g,'')}`}>{phone}</a></div></div>}
-    </>:<p>Our contact details are being updated. Please check back soon.</p>}</div></section>
-    <section className="store-about-ending" aria-labelledby="about-next"><p className="store-kicker">Find something for your space</p><h2 id="about-next">Make room for something lovely.</h2><Link className="store-home-cta" href="/shop">Shop all pieces <ArrowRight size={18}/></Link></section>
-  </div>;
+  return (
+    <div className="store-about-v2 w-full min-w-0 overflow-x-hidden bg-[#FAF6F0] text-[#2B2520]">
+      {/* 1. Top Hero Split */}
+      <section
+        className="relative overflow-hidden bg-[#FAF6F0]"
+        aria-labelledby="about-title"
+      >
+        <BotanicalShadow className="absolute -left-10 -top-6 h-64 w-48 text-[#2B2520] opacity-[0.06] sm:h-80 sm:w-60" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-24 top-10 h-96 w-96 rounded-full bg-[#A85D44]/10 blur-3xl"
+        />
+
+        <div className="relative mx-auto grid w-full max-w-[1460px] grid-cols-1 items-center gap-8 px-4 pt-5 pb-6 sm:px-6 sm:pt-7 sm:pb-8 lg:grid-cols-12 lg:items-start lg:gap-12 lg:px-8 lg:pt-8 lg:pb-10">
+          <div className="flex flex-col items-start text-left lg:col-span-6">
+            <p className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.18em] text-[#A85D44]">
+              THE STORY SO FAR
+            </p>
+            <h1
+              id="about-title"
+              className="mt-3 mb-5 font-[family-name:var(--font-display)] text-4xl font-bold leading-[1.06] tracking-normal text-[#2B2520] sm:text-5xl lg:text-[60px]"
+            >
+              A home that feels a little more{' '}
+              <em className="italic text-[#A85D44]">you.</em>
+            </h1>
+            <p className="mb-7 max-w-xl font-[family-name:var(--font-sans)] text-[15px] leading-relaxed text-[#59514A] sm:text-base">
+              We bring together considered home décor, kitchenware and everyday objects for the
+              spaces you call your own. Rooted in India, our edit is about color, texture and
+              the small rituals that make a place feel like home.
+            </p>
+            <Link
+              href="/shop"
+              className="store-about-pill inline-flex min-h-12 items-center gap-2.5 rounded-full bg-[#2B2520] px-6 py-3 text-sm font-semibold text-white no-underline transition-colors hover:bg-[#1D1815]"
+            >
+              Explore the collection <ArrowRight size={17} />
+            </Link>
+          </div>
+
+          <div className="relative flex justify-center lg:col-span-6 lg:justify-end">
+            <div className="relative w-full max-w-[380px]">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-3 -left-3 h-3/4 w-3/4 rounded-[46%_54%_42%_58%/55%_44%_56%_45%] bg-[#A85D44]/18"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-3 top-5 h-32 w-32 rounded-full bg-[#E8D8CA]/70"
+              />
+              <div className="relative aspect-[4/4.2] max-h-[360px] w-full overflow-hidden rounded-t-[200px] rounded-b-[28px] border-4 border-[#FAF6F0] bg-[#EAE2D6] shadow-[0_20px_50px_rgba(43,37,32,0.12)] lg:max-h-[400px]">
+                <Image
+                  src="/images/home-hero-placeholder.png"
+                  alt="Sunlit living room with a sculptural lamp, cushions and a ceramic vase"
+                  fill
+                  priority
+                  sizes="(max-width: 1023px) 92vw, 380px"
+                  className="object-cover object-center"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Gentle SVG wave transition */}
+        <svg
+          viewBox="0 0 1440 72"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          className="pointer-events-none block h-8 w-full text-[#FBF8F3] sm:h-10 lg:h-12"
+        >
+          <path
+            d="M0 32C280 72 560 0 880 34C1120 58 1310 44 1440 18V72H0V32Z"
+            fill="currentColor"
+          />
+        </svg>
+      </section>
+
+      {/* 2. WHAT GUIDES US (Pillars 01–04) */}
+      <section
+        className="relative overflow-hidden bg-[#FBF8F3] pt-6 pb-14 sm:pt-8 sm:pb-20"
+        aria-labelledby="about-philosophy"
+      >
+        <BotanicalShadow className="absolute -right-8 top-6 h-72 w-52 -scale-x-100 text-[#2B2520] opacity-[0.05] sm:h-80 sm:w-60" />
+
+        <div className="relative mx-auto w-full max-w-[1460px] px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl text-left">
+            <p className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.18em] text-[#A85D44]">
+              WHAT GUIDES US
+            </p>
+            <h2
+              id="about-philosophy"
+              className="mt-2.5 mb-0 font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-[#2B2520] sm:text-4xl lg:text-[44px]"
+            >
+              Good things, thoughtfully chosen.
+            </h2>
+          </div>
+
+          <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-black/10">
+            {pillars.map(({ number, title, body, Icon }) => (
+              <article
+                key={number}
+                className="flex flex-col text-left lg:px-6 first:lg:pl-0 last:lg:pr-0"
+              >
+                <div className="flex items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="font-[family-name:var(--font-sans)] text-xs font-bold tracking-[0.14em] text-[#A85D44] tabular-nums"
+                  >
+                    {number}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex rounded-xl bg-[#F3E7DF] p-2.5 text-[#A85D44]"
+                  >
+                    <Icon size={18} strokeWidth={1.75} />
+                  </span>
+                </div>
+                <h3 className="store-about-pillar-title mt-5 mb-2 font-[family-name:var(--font-display)] text-2xl font-bold leading-snug text-[#2B2520]">
+                  {title}
+                </h3>
+                <p className="m-0 font-[family-name:var(--font-sans)] text-sm leading-relaxed text-[#59514A]">
+                  {body}
+                </p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Why Shop With <Store Name>? (4 Feature Cards) */}
+      <section
+        className="overflow-hidden bg-[#F4ECE2] py-14 sm:py-20"
+        aria-labelledby="about-values-title"
+      >
+        <div className="mx-auto w-full max-w-[1460px] px-4 sm:px-6 lg:px-8">
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0 text-left">
+              <p className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.18em] text-[#A85D44]">
+                A LITTLE MORE TO LOVE
+              </p>
+              <h2
+                id="about-values-title"
+                className="mt-2 mb-0 font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-[#2B2520] sm:text-4xl lg:text-[42px]"
+              >
+                Why Shop With {storeName}?
+              </h2>
+              <p className="mt-2.5 mb-0 font-[family-name:var(--font-sans)] text-sm leading-relaxed text-[#59514A] sm:text-base">
+                Curated home décor and kitchenware for everyday Indian living.
+              </p>
+            </div>
+            <Link
+              href="/shop"
+              className="store-about-pill mt-1 inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-[#2B2520] px-5 py-2.5 text-sm font-semibold text-white no-underline transition-colors hover:bg-[#1D1815]"
+            >
+              Shop Now <ArrowRight size={16} />
+            </Link>
+          </div>
+
+          <div
+            className="mt-8 flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto pb-2 -mx-4 px-4 sm:-mx-6 sm:px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:px-0 lg:pb-0"
+            role="region"
+            aria-label="Why shop with us"
+          >
+            <article className="flex w-[74vw] max-w-[280px] shrink-0 snap-start flex-col rounded-2xl border border-black/10 bg-white p-6 shadow-sm lg:w-auto lg:max-w-none">
+              <Truck size={22} strokeWidth={1.7} className="mb-4 text-[#A85D44]" aria-hidden="true" />
+              <h3 className="store-about-card-title mb-2 font-[family-name:var(--font-display)] text-xl font-bold text-[#2B2520]">
+                Shipping Included
+              </h3>
+              <p className="m-0 font-[family-name:var(--font-sans)] text-sm leading-relaxed text-[#59514A]">
+                Pan-India delivery included in product cost with no hidden shipping fees.
+              </p>
+            </article>
+
+            <article className="flex w-[74vw] max-w-[280px] shrink-0 snap-start flex-col rounded-2xl border border-black/10 bg-white p-6 shadow-sm lg:w-auto lg:max-w-none">
+              <Headphones size={22} strokeWidth={1.7} className="mb-4 text-[#A85D44]" aria-hidden="true" />
+              <h3 className="store-about-card-title mb-2 font-[family-name:var(--font-display)] text-xl font-bold text-[#2B2520]">
+                Online Support
+              </h3>
+              <p className="m-0 font-[family-name:var(--font-sans)] text-sm leading-relaxed text-[#59514A] tabular-nums">
+                {store?.businessHours?.trim()
+                  ? compactHours(store.businessHours.trim())
+                  : 'Dedicated assistance via email & phone.'}
+              </p>
+            </article>
+
+            <article className="flex w-[74vw] max-w-[280px] shrink-0 snap-start flex-col rounded-2xl border border-black/10 bg-white p-6 shadow-sm lg:w-auto lg:max-w-none">
+              <ShieldCheck size={22} strokeWidth={1.7} className="mb-4 text-[#A85D44]" aria-hidden="true" />
+              <h3 className="store-about-card-title mb-2 font-[family-name:var(--font-display)] text-xl font-bold text-[#2B2520]">
+                Secure Payments
+              </h3>
+              <p className="m-0 font-[family-name:var(--font-sans)] text-sm leading-relaxed text-[#59514A]">
+                Safe online payments via UPI, cards &amp; netbanking powered by Razorpay.
+              </p>
+            </article>
+
+            <article className="flex w-[74vw] max-w-[280px] shrink-0 snap-start flex-col rounded-2xl border border-black/10 bg-white p-6 shadow-sm lg:w-auto lg:max-w-none">
+              <Gift size={22} strokeWidth={1.7} className="mb-4 text-[#A85D44]" aria-hidden="true" />
+              <h3 className="store-about-card-title mb-2 font-[family-name:var(--font-display)] text-xl font-bold text-[#2B2520]">
+                Thoughtful Packaging
+              </h3>
+              <p className="m-0 font-[family-name:var(--font-sans)] text-sm leading-relaxed text-[#59514A]">
+                Protective packaging for fragile pieces, with optional gift wrapping &amp; custom notes.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Visit & contact us. (3-Part Editorial Band) */}
+      <section
+        className="overflow-hidden bg-[#FAF6F0] py-14 sm:py-20"
+        aria-labelledby="about-contact"
+      >
+        <div className="mx-auto grid w-full max-w-[1460px] grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+          <div className="min-w-0 text-left lg:col-span-4">
+            <p className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.18em] text-[#A85D44]">
+              COME SAY HELLO
+            </p>
+            <h2
+              id="about-contact"
+              className="mt-2.5 mb-3 font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-[#2B2520] sm:text-4xl lg:text-[42px]"
+            >
+              Visit &amp; contact us.
+            </h2>
+            <p className="m-0 max-w-md font-[family-name:var(--font-sans)] text-sm leading-relaxed text-[#59514A] sm:text-base">
+              Have a question about a piece or your order? We would love to hear from you.
+            </p>
+            {store?.businessHours?.trim() && (
+              <p className="mt-3 mb-0 font-[family-name:var(--font-sans)] text-sm text-[#2B2520] tabular-nums">
+                <strong className="font-semibold">Studio hours:</strong>{' '}
+                {compactHours(store.businessHours.trim())}
+              </p>
+            )}
+            <Link
+              href="/contact"
+              className="store-about-pill mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#2B2520] px-6 py-2.5 text-sm font-semibold text-white no-underline transition-colors hover:bg-[#1D1815]"
+            >
+              Send a Message <ArrowRight size={16} />
+            </Link>
+          </div>
+
+          <div className="flex justify-center lg:col-span-4">
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-black/10 bg-[#EAE2D6] shadow-sm lg:aspect-[4/4.2]">
+              <Image
+                src="/images/auth-interior.png"
+                alt="Warm tabletop home decor arrangement"
+                fill
+                sizes="(max-width: 1023px) 92vw, 33vw"
+                className="object-cover object-center"
+              />
+            </div>
+          </div>
+
+          <div className="min-w-0 lg:col-span-4" aria-live="polite">
+            {loading ? (
+              <p role="status" className="text-sm text-[#59514A]">
+                Loading store details…
+              </p>
+            ) : error ? (
+              <p role="alert" className="text-sm text-[#9b3026]">
+                Contact details are temporarily unavailable.{' '}
+                <button
+                  type="button"
+                  onClick={load}
+                  className="store-about-retry underline"
+                >
+                  Try again
+                </button>
+              </p>
+            ) : hasContact ? (
+              <div className="divide-y divide-black/10">
+                {address && (
+                  <div className="flex items-start gap-3.5 py-4 first:pt-0 last:pb-0">
+                    <MapPin
+                      size={20}
+                      strokeWidth={1.75}
+                      className="mt-0.5 shrink-0 text-[#A85D44]"
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0">
+                      <h3 className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.1em] text-[#59514A]">
+                        OUR ADDRESS
+                      </h3>
+                      <address className="mt-1 whitespace-pre-line break-words font-[family-name:var(--font-sans)] text-[15px] not-italic leading-relaxed text-[#2B2520]">
+                        {address}
+                      </address>
+                    </div>
+                  </div>
+                )}
+                {email && (
+                  <div className="flex items-start gap-3.5 py-4 first:pt-0 last:pb-0">
+                    <Mail
+                      size={20}
+                      strokeWidth={1.75}
+                      className="mt-0.5 shrink-0 text-[#A85D44]"
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0">
+                      <h3 className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.1em] text-[#59514A]">
+                        EMAIL US
+                      </h3>
+                      <a
+                        href={`mailto:${email}`}
+                        className="store-about-link mt-1 block break-words font-[family-name:var(--font-sans)] text-[15px] font-medium text-[#2B2520] no-underline hover:text-[#A85D44] hover:underline"
+                      >
+                        {email}
+                      </a>
+                    </div>
+                  </div>
+                )}
+                {phone && (
+                  <div className="flex items-start gap-3.5 py-4 first:pt-0 last:pb-0">
+                    <Phone
+                      size={20}
+                      strokeWidth={1.75}
+                      className="mt-0.5 shrink-0 text-[#A85D44]"
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0">
+                      <h3 className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.1em] text-[#59514A]">
+                        CALL US
+                      </h3>
+                      <a
+                        href={`tel:${phone.replace(/[^+\d]/g, '')}`}
+                        className="store-about-link mt-1 block break-words font-[family-name:var(--font-sans)] text-[15px] font-medium text-[#2B2520] tabular-nums no-underline hover:text-[#A85D44] hover:underline"
+                      >
+                        {phone}
+                      </a>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <p className="text-sm text-[#59514A]">
+                Our contact details are being updated. Please check back soon.
+              </p>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Closing CTA Band */}
+      <section
+        className="relative overflow-hidden bg-[#F4ECE2] py-12 sm:py-16"
+        aria-labelledby="about-next"
+      >
+        <BotanicalShadow className="absolute -left-8 bottom-0 hidden h-56 w-44 text-[#2B2520] opacity-[0.06] sm:block" />
+        <BotanicalShadow className="absolute -right-8 top-0 hidden h-56 w-44 -scale-x-100 text-[#A85D44] opacity-[0.09] sm:block" />
+
+        <div className="relative mx-auto flex max-w-2xl flex-col items-center px-4 text-center sm:px-6">
+          <p className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.18em] text-[#A85D44]">
+            FIND SOMETHING FOR YOUR SPACE
+          </p>
+          <h2
+            id="about-next"
+            className="mt-2.5 mb-5 font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-[#2B2520] sm:text-4xl lg:text-[44px]"
+          >
+            Make room for something lovely.
+          </h2>
+          <Link
+            href="/shop"
+            className="store-about-pill inline-flex min-h-12 items-center gap-2.5 rounded-full bg-[#2B2520] px-7 py-3 text-sm font-semibold text-white no-underline transition-colors hover:bg-[#1D1815]"
+          >
+            Shop all pieces <ArrowRight size={17} />
+          </Link>
+        </div>
+      </section>
+    </div>
+  );
 }

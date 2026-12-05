@@ -1,15 +1,16 @@
 'use client';
 
 import Link from 'next/link';
+import { MapPin, ShoppingBag, UserRound } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Avatar } from '../../components/avatar';
 import { useAuth } from '../../features/auth/provider';
 
 const sections = [
-  { href: '/account/profile', title: 'Profile Details', description: 'Update your name and profile photo.' },
-  { href: '/account/orders', title: 'My Orders', description: 'See your purchases and delivery progress.' },
-  { href: '/account/addresses', title: 'Manage Addresses', description: 'Keep your delivery details ready.' },
+  { href: '/account/profile', title: 'Profile Details', description: 'Update your name and profile photo.', Icon: UserRound },
+  { href: '/account/orders', title: 'My Orders', description: 'See your purchases and delivery progress.', Icon: ShoppingBag },
+  { href: '/account/addresses', title: 'Manage Addresses', description: 'Keep your delivery details ready.', Icon: MapPin },
 ];
 
 export default function Account() {
@@ -34,6 +35,6 @@ export default function Account() {
       <button type="button" className="store-flow-cta store-flow-cta-secondary" disabled={busy} onClick={() => void signOut()}>{busy ? 'Signing out…' : 'Sign Out'}</button>
     </section>
     {error && <p className="store-form-error" role="alert">{error}</p>}
-    <nav className="store-account-sections" aria-label="Account sections">{sections.map(section => <Link className="store-account-section" href={section.href} key={section.href}><span><strong>{section.title}</strong><small>{section.description}</small></span><span aria-hidden="true">↗</span></Link>)}</nav>
+    <nav className="store-account-sections" aria-label="Account sections">{sections.map(section => <Link className="store-account-section" href={section.href} key={section.href}><span className="flex items-start gap-3.5"><span className="store-account-icon-badge" aria-hidden="true"><section.Icon size={18} strokeWidth={1.75}/></span><span><strong>{section.title}</strong><small>{section.description}</small></span></span><span aria-hidden="true">↗</span></Link>)}</nav>
   </div>;
 }

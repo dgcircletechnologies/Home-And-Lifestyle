@@ -4,6 +4,7 @@ import { StoreBreadcrumb } from '../../components/store-breadcrumb';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDownUp, Check, ChevronDown, SlidersHorizontal, X } from 'lucide-react';
+import { DrawerAmbientAccents } from '../../components/storefront-ambient-backdrop';
 import { catalog, type ShopPage } from './catalog';
 import { ProductCard } from './storefront-ui';
 
@@ -184,14 +185,15 @@ export function ShopAllPage() {
         : <div className="store-empty"><h2>{active ? 'No products match these filters' : 'No products yet'}</h2><p>{active ? 'Try clearing a filter to see more pieces.' : 'The public catalogue is empty right now.'}</p>{active && <button onClick={clear}>Clear filters</button>}</div>}
     {drawer !== 'closed' && <div className={`shop-filter-layer ${drawer === 'open' ? 'is-open' : 'is-closing'}`} onTransitionEnd={event => { if (drawer === 'closing' && event.target === event.currentTarget) setDrawer('closed'); }}>
       <button className="shop-filter-backdrop" aria-label="Dismiss filter panel" onClick={closeDrawer}/>
-      <div ref={filterPanel} role="dialog" aria-modal="true" aria-labelledby="shop-filter-title" className="shop-filter-drawer">
-        <header><h2 id="shop-filter-title">Filters</h2><button type="button" aria-label="Close filters" onClick={closeDrawer}><X size={21}/></button></header>
-        <div className="shop-filter-scroll">{optionGroup('category')}
+      <div ref={filterPanel} role="dialog" aria-modal="true" aria-labelledby="shop-filter-title" className="shop-filter-drawer overflow-hidden">
+        <DrawerAmbientAccents/>
+        <header className="relative z-10"><h2 id="shop-filter-title">Filters</h2><button type="button" aria-label="Close filters" onClick={closeDrawer}><X size={21}/></button></header>
+        <div className="shop-filter-scroll relative z-10">{optionGroup('category')}
           <section className="shop-filter-group"><h3><button type="button" data-filter-group="price" aria-expanded={expanded.has('price')} aria-controls="shop-options-price" onClick={() => toggleGroup('price')}>Price in INR<ChevronDown size={17}/></button></h3>{expanded.has('price') && <div id="shop-options-price" className="shop-filter-options"><div className="shop-price"><label>Minimum<input type="number" min="0" step="0.01" inputMode="decimal" value={draft.min} onChange={event => setDraft({ ...draft, min: event.target.value })} placeholder="₹ Min"/></label><label>Maximum<input type="number" min="0" step="0.01" inputMode="decimal" value={draft.max} onChange={event => setDraft({ ...draft, max: event.target.value })} placeholder="₹ Max"/></label></div>{priceError && <p role="alert" className="shop-price-error">{priceError}</p>}</div>}</section>
           {groups.filter(group => group !== 'category').map(optionGroup)}
           <section className="shop-filter-group"><h3><button type="button" data-filter-group="availability" aria-expanded={expanded.has('availability')} aria-controls="shop-options-availability" onClick={() => toggleGroup('availability')}>Availability<ChevronDown size={17}/></button></h3>{expanded.has('availability') && <div id="shop-options-availability" className="shop-filter-options"><label><input type="checkbox" checked={draft.stock === 'true'} onChange={event => setDraft({ ...draft, stock: event.target.checked ? 'true' : '' })}/><span>In stock</span></label>{(data?.onSale || draft.sale) && <label><input type="checkbox" checked={draft.sale === 'true'} onChange={event => setDraft({ ...draft, sale: event.target.checked ? 'true' : '' })}/><span>On sale</span></label>}</div>}</section>
         </div>
-        <footer><button type="button" onClick={() => { setDraft(read(new URLSearchParams())); setPriceError(''); }}>Clear all</button><button type="button" onClick={apply}>Apply filters</button></footer>
+        <footer className="relative z-10"><button type="button" onClick={() => { setDraft(read(new URLSearchParams())); setPriceError(''); }}>Clear all</button><button type="button" onClick={apply}>Apply filters</button></footer>
       </div>
     </div>}
   </div>;
