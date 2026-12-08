@@ -1,82 +1,143 @@
 # Mobile App Progress Tracker
 
-Total Screens: 26 | Empty (Pending): 25 | Implemented: 1  
-Total Components: 40 | Empty (Pending): 40 | Implemented: 0
+Total Screens: 30 | Empty (Pending): 3 | Implemented: 27
+Total Components: 75 | Empty (Pending): 20 | Implemented: 55
+
+Phase 1, Step 1: storefront theme tokens, Cormorant Garamond and Manrope font loading, branded React Navigation theme, dark status bar, and `AppText` are implemented. Customer screens and their existing placeholders remain at their tracked statuses.
+Phase 1, Step 2: timeout-aware mobile API client, secure Bearer access token storage, and the six core UI primitives below are implemented. Other component placeholders remain empty.
+Phase 2: typed customer API services, `AuthContext` session restore and 401 handling, `CartContext` guest preview/account sync/additive merge/coupons/gift options, and the live Cart tab badge are implemented. State and service modules are outside the Screens and Components tables.
+Phase 3: product, category and reel cards, the timed mobile hero, and the live offers ticker are implemented with Expo LinearGradient and Video. The Home screen now uses these components. All remaining component placeholders remain empty.
+Phase 4, Step 1: the native Home screen composes all finalized storefront sections with parallel public data loading, curated category product rows, pull-to-refresh, a branded Safe Area header, and loading/error states. `ShopTheEditSection` replaces the editorial collections placeholder under its final section name.
+Phase 4, Step 2: the category directory and category product screens use the live public catalogue, one-level child navigation, shared compact breadcrumbs, a two-column card grid, pull-to-refresh, and category product pagination.
+Phase 4, Step 3: Shop All and collection product screens use live paginated catalogue data. A shared draft filter sheet, five-option sort sheet, browse toolbar, and load-more controls now also serve category products. `featured=true` is an additive public catalogue filter and requires the updated backend deployment.
+Phase 4, Step 4: Search uses a reusable rounded input, 380ms debounce with cancellation and immediate keyboard submission, root-category discovery, and paginated public product results.
+Phase 4, Step 5: Product detail has swipeable image/video media, variant-specific price and stock, active offer callout, cart and direct checkout actions, animated add confirmation, and About/approved Reviews tabs with an authenticated submission form.
+Phase 5, Step 1: Login and registration use a shared native auth shell and fields, client-side and API field validation, structured post-auth return routes, and backend-required email activation. Existing `AuthContext` login continues the guest-cart merge.
+Phase 5, Step 2: Cart uses live guest/account summaries, stock-aware item controls, eligible per-item gift wrapping and messages, server-validated coupons, and a checkout summary with shipping included in cost.
+Phase 5, Step 3: Customer address management uses a shared validated address form in a full screen or checkout-ready modal, plus management and selection modes for saved address cards. Existing customer-only API routes own default selection and deletion.
+Phase 5, Step 4: Checkout reviews live CART or DIRECT quotes, saves selected addresses and gift options, creates a server-priced order, and launches Razorpay Standard Checkout in an Expo WebView. Payment outcomes use backend verify/fail responses and order reconciliation; retry uses the existing retry-payment route. WebView UPI Intent support remains a payment-method limitation.
+Phase 6, Step 1: Account shows read-only identity and storefront help links; Profile Details edits the signed-in customer name. My Orders and Order Details show immutable purchase snapshots, customer-safe status history, shipment tracking when available, and backend-guarded payment retry. The customer order API now includes a safe shipment projection and requires backend deployment for live tracking data.
+
+Phase 6, Step 2: Journal list/detail, native Markdown reading, About, Contact, FAQ, and the four policy views are implemented. Public store details come from Admin settings. Remaining tracker placeholders are outside this editorial/support/policy phase and are listed with `[ ] Empty` below.
 
 ## Screens Tracker
 
 | Screen Name | File Path | Corresponding Web Route | Status |
 |---|---|---|---|
-| Home (live API smoke test) | `src/screens/index.tsx` | `/` | [x] Implemented |
-| Shop All | `src/screens/index.tsx` | `/shop` | [ ] Empty |
-| Category Products | `src/screens/index.tsx` | `/categories/[slug]` | [ ] Empty |
-| Collection Products | `src/screens/index.tsx` | `/collections/[slug]` | [ ] Empty |
-| Search | `src/screens/index.tsx` | `/search` (mobile tab; web inline) | [ ] Empty |
-| Product Details | `src/screens/index.tsx` | `/products/[slug]` | [ ] Empty |
-| Cart | `src/screens/index.tsx` | `/cart` | [ ] Empty |
-| Checkout | `src/screens/index.tsx` | `/checkout` | [ ] Empty |
-| Payment Result | `src/screens/index.tsx` | `/checkout/result` | [ ] Empty |
-| Login | `src/screens/index.tsx` | `/login` | [ ] Empty |
-| Register | `src/screens/index.tsx` | `/register` | [ ] Empty |
+| Home | `src/screens/HomeScreen.tsx` | `/` | [x] Implemented |
+| Shop All | `src/screens/ShopAllScreen.tsx` | `/shop` | [x] Implemented |
+| Category Products | `src/screens/CategoryProductsScreen.tsx` | `/categories/[slug]` | [x] Implemented |
+| Collection Products | `src/screens/CollectionProductsScreen.tsx` | `/collections/[slug]` | [x] Implemented |
+| Search | `src/screens/SearchScreen.tsx` | `/search` (mobile tab; web inline) | [x] Implemented |
+| Product Details | `src/screens/ProductDetailScreen.tsx` | `/products/[slug]` | [x] Implemented |
+| Cart | `src/screens/CartScreen.tsx` | `/cart` | [x] Implemented |
+| Checkout | `src/screens/CheckoutScreen.tsx` | `/checkout` | [x] Implemented |
+| Payment Result | `src/screens/PaymentResultScreen.tsx` | `/checkout/result` | [x] Implemented |
+| Login | `src/screens/LoginScreen.tsx` | `/login` | [x] Implemented |
+| Register | `src/screens/RegisterScreen.tsx` | `/register` | [x] Implemented |
 | Email Activation | `src/screens/index.tsx` | `/activate` | [ ] Empty |
-| Account Overview | `src/screens/index.tsx` | `/account` | [ ] Empty |
-| Profile Edit | `src/screens/index.tsx` | `/account/profile` | [ ] Empty |
-| Address List | `src/screens/index.tsx` | `/account/addresses` | [ ] Empty |
-| Address Form | `src/screens/index.tsx` | `/account/addresses` | [ ] Empty |
-| Order List | `src/screens/index.tsx` | `/account/orders` | [ ] Empty |
-| Order Detail | `src/screens/index.tsx` | `/account/orders/[id]` | [ ] Empty |
-| About | `src/screens/index.tsx` | `/about` | [ ] Empty |
-| Contact | `src/screens/index.tsx` | `/contact` | [ ] Empty |
-| FAQ | `src/screens/index.tsx` | `/faq` | [ ] Empty |
-| Shipping Policy | `src/screens/index.tsx` | `/shipping-policy` | [ ] Empty |
-| Cancellation & Returns | `src/screens/index.tsx` | `/cancellation-and-returns` | [ ] Empty |
-| Privacy Policy | `src/screens/index.tsx` | `/privacy-policy` | [ ] Empty |
-| Terms & Conditions | `src/screens/index.tsx` | `/terms-and-conditions` | [ ] Empty |
+| Account Overview | `src/screens/AccountScreen.tsx` | `/account` | [x] Implemented |
+| Profile Edit | `src/screens/ProfileEditScreen.tsx` | `/account/profile` | [x] Implemented |
+| Address List | `src/screens/AddressListScreen.tsx` | `/account/addresses` | [x] Implemented |
+| Address Form | `src/screens/AddressFormScreen.tsx` | `/account/addresses` | [x] Implemented |
+| Order List | `src/screens/OrderListScreen.tsx` | `/account/orders` | [x] Implemented |
+| Order Detail | `src/screens/OrderDetailScreen.tsx` | `/account/orders/[id]` | [x] Implemented |
+| About | `src/screens/AboutScreen.tsx` | `/about` | [x] Implemented |
+| Contact | `src/screens/ContactScreen.tsx` | `/contact` | [x] Implemented |
+| FAQ | `src/screens/FAQScreen.tsx` | `/faq` | [x] Implemented |
+| Shipping Policy | `src/screens/PolicyViewerScreen.tsx` | `/shipping-policy` | [x] Implemented |
+| Cancellation & Returns | `src/screens/PolicyViewerScreen.tsx` | `/cancellation-and-returns` | [x] Implemented |
+| Privacy Policy | `src/screens/PolicyViewerScreen.tsx` | `/privacy-policy` | [x] Implemented |
+| Terms & Conditions | `src/screens/PolicyViewerScreen.tsx` | `/terms-and-conditions` | [x] Implemented |
 | Access Denied | `src/screens/index.tsx` | `/access-denied` | [ ] Empty |
+
+| Categories | `src/screens/CategoriesScreen.tsx` | `/categories` | [x] Implemented |
+| Blog List | `src/screens/BlogListScreen.tsx` | `/blog` | [x] Implemented |
+| Blog Detail | `src/screens/BlogDetailScreen.tsx` | `/blog/[slug]` | [x] Implemented |
+| Check Email | `src/screens/CheckEmailScreen.tsx` | `/check-email` | [ ] Empty |
+
+`/bag` redirects to `/cart` on the web and uses the Cart screen; web loading, error, and not-found boundaries use the existing state placeholders.
 
 ## Components Tracker
 
 | Component Name | File Path | Corresponding Web Component | Status |
 |---|---|---|---|
-| AppButton | `src/components/index.tsx` | `StoreCTA` | [ ] Empty |
-| ProductCard | `src/components/index.tsx` | `ProductCard` | [ ] Empty |
-| ReelVideoCard | `src/components/index.tsx` | Shop in Motion card | [ ] Empty |
-| CategoryCard | `src/components/index.tsx` | `CategoryTile` | [ ] Empty |
-| PriceDisplay | `src/components/index.tsx` | Product price presentation | [ ] Empty |
-| ImageGallery | `src/components/index.tsx` | PDP gallery | [ ] Empty |
+| AppText | `src/components/AppText.tsx` | Shared storefront typography roles | [x] Implemented |
+| AppButton | `src/components/AppButton.tsx` | `StoreCTA` | [x] Implemented |
+| ProductCard | `src/components/ProductCard.tsx` | `ProductCard` | [x] Implemented |
+| ReelVideoCard | `src/components/ReelVideoCard.tsx` | Shop in Motion card | [x] Implemented |
+| CategoryCard | `src/components/CategoryCard.tsx` | `CategoryTile` | [x] Implemented |
+| PriceDisplay | `src/components/PriceDisplay.tsx` | Product price presentation | [x] Implemented |
+| ImageGallery | `src/components/ImageGallery.tsx` | PDP gallery | [x] Implemented |
 | MediaCarousel | `src/components/index.tsx` | PDP gallery / hero carousel | [ ] Empty |
-| LoadingState | `src/components/index.tsx` | Store loading states | [ ] Empty |
-| EmptyState | `src/components/index.tsx` | Store empty states | [ ] Empty |
-| ErrorState | `src/components/index.tsx` | Store error states | [ ] Empty |
-| AppHeader | `src/components/index.tsx` | `Header` | [ ] Empty |
-| BreadcrumbHeader | `src/components/index.tsx` | `StoreBreadcrumb` | [ ] Empty |
+| LoadingState | `src/components/LoadingState.tsx` | Store loading states | [x] Implemented |
+| EmptyState | `src/components/EmptyState.tsx` | Store empty states | [x] Implemented |
+| ErrorState | `src/components/ErrorState.tsx` | Store error states | [x] Implemented |
+| AppHeader | `src/components/AppHeader.tsx` | `Header` | [x] Implemented |
+| BreadcrumbHeader | `src/components/BreadcrumbHeader.tsx` | `StoreBreadcrumb` | [x] Implemented |
 | AppFooter | `src/components/index.tsx` | `StoreFooter` | [ ] Empty |
-| HomeHeroCarousel | `src/components/index.tsx` | `HomeHeroCarousel` | [ ] Empty |
-| OffersMarqueeStrip | `src/components/index.tsx` | `HomeOffers` | [ ] Empty |
-| ShopByCategorySection | `src/components/index.tsx` | Homepage category section | [ ] Empty |
-| ShopInMotionReelsSection | `src/components/index.tsx` | Homepage motion section | [ ] Empty |
-| FeaturedPiecesSection | `src/components/index.tsx` | Homepage featured section | [ ] Empty |
-| EditorialCollectionsSection | `src/components/index.tsx` | Homepage collections/edit | [ ] Empty |
-| CategoryProductRow | `src/components/index.tsx` | Homepage category rows | [ ] Empty |
-| ThoughtfulGestureSection | `src/components/index.tsx` | Homepage gifting section | [ ] Empty |
-| FilterDrawer | `src/components/index.tsx` | Shop filter dialog | [ ] Empty |
-| SortModal | `src/components/index.tsx` | Shop sort menu | [ ] Empty |
-| SearchBar | `src/components/index.tsx` | Header/drawer search | [ ] Empty |
-| PaginationControls | `src/components/index.tsx` | Shop pagination | [ ] Empty |
-| VariantPriceSelector | `src/components/index.tsx` | PDP variant selector | [ ] Empty |
-| ProductAboutTab | `src/components/index.tsx` | `ProductAboutSection` | [ ] Empty |
-| ProductReviewsTab | `src/components/index.tsx` | `ProductReviewsSection` | [ ] Empty |
-| WriteReviewForm | `src/components/index.tsx` | Review submission form | [ ] Empty |
-| StarRating | `src/components/index.tsx` | PDP rating / reviews | [ ] Empty |
-| CartItemRow | `src/components/index.tsx` | Cart line | [ ] Empty |
-| GiftWrapOption | `src/components/index.tsx` | Gift options control | [ ] Empty |
-| CouponBox | `src/components/index.tsx` | Cart coupon control | [ ] Empty |
-| OrderSummaryCard | `src/components/index.tsx` | Cart/checkout totals | [ ] Empty |
-| AddressCard | `src/components/index.tsx` | Saved address card | [ ] Empty |
-| AddressFormModal | `src/components/index.tsx` | Address form | [ ] Empty |
-| OrderCard | `src/components/index.tsx` | Customer orders list | [ ] Empty |
-| OrderStatusBadge | `src/components/index.tsx` | Order status display | [ ] Empty |
-| OrderStatusTimeline | `src/components/index.tsx` | Customer order history | [ ] Empty |
-| PolicyLayout | `src/components/index.tsx` | `PolicyPageLayout` | [ ] Empty |
+| HomeHeroCarousel | `src/components/HomeHeroCarousel.tsx` | `HomeHeroCarousel` | [x] Implemented |
+| OffersMarqueeStrip | `src/components/OffersMarqueeStrip.tsx` | `HomeOffers` | [x] Implemented |
+| ShopByCategorySection | `src/components/ShopByCategorySection.tsx` | Homepage category section | [x] Implemented |
+| ShopInMotionReelsSection | `src/components/ShopInMotionReelsSection.tsx` | Homepage motion section | [x] Implemented |
+| FeaturedPiecesSection | `src/components/FeaturedPiecesSection.tsx` | Homepage featured section | [x] Implemented |
+| ShopTheEditSection | `src/components/ShopTheEditSection.tsx` | Homepage collections/edit | [x] Implemented |
+| CategoryProductRow | `src/components/CategoryProductRow.tsx` | Homepage category rows | [x] Implemented |
+| ThoughtfulGestureSection | `src/components/ThoughtfulGestureSection.tsx` | Homepage gifting section | [x] Implemented |
+| FilterModal | `src/components/FilterModal.tsx` | Shop filter dialog | [x] Implemented |
+| SortModal | `src/components/SortModal.tsx` | Shop sort menu | [x] Implemented |
+| BrowseToolbar | `src/components/BrowseToolbar.tsx` | Shop filter and sort controls | [x] Implemented |
+| SearchBar | `src/components/SearchBar.tsx` | Header/drawer search | [x] Implemented |
+| PaginationControls | `src/components/PaginationControls.tsx` | Shop pagination | [x] Implemented |
+| VariantPriceSelector | `src/components/VariantPriceSelector.tsx` | PDP variant selector | [x] Implemented |
+| ProductAboutTab | `src/components/ProductAboutTab.tsx` | `ProductAboutSection` | [x] Implemented |
+| ProductReviewsTab | `src/components/ProductReviewsTab.tsx` | `ProductReviewsSection` | [x] Implemented |
+| WriteReviewForm | `src/components/WriteReviewForm.tsx` | Review submission form | [x] Implemented |
+| StarRating | `src/components/StarRating.tsx` | PDP rating / reviews | [x] Implemented |
+| CartItemRow | `src/components/CartItemRow.tsx` | Cart line | [x] Implemented |
+| GiftWrapOption | `src/components/GiftWrapOption.tsx` | Gift options control | [x] Implemented |
+| CouponBox | `src/components/CouponBox.tsx` | Cart coupon control | [x] Implemented |
+| OrderSummaryCard | `src/components/OrderSummaryCard.tsx` | Cart/checkout totals | [x] Implemented |
+| RazorpayCheckoutModal | `src/components/RazorpayCheckoutModal.tsx` | Razorpay Standard Checkout | [x] Implemented |
+| AddressCard | `src/components/AddressCard.tsx` | Saved address card | [x] Implemented |
+| AddressForm | `src/components/AddressForm.tsx` | Shared address form body | [x] Implemented |
+| AddressFormModal | `src/components/AddressFormModal.tsx` | Address form | [x] Implemented |
+| OrderCard | `src/components/OrderCard.tsx` | Customer orders list | [x] Implemented |
+| OrderStatusBadge | `src/components/OrderStatusBadge.tsx` | Order status display | [x] Implemented |
+| OrderStatusTimeline | `src/components/OrderStatusTimeline.tsx` | Customer order history | [x] Implemented |
+| PolicyLayout | `src/components/PolicyLayout.tsx` | `PolicyPageLayout` | [x] Implemented |
+
+| AddedToCartModal | `src/components/AddedToCartModal.tsx` | PDP add confirmation | [x] Implemented |
+| WhyShopWithUsSection | `src/components/WhyShopWithUsSection.tsx` | About: Why Shop With Us | [x] Implemented |
+| ProductOfferCallout | `src/components/ProductOfferCallout.tsx` | PDP active offer | [x] Implemented |
+| BlogCard | `src/components/BlogCard.tsx` | BlogListCard | [x] Implemented |
+| BlogTopicFilter | `src/components/BlogTopicFilter.tsx` | Blog topic filter | [x] Implemented |
+| NavbarCategoryDropdown | `src/components/NavbarCategoryDropdown.tsx` | Header category popover | [ ] Empty |
+| MobileCategoryDrawerGroup | `src/components/MobileCategoryDrawerGroup.tsx` | Header mobile child category group | [ ] Empty |
+| AmbientBackdrop | `src/components/AmbientBackdrop.tsx` | StorefrontAmbientBackdrop | [x] Implemented |
+| SectionAmbientAccents | `src/components/SectionAmbientAccents.tsx` | SectionAmbientAccents | [ ] Empty |
+| NavbarAmbientAccents | `src/components/NavbarAmbientAccents.tsx` | NavbarAmbientAccents | [ ] Empty |
+| DrawerAmbientAccents | `src/components/DrawerAmbientAccents.tsx` | DrawerAmbientAccents | [ ] Empty |
+| DropdownAmbientAccent | `src/components/DropdownAmbientAccent.tsx` | DropdownAmbientAccent | [ ] Empty |
+| BotanicalLeaf | `src/components/BotanicalLeaf.tsx` | BotanicalLeafSvg | [ ] Empty |
+| EditorialHeading | `src/components/EditorialHeading.tsx` | EditorialHeading | [ ] Empty |
+| StorePhoto | `src/components/StorePhoto.tsx` | StorePhoto | [ ] Empty |
+| ProductImage | `src/components/ProductImage.tsx` | ProductImage | [ ] Empty |
+| HomeProductSection | `src/components/HomeProductSection.tsx` | HomeProductSection | [ ] Empty |
+| AuthShell | `src/components/AuthShell.tsx` | AuthShell | [x] Implemented |
+| AuthForm | `src/components/AuthForm.tsx` | AuthForm | [ ] Empty |
+| FormField | `src/components/FormField.tsx` | FormField | [x] Implemented |
+| PasswordField | `src/components/PasswordField.tsx` | PasswordField | [x] Implemented |
+| StatusMessage | `src/components/StatusMessage.tsx` | StatusMessage | [ ] Empty |
+| Avatar | `src/components/Avatar.tsx` | Avatar | [ ] Empty |
+| AccountIdentity | `src/components/AccountIdentity.tsx` | Identity | [ ] Empty |
+| StoreContactDetails | `src/components/StoreContactDetails.tsx` | StoreContactDetails | [x] Implemented |
+| PolicySection | `src/components/PolicySection.tsx` | PolicySection | [x] Implemented |
+| PolicyQuestions | `src/components/PolicyQuestions.tsx` | PolicyQuestions | [x] Implemented |
+| MarkdownContent | `src/components/MarkdownContent.tsx` | MarkdownContent | [x] Implemented |
+
+| AppFrame | `src/components/AppFrame.tsx` | AppFrame | [ ] Empty |
+| ProtectedCustomerRoute | `src/components/ProtectedCustomerRoute.tsx` | Protected customer route | [ ] Empty |
+| RetryPayment | `src/components/RetryPayment.tsx` | RetryPayment | [ ] Empty |
 
 Whenever a screen or component is implemented, update its status and the top summary counts in the same PR/step.

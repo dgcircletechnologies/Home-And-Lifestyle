@@ -66,6 +66,16 @@ test('all five orders sort the full 26-product set before pagination with stable
   assert.equal((await shop.list(query({ sort: 'newest', page: 2 }))).items.some(item => item.id === products[0].id), true);
   assert.equal((await shop.list(query({ sort: 'price-asc', page: 2 }))).items.length, 6);
 });
+test('featured selection happens before sorting and pagination without changing ordinary shop results', async () => {
+  const products = Array.from({ length: 24 }, (_, index) => makeProduct(index + 1));
+  products[0].isFeatured = true;
+  products[21].isFeatured = true;
+  const shop = new ShopService(db(products));
+  const featured = await shop.list(query({ featured: 'true', sort: 'newest' }));
+  assert.equal(featured.total, 2);
+  assert.deepEqual(featured.items.map(item => item.id), [products[21].id, products[0].id]);
+  assert.equal((await shop.list(query())).total, 24);
+});
 test('homepage category rows include descendants, cap cards, and exclude inactive categories', async () => {
   const child = { ...category, id: 'child', name: 'Bowls', slug: 'bowls', parentId: 'cat' };
   const inactive = { ...category, id: 'inactive', name: 'Hidden', slug: 'hidden', status: 'INACTIVE' };

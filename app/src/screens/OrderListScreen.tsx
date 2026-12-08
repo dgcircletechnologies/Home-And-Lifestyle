@@ -1,0 +1,78 @@
+import React, { useCallback, useState } from 'react';
+import { RefreshControl, ScrollView, View } from 'react-native';
+import { useFocusEffect, useNavigation, type NavigationProp } from '@react-navigation/native';
+import { theme } from '../config/theme';
+import type { StoreStackParams } from '../navigation';
+import { useOrderRetry } from '../hooks/useOrderRetry';
+import { orderApi } from '../services/orderApi';
+import { useAuth } from '../state/AuthContext';
+import type { Order } from '../types';
+import { AmbientBackdrop } from '../components/AmbientBackdrop';
+import { AppButton } from '../components/AppButton';
+import { AppText } from '../components/AppText';
+import { BreadcrumbHeader } from '../components/BreadcrumbHeader';
+import { EmptyState } from '../components/EmptyState';
+import { ErrorState } from '../components/ErrorState';
+import { LoadingState } from '../components/LoadingState';
+import { OrderCard } from '../components/OrderCard';
+import { RazorpayCheckoutModal } from '../components/RazorpayCheckoutModal';
+
+export function OrderListScreen() {
+  const navigation = useNavigation<NavigationProp<StoreStackParams>>();
+  const auth = useAuth();
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState('');
+  const customer = auth.user?.role === 'CUSTOMER';
+  const retry = useOrderRetry(result => navigation.navigate('PaymentResult', result));
+  const load = useCallback(async (refresh = false) => {
+    if (!customer) return;
+    if (refresh) setRefreshing(true); else setLoading(true);
+    setError('');
+    try {
+      const rows = await orderApi.getOrders();
+      setOrders([...rows].sort((a, b) => new Date(b.createdAt).getTime()
+        - new Date(a.createdAt).getTime() || b.id.localeCompare(a.id)));
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Orders could not be loaded.'); }
+    finally { setLoading(false); setRefreshing(false); }
+  }, [customer]);
+  useFocusEffect(useCallback(() => { void load(); }, [load]));
+  return <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+    <BreadcrumbHeader title="My Orders" items={[
+      { label: 'My Account', onPress: () => navigation.navigate('Main', { screen: 'Account' }) },
+      { label: 'My Orders' },
+    ]} />
+    <View style={{ flex: 1 }}><AmbientBackdrop variant="quiet" />
+      {auth.isRestoring ? <LoadingState label="Loading your orders…" />
+        : !customer ? <View style={{ flex: 1, padding: 16 }}>
+            <EmptyState title="Sign in to see your orders"
+              message="Your purchases and delivery progress live here."
+              actionLabel="Sign In" onAction={() => navigation.navigate('Login',
+                { returnTo: { screen: 'OrderList' } })} />
+          </View>
+          : loading && !orders.length ? <LoadingState label="Loading your orders…" />
+            : error && !orders.length ? <ErrorState title="Unable to load orders"
+                message={error} onRetry={() => { void load(); }} />
+              : <ScrollView showsVerticalScrollIndicator={false}
+                  refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { void load(true); }}
+                    tintColor={theme.colors.accent} colors={[theme.colors.accent]} />}
+                  contentContainerStyle={{ padding: 16, paddingBottom: 36, flexGrow: 1 }}>
+                  <AppText variant="pageHeading" accessibilityRole="header">My Orders</AppText>
+                  <AppText variant="body" style={{ fontSize: 14, marginBottom: 18 }}>
+                    See your pieces, payment progress, and delivery status together.</AppText>
+                  {error || retry.error ? <AppText variant="navLabel" accessibilityRole="alert"
+                    style={{ color: theme.colors.error, marginBottom: 10 }}>{retry.error || error}</AppText> : null}
+                  {orders.length ? <View style={{ gap: 14 }}>
+                    {orders.map(order => <OrderCard key={order.id} order={order}
+                      onView={selected => navigation.navigate('OrderDetail', { orderId: selected.id })}
+                      onRetry={selected => { void retry.retry(selected.id); }}
+                      retryBusy={retry.busyId === order.id} />)}
+                  </View> : <EmptyState title="No orders yet"
+                    message="Find a piece that feels like home."
+                    actionLabel="Shop All →" onAction={() => navigation.navigate('Main', { screen: 'Shop' })} />}
+                </ScrollView>}
+    </View>
+    <RazorpayCheckoutModal launch={retry.launch} onEvent={event => { void retry.onEvent(event); }} />
+  </View>;
+}

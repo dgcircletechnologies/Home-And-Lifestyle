@@ -1,0 +1,17 @@
+import React, { type ReactNode } from 'react';
+import { ScrollView, View } from 'react-native';
+import { theme } from '../config/theme';
+import { AmbientBackdrop } from './AmbientBackdrop';
+import { AppText } from './AppText';
+import { BreadcrumbHeader } from './BreadcrumbHeader';
+export function PolicyLayout({ title, subtitle, eyebrow, children }: { title: string; subtitle: string; eyebrow?: string; children: ReactNode }) {
+  return <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+    <AmbientBackdrop /><BreadcrumbHeader title={title} items={[{ label: title }]} />
+    <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 15, paddingBottom: 44 }}>
+      <AppText variant="eyebrow">{eyebrow || 'GOOD TO KNOW'}</AppText>
+      <AppText variant="pageHeading" style={{ marginTop: 8 }}>{title}</AppText>
+      <AppText variant="body" style={{ marginTop: 8, marginBottom: 14 }}>{subtitle}</AppText>
+      {children}
+    </ScrollView>
+  </View>;
+}

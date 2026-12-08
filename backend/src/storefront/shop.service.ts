@@ -3,7 +3,7 @@ import { PrismaService } from '../prisma.service';
 import { categoryVisibility, branchIds } from '../categories/category-visibility';
 import { activeAutomaticPromotionWhere, promotionDiscountLabel } from '../promotions/public-promotion';
 
-export type ShopInput = { category?: string; material?: string; colour?: string; room?: string; style?: string; size?: string; finish?: string; tag?: string; collection?: string; stock?: 'true'; sale?: 'true'; min?: number; max?: number; sort: 'newest'|'price-asc'|'price-desc'|'name-asc'|'name-desc'; page: number; pageSize: number; search?: string; giftable?: 'true'; includeCategoryRows?: boolean };
+export type ShopInput = { category?: string; material?: string; colour?: string; room?: string; style?: string; size?: string; finish?: string; tag?: string; collection?: string; featured?: 'true'; stock?: 'true'; sale?: 'true'; min?: number; max?: number; sort: 'newest'|'price-asc'|'price-desc'|'name-asc'|'name-desc'; page: number; pageSize: number; search?: string; giftable?: 'true'; includeCategoryRows?: boolean };
 const groups = ['category','material','colour','room','style','size','finish','tag','collection'] as const;
 type Group = typeof groups[number];
 const selectedValues = (value?: string) => (value ?? '').split(',').map(item => item.trim().toLowerCase()).filter(Boolean);
@@ -54,6 +54,7 @@ export class ShopService {
     const match = (entry:typeof entries[number]) => {
       if(input.search && !entry.product.name.toLowerCase().includes(input.search.toLowerCase())) return [];
       if(input.giftable && !entry.product.giftWrapEligible) return [];
+      if(input.featured && !entry.product.isFeatured) return [];
       if(input.collection === 'new-arrivals' && !entry.product.tags.some(link => link.tag.slug === 'new-arrival' || link.tag.slug === 'new-arrivals')) return [];
       return entry.variants.filter(variant => (!input.stock||variant.stockQuantity>0) && (!input.sale||variant.original!==null) && (input.min===undefined||variant.price>=input.min*100) && (input.max===undefined||variant.price<=input.max*100) && groups.every(group => !selected.get(group)!.length || selected.get(group)!.some(value => variant.facets.get(group)!.has(value))));
     };

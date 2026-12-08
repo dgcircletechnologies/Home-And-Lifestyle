@@ -1,0 +1,30 @@
+import React from 'react';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { theme } from '../config/theme';
+import { AppText } from './AppText';
+
+const formatter = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
+export const formatInr = (paise: number) => `₹${formatter.format(Math.round(paise / 100))}`;
+
+export type PriceDisplayProps = {
+  /** Prices are integer paise, matching the storefront API. */
+  price: number | null;
+  originalPrice?: number | null;
+  hasMultipleVariants?: boolean;
+  startsFrom?: boolean;
+  color?: 'default' | 'hero';
+  style?: StyleProp<ViewStyle>;
+};
+
+export function PriceDisplay({ price, originalPrice, hasMultipleVariants = false, startsFrom = false, color = 'default', style }: PriceDisplayProps) {
+  const hero = color === 'hero';
+  if (price === null) return <AppText variant="bodyMedium" style={{ color: hero ? theme.colors.creamText : theme.colors.inkSecondary }}>Price on request</AppText>;
+  const discounted = originalPrice !== null && originalPrice !== undefined && originalPrice > price;
+  return (
+    <View style={[{ flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', columnGap: theme.spacing.sm, rowGap: theme.spacing.xs }, style]}>
+      {(startsFrom || hasMultipleVariants) && <AppText variant="startsFrom" style={{ color: hero ? theme.colors.creamText : theme.colors.inkMuted, opacity: hero ? 0.8 : 1 }}>Starts from</AppText>}
+      <AppText variant="price" style={{ color: hero ? theme.colors.creamText : theme.colors.price }}>{formatInr(price)}</AppText>
+      {discounted && <AppText variant="startsFrom" style={{ color: hero ? theme.colors.creamText : theme.colors.priceOriginalStrike, textDecorationLine: 'line-through', textDecorationColor: hero ? theme.colors.creamText : theme.colors.priceOriginalStrike, opacity: hero ? 0.75 : 1 }}>{formatInr(originalPrice)}</AppText>}
+    </View>
+  );
+}

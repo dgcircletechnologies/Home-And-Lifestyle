@@ -1,3 +1,1 @@
-import React,{createContext,useContext,useState} from 'react'; import {guestCart,type GuestLine} from '../services/cartApi';
-type Value={items:GuestLine[];count:number;add:(line:GuestLine)=>Promise<void>};const Context=createContext<Value|null>(null);
-export function CartProvider({children}:{children:React.ReactNode}){const [items,setItems]=useState<GuestLine[]>([]);const add=async(line:GuestLine)=>{const next=[...items.filter(item=>item.variantId!==line.variantId),line];setItems(next);await guestCart.write(next)};return <Context.Provider value={{items,count:items.reduce((n,item)=>n+item.quantity,0),add}}>{children}</Context.Provider>}export const useCart=()=>{const value=useContext(Context);if(!value)throw new Error('CartProvider is missing');return value;};
+export { CartProvider, useCart } from './CartContext';

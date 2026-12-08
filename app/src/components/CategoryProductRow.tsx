@@ -1,0 +1,23 @@
+import React from 'react';
+import { FlatList, View, useWindowDimensions } from 'react-native';
+import { useNavigation, type NavigationProp } from '@react-navigation/native';
+import type { StoreStackParams } from '../navigation';
+import type { Category, ShopProduct } from '../types';
+import { HomeSectionFrame, HomeSectionHeader } from './HomeSectionLayout';
+import { ProductCard } from './ProductCard';
+
+export type CategoryProductRowProps = { category: Category; products: ShopProduct[]; alternate?: boolean };
+
+export function CategoryProductRow({ category, products, alternate = false }: CategoryProductRowProps) {
+  const navigation = useNavigation<NavigationProp<StoreStackParams>>();
+  const { width } = useWindowDimensions();
+  if (!category.showOnHomePage || !products.length) return null;
+  return <HomeSectionFrame alternate={alternate}>
+    <HomeSectionHeader eyebrow="EXPLORE THE COLLECTION" title={`Shop ${category.name}`}
+      action="Shop All" onAction={() => navigation.navigate('CategoryProducts', { slug: category.slug })} />
+    <FlatList horizontal data={products} keyExtractor={product => product.id}
+      showsHorizontalScrollIndicator={false} ItemSeparatorComponent={() => <View style={{ width: 12 }} />}
+      contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 12 }}
+      renderItem={({ item }) => <ProductCard product={item} style={{ width: width * 0.46 }} />} />
+  </HomeSectionFrame>;
+}

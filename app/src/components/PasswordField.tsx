@@ -1,0 +1,37 @@
+import React, { useState } from 'react';
+import { Pressable, TextInput, View, type TextInputProps } from 'react-native';
+import { Eye, EyeOff } from 'lucide-react-native';
+import { theme } from '../config/theme';
+import { AppText } from './AppText';
+
+export type PasswordFieldProps = Omit<TextInputProps, 'value' | 'onChangeText' | 'secureTextEntry'> & {
+  label: string; value: string; onChangeText: (value: string) => void; error?: string | null; hint?: string;
+};
+export function PasswordField({ label, value, onChangeText, error, hint, ...props }: PasswordFieldProps) {
+  const [visible, setVisible] = useState(false);
+  const [focused, setFocused] = useState(false);
+  return <View style={{ gap: 6 }}>
+    <AppText variant="navLabel" style={{ fontFamily: theme.fonts.manropeSemiBold }}>{label}</AppText>
+    <View style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center',
+      borderRadius: theme.radii.md, borderWidth: 1, borderColor: error ? theme.colors.error
+        : focused ? theme.colors.accent : theme.colors.borderStrong,
+      backgroundColor: theme.colors.surface }}>
+      <TextInput {...props} value={value} onChangeText={onChangeText} secureTextEntry={!visible}
+        onFocus={event => { setFocused(true); props.onFocus?.(event); }}
+        onBlur={event => { setFocused(false); props.onBlur?.(event); }}
+        accessibilityLabel={label} placeholderTextColor={theme.colors.inkMuted}
+        selectionColor={theme.colors.accent}
+        style={[{ flex: 1, minWidth: 0, minHeight: 46, paddingHorizontal: 13,
+          paddingVertical: 10, color: theme.colors.ink,
+          fontFamily: theme.fonts.manropeRegular, fontSize: 15 }, props.style]} />
+      <Pressable accessibilityRole="button" accessibilityLabel={`${visible ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
+        onPress={() => setVisible(current => !current)} style={{ minWidth: 48, minHeight: 44,
+          alignItems: 'center', justifyContent: 'center', paddingRight: 7 }}>
+        {visible ? <EyeOff color={theme.colors.accent} size={20} strokeWidth={1.7} />
+          : <Eye color={theme.colors.accent} size={20} strokeWidth={1.7} />}
+      </Pressable>
+    </View>
+    {error ? <AppText variant="navLabel" style={{ color: theme.colors.error, fontSize: 12 }}>{error}</AppText>
+      : hint ? <AppText variant="navLabel" style={{ color: theme.colors.inkMuted, fontSize: 12 }}>{hint}</AppText> : null}
+  </View>;
+}

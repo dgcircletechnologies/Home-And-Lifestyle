@@ -1,0 +1,127 @@
+import React, { useRef, useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { MailCheck } from 'lucide-react-native';
+import { useNavigation, useRoute, type NavigationProp, type RouteProp } from '@react-navigation/native';
+import { theme } from '../config/theme';
+import type { StoreStackParams } from '../navigation';
+import { ApiError } from '../services/apiClient';
+import { authApi, type VerificationResponse } from '../services/authApi';
+import { useAuth } from '../state/AuthContext';
+import { AppButton } from '../components/AppButton';
+import { AppText } from '../components/AppText';
+import { AuthShell } from '../components/AuthShell';
+import { FormField } from '../components/FormField';
+import { PasswordField } from '../components/PasswordField';
+
+const validEmail = (value: string) => value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+export function RegisterScreen() {
+  const navigation = useNavigation<NavigationProp<StoreStackParams>>();
+  const route = useRoute<RouteProp<StoreStackParams, 'Register'>>();
+  const { register } = useAuth();
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [error, setError] = useState('');
+  const [errorCode, setErrorCode] = useState('');
+  const [result, setResult] = useState<VerificationResponse | null>(null);
+  const [resendMessage, setResendMessage] = useState('');
+  const [isSubmitting, setSubmitting] = useState(false);
+  const [resending, setResending] = useState(false);
+  const locked = useRef(false);
+  const submit = async () => {
+    if (locked.current) return;
+    const cleanName = name.trim();
+    const cleanEmail = email.trim();
+    const errors: Record<string, string> = {};
+    if (!cleanName) errors.name = 'Enter your full name.';
+    else if (cleanName.length > 100) errors.name = 'Use 100 characters or fewer.';
+    if (!cleanEmail) errors.email = 'Enter your email address.';
+    else if (!validEmail(cleanEmail)) errors.email = 'Enter a valid email address.';
+    const length = Array.from(password).length;
+    if (length < 8 || length > 128 || password.length > 256)
+      errors.password = 'Use 8–128 characters. Spaces and Unicode are welcome.';
+    if (!confirm) errors.confirm = 'Confirm your password.';
+    else if (password !== confirm) errors.confirm = 'Passwords must match.';
+    setFieldErrors(errors); setError(''); setErrorCode('');
+    if (Object.keys(errors).length) return;
+    locked.current = true; setSubmitting(true);
+    try { setResult(await register({ name: cleanName, email: cleanEmail, password })); }
+    catch (cause) {
+      if (cause instanceof ApiError) {
+        setError(cause.message); setErrorCode(cause.code);
+        setFieldErrors(Object.fromEntries(Object.entries(cause.fields).map(([key, messages]) => [key, messages.join(' ')])));
+      } else setError(cause instanceof Error ? cause.message : 'Could not create your account. Please try again.');
+    } finally { locked.current = false; setSubmitting(false); }
+  };
+  const resend = async () => {
+    if (resending) return;
+    setResending(true); setResendMessage('');
+    try {
+      const next = await authApi.resendActivation(email.trim());
+      setResult(next);
+      setResendMessage(next.delivery === 'failed' ? 'We could not send the email. Please try again.'
+        : next.message || 'If your account needs activation, a new link has been requested.');
+    } catch (cause) { setResendMessage(cause instanceof Error ? cause.message : 'Could not request another activation email.'); }
+    finally { setResending(false); }
+  };
+  return <AuthShell title={result ? 'One More Step' : 'Make Yourself At Home'}
+    intro={result ? 'Verify your email before signing in.'
+      : 'Create your account to begin. We’ll email you an activation link before you sign in.'}
+    footer={!result ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 5 }}>
+      <AppText variant="body" style={{ fontSize: 14 }}>Already have an account?</AppText>
+      <Pressable accessibilityRole="link" onPress={() => navigation.navigate('Login',
+        { returnTo: route.params?.returnTo })}>
+        <AppText variant="bodyMedium" style={{ color: theme.colors.accent, fontSize: 14 }}>Sign In</AppText>
+      </Pressable>
+    </View> : undefined}>
+    {result ? <View style={{ gap: 15 }}>
+      <View style={{ width: 52, height: 52, borderRadius: theme.radii.pill,
+        alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.surfaceMuted }}>
+        <MailCheck color={theme.colors.accent} size={24} strokeWidth={1.7} />
+      </View>
+      <AppText variant="sectionHeading" style={{ fontSize: 30, lineHeight: 35 }}>
+        {result.delivery === 'failed' ? 'Your account is ready' : 'Check your inbox'}
+      </AppText>
+      <AppText variant="body" style={{ fontSize: 14, lineHeight: 22 }}>
+        {result.delivery === 'failed'
+          ? 'Your account was created, but the verification email could not be sent. Request another link before signing in.'
+          : result.delivery === 'accepted'
+            ? `Please check ${email.trim()} for an activation link. Verify your email before signing in.`
+            : `If your account still needs activation, please check ${email.trim()} for a verification link.`}
+      </AppText>
+      <AppText variant="navLabel" style={{ color: theme.colors.inkSecondary }}>{result.message}</AppText>
+      {resendMessage ? <AppText variant="navLabel" style={{ color: theme.colors.inkSecondary }}>{resendMessage}</AppText> : null}
+      {result.delivery === 'failed' ? <AppButton variant="outline" loading={resending}
+        onPress={() => { void resend(); }}>Resend verification email</AppButton> : null}
+      <AppButton variant="primary" onPress={() => navigation.navigate('Login',
+        { returnTo: route.params?.returnTo })}>Go to Sign In</AppButton>
+    </View> : <View style={{ gap: 16 }}>
+      <FormField label="Full Name" value={name} onChangeText={value => { setName(value); setFieldErrors(previous => ({ ...previous, name: '' })); }}
+        error={fieldErrors.name} autoComplete="name" textContentType="name" maxLength={100}
+        autoCapitalize="words" returnKeyType="next" />
+      <FormField label="Email" value={email} onChangeText={value => { setEmail(value); setFieldErrors(previous => ({ ...previous, email: '' })); }}
+        error={fieldErrors.email} keyboardType="email-address" autoCapitalize="none"
+        autoComplete="email" textContentType="emailAddress" maxLength={254} returnKeyType="next" />
+      <PasswordField label="Password" value={password}
+        onChangeText={value => { setPassword(value); setFieldErrors(previous => ({ ...previous, password: '' })); }}
+        error={fieldErrors.password} autoComplete="new-password" textContentType="newPassword"
+        maxLength={256} returnKeyType="next"
+        hint="Use 8–128 characters. Spaces and Unicode are welcome." />
+      <PasswordField label="Confirm Password" value={confirm}
+        onChangeText={value => { setConfirm(value); setFieldErrors(previous => ({ ...previous, confirm: '' })); }}
+        error={fieldErrors.confirm} autoComplete="new-password" textContentType="newPassword"
+        maxLength={256} returnKeyType="go" onSubmitEditing={() => { void submit(); }} />
+      {error ? <AppText variant="navLabel" accessibilityRole="alert" style={{ color: theme.colors.error }}>{error}</AppText> : null}
+      {errorCode === 'EMAIL_ALREADY_REGISTERED' ? <View style={{ gap: 8 }}>
+        <AppText variant="navLabel">If your account is not active yet, request another verification link.</AppText>
+        <AppButton variant="outline" loading={resending} onPress={() => { void resend(); }}>
+          Request verification email
+        </AppButton>
+        {resendMessage ? <AppText variant="navLabel" style={{ color: theme.colors.inkSecondary }}>{resendMessage}</AppText> : null}
+      </View> : null}
+      <AppButton variant="primary" loading={isSubmitting} onPress={() => { void submit(); }}>Create Account</AppButton>
+    </View>}
+  </AuthShell>;
+}
