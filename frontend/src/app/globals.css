@@ -1434,20 +1434,20 @@ small, [role=alert] { color: #a12f26; }
 .store-footer-intro { grid-column: auto; max-width: none; min-width: 0; gap: 0; margin: 0; }
 .public-shell .store-footer a.store-footer-brand { color: #2B2520; font-family: var(--font-display, Georgia, serif); font-size: 2rem; line-height: 1.1; margin-bottom: 22px; }
 .store-footer-phone { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; margin-bottom: 18px; }
-.store-footer-phone span { color: #6B625B; font-size: 13px; line-height: 1.5; }
+.store-footer-phone span { color: #6B625B; font-size: 13px; font-weight: 500; line-height: 1.5; }
 .public-shell .store-footer .store-footer-phone a { color: #2B2520; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.store-footer-contact-row { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 13px; min-width: 0; color: #5C534B; font-size: 14px; line-height: 1.55; }
+.store-footer-contact-row { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 13px; min-width: 0; color: #5C534B; font-size: 14px; font-weight: 500; line-height: 1.55; }
 .store-footer-contact-row svg { flex: none; margin-top: 2px; color: #2B2520; }
-.store-footer-contact-row address { max-width: none; color: #5C534B; font-size: 14px; font-style: normal; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
-.public-shell .store-footer .store-footer-contact-row a { color: #5C534B; }
+.store-footer-contact-row address { max-width: none; color: #5C534B; font-size: 14px; font-weight: 500; font-style: normal; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+.public-shell .store-footer .store-footer-contact-row a { color: #5C534B; font-weight: 500; }
 .public-shell .store-footer .store-footer-links { display: block; min-width: 0; }
 .store-footer-links strong { color: #2B2520; font-family: var(--font-display, Georgia, serif); font-size: 22px; font-weight: 700; line-height: 1.15; text-transform: none; letter-spacing: 0; margin: 0 0 16px; }
 .store-footer-links ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
 .store-footer-links li { padding: 0; font-size: 14px; line-height: 1.5; }
-.public-shell .store-footer .store-footer-links a { color: #5C534B; font-size: 14px; }
+.public-shell .store-footer .store-footer-links a { color: #5C534B; font-size: 14px; font-weight: 500; }
 .public-shell .store-footer a:hover { color: #A85D44; text-decoration: underline; }
 .public-shell .store-footer a:focus-visible { outline: 2px solid #A85D44; outline-offset: 4px; }
-.store-footer-bottom { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin: 48px 0 0; padding: 24px 0 0; border-top: 1px solid rgba(43, 37, 32, .12); color: #5C534B; font-size: 13px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.store-footer-bottom { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin: 48px 0 0; padding: 24px 0 0; border-top: 1px solid rgba(43, 37, 32, .12); color: #5C534B; font-size: 13px; font-weight: 500; line-height: 1.5; font-variant-numeric: tabular-nums; }
 .store-footer-copyright > span { color: #A85D44; }
 .store-footer-payments { display: flex; flex-wrap: nowrap; gap: 8px; }
 .store-footer-payment-card { display: grid; place-items: center; flex: none; width: 56px; height: 34px; padding: 6px; box-sizing: border-box; border: 1px solid #E5E2DC; border-radius: 4px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(43, 37, 32, .07); }

@@ -67,7 +67,7 @@ export function AppFooter() {
       {links.map(([label, destination]) => <Pressable key={label} accessibilityRole="link" onPress={() => navigate(destination)}
         style={{ flexDirection: 'row', gap: 10, alignItems: 'center', minHeight: 34 }}>
         <View style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: muted }} />
-        <AppText style={{ flex: 1, fontFamily: theme.fonts.manropeRegular, fontSize: 14, lineHeight: 21, color: muted }}>{label}</AppText>
+        <AppText style={{ flex: 1, fontFamily: theme.fonts.manropeMedium, fontSize: 14, lineHeight: 21, color: muted }}>{label}</AppText>
       </Pressable>)}
     </View>;
 
@@ -78,7 +78,7 @@ export function AppFooter() {
       <View style={{ gap: 14 }}>
         <AppText style={{ fontFamily: theme.fonts.cormorantRegular, fontSize: 32, lineHeight: 37, color: theme.colors.ink, marginBottom: 5 }}>{brand}</AppText>
         {phone ? <View style={{ gap: 4, marginBottom: 2 }}>
-          <AppText style={{ fontFamily: theme.fonts.manropeRegular, fontSize: 13, lineHeight: 19, color: '#6B625B' }}>Got Questions? Call us</AppText>
+          <AppText style={{ fontFamily: theme.fonts.manropeMedium, fontSize: 13, lineHeight: 19, color: '#6B625B' }}>Got Questions? Call us</AppText>
           <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(`tel:${phone.replace(/[^+\d]/g, '')}`)}>
             <AppText selectable style={{ fontFamily: theme.fonts.manropeBold, fontSize: 20, lineHeight: 28, color: theme.colors.ink, fontVariant: ['tabular-nums'] }}>{phone}</AppText>
           </Pressable>
@@ -86,11 +86,11 @@ export function AppFooter() {
         {email ? <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(`mailto:${email}`)}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <Mail size={16} color={theme.colors.ink} strokeWidth={1.7} />
-          <AppText selectable style={{ flex: 1, fontFamily: theme.fonts.manropeRegular, fontSize: 14, lineHeight: 21, color: muted }}>{email}</AppText>
+          <AppText selectable style={{ flex: 1, fontFamily: theme.fonts.manropeMedium, fontSize: 14, lineHeight: 21, color: muted }}>{email}</AppText>
         </Pressable> : null}
         {address ? <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
           <MapPin size={16} color={theme.colors.ink} strokeWidth={1.7} style={{ marginTop: 2 }} />
-          <AppText selectable style={{ flex: 1, fontFamily: theme.fonts.manropeRegular, fontSize: 14, lineHeight: 22, color: muted }}>{address}</AppText>
+          <AppText selectable style={{ flex: 1, fontFamily: theme.fonts.manropeMedium, fontSize: 14, lineHeight: 22, color: muted }}>{address}</AppText>
         </View> : null}
         {socialLinks.length > 0 ? (
           <View style={{ marginTop: 6, gap: 12 }} accessibilityLabel="Follow us on social media">
@@ -130,7 +130,7 @@ export function AppFooter() {
       {linkGroup('My Account', accountLinks)}
       {linkGroup('Information', informationLinks)}
       <View style={{ borderTopWidth: 1, borderTopColor: line, paddingTop: 24, gap: 12, alignItems: 'center' }}>
-        <AppText style={{ textAlign: 'center', fontFamily: theme.fonts.manropeRegular, fontSize: 13, lineHeight: 20, color: muted, fontVariant: ['tabular-nums'] }}>
+        <AppText style={{ textAlign: 'center', fontFamily: theme.fonts.manropeMedium, fontSize: 13, lineHeight: 20, color: muted, fontVariant: ['tabular-nums'] }}>
           © All Rights Reserved | By <AppText style={{ fontFamily: theme.fonts.manropeMedium, fontSize: 13, lineHeight: 20, color: theme.colors.accent }}>{brand}.</AppText>
         </AppText>
         <View accessibilityLabel="Payment methods" style={{ flexDirection: 'row', justifyContent: 'center', gap: 8 }}>
