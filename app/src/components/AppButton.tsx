@@ -27,10 +27,9 @@ export function AppButton({
   const scale = useRef(new Animated.Value(1)).current;
   const unavailable = Boolean(disabled || loading);
   const filled = variant === 'primary' || variant === 'accent';
-  const foreground = filled ? theme.colors.white : variant === 'ghost' ? theme.colors.accent : theme.colors.ink;
-  const backgroundColor = variant === 'primary' ? theme.colors.ink
-    : variant === 'accent' ? theme.colors.accent
-    : variant === 'secondary' ? theme.colors.surface : 'transparent';
+  const foreground = filled ? theme.colors.creamText : theme.colors.ink;
+  const backgroundColor = filled ? theme.colors.ink
+    : variant === 'secondary' ? theme.colors.background : 'transparent';
   const animate = (value: number) => Animated.timing(scale, { toValue: value, duration: 110, useNativeDriver: true }).start();
 
   return (
@@ -44,8 +43,8 @@ export function AppButton({
         onPressOut={event => { animate(1); onPressOut?.(event); }}
         style={({ pressed }) => [{
           ...sizes[size], borderRadius: theme.radii.pill, backgroundColor,
-          borderWidth: variant === 'outline' || variant === 'secondary' ? 1 : 0,
-          borderColor: theme.colors.borderStrong,
+          borderWidth: variant === 'outline' || variant === 'secondary' ? 1.5 : 0,
+          borderColor: theme.colors.ink,
           flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: theme.spacing.sm,
           opacity: pressed && !unavailable ? 0.88 : 1,
         }]}

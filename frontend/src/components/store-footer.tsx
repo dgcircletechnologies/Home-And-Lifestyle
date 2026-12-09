@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Mail, MapPin } from 'lucide-react';
-import { SectionAmbientAccents } from './storefront-ambient-backdrop';
+import { BotanicalLeafSvg } from './storefront-ambient-backdrop';
 import { SocialPlatformIcon, socialPlatformAriaLabel } from './social-icons';
 import { useSocialLinks } from '../features/store/use-social-links';
 import { useStoreConfig } from '../features/store/use-store-config';
@@ -34,8 +34,8 @@ export function StoreFooter() {
   const address = store?.publicAddress?.trim();
 
   return <footer className="store-footer">
-    <SectionAmbientAccents variant={0} />
-    <SectionAmbientAccents variant={1} />
+    <BotanicalLeafSvg className="pointer-events-none absolute -left-10 -top-6 z-0 h-56 w-44 rotate-6 text-[#FFF8EF] opacity-[0.07]" />
+    <BotanicalLeafSvg className="pointer-events-none absolute -right-10 -bottom-6 z-0 h-56 w-44 -scale-x-100 -rotate-12 text-[#FFF8EF] opacity-[0.07]" />
     <div className="store-footer-inner">
       <div className="store-footer-columns">
         <div className="store-footer-intro">
@@ -54,7 +54,7 @@ export function StoreFooter() {
           </div>}
           {socialLinks.length > 0 && (
             <div className="mt-5" aria-label="Follow us on social media">
-              <span className="mb-3 block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6B625B]">
+              <span className="mb-3 block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FFF8EF]/75">
                 Follow Us
               </span>
               <div className="flex flex-wrap items-center gap-4">
@@ -65,7 +65,7 @@ export function StoreFooter() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={socialPlatformAriaLabel(link.platform)}
-                    className="inline-flex items-center justify-center rounded-sm transition-transform duration-200 ease-out hover:scale-110 focus-visible:outline-2 focus-visible:outline-[#A85D44] focus-visible:outline-offset-4"
+                    className="inline-flex items-center justify-center rounded-sm transition-transform duration-200 ease-out hover:scale-110 focus-visible:outline-2 focus-visible:outline-[#E8DFA5] focus-visible:outline-offset-4"
                   >
                     <SocialPlatformIcon platform={link.platform} size={22} brandColor />
                   </a>
@@ -78,8 +78,8 @@ export function StoreFooter() {
           <strong>My Account</strong>
           <ul>{accountLinks.map(([label, href]) => <li key={label}>
             <Link href={href} className="group inline-flex items-center gap-[10px] transition-colors">
-              <span aria-hidden="true" className="store-footer-link-dot h-1 w-1 shrink-0 rounded-full bg-[#5C534B] transition-colors group-hover:bg-[#A85D44]" />
-              <span className="transition-colors group-hover:text-[#A85D44]">{label}</span>
+              <span aria-hidden="true" className="store-footer-link-dot h-1 w-1 shrink-0 rounded-full bg-[#FFF8EF]/70 transition-colors group-hover:bg-[#E8DFA5]" />
+              <span className="transition-colors group-hover:text-[#E8DFA5]">{label}</span>
             </Link>
           </li>)}</ul>
         </nav>
@@ -87,8 +87,8 @@ export function StoreFooter() {
           <strong>Information</strong>
           <ul>{informationLinks.map(([label, href]) => <li key={label}>
             <Link href={href} className="group inline-flex items-center gap-[10px] transition-colors">
-              <span aria-hidden="true" className="store-footer-link-dot h-1 w-1 shrink-0 rounded-full bg-[#5C534B] transition-colors group-hover:bg-[#A85D44]" />
-              <span className="transition-colors group-hover:text-[#A85D44]">{label}</span>
+              <span aria-hidden="true" className="store-footer-link-dot h-1 w-1 shrink-0 rounded-full bg-[#FFF8EF]/70 transition-colors group-hover:bg-[#E8DFA5]" />
+              <span className="transition-colors group-hover:text-[#E8DFA5]">{label}</span>
             </Link>
           </li>)}</ul>
         </nav>

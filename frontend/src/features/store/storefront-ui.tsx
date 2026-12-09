@@ -22,11 +22,11 @@ export function StorePrice({
   }
   const hasDiscount = compareAtPricePaise !== null && compareAtPricePaise !== undefined && compareAtPricePaise > pricePaise;
   const prefixClass = variant === 'hero'
-    ? 'store-price-prefix text-sm sm:text-base font-normal text-white/80'
-    : 'store-price-prefix text-xs font-normal text-[#26533A]/75';
+    ? 'store-price-prefix text-sm sm:text-base font-normal text-[#FFF8EF]/80'
+    : 'store-price-prefix text-xs font-normal text-[#354B3D]/70';
   const amountClass = variant === 'hero'
-    ? 'store-price-amount text-xl sm:text-2xl font-semibold tabular-nums text-[#FAF6F0] whitespace-nowrap'
-    : 'store-price-amount text-base sm:text-[17px] font-bold tabular-nums text-[#26533A] whitespace-nowrap';
+    ? 'store-price-amount text-xl sm:text-2xl font-semibold tabular-nums text-[#FFF8EF] whitespace-nowrap'
+    : 'store-price-amount text-base sm:text-[17px] font-bold tabular-nums text-[#354B3D] whitespace-nowrap';
 
   return (
     <>

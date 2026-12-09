@@ -37,7 +37,7 @@ export function SocialLinkIcon({
   color?: string;
   brandColor?: boolean;
 }) {
-  const activeColor = brandColor ? SOCIAL_BRAND_COLORS[platform] : (color ?? '#2B2520');
+  const activeColor = brandColor ? SOCIAL_BRAND_COLORS[platform] : (color ?? '#354B3D');
 
   switch (platform) {
     case 'instagram':

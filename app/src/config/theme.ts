@@ -1,31 +1,36 @@
 import type { TextStyle, ViewStyle } from 'react-native';
 
-/** Storefront values follow frontend/src/app/globals.css (.public-shell and product cards). */
+/**
+ * Bright & Premium visual identity tokens (60 / 25 / 10 / 5 hierarchy):
+ * 60% Cream White (#FFF8EF), 25% Peach (#F4DCC5) & Mint Sage (#D7E5D1) / Terracotta Blush (#E9BFA8),
+ * 10% Forest Green (#354B3D), 5% Soft Butter Yellow (#E8DFA5).
+ */
 export const colors = {
-  background: '#FAF6F0',
-  backgroundAlt: '#F4ECE2',
+  background: '#FFF8EF',
+  backgroundAlt: '#F4DCC5',
   surface: '#FFFFFF',
-  surfaceMuted: '#F3E7DF',
-  ink: '#2B2520',
-  inkSecondary: '#59514A',
-  inkMuted: '#85786D',
-  accent: '#A85D44',
-  accentDark: '#8F4D36',
-  price: '#26533A',
+  surfaceMuted: '#E9BFA8',
+  mintSage: '#D7E5D1',
+  butterYellow: '#E8DFA5',
+  ink: '#354B3D',
+  inkSecondary: '#4A5E51',
+  inkMuted: '#5E7265',
+  accent: '#354B3D',
+  accentDark: '#26382D',
+  price: '#354B3D',
   priceOriginal: '#B91C1C',
   priceOriginalStrike: '#DC2626',
-  border: 'rgba(43, 37, 32, 0.12)',
-  borderStrong: 'rgba(43, 37, 32, 0.22)',
+  border: 'rgba(53, 75, 61, 0.12)',
+  borderStrong: 'rgba(53, 75, 61, 0.28)',
   white: '#FFFFFF',
-  creamText: '#FAF6F0',
-  success: '#26533A',
+  creamText: '#FFF8EF',
+  success: '#354B3D',
   warning: '#B45309',
   error: '#B91C1C',
-  // Existing scaffold names stay available until their placeholders are implemented.
   elevated: '#FFFFFF',
-  primary: '#2B2520',
-  primaryHover: '#1D1A18',
-  muted: '#85786D',
+  primary: '#354B3D',
+  primaryHover: '#26382D',
+  muted: '#5E7265',
   oldPrice: '#B91C1C',
 } as const;
 
@@ -55,7 +60,6 @@ export const typography = {
   startsFrom: { fontFamily: fonts.manropeMedium, fontSize: 12, lineHeight: 17, color: colors.inkMuted, fontVariant: numeric },
   button: { fontFamily: fonts.manropeSemiBold, fontSize: 14, lineHeight: 20, color: colors.creamText },
   navLabel: { fontFamily: fonts.manropeMedium, fontSize: 13, lineHeight: 19, color: colors.ink },
-  // Used by the pre-existing empty placeholders and Home API smoke screen.
   display: fonts.cormorantRegular,
 } as const;
 
@@ -63,11 +67,11 @@ export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 48 } as cons
 export const radii = { sm: 8, md: 12, lg: 16, xl: 24, pill: 9999 } as const;
 export const shadows: { card: ViewStyle } = {
   card: {
-    shadowColor: '#23190F',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.07,
-    shadowRadius: 12,
-    elevation: 3,
+    shadowColor: '#354B3D',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.03,
+    shadowRadius: 6,
+    elevation: 1,
   },
 };
 

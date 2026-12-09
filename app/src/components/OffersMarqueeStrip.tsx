@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useIsFocused, useNavigation, type NavigationProp } from '@react-navigation/native';
 import { theme } from '../config/theme';
 import type { StoreStackParams } from '../navigation';
@@ -53,22 +52,21 @@ function OffersBand({ offers }: { offers: Promotion[] }) {
         { slug: offer.targetSlug })}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 11,
         paddingVertical: 8, borderRadius: theme.radii.pill,
-        backgroundColor: pressed ? 'rgba(255,255,255,0.20)' : 'rgba(255,255,255,0.12)',
-        borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)' })}>
-      <AppText variant="navLabel" numberOfLines={1} style={{ color: theme.colors.white,
-        fontFamily: theme.fonts.manropeMedium, fontVariant: ['tabular-nums'], fontSize: 12 }}>
+        backgroundColor: pressed ? 'rgba(53, 75, 61, 0.14)' : 'rgba(53, 75, 61, 0.08)',
+        borderWidth: 1, borderColor: 'rgba(53, 75, 61, 0.20)' })}>
+      <AppText variant="navLabel" numberOfLines={1} style={{ color: theme.colors.ink,
+        fontFamily: theme.fonts.manropeSemiBold, fontVariant: ['tabular-nums'], fontSize: 12 }}>
         {offerText(offer)} →
       </AppText>
     </Pressable>)}
   </View>;
 
-  return <LinearGradient colors={[theme.colors.accent, theme.colors.accentDark]}
-    start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
-    style={{ minHeight: 58, flexDirection: 'row', alignItems: 'center', paddingLeft: 14, overflow: 'hidden' }}>
+  return <View style={{ minHeight: 58, flexDirection: 'row', alignItems: 'center', paddingLeft: 14, overflow: 'hidden',
+    backgroundColor: theme.colors.butterYellow, borderTopWidth: 1, borderBottomWidth: 1, borderColor: 'rgba(53, 75, 61, 0.14)' }}>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, marginRight: 12, zIndex: 1 }}>
-      <Animated.View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: theme.colors.white,
+      <Animated.View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: theme.colors.ink,
         opacity: reducedMotion ? 1 : pulse }} />
-      <AppText variant="eyebrow" style={{ color: theme.colors.white, fontSize: 11,
+      <AppText variant="eyebrow" style={{ color: theme.colors.ink, fontSize: 11,
         lineHeight: 15, letterSpacing: 1, maxWidth: 105 }}>OFFERS LIVE NOW</AppText>
     </View>
     {reducedMotion ? <ScrollView horizontal showsHorizontalScrollIndicator={false}
@@ -78,7 +76,7 @@ function OffersBand({ offers }: { offers: Promotion[] }) {
           {chips(false)}{chips(true)}
         </Animated.View>
       </View>}
-  </LinearGradient>;
+  </View>;
 }
 
 export type OffersMarqueeStripProps = { offers: Promotion[] };

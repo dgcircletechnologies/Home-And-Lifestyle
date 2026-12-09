@@ -24,7 +24,9 @@ Footer revision: `AppFooter` uses the homepage cream theme and `AmbientBackdrop`
 
 Category browse refinement: `CategoryProductsScreen` retains the shared Filter and Sort controls, now offers direct child categories within its route scope, and uses the same price, availability, sale, and attribute filters as Shop All. Filter or sort changes restart the paginated results at page one; an empty filtered result offers Clear Filters.
 
-Social links integration: `socialLinksService.ts` fetches and caches active social links from `GET /social-links`, and `AppFooter` renders them below the store address (before My Account) as 36×36 monochrome `#2B2520` icon cards (`react-native-svg` via `SocialLinkIcons.tsx`) that open external URLs via `Linking.openURL` (`AppHeader` remains clean without social links).
+Social links integration: `socialLinksService.ts` fetches and caches active social links from `GET /social-links`, and `AppFooter` renders them below the store address (before My Account) as borderless 22×22 brand-colored icons (`react-native-svg` via `SocialLinkIcons.tsx`) that open external URLs via `Linking.openURL` (`AppHeader` remains clean without social links).
+
+Bright & Premium theme overhaul: `src/config/theme.ts`, `AppButton`, `ProductCard` (4:5 portrait ratio, butter-yellow offer badge, minimal border), `CategoryCard`, `OffersMarqueeStrip` (`#E8DFA5` Soft Butter Yellow with `#354B3D` Forest Green text), and `AppFooter` (`#354B3D` Forest Green background with `#FFF8EF` Cream White text and `#E8DFA5` highlight) now implement the 60/25/10/5 Bright & Premium palette.
 
 ## Screens Tracker
 

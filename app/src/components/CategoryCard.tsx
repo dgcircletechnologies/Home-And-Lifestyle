@@ -37,14 +37,14 @@ export function CategoryCard({ category, offer, offerLabel, titleSize = 32, styl
       locations={[0, 0.35, 1]} pointerEvents="none" style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '62%' }} />
     {badge ? <View style={{ position: 'absolute', top: 10, right: 10, maxWidth: '82%',
       paddingHorizontal: 10, paddingVertical: 5, borderRadius: theme.radii.pill,
-      borderWidth: 1, borderColor: 'rgba(250,246,240,0.22)', backgroundColor: theme.colors.ink }}>
-      <AppText variant="navLabel" numberOfLines={1} style={{ color: theme.colors.white,
-        fontFamily: theme.fonts.manropeMedium, fontSize: 11, lineHeight: 15,
+      borderWidth: 1, borderColor: 'rgba(53, 75, 61, 0.16)', backgroundColor: theme.colors.butterYellow }}>
+      <AppText variant="navLabel" numberOfLines={1} style={{ color: theme.colors.ink,
+        fontFamily: theme.fonts.manropeBold, fontSize: 11, lineHeight: 15,
         fontVariant: ['tabular-nums'], letterSpacing: 0.5 }}>{badge}</AppText>
     </View> : null}
     <View style={{ position: 'absolute', bottom: 18, left: 18, right: 18 }}>
       <SplitEditorialTitle title={category.name} size={titleSize} />
-      <AppText variant="navLabel" style={{ color: theme.colors.white, fontFamily: theme.fonts.manropeSemiBold,
+      <AppText variant="navLabel" style={{ color: theme.colors.creamText, fontFamily: theme.fonts.manropeSemiBold,
         fontSize: 13, marginTop: 7 }}>Explore →</AppText>
     </View>
   </Pressable>;

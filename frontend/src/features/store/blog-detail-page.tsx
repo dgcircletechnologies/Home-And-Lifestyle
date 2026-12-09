@@ -62,11 +62,11 @@ export function BlogDetailPage({ slug }: { slug: string }) {
 
         <header className="mt-4 text-left">
           {post.category && (
-            <span className="inline-block rounded-full border border-black/10 bg-[#FAF6F0] px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-[#3B2D26]">
+            <span className="inline-block rounded-full border border-black/10 bg-[#FFF8EF] px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-[#3B2D26]">
               {post.category}
             </span>
           )}
-          <h1 className="mt-3 font-[family-name:var(--font-display)] text-4xl font-bold italic leading-tight text-[#2B2826] sm:text-5xl">
+          <h1 className="mt-3 font-[family-name:var(--font-display)] text-4xl font-bold italic leading-tight text-[#354B3D] sm:text-5xl">
             {post.title}
           </h1>
           <p className="mt-3 text-base leading-relaxed text-[#5d5650]">{post.excerpt}</p>
@@ -111,7 +111,7 @@ export function BlogDetailPage({ slug }: { slug: string }) {
         <section className="mt-16 border-t border-black/10 pt-12 text-left" aria-labelledby="more-to-read">
           <h2
             id="more-to-read"
-            className="mb-6 font-[family-name:var(--font-display)] text-3xl font-bold italic text-[#2B2826]"
+            className="mb-6 font-[family-name:var(--font-display)] text-3xl font-bold italic text-[#354B3D]"
           >
             More to Read
           </h2>

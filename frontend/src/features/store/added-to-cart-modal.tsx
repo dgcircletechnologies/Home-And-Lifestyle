@@ -99,25 +99,25 @@ export function AddedToCartModal({
             finishClose();
           }
         }}
-        className={`relative z-10 w-full max-w-sm rounded-2xl border border-[#e5dfd7] bg-[#FAF6F0] p-6 text-center text-[#2B2826] antialiased shadow-[0_20px_50px_rgba(31,27,30,0.22),0_4px_12px_rgba(31,27,30,0.08)] transition-[opacity,transform] motion-reduce:transition-none ${
+        className={`relative z-10 w-full max-w-sm rounded-2xl border border-[#e5dfd7] bg-[#FFF8EF] p-6 text-center text-[#354B3D] antialiased shadow-[0_20px_50px_rgba(31,27,30,0.22),0_4px_12px_rgba(31,27,30,0.08)] transition-[opacity,transform] motion-reduce:transition-none ${
           visible
             ? 'opacity-100 scale-100 duration-[240ms] ease-[cubic-bezier(0.16,1,0.3,1)]'
             : 'opacity-0 scale-75 duration-[200ms] ease-in'
         }`}
       >
         <div
-          className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#e3ece5] text-[#26533A] ring-1 ring-[#26533A]/15"
+          className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#e3ece5] text-[#354B3D] ring-1 ring-[#354B3D]/15"
           aria-hidden="true"
         >
           <Check size={24} strokeWidth={2.5} />
         </div>
         <h2
           id="added-to-cart-title"
-          className="mt-4 font-[family-name:var(--font-display)] text-2xl font-semibold tracking-tight text-[#2B2826]"
+          className="mt-4 font-[family-name:var(--font-display)] text-2xl font-semibold tracking-tight text-[#354B3D]"
         >
           Added To Cart
         </h2>
-        <p className="mt-1.5 text-sm font-medium text-[#2B2826]">{productName}</p>
+        <p className="mt-1.5 text-sm font-medium text-[#354B3D]">{productName}</p>
         {(variantSummary || sku || priceLabel) && (
           <p className="mt-1 text-xs text-[#605954]">
             {[variantSummary, sku ? `SKU ${sku}` : '', priceLabel].filter(Boolean).join(' · ')}
@@ -128,13 +128,13 @@ export function AddedToCartModal({
             ref={okButtonRef}
             type="button"
             onClick={requestClose}
-            className="store-added-modal-ok w-full min-h-11 rounded-full px-5 py-2.5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2B2826]"
+            className="store-added-modal-ok w-full min-h-11 rounded-full px-5 py-2.5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#354B3D]"
           >
             OK
           </button>
           <Link
             href="/cart"
-            className="inline-flex w-full min-h-10 items-center justify-center rounded-full border border-black/15 bg-white/75 px-5 py-2 text-sm font-semibold text-[#2B2826] no-underline transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2B2826]"
+            className="inline-flex w-full min-h-10 items-center justify-center rounded-full border border-black/15 bg-white/75 px-5 py-2 text-sm font-semibold text-[#354B3D] no-underline transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#354B3D]"
           >
             View Cart
           </Link>

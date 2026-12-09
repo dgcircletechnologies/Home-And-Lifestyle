@@ -25,12 +25,12 @@ export function BlogListCard({ post }: { post: PublicBlogCard }) {
       </Link>
       <div className="flex flex-1 flex-col items-start gap-2 p-5 text-left">
         {post.category && (
-          <span className="w-fit rounded-full bg-[#FAF6F0] border border-black/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#3B2D26]">
+          <span className="w-fit rounded-full bg-[#FFF8EF] border border-black/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#3B2D26]">
             {post.category}
           </span>
         )}
-        <h2 className="m-0 font-[family-name:var(--font-display)] text-2xl font-bold not-italic leading-snug text-[#2B2826] line-clamp-2">
-          <Link href={`/blog/${post.slug}`} className="store-blog-card-title text-inherit no-underline hover:text-[#A85D44]">
+        <h2 className="m-0 font-[family-name:var(--font-display)] text-2xl font-bold not-italic leading-snug text-[#354B3D] line-clamp-2">
+          <Link href={`/blog/${post.slug}`} className="store-blog-card-title text-inherit no-underline hover:text-[#354B3D]">
             {post.title}
           </Link>
         </h2>
