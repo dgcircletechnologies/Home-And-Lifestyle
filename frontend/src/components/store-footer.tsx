@@ -4,6 +4,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Mail, MapPin } from 'lucide-react';
 import { SectionAmbientAccents } from './storefront-ambient-backdrop';
+import { SocialPlatformIcon, socialPlatformAriaLabel } from './social-icons';
+import { useSocialLinks } from '../features/store/use-social-links';
 import { useStoreConfig } from '../features/store/use-store-config';
 
 const accountLinks = [
@@ -25,6 +27,7 @@ const paymentMethods = ['upi', 'visa', 'mastercard', 'rupay'] as const;
 
 export function StoreFooter() {
   const store = useStoreConfig();
+  const socialLinks = useSocialLinks();
   const brand = store?.storeName?.trim() || 'Home & Lifestyle';
   const phone = store?.supportPhone?.trim();
   const email = store?.supportEmail?.trim();
@@ -49,6 +52,27 @@ export function StoreFooter() {
             <MapPin size={16} strokeWidth={1.7} aria-hidden="true" />
             <address>{address}</address>
           </div>}
+          {socialLinks.length > 0 && (
+            <div className="mt-5" aria-label="Follow us on social media">
+              <span className="mb-3 block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6B625B]">
+                Follow Us
+              </span>
+              <div className="flex flex-wrap items-center gap-4">
+                {socialLinks.map((link) => (
+                  <a
+                    key={link.id}
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={socialPlatformAriaLabel(link.platform)}
+                    className="inline-flex items-center justify-center rounded-sm transition-transform duration-200 ease-out hover:scale-110 focus-visible:outline-2 focus-visible:outline-[#A85D44] focus-visible:outline-offset-4"
+                  >
+                    <SocialPlatformIcon platform={link.platform} size={22} brandColor />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
         <nav aria-label="My Account footer links" className="store-footer-links">
           <strong>My Account</strong>

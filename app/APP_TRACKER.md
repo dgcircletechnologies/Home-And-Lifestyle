@@ -24,6 +24,8 @@ Footer revision: `AppFooter` uses the homepage cream theme and `AmbientBackdrop`
 
 Category browse refinement: `CategoryProductsScreen` retains the shared Filter and Sort controls, now offers direct child categories within its route scope, and uses the same price, availability, sale, and attribute filters as Shop All. Filter or sort changes restart the paginated results at page one; an empty filtered result offers Clear Filters.
 
+Social links integration: `socialLinksService.ts` fetches and caches active social links from `GET /social-links`, and `AppFooter` renders them below the store address (before My Account) as 36×36 monochrome `#2B2520` icon cards (`react-native-svg` via `SocialLinkIcons.tsx`) that open external URLs via `Linking.openURL` (`AppHeader` remains clean without social links).
+
 ## Screens Tracker
 
 | Screen Name | File Path | Corresponding Web Route | Status |

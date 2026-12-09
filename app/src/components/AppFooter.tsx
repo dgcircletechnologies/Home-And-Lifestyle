@@ -1,12 +1,14 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Image, Linking, Pressable, View } from 'react-native';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { Mail, MapPin } from 'lucide-react-native';
 import { theme } from '../config/theme';
 import { usePublicSettings } from '../hooks/usePublicSettings';
 import type { StoreStackParams } from '../navigation';
+import { getSocialLinks, type PublicSocialLink } from '../services/socialLinksService';
 import { AmbientBackdrop } from './AmbientBackdrop';
 import { AppText } from './AppText';
+import { SocialLinkIcon, socialLinkAccessibilityLabel } from './SocialLinkIcons';
 
 const muted = '#5C534B';
 const line = 'rgba(43, 37, 32, 0.12)';
@@ -36,6 +38,19 @@ const paymentMethods = [
 export function AppFooter() {
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
   const { settings } = usePublicSettings();
+  const [socialLinks, setSocialLinks] = useState<PublicSocialLink[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    void getSocialLinks()
+      .then((links) => {
+        if (active) setSocialLinks(links);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
   const brand = settings?.storeName?.trim() || 'Home & Lifestyle';
   const phone = settings?.supportPhone?.trim();
   const email = settings?.supportEmail?.trim();
@@ -77,6 +92,40 @@ export function AppFooter() {
           <MapPin size={16} color={theme.colors.ink} strokeWidth={1.7} style={{ marginTop: 2 }} />
           <AppText selectable style={{ flex: 1, fontFamily: theme.fonts.manropeRegular, fontSize: 14, lineHeight: 22, color: muted }}>{address}</AppText>
         </View> : null}
+        {socialLinks.length > 0 ? (
+          <View style={{ marginTop: 6, gap: 12 }} accessibilityLabel="Follow us on social media">
+            <AppText style={{ fontFamily: theme.fonts.manropeSemiBold, fontSize: 11, lineHeight: 16, letterSpacing: 1.4, textTransform: 'uppercase', color: '#6B625B' }}>
+              Follow Us
+            </AppText>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 16 }}>
+              {socialLinks.map((link) => (
+                <Pressable
+                  key={link.id}
+                  accessibilityRole="link"
+                  accessibilityLabel={socialLinkAccessibilityLabel(link.platform)}
+                  hitSlop={8}
+                  onPress={() => {
+                    if (/^https?:\/\//i.test(link.url)) {
+                      void Linking.openURL(link.url).catch(() => undefined);
+                    }
+                  }}
+                  style={({ pressed }) => ({
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    opacity: pressed ? 0.72 : 1,
+                    transform: [{ scale: pressed ? 1.1 : 1 }],
+                  })}
+                >
+                  <SocialLinkIcon
+                    platform={link.platform}
+                    size={22}
+                    brandColor
+                  />
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        ) : null}
       </View>
       {linkGroup('My Account', accountLinks)}
       {linkGroup('Information', informationLinks)}
