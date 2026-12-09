@@ -20,6 +20,8 @@ Phase 6, Step 1: Account shows read-only identity and storefront help links; Pro
 
 Phase 6, Step 2: Journal list/detail, native Markdown reading, About, Contact, FAQ, and the four policy views are implemented. Public store details come from Admin settings. Remaining tracker placeholders are outside this editorial/support/policy phase and are listed with `[ ] Empty` below.
 
+Footer revision: `AppFooter` uses the homepage cream theme and `AmbientBackdrop`, public Store Details, existing navigation routes, and four local transparent payment logos under `assets/images/payments/`. It appears after Home, Account, About, Journal, Contact, FAQ, and policy content.
+
 ## Screens Tracker
 
 | Screen Name | File Path | Corresponding Web Route | Status |
@@ -75,7 +77,7 @@ Phase 6, Step 2: Journal list/detail, native Markdown reading, About, Contact, F
 | ErrorState | `src/components/ErrorState.tsx` | Store error states | [x] Implemented |
 | AppHeader | `src/components/AppHeader.tsx` | `Header` | [x] Implemented |
 | BreadcrumbHeader | `src/components/BreadcrumbHeader.tsx` | `StoreBreadcrumb` | [x] Implemented |
-| AppFooter | `src/components/index.tsx` | `StoreFooter` | [ ] Empty |
+| AppFooter | `src/components/AppFooter.tsx` | `StoreFooter` | [x] Implemented; local logo cards |
 | HomeHeroCarousel | `src/components/HomeHeroCarousel.tsx` | `HomeHeroCarousel` | [x] Implemented |
 | OffersMarqueeStrip | `src/components/OffersMarqueeStrip.tsx` | `HomeOffers` | [x] Implemented |
 | ShopByCategorySection | `src/components/ShopByCategorySection.tsx` | Homepage category section | [x] Implemented |

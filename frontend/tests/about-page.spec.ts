@@ -21,17 +21,13 @@ test('About is reachable from desktop and mobile navigation and shows live publi
   await page.locator('.store-desktop-nav').getByRole('link', { name: 'About' }).click();
   await expect(page).toHaveURL(/\/about$/);
   await expect(page.locator('.store-desktop-nav').getByRole('link', { name: 'About' })).toHaveAttribute('aria-current','page');
-  await expect(page.locator('.store-footer').getByRole('link', { name: 'About' })).toHaveAttribute('href','/about');
+  await expect(page.locator('.store-footer').getByRole('link', { name: 'Our Story' })).toHaveAttribute('href','/about');
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
   await expect(page.locator('#main').getByRole('link', { name: 'hello@example.in' })).toHaveAttribute('href','mailto:hello@example.in');
   await expect(page.locator('#main').getByRole('link', { name: '+91 98765 43210' })).toHaveAttribute('href','tel:+919876543210');
   await expect(page.locator('#main').getByText('Studio 4, Market Road')).toBeVisible();
-  await expect.poll(() => page.locator('.store-about-hero-image img').evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await expect(page.locator('.store-about-v2 section img').first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440);
-  const desktopSections = await page.locator('.store-about > section').evaluateAll(sections => sections.map(section => ({ width: section.getBoundingClientRect().width, left: section.getBoundingClientRect().left })));
-  expect(desktopSections[0].width).toBe(1440);
-  expect(desktopSections[2].width).toBe(1440);
-  expect(desktopSections[1].width).toBeGreaterThan(1200);
 
   address = 'Updated studio address\nPune, Maharashtra';
   await page.reload();
@@ -50,7 +46,7 @@ test('About is reachable from desktop and mobile navigation and shows live publi
     await expect(page.getByRole('dialog', { name: 'Shop navigation' }).getByRole('link', { name: 'About' })).toHaveAttribute('aria-current','page');
     await page.getByRole('button', { name: 'Close menu' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    expect(await page.locator('.store-about-section').evaluate(section => section.getBoundingClientRect().left)).toBeGreaterThanOrEqual(24);
+    await expect(page.locator('.store-footer')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
 });

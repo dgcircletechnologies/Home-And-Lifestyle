@@ -1,46 +1,82 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
+import { Mail, MapPin } from 'lucide-react';
+import { SectionAmbientAccents } from './storefront-ambient-backdrop';
 import { useStoreConfig } from '../features/store/use-store-config';
+
+const accountLinks = [
+  ['My Account', '/account'],
+  ['Order History', '/account/orders'],
+  ['Track Orders', '/account/orders'],
+  ['Shipping', '/shipping-policy'],
+  ['Returns & Cancellation', '/cancellation-and-returns'],
+] as const;
+const informationLinks = [
+  ['Our Story', '/about'],
+  ['Latest News', '/blog'],
+  ['FAQ', '/faq'],
+  ['Privacy Policy', '/privacy-policy'],
+  ['Terms & Conditions', '/terms-and-conditions'],
+  ['Contact Us', '/contact'],
+] as const;
+const paymentMethods = ['upi', 'visa', 'mastercard', 'rupay'] as const;
 
 export function StoreFooter() {
   const store = useStoreConfig();
+  const brand = store?.storeName?.trim() || 'Home & Lifestyle';
+  const phone = store?.supportPhone?.trim();
+  const email = store?.supportEmail?.trim();
+  const address = store?.publicAddress?.trim();
 
-  return (
-    <footer className="store-footer h-auto">
-      <div className="store-footer-intro">
-        <Link href="/" className="store-footer-brand">
-          {store?.storeName ?? 'Home & Lifestyle'}
-        </Link>
-        <p className="store-footer-tagline">Objects for the rooms and rituals that feel like yours.</p>
-        <div className="store-footer-contact">
-          {store?.supportEmail && <a href={`mailto:${store.supportEmail}`}>{store.supportEmail}</a>}
-          {store?.supportPhone && (
-            <a className="tabular-nums" href={`tel:${store.supportPhone.replace(/[^+\d]/g, '')}`}>
-              {store.supportPhone}
-            </a>
-          )}
-          {store?.publicAddress && <address>{store.publicAddress}</address>}
+  return <footer className="store-footer">
+    <SectionAmbientAccents variant={0} />
+    <SectionAmbientAccents variant={1} />
+    <div className="store-footer-inner">
+      <div className="store-footer-columns">
+        <div className="store-footer-intro">
+          <Link href="/" className="store-footer-brand">{brand}</Link>
+          {phone && <div className="store-footer-phone">
+            <span>Got Questions? Call us</span>
+            <a href={`tel:${phone.replace(/[^+\d]/g, '')}`} className="tabular-nums">{phone}</a>
+          </div>}
+          {email && <div className="store-footer-contact-row">
+            <Mail size={16} strokeWidth={1.7} aria-hidden="true" />
+            <a href={`mailto:${email}`}>{email}</a>
+          </div>}
+          {address && <div className="store-footer-contact-row">
+            <MapPin size={16} strokeWidth={1.7} aria-hidden="true" />
+            <address>{address}</address>
+          </div>}
+        </div>
+        <nav aria-label="My Account footer links" className="store-footer-links">
+          <strong>My Account</strong>
+          <ul>{accountLinks.map(([label, href]) => <li key={label}>
+            <Link href={href} className="group inline-flex items-center gap-[10px] transition-colors">
+              <span aria-hidden="true" className="store-footer-link-dot h-1 w-1 shrink-0 rounded-full bg-[#5C534B] transition-colors group-hover:bg-[#A85D44]" />
+              <span className="transition-colors group-hover:text-[#A85D44]">{label}</span>
+            </Link>
+          </li>)}</ul>
+        </nav>
+        <nav aria-label="Information footer links" className="store-footer-links">
+          <strong>Information</strong>
+          <ul>{informationLinks.map(([label, href]) => <li key={label}>
+            <Link href={href} className="group inline-flex items-center gap-[10px] transition-colors">
+              <span aria-hidden="true" className="store-footer-link-dot h-1 w-1 shrink-0 rounded-full bg-[#5C534B] transition-colors group-hover:bg-[#A85D44]" />
+              <span className="transition-colors group-hover:text-[#A85D44]">{label}</span>
+            </Link>
+          </li>)}</ul>
+        </nav>
+      </div>
+      <div className="store-footer-bottom">
+        <span className="store-footer-copyright">© All Rights Reserved | By <span>{brand}.</span></span>
+        <div className="store-footer-payments" aria-label="Payment methods">
+          {paymentMethods.map(method => <span className="store-footer-payment-card" key={method}>
+            <Image src={`/images/payments/${method}.png`} alt={method === 'upi' ? 'UPI' : method === 'visa' ? 'Visa' : method === 'rupay' ? 'RuPay' : 'Mastercard'} width={44} height={22} />
+          </span>)}
         </div>
       </div>
-      <nav aria-label="Support links" className="flex flex-col items-start text-left">
-        <strong>Support</strong>
-        <Link href="/contact">Contact &amp; Support</Link>
-        <Link href="/faq">FAQ</Link>
-        <Link href="/account/orders">My Orders</Link>
-        <Link href="/about">About Us</Link>
-        <Link href="/blog">Blog</Link>
-      </nav>
-      <nav aria-label="Policy links" className="flex flex-col items-start text-left">
-        <strong>Policies</strong>
-        <Link href="/shipping-policy">Shipping &amp; Delivery</Link>
-        <Link href="/cancellation-and-returns">Cancellation &amp; Returns</Link>
-        <Link href="/privacy-policy">Privacy Policy</Link>
-        <Link href="/terms-and-conditions">Terms &amp; Conditions</Link>
-      </nav>
-      <p className="store-footer-bottom">
-        © {new Date().getFullYear()} {store?.storeName ?? 'Home & Lifestyle'} · India · Prices in INR
-      </p>
-    </footer>
-  );
+    </div>
+  </footer>;
 }

@@ -3,7 +3,7 @@ export type PlaceholderProps={name?:string};
 function ComponentPlaceholder({name}:{name:string}){return <SafeAreaView style={{backgroundColor:theme.colors.background}}><View style={{padding:theme.spacing.md,borderColor:theme.colors.border,borderWidth:1,borderRadius:theme.spacing.sm,backgroundColor:theme.colors.surface}}><Text style={{color:theme.colors.ink,fontFamily:theme.typography.display,fontSize:18}}>{name}</Text><Text style={{marginTop:theme.spacing.xs,color:theme.colors.muted}}>Placeholder — Pending implementation</Text></View></SafeAreaView>}
 export { ImageGallery } from './ImageGallery';
 export const MediaCarousel=()=> <ComponentPlaceholder name="MediaCarousel"/>;
-export const AppFooter=()=> <ComponentPlaceholder name="AppFooter"/>;
+export { AppFooter } from './AppFooter';
 export { FilterModal, FilterModal as FilterDrawer } from './FilterModal';
 export { SortModal } from './SortModal';
 export { SearchBar } from './SearchBar';

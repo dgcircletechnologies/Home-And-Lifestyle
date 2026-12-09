@@ -14,6 +14,7 @@ import { ShopTheEditSection } from '../components/ShopTheEditSection';
 import { ThoughtfulGestureSection } from '../components/ThoughtfulGestureSection';
 import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
+import { AppFooter } from '../components/AppFooter';
 
 type CategoryRow = { category: Category; products: ShopProduct[] };
 type HomeContent = {
@@ -100,7 +101,7 @@ export function HomeScreen() {
   return <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
     <AppHeader />
     {loading && !content ? <LoadingState /> : error ? <ErrorState message={error} onRetry={() => { void load(); }} />
-      : content ? <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 16 }}
+      : content ? <ScrollView style={{ flex: 1 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { void load(true); }}
           tintColor={theme.colors.accent} colors={[theme.colors.accent]} />}>
         <HomeHeroCarousel heroProducts={content.heroProducts} />
@@ -112,6 +113,7 @@ export function HomeScreen() {
         {content.categoryRows.map(({ category, products }, index) =>
           <CategoryProductRow key={category.id} category={category} products={products} alternate={index % 2 === 1} />)}
         <ThoughtfulGestureSection products={content.giftProducts} giftingCollection={content.giftingCollection} />
+        <AppFooter />
       </ScrollView> : <LoadingState />}
   </View>;
 }

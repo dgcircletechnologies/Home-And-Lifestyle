@@ -7,6 +7,7 @@ import type { BlogDetailResponse, BlogPost } from '../types';
 import { blogApi } from '../services/blogApi';
 import { AmbientBackdrop } from '../components/AmbientBackdrop';
 import { AppButton } from '../components/AppButton';
+import { AppFooter } from '../components/AppFooter';
 import { AppText } from '../components/AppText';
 import { BlogCard } from '../components/BlogCard';
 import { BreadcrumbHeader } from '../components/BreadcrumbHeader';
@@ -40,7 +41,8 @@ export function BlogDetailScreen() {
     <BreadcrumbHeader title={post?.title ?? 'The Journal'} items={[{ label: 'Blog', onPress: () => navigation.navigate('BlogList') }, { label: post?.title ?? 'Story' }]} />
     {loading && !post ? <LoadingState /> : error && !post ? <ErrorState message={error} onRetry={() => void load()} /> : post ?
       <ScrollView refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void load(true)} tintColor={theme.colors.accent} />}
-        contentContainerStyle={{ padding: 16, paddingBottom: 48, alignItems: 'flex-start' }}>
+        contentContainerStyle={{ alignItems: 'stretch' }}>
+        <View style={{ padding: 16, paddingBottom: 48, alignItems: 'flex-start' }}>
         {post.category ? <AppText variant="eyebrow" style={{ marginBottom: 10 }}>{post.category}</AppText> : null}
         <AppText variant="pageHeading" style={{ marginBottom: 10 }}>{post.title}</AppText>
         <AppText variant="navLabel" style={{ color: theme.colors.inkMuted, fontVariant: ['tabular-nums'], marginBottom: 17 }}>
@@ -57,6 +59,8 @@ export function BlogDetailScreen() {
           <AppText variant="sectionHeading">More to Read</AppText>
           {data.related.map(related => <BlogCard key={related.id} post={related} onPress={open} />)}
         </View> : null}
+        </View>
+        <AppFooter />
       </ScrollView> : <ErrorState message={error || 'Story unavailable.'} onRetry={() => void load()} />}
   </View>;
 }

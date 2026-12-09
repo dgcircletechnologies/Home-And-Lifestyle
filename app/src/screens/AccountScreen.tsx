@@ -10,6 +10,7 @@ import { AppButton } from '../components/AppButton';
 import { AppText } from '../components/AppText';
 import { BreadcrumbHeader } from '../components/BreadcrumbHeader';
 import { LoadingState } from '../components/LoadingState';
+import { AppFooter } from '../components/AppFooter';
 
 function LinkCard({ title, description, Icon, onPress }: {
   title: string; description?: string; Icon: LucideIcon; onPress: () => void }) {
@@ -47,8 +48,8 @@ export function AccountScreen() {
     <BreadcrumbHeader title="My Account" items={[{ label: 'My Account' }]} />
     <View style={{ flex: 1 }}><AmbientBackdrop variant="quiet" />
       {auth.isRestoring ? <LoadingState label="Loading your account…" />
-        : <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 10,
-          paddingBottom: 35, gap: 12 }}>
+        : <ScrollView contentContainerStyle={{ paddingTop: 10, paddingBottom: 0, gap: 12 }}>
+          <View style={{ paddingHorizontal: 16, gap: 12 }}>
           <AppText variant="eyebrow">YOUR SPACE</AppText>
           <AppText variant="pageHeading" accessibilityRole="header">My Account</AppText>
           {customer && auth.user ? <>
@@ -90,6 +91,8 @@ export function AccountScreen() {
           <LinkCard title="FAQ" Icon={HelpCircle} onPress={() => navigation.navigate('FAQ')} />
           <LinkCard title="Policies" Icon={ShieldCheck} onPress={() => navigation.navigate('PolicyViewer',
             { type: 'shipping' })} />
+          </View>
+          <AppFooter />
         </ScrollView>}
     </View>
   </View>;

@@ -13,6 +13,7 @@ import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
 import { StoreContactDetails } from '../components/StoreContactDetails';
 import { StorefrontImage } from '../components/StorefrontVisuals';
+import { AppFooter } from '../components/AppFooter';
 import { WhyShopWithUsSection } from '../components/WhyShopWithUsSection';
 const pillars = [
   ['01', 'Intentional craft', 'Useful pieces with character, chosen for the details you notice every day.'],
@@ -26,7 +27,7 @@ export function AboutScreen() {
   return <View style={{ flex: 1, backgroundColor: theme.colors.background }}><AmbientBackdrop />
     <BreadcrumbHeader title="About Us" items={[{ label: 'About' }]} />
     {loading && !settings ? <LoadingState /> : error && !settings ? <ErrorState message={error} onRetry={() => void refresh()} /> :
-      <ScrollView contentContainerStyle={{ paddingBottom: 44 }}>
+      <ScrollView>
         <View style={{ padding: 16, alignItems: 'flex-start', gap: 12 }}>
           <AppText variant="eyebrow">THE STORY SO FAR</AppText>
           <AppText variant="heroHeading">A home that feels a little more <AppText variant="heroHeading" style={{ color: theme.colors.accent }}>you.</AppText></AppText>
@@ -55,6 +56,7 @@ export function AboutScreen() {
           <AppText variant="sectionHeading" style={{ color: theme.colors.creamText }}>Make room for something lovely.</AppText>
           <AppButton variant="accent" onPress={() => navigation.navigate('Main', { screen: 'Shop' })}>Shop all pieces →</AppButton>
         </View>
+        <AppFooter />
       </ScrollView>}
   </View>;
 }

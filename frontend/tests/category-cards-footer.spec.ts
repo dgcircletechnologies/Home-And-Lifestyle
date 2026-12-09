@@ -117,23 +117,20 @@ test.describe('Category cards editorial redesign and Footer spacing', () => {
     const footer = page.locator('footer.store-footer');
     await expect(footer).toBeVisible();
 
-    // Desktop footer grid columns: 3 columns (intro, support, policies)
-    const desktopCols = await footer.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+    // Desktop footer grid columns: brand, account, information.
+    const desktopCols = await footer.locator('.store-footer-columns').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
     expect(desktopCols).toBe(3);
 
-    // Consistent link gap in nav columns
-    const navGap = await footer.locator('nav').first().evaluate(el => getComputedStyle(el).gap);
-    expect(navGap).toBe('8px');
+    const navGap = await footer.locator('nav ul').first().evaluate(el => getComputedStyle(el).gap);
+    expect(navGap).toBe('12px');
 
-    // Check mobile (~375px) top padding is compact (32px / pt-8) with no excessive space
+    // Mobile content is inset inside the full-width cream surface.
     await page.setViewportSize({ width: 375, height: 844 });
-    const mobilePaddingTop = await footer.evaluate(el => parseFloat(getComputedStyle(el).paddingTop));
-    expect(mobilePaddingTop).toBeLessThanOrEqual(36);
-    expect(mobilePaddingTop).toBeGreaterThanOrEqual(28);
+    const mobilePaddingTop = await footer.locator('.store-footer-inner').evaluate(el => parseFloat(getComputedStyle(el).paddingTop));
+    expect(mobilePaddingTop).toBe(40);
 
-    // Footer intro spans full width on mobile
-    const introGridCol = await footer.locator('.store-footer-intro').evaluate(el => getComputedStyle(el).gridColumn);
-    expect(introGridCol).toContain('1 / -1');
+    const mobileCols = await footer.locator('.store-footer-columns').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+    expect(mobileCols).toBe(1);
 
     // Bottom legal copyright bar has border-top
     const bottomBorder = await footer.locator('.store-footer-bottom').evaluate(el => getComputedStyle(el).borderTopWidth);

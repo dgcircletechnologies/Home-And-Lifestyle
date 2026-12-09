@@ -14,6 +14,7 @@ import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
 import { AppButton } from '../components/AppButton';
+import { AppFooter } from '../components/AppFooter';
 
 export function BlogListScreen() {
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
@@ -43,17 +44,20 @@ export function BlogListScreen() {
   return <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
     <AmbientBackdrop />
     <BreadcrumbHeader title="The Journal" items={[{ label: 'Blog' }]} />
-    <FlatList data={data?.items ?? []} keyExtractor={item => item.id} contentContainerStyle={{ padding: 16, paddingBottom: 36, gap: 18, flexGrow: 1 }}
+    <FlatList data={data?.items ?? []} keyExtractor={item => item.id} contentContainerStyle={{ flexGrow: 1 }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void load(1, true)} tintColor={theme.colors.accent} />}
-      ListHeaderComponent={<View style={{ alignItems: 'flex-start', gap: 11, marginBottom: 5 }}>
+      ListHeaderComponent={<View style={{ alignItems: 'flex-start', gap: 11, padding: 16, marginBottom: 5 }}>
         <AppText variant="eyebrow">THE JOURNAL</AppText>
         <AppText variant="pageHeading">The Journal</AppText>
         <AppText variant="body">Notes on warm interiors, everyday rituals, and caring for crafted pieces.</AppText>
         <BlogTopicFilter topics={topics} selected={topic} onSelect={setTopic} />
       </View>}
-      renderItem={({ item }) => <BlogCard post={item} onPress={open} />}
-      ListEmptyComponent={loading ? <LoadingState /> : error ? <ErrorState message={error} onRetry={() => void load()} />
-        : <EmptyState title="No stories yet" message="More stories are on their way." />}
-      ListFooterComponent={data && data.page < data.totalPages ? <AppButton loading={more} onPress={() => void load(data.page + 1)} style={{ alignSelf: 'center', marginTop: 8 }}>Load More</AppButton> : undefined} />
+      renderItem={({ item }) => <View style={{ paddingHorizontal: 16, paddingBottom: 18 }}><BlogCard post={item} onPress={open} /></View>}
+      ListEmptyComponent={<View style={{ paddingHorizontal: 16 }}>{loading ? <LoadingState /> : error ? <ErrorState message={error} onRetry={() => void load()} />
+        : <EmptyState title="No stories yet" message="More stories are on their way." />}</View>}
+      ListFooterComponent={<View style={{ marginTop: 20 }}>
+        {data && data.page < data.totalPages ? <AppButton loading={more} onPress={() => void load(data.page + 1)} style={{ alignSelf: 'center', marginBottom: 24 }}>Load More</AppButton> : null}
+        <AppFooter />
+      </View>} />
   </View>;
 }
