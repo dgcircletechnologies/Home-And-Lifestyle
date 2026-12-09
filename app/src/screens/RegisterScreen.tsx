@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { MailCheck } from 'lucide-react-native';
+import { EnvelopeSimple } from 'phosphor-react-native';
 import { useNavigation, useRoute, type NavigationProp, type RouteProp } from '@react-navigation/native';
 import { theme } from '../config/theme';
 import type { StoreStackParams } from '../navigation';
@@ -79,7 +79,7 @@ export function RegisterScreen() {
     {result ? <View style={{ gap: 15 }}>
       <View style={{ width: 52, height: 52, borderRadius: theme.radii.pill,
         alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.surfaceMuted }}>
-        <MailCheck color={theme.colors.accent} size={24} strokeWidth={1.7} />
+        <EnvelopeSimple color={theme.colors.accent} size={24} weight="regular" />
       </View>
       <AppText variant="sectionHeading" style={{ fontSize: 30, lineHeight: 35 }}>
         {result.delivery === 'failed' ? 'Your account is ready' : 'Check your inbox'}

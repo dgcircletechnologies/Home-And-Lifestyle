@@ -1,11 +1,12 @@
 import React, { type ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ArrowLeft } from 'lucide-react-native';
+import { ArrowLeft } from 'phosphor-react-native';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { theme } from '../config/theme';
 import type { StoreStackParams } from '../navigation';
 import { AmbientBackdrop } from './AmbientBackdrop';
+import { AnimatedIconButton } from './AnimatedIconButton';
 import { AppText } from './AppText';
 
 export type AuthShellProps = { title: string; intro: string; children: ReactNode; footer?: ReactNode };
@@ -18,11 +19,11 @@ export function AuthShell({ title, intro, children, footer }: AuthShellProps) {
           contentContainerStyle={{ flexGrow: 1, alignItems: 'center', paddingHorizontal: 20,
             paddingTop: 14, paddingBottom: 30 }}>
           <View style={{ width: '100%', maxWidth: 460 }}>
-            <Pressable onPress={() => navigation.canGoBack() ? navigation.goBack()
+            <AnimatedIconButton onPress={() => navigation.canGoBack() ? navigation.goBack()
               : navigation.navigate('Main', { screen: 'Home' })} accessibilityRole="button"
-              accessibilityLabel="Go back" hitSlop={5} style={{ width: 44, height: 44, justifyContent: 'center' }}>
-              <ArrowLeft color={theme.colors.ink} size={20} strokeWidth={1.7} />
-            </Pressable>
+              accessibilityLabel="Go back" hitSlop={5} size={44} style={{ alignSelf: 'flex-start' }}>
+              <ArrowLeft color={theme.colors.ink} size={20} weight="regular" />
+            </AnimatedIconButton>
             <AppText variant="eyebrow" style={{ marginTop: 24 }}>HOME &amp; LIFESTYLE</AppText>
             <AppText variant="pageHeading" accessibilityRole="header" style={{ marginTop: 7,
               fontFamily: theme.fonts.cormorantBoldItalic }}>{title}</AppText>

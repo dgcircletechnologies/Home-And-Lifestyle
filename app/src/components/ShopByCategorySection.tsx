@@ -16,6 +16,7 @@ export function ShopByCategorySection({ categories, offers }: ShopByCategorySect
     <HomeSectionHeader eyebrow="FIND YOUR CORNER" title="Shop By Category"
       action="Explore All Categories" onAction={() => navigation.navigate('Categories')} />
     <FlatList horizontal data={categories} keyExtractor={category => category.id}
+      directionalLockEnabled={true} nestedScrollEnabled={true} scrollEventThrottle={16}
       showsHorizontalScrollIndicator={false}
       ItemSeparatorComponent={() => <View style={{ width: 12 }} />}
       contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 8 }}

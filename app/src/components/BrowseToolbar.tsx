@@ -1,8 +1,9 @@
 import React from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
-import { ArrowUpDown, ChevronDown, SlidersHorizontal, X } from 'lucide-react-native';
+import { ArrowsDownUp, CaretDown, SlidersHorizontal, X } from 'phosphor-react-native';
 import { theme } from '../config/theme';
 import type { ShopPage } from '../types';
+import { AnimatedIconButton } from './AnimatedIconButton';
 import { AppText } from './AppText';
 import { type BrowseFilterKey, type BrowseFilters, type BrowseSort, filterCount, filterGroups, sortOptions, titleCase } from './browseFilters';
 
@@ -26,30 +27,32 @@ export function BrowseToolbar({ filters, sort, facets = {}, shown, total, showFi
   return <View style={{ backgroundColor: theme.colors.background, borderBottomWidth: 1,
     borderBottomColor: theme.colors.border, paddingBottom: 9 }}>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 16, minHeight: 49 }}>
-      {showFilters ? <Pressable accessibilityRole="button" accessibilityLabel="Open filters" onPress={onOpenFilters}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, minHeight: 36,
-          borderRadius: theme.radii.pill, borderWidth: 1, borderColor: theme.colors.borderStrong,
+      {showFilters ? <AnimatedIconButton accessibilityRole="button" accessibilityLabel="Open filters" onPress={onOpenFilters} size={36}
+        style={{ borderRadius: theme.radii.pill, borderWidth: 1, borderColor: theme.colors.borderStrong,
           backgroundColor: theme.colors.surface }}>
-        <SlidersHorizontal color={theme.colors.ink} size={14} strokeWidth={1.7} />
-        <AppText variant="navLabel" style={{ fontFamily: theme.fonts.manropeSemiBold }}>Filters</AppText>
-        {active ? <View style={{ minWidth: 19, height: 19, borderRadius: theme.radii.pill,
-          backgroundColor: theme.colors.accent, alignItems: 'center', justifyContent: 'center' }}>
-          <AppText variant="navLabel" style={{ color: theme.colors.white, fontSize: 10,
-            lineHeight: 15, fontVariant: ['tabular-nums'] }}>{active}</AppText>
-        </View> : null}
-      </Pressable> : null}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, minHeight: 36 }}>
+          <SlidersHorizontal color={theme.colors.ink} size={14} weight="regular" />
+          <AppText variant="navLabel" style={{ fontFamily: theme.fonts.manropeSemiBold }}>Filters</AppText>
+          {active ? <View style={{ minWidth: 19, height: 19, borderRadius: theme.radii.pill,
+            backgroundColor: theme.colors.accent, alignItems: 'center', justifyContent: 'center' }}>
+            <AppText variant="navLabel" style={{ color: theme.colors.white, fontSize: 10,
+              lineHeight: 15, fontVariant: ['tabular-nums'] }}>{active}</AppText>
+          </View> : null}
+        </View>
+      </AnimatedIconButton> : null}
       <AppText variant="navLabel" numberOfLines={1} style={{ flex: 1, fontSize: 11,
         color: theme.colors.inkSecondary, fontVariant: ['tabular-nums'] }}>
         {total ? `Showing 1–${number.format(shown)} of ${number.format(total)}` : 'Showing 0 products'}
       </AppText>
-      <Pressable accessibilityRole="button" accessibilityLabel={`Sort by ${sortOptions.find(item => item.value === sort)?.label}`}
-        onPress={onOpenSort} style={{ minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 5,
-          paddingHorizontal: 10, borderRadius: theme.radii.pill, borderWidth: 1,
+      <AnimatedIconButton accessibilityRole="button" accessibilityLabel={`Sort by ${sortOptions.find(item => item.value === sort)?.label}`}
+        onPress={onOpenSort} size={36} style={{ borderRadius: theme.radii.pill, borderWidth: 1,
           borderColor: theme.colors.borderStrong, backgroundColor: theme.colors.surface }}>
-        <ArrowUpDown color={theme.colors.ink} size={13} strokeWidth={1.7} />
-        <AppText variant="navLabel" style={{ fontFamily: theme.fonts.manropeSemiBold, fontSize: 11 }}>Sort by</AppText>
-        <ChevronDown color={theme.colors.inkSecondary} size={13} strokeWidth={1.7} />
-      </Pressable>
+        <View style={{ minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10 }}>
+          <ArrowsDownUp color={theme.colors.ink} size={13} weight="regular" />
+          <AppText variant="navLabel" style={{ fontFamily: theme.fonts.manropeSemiBold, fontSize: 11 }}>Sort by</AppText>
+          <CaretDown color={theme.colors.inkSecondary} size={13} weight="regular" />
+        </View>
+      </AnimatedIconButton>
     </View>
     {entries.length && onRemoveFilter ? <ScrollView horizontal showsHorizontalScrollIndicator={false}
       contentContainerStyle={{ paddingHorizontal: 16, gap: 7, paddingTop: 5, paddingBottom: 3 }}>
@@ -59,7 +62,7 @@ export function BrowseToolbar({ filters, sort, facets = {}, shown, total, showFi
           backgroundColor: theme.colors.surfaceMuted, paddingVertical: 7, paddingHorizontal: 10,
           borderWidth: 1, borderColor: theme.colors.border }}>
         <AppText variant="navLabel" style={{ fontSize: 11 }}>{labelFor(key, value)}</AppText>
-        <X color={theme.colors.inkSecondary} size={12} strokeWidth={1.7} />
+        <X color={theme.colors.inkSecondary} size={12} weight="regular" />
       </Pressable>)}
     </ScrollView> : null}
   </View>;

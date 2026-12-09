@@ -1,11 +1,12 @@
 import React, { useContext } from 'react';
-import { Platform, Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { Platform, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Search, User } from 'lucide-react-native';
+import { MagnifyingGlass, User } from 'phosphor-react-native';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { theme } from '../config/theme';
 import type { StoreStackParams } from '../navigation';
 import { useAuth } from '../state/AuthContext';
+import { AnimatedIconButton } from './AnimatedIconButton';
 import { FontAvailabilityContext } from './AppText';
 
 export function AppHeader() {
@@ -25,18 +26,24 @@ export function AppHeader() {
         Home <Text style={{ fontFamily: italic, fontStyle: fontsAvailable ? 'normal' : 'italic' }}>&amp;</Text> Lifestyle
       </Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Search products" hitSlop={4}
+        <AnimatedIconButton
+          accessibilityRole="button"
+          accessibilityLabel="Search products"
+          hitSlop={4}
+          size={44}
           onPress={() => navigation.navigate('Main', { screen: 'Search' })}
-          style={({ pressed }) => ({ width: 44, height: 44, alignItems: 'center', justifyContent: 'center',
-            borderRadius: theme.radii.pill, backgroundColor: pressed ? theme.colors.surfaceMuted : 'transparent' })}>
-          <Search color={theme.colors.ink} size={21} strokeWidth={1.7} />
-        </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel={isAuthenticated ? 'My account' : 'Sign in'} hitSlop={4}
+        >
+          <MagnifyingGlass color={theme.colors.ink} size={21} weight="regular" />
+        </AnimatedIconButton>
+        <AnimatedIconButton
+          accessibilityRole="button"
+          accessibilityLabel={isAuthenticated ? 'My account' : 'Sign in'}
+          hitSlop={4}
+          size={44}
           onPress={() => isAuthenticated ? navigation.navigate('Main', { screen: 'Account' }) : navigation.navigate('Login')}
-          style={({ pressed }) => ({ width: 44, height: 44, alignItems: 'center', justifyContent: 'center',
-            borderRadius: theme.radii.pill, backgroundColor: pressed ? theme.colors.surfaceMuted : 'transparent' })}>
-          <User color={theme.colors.ink} size={21} strokeWidth={1.7} />
-        </Pressable>
+        >
+          <User color={theme.colors.ink} size={21} weight="regular" />
+        </AnimatedIconButton>
       </View>
     </View>
   </SafeAreaView>;

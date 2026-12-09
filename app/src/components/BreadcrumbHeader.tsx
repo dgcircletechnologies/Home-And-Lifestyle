@@ -1,10 +1,11 @@
 import React from 'react';
 import { Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ArrowLeft } from 'lucide-react-native';
+import { ArrowLeft } from 'phosphor-react-native';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { theme } from '../config/theme';
 import type { StoreStackParams } from '../navigation';
+import { AnimatedIconButton } from './AnimatedIconButton';
 import { AppText } from './AppText';
 
 export type BreadcrumbItem = { label: string; onPress?: () => void };
@@ -20,11 +21,9 @@ export function BreadcrumbHeader({ title, items }: BreadcrumbHeaderProps) {
   return <SafeAreaView edges={['top']} style={{ backgroundColor: theme.colors.background }}>
     <View style={{ minHeight: 52, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center',
       borderBottomWidth: 1, borderBottomColor: theme.colors.border }}>
-      <Pressable onPress={back} accessibilityRole="button" accessibilityLabel="Go back" hitSlop={4}
-        style={({ pressed }) => ({ width: 44, height: 44, alignItems: 'center', justifyContent: 'center',
-          borderRadius: theme.radii.pill, backgroundColor: pressed ? theme.colors.surfaceMuted : 'transparent' })}>
-        <ArrowLeft color={theme.colors.ink} size={20} strokeWidth={1.7} />
-      </Pressable>
+      <AnimatedIconButton onPress={back} accessibilityRole="button" accessibilityLabel="Go back" hitSlop={4} size={44}>
+        <ArrowLeft color={theme.colors.ink} size={20} weight="regular" />
+      </AnimatedIconButton>
       <AppText variant="navLabel" numberOfLines={1} style={{ marginLeft: 5,
         fontFamily: theme.fonts.manropeSemiBold, fontSize: 14, flex: 1 }}>{title}</AppText>
     </View>

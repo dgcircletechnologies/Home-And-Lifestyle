@@ -21,6 +21,7 @@ export function ShopInMotionReelsSection({ products }: ShopInMotionReelsSectionP
     <HomeSectionHeader eyebrow="SEE IT IN YOUR SPACE" title="Shop In Motion"
       action="Shop All" onAction={() => navigation.navigate('Main', { screen: 'Shop' })} />
     <FlatList horizontal data={products} keyExtractor={product => product.id}
+      directionalLockEnabled={true} nestedScrollEnabled={true} scrollEventThrottle={16}
       showsHorizontalScrollIndicator={false} onViewableItemsChanged={onViewableItemsChanged.current}
       viewabilityConfig={viewability.current} extraData={activeId}
       ItemSeparatorComponent={() => <View style={{ width: 14 }} />}

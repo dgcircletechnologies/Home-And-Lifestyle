@@ -15,6 +15,7 @@ import { LoadingState } from '../components/LoadingState';
 import { PaginationControls } from '../components/PaginationControls';
 import { ProductCard } from '../components/ProductCard';
 import { SearchBar } from '../components/SearchBar';
+import { useTabBarClearance } from '../components/TabBar';
 
 const number = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
 function rootCategories(categories: Category[]) {
@@ -28,6 +29,7 @@ function rootCategories(categories: Category[]) {
 }
 
 export function SearchScreen() {
+  const tabBarClearance = useTabBarClearance();
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
   const route = useRoute<RouteProp<StoreTabParams, 'Search'>>();
   const { width } = useWindowDimensions();
@@ -153,7 +155,7 @@ export function SearchScreen() {
             </AppText>
             <FlatList data={products} keyExtractor={product => product.id} numColumns={2}
               columnWrapperStyle={{ gap: 12 }} ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
-              contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24, flexGrow: 1 }}
+              contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: tabBarClearance, flexGrow: 1 }}
               keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
               ListEmptyComponent={page ? <EmptyState title={`No pieces found for “${searched}”`}
                 message="Try another product name or browse the full shop."

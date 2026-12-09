@@ -23,10 +23,10 @@ export function StorePrice({
   const hasDiscount = compareAtPricePaise !== null && compareAtPricePaise !== undefined && compareAtPricePaise > pricePaise;
   const prefixClass = variant === 'hero'
     ? 'store-price-prefix text-sm sm:text-base font-normal text-[#FFF8EF]/80'
-    : 'store-price-prefix text-xs font-normal text-[#354B3D]/70';
+    : 'store-price-prefix text-xs font-normal text-[#5C645E]';
   const amountClass = variant === 'hero'
     ? 'store-price-amount text-xl sm:text-2xl font-semibold tabular-nums text-[#FFF8EF] whitespace-nowrap'
-    : 'store-price-amount text-base sm:text-[17px] font-bold tabular-nums text-[#354B3D] whitespace-nowrap';
+    : 'store-price-amount text-base sm:text-[17px] font-bold tabular-nums text-[#26533A] whitespace-nowrap';
 
   return (
     <>
@@ -104,6 +104,7 @@ export function HomeProductSection({
   products,
   emptyMessage,
   accentVariant = 0,
+  bandTone,
 }: {
   id: string;
   className: string;
@@ -115,8 +116,9 @@ export function HomeProductSection({
   products: StoreProduct[];
   emptyMessage?: string;
   accentVariant?: number;
+  bandTone?: 'cream' | 'peach' | 'sage';
 }) {
-  return (
+  const section = (
     <section className={`store-section relative overflow-hidden ${className}`} aria-labelledby={id}>
       <SectionAmbientAccents variant={accentVariant} />
       <div className="store-section-heading relative z-10">
@@ -146,4 +148,7 @@ export function HomeProductSection({
       ) : null}
     </section>
   );
+  if (!bandTone) return section;
+  const bandClass = bandTone === 'peach' ? 'store-band-peach' : bandTone === 'sage' ? 'store-band-sage' : 'store-band-cream';
+  return <div className={bandClass}>{section}</div>;
 }

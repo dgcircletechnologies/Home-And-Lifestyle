@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, TextInput, View, type TextInputProps } from 'react-native';
-import { Eye, EyeOff } from 'lucide-react-native';
+import { Eye, EyeSlash } from 'phosphor-react-native';
 import { theme } from '../config/theme';
 import { AppText } from './AppText';
 
@@ -27,8 +27,8 @@ export function PasswordField({ label, value, onChangeText, error, hint, ...prop
       <Pressable accessibilityRole="button" accessibilityLabel={`${visible ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
         onPress={() => setVisible(current => !current)} style={{ minWidth: 48, minHeight: 44,
           alignItems: 'center', justifyContent: 'center', paddingRight: 7 }}>
-        {visible ? <EyeOff color={theme.colors.accent} size={20} strokeWidth={1.7} />
-          : <Eye color={theme.colors.accent} size={20} strokeWidth={1.7} />}
+        {visible ? <EyeSlash color={theme.colors.accent} size={20} weight="regular" />
+          : <Eye color={theme.colors.accent} size={20} weight="regular" />}
       </Pressable>
     </View>
     {error ? <AppText variant="navLabel" style={{ color: theme.colors.error, fontSize: 12 }}>{error}</AppText>

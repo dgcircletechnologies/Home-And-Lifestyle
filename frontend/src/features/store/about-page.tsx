@@ -293,7 +293,7 @@ export function AboutPage() {
           </div>
 
           <div
-            className="mt-8 flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto pb-2 -mx-4 px-4 sm:-mx-6 sm:px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:px-0 lg:pb-0"
+            className="mt-8 flex snap-x snap-proximity [touch-action:pan-x_pan-y] items-stretch gap-4 overflow-x-auto pb-2 -mx-4 px-4 sm:-mx-6 sm:px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:px-0 lg:pb-0"
             role="region"
             aria-label="Why shop with us"
           >

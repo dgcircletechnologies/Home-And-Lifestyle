@@ -1,7 +1,7 @@
 import React from 'react';
 import { Modal, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Check } from 'lucide-react-native';
+import { Check } from 'phosphor-react-native';
 import { theme } from '../config/theme';
 import { AppText } from './AppText';
 import { type BrowseSort, sortOptions } from './browseFilters';
@@ -22,7 +22,7 @@ export function SortModal({ visible, value, onSelect, onClose }: SortModalProps)
             fontFamily: value === option.value ? theme.fonts.manropeSemiBold : theme.fonts.manropeMedium }}>
             {option.label}
           </AppText>
-          {value === option.value ? <Check color={theme.colors.accent} size={19} strokeWidth={2} /> : null}
+          {value === option.value ? <Check color={theme.colors.accent} size={19} weight="regular" /> : null}
         </Pressable>)}
       </SafeAreaView>
     </View>

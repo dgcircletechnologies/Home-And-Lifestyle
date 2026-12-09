@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, View } from 'react-native';
-import { Star } from 'lucide-react-native';
+import { Star } from 'phosphor-react-native';
 import { theme } from '../config/theme';
 import { AppText } from './AppText';
 
@@ -12,7 +12,7 @@ export function StarRating({ rating, onChange, size = 20, count }: StarRatingPro
     {[1, 2, 3, 4, 5].map(value => {
       const filled = value <= rounded;
       const color = filled ? theme.colors.accent : theme.colors.inkMuted;
-      const icon = <Star color={color} fill={filled ? color : 'none'} size={Math.max(12, size - 2)} strokeWidth={1.7} />;
+      const icon = <Star color={color} size={size} weight={filled ? 'fill' : 'regular'} />;
       return onChange ? <Pressable key={value} accessibilityRole="button"
         accessibilityLabel={`Rate ${value} ${value === 1 ? 'star' : 'stars'}`} accessibilityState={{ selected: value === rating }}
         hitSlop={5} onPress={() => onChange(value)} style={{ minWidth: 34, minHeight: 40, alignItems: 'center', justifyContent: 'center' }}>

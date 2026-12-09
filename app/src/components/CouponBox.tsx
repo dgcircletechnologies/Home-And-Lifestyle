@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
-import { Tag } from 'lucide-react-native';
+import { Tag } from 'phosphor-react-native';
 import { theme } from '../config/theme';
 import { useCart } from '../state/CartContext';
 import { AppButton } from './AppButton';
@@ -32,7 +32,7 @@ export function CouponBox() {
   return <View style={{ padding: 16, borderRadius: theme.radii.xl, borderWidth: 1,
     borderColor: theme.colors.border, backgroundColor: theme.colors.surface }}>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 10 }}>
-      <Tag color={theme.colors.accent} size={16} strokeWidth={1.7} />
+      <Tag color={theme.colors.accent} size={16} weight="regular" />
       <AppText variant="cardTitle">Have a coupon?</AppText>
     </View>
     {applied ? <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',

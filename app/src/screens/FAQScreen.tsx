@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { LayoutAnimation, Pressable, View } from 'react-native';
-import { ChevronDown, ChevronUp } from 'lucide-react-native';
+import { CaretDown, CaretUp } from 'phosphor-react-native';
 import { theme } from '../config/theme';
 import { AppText } from '../components/AppText';
 import { PolicyLayout } from '../components/PolicyLayout';
@@ -40,8 +40,8 @@ export function FAQScreen() {
         <Pressable accessibilityRole="button" accessibilityState={{ expanded }} onPress={() => { LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut); setOpen(expanded ? null : question); }}
           style={{ minHeight: 50, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <AppText variant="bodyMedium" style={{ flex: 1, color: theme.colors.ink }}>{question}</AppText>
-          {expanded ? <ChevronUp color={theme.colors.accent} size={18} strokeWidth={1.7} />
-            : <ChevronDown color={theme.colors.accent} size={18} strokeWidth={1.7} />}
+          {expanded ? <CaretUp color={theme.colors.accent} size={18} weight="regular" />
+            : <CaretDown color={theme.colors.accent} size={18} weight="regular" />}
         </Pressable>
         {expanded ? <AppText variant="body" style={{ paddingBottom: 14, fontSize: 14, lineHeight: 22 }}>{answer}</AppText> : null}
       </View>;

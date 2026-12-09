@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Pressable, TextInput, View, type TextInputProps } from 'react-native';
-import { Search, X } from 'lucide-react-native';
+import { TextInput, View, type TextInputProps } from 'react-native';
+import { MagnifyingGlass, X } from 'phosphor-react-native';
 import { theme } from '../config/theme';
+import { AnimatedIconButton } from './AnimatedIconButton';
 
 export type SearchBarProps = Pick<TextInputProps, 'autoFocus' | 'onSubmitEditing' | 'testID'> & {
   value: string;
@@ -14,7 +15,7 @@ export function SearchBar({ value, onChangeText, onClear, ...props }: SearchBarP
   return <View style={{ height: 50, flexDirection: 'row', alignItems: 'center',
     backgroundColor: theme.colors.surface, borderRadius: theme.radii.pill,
     borderWidth: 1, borderColor: focused ? theme.colors.accent : theme.colors.borderStrong }}>
-    <Search color={theme.colors.inkSecondary} size={19} strokeWidth={1.7} style={{ marginLeft: 16 }} />
+    <MagnifyingGlass color={theme.colors.inkSecondary} size={19} weight="regular" style={{ marginLeft: 16 }} />
     <TextInput {...props} value={value} onChangeText={onChangeText}
       onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
       accessibilityLabel="Search products" placeholder="Search products"
@@ -22,11 +23,9 @@ export function SearchBar({ value, onChangeText, onClear, ...props }: SearchBarP
       maxLength={80} selectionColor={theme.colors.accent}
       style={{ flex: 1, height: 48, minWidth: 0, paddingHorizontal: 11,
         color: theme.colors.ink, fontFamily: theme.fonts.manropeMedium, fontSize: 15 }} />
-    {value.length > 0 ? <Pressable accessibilityRole="button" accessibilityLabel="Clear search"
-      onPress={onClear} hitSlop={4} style={({ pressed }) => ({ width: 42, height: 42,
-        marginRight: 4, borderRadius: theme.radii.pill, alignItems: 'center', justifyContent: 'center',
-        backgroundColor: pressed ? theme.colors.surfaceMuted : 'transparent' })}>
-      <X color={theme.colors.inkSecondary} size={18} strokeWidth={1.7} />
-    </Pressable> : null}
+    {value.length > 0 ? <AnimatedIconButton accessibilityRole="button" accessibilityLabel="Clear search"
+      onPress={onClear} hitSlop={4} size={42} style={{ marginRight: 4 }}>
+      <X color={theme.colors.inkSecondary} size={18} weight="regular" />
+    </AnimatedIconButton> : null}
   </View>;
 }

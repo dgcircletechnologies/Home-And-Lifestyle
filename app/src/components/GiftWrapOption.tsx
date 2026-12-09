@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
-import { Gift } from 'lucide-react-native';
+import { Gift } from 'phosphor-react-native';
 import { theme } from '../config/theme';
 import type { CartLine } from '../types';
 import { AppText } from './AppText';
@@ -63,7 +63,7 @@ export function GiftWrapOption({ item, disabled = false, onChange, registerFlush
         <View style={{ width: 17, height: 17, borderRadius: theme.radii.pill,
           backgroundColor: theme.colors.white, alignSelf: item.giftWrapSelected ? 'flex-end' : 'flex-start' }} />
       </View>
-      <Gift color={item.giftWrapSelected ? theme.colors.accent : theme.colors.inkSecondary} size={16} strokeWidth={1.7} />
+      <Gift color={item.giftWrapSelected ? theme.colors.accent : theme.colors.inkSecondary} size={16} weight="regular" />
       <AppText variant="navLabel" style={{ flex: 1, fontFamily: theme.fonts.manropeSemiBold }}>
         Add gift wrapping ({item.giftWrapPricePaise === 0 ? 'Free' : `+${formatInr(item.giftWrapPricePaise)}${item.quantity > 1 ? ' each' : ''}`})
       </AppText>

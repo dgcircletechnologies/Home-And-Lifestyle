@@ -16,9 +16,11 @@ import { LoadingState } from '../components/LoadingState';
 import { PaginationControls } from '../components/PaginationControls';
 import { ProductCard } from '../components/ProductCard';
 import { SortModal } from '../components/SortModal';
+import { useTabBarClearance } from '../components/TabBar';
 import { titleCase } from '../components/browseFilters';
 
 export function ShopAllScreen() {
+  const tabBarClearance = useTabBarClearance();
   const route = useRoute<RouteProp<StoreTabParams, 'Shop'>>();
   const { width } = useWindowDimensions();
   const scope = { category: route.params?.category, collection: route.params?.collection,
@@ -55,7 +57,7 @@ export function ShopAllScreen() {
           onRetry={() => { void browse.reload(); }} />
           : <FlatList data={browse.items} keyExtractor={item => item.id} numColumns={2}
             columnWrapperStyle={{ gap: 12 }} ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
-            contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24, flexGrow: 1 }}
+            contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: tabBarClearance, flexGrow: 1 }}
             refreshControl={<RefreshControl refreshing={browse.refreshing} onRefresh={() => { void browse.reload(true); }}
               tintColor={theme.colors.accent} colors={[theme.colors.accent]} />}
             ListEmptyComponent={<EmptyState title={active ? 'No products match these filters' : 'No pieces here yet.'}

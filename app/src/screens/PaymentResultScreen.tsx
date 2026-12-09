@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { AlertCircle, CheckCircle2, Clock } from 'lucide-react-native';
+import { WarningCircle, CheckCircle, Clock } from 'phosphor-react-native';
 import { useFocusEffect, useNavigation, useRoute, type NavigationProp, type RouteProp } from '@react-navigation/native';
 import { theme } from '../config/theme';
 import { env } from '../config/env';
@@ -84,9 +84,9 @@ export function PaymentResultScreen() {
               borderWidth: 1, borderColor: theme.colors.border, alignItems: 'center', ...theme.shadows.card }}>
               <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: theme.colors.surfaceMuted,
                 alignItems: 'center', justifyContent: 'center' }}>
-                {success ? <CheckCircle2 color={theme.colors.success} size={30} strokeWidth={1.7} />
-                  : failed ? <AlertCircle color={theme.colors.error} size={30} strokeWidth={1.7} />
-                    : <Clock color={theme.colors.warning} size={30} strokeWidth={1.7} />}
+                {success ? <CheckCircle color={theme.colors.success} size={30} weight="regular" />
+                  : failed ? <WarningCircle color={theme.colors.error} size={30} weight="regular" />
+                    : <Clock color={theme.colors.warning} size={30} weight="regular" />}
               </View>
               <AppText variant="pageHeading" accessibilityRole="header" style={{ textAlign: 'center',
                 marginTop: 12 }}>{title}</AppText>

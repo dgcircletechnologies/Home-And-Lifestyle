@@ -22,7 +22,7 @@ export function ProductCard({ product, style }: ProductCardProps) {
       <StorefrontImage image={product.primaryImage ?? product.image} alt={product.name} style={{ flex: 1 }} />
       {offerLabel ? <View style={{ position: 'absolute', top: 10, right: 10, maxWidth: '80%', paddingHorizontal: 10,
         paddingVertical: 5, borderRadius: theme.radii.pill, backgroundColor: theme.colors.butterYellow }}>
-        <AppText variant="navLabel" numberOfLines={1} style={{ color: theme.colors.ink, fontSize: 11, lineHeight: 15,
+        <AppText variant="navLabel" numberOfLines={1} style={{ color: theme.colors.charcoal, fontSize: 11, lineHeight: 15,
           fontFamily: theme.fonts.manropeBold, fontVariant: ['tabular-nums'] }}>{offerLabel}</AppText>
       </View> : null}
     </View>

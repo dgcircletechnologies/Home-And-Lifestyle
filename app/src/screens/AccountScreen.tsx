@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
-import { BookOpen, ChevronRight, HelpCircle, Mail, MapPin, Package, ShieldCheck, Sparkles, User, type LucideIcon } from 'lucide-react-native';
+import { BookOpen, CaretRight, EnvelopeSimple, MapPin, Package, Question, ShieldCheck, Sparkle, User, type Icon as PhosphorIcon } from 'phosphor-react-native';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { theme } from '../config/theme';
 import type { StoreStackParams } from '../navigation';
@@ -11,27 +11,29 @@ import { AppText } from '../components/AppText';
 import { BreadcrumbHeader } from '../components/BreadcrumbHeader';
 import { LoadingState } from '../components/LoadingState';
 import { AppFooter } from '../components/AppFooter';
+import { useTabBarClearance } from '../components/TabBar';
 
 function LinkCard({ title, description, Icon, onPress }: {
-  title: string; description?: string; Icon: LucideIcon; onPress: () => void }) {
+  title: string; description?: string; Icon: PhosphorIcon; onPress: () => void }) {
   return <Pressable accessibilityRole="link" onPress={onPress} style={{ flexDirection: 'row',
     alignItems: 'center', gap: 12, padding: 15, borderRadius: theme.radii.xl,
     borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface,
     ...theme.shadows.card }}>
     <View style={{ width: 40, height: 40, borderRadius: theme.radii.lg,
       backgroundColor: theme.colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' }}>
-      <Icon color={theme.colors.accent} size={20} strokeWidth={1.7} />
+      <Icon color={theme.colors.accent} size={20} weight="regular" />
     </View>
     <View style={{ flex: 1, minWidth: 0 }}>
       <AppText variant="cardTitle">{title}</AppText>
       {description ? <AppText variant="navLabel" style={{ color: theme.colors.inkMuted,
         fontSize: 12 }}>{description}</AppText> : null}
     </View>
-    <ChevronRight color={theme.colors.accent} size={18} strokeWidth={1.7} />
+    <CaretRight color={theme.colors.accent} size={18} weight="regular" />
   </Pressable>;
 }
 
 export function AccountScreen() {
+  const tabBarClearance = useTabBarClearance();
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
   const auth = useAuth();
   const [busy, setBusy] = useState(false);
@@ -48,7 +50,7 @@ export function AccountScreen() {
     <BreadcrumbHeader title="My Account" items={[{ label: 'My Account' }]} />
     <View style={{ flex: 1 }}><AmbientBackdrop variant="quiet" />
       {auth.isRestoring ? <LoadingState label="Loading your account…" />
-        : <ScrollView contentContainerStyle={{ paddingTop: 10, paddingBottom: 0, gap: 12 }}>
+        : <ScrollView contentContainerStyle={{ paddingTop: 10, paddingBottom: tabBarClearance, gap: 12 }}>
           <View style={{ paddingHorizontal: 16, gap: 12 }}>
           <AppText variant="eyebrow">YOUR SPACE</AppText>
           <AppText variant="pageHeading" accessibilityRole="header">My Account</AppText>
@@ -85,10 +87,10 @@ export function AccountScreen() {
           </View>}
           <AppText variant="sectionHeading" style={{ marginTop: 15, fontSize: 29, lineHeight: 34 }}>
             Store & Help</AppText>
-          <LinkCard title="About Us" Icon={Sparkles} onPress={() => navigation.navigate('About')} />
+          <LinkCard title="About Us" Icon={Sparkle} onPress={() => navigation.navigate('About')} />
           <LinkCard title="Journal / Blog" Icon={BookOpen} onPress={() => navigation.navigate('BlogList')} />
-          <LinkCard title="Contact & Support" Icon={Mail} onPress={() => navigation.navigate('Contact')} />
-          <LinkCard title="FAQ" Icon={HelpCircle} onPress={() => navigation.navigate('FAQ')} />
+          <LinkCard title="Contact & Support" Icon={EnvelopeSimple} onPress={() => navigation.navigate('Contact')} />
+          <LinkCard title="FAQ" Icon={Question} onPress={() => navigation.navigate('FAQ')} />
           <LinkCard title="Policies" Icon={ShieldCheck} onPress={() => navigation.navigate('PolicyViewer',
             { type: 'shipping' })} />
           </View>

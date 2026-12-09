@@ -1,7 +1,7 @@
 import React, { useMemo, useRef } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { X } from 'lucide-react-native';
+import { X } from 'phosphor-react-native';
 import WebView, { type WebViewMessageEvent } from 'react-native-webview';
 import { env } from '../config/env';
 import { theme } from '../config/theme';
@@ -78,7 +78,7 @@ export function RazorpayCheckoutModal({ launch, onEvent }: RazorpayCheckoutModal
         <AppText variant="cardTitle">Secure Payment</AppText>
         <Pressable accessibilityRole="button" accessibilityLabel="Close payment"
           onPress={() => deliver({ type: 'DISMISSED' })} style={{ padding: 9 }}>
-          <X color={theme.colors.ink} size={20} strokeWidth={1.7} />
+          <X color={theme.colors.ink} size={20} weight="regular" />
         </Pressable>
       </View>
       {launch && html ? <WebView key={launch.razorpayOrderId} source={{ html, baseUrl: env.webBaseUrl || undefined }}

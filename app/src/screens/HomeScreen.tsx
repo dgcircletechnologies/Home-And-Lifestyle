@@ -15,6 +15,8 @@ import { ThoughtfulGestureSection } from '../components/ThoughtfulGestureSection
 import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
 import { AppFooter } from '../components/AppFooter';
+import { useTabBarClearance } from '../components/TabBar';
+import { useInitialLoad } from '../state/InitialLoadContext';
 
 type CategoryRow = { category: Category; products: ShopProduct[] };
 type HomeContent = {
@@ -30,6 +32,8 @@ type HomeContent = {
 };
 
 export function HomeScreen() {
+  const tabBarClearance = useTabBarClearance();
+  const { markInitialReady } = useInitialLoad();
   const [content, setContent] = useState<HomeContent | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -53,6 +57,7 @@ export function HomeScreen() {
       setError(homeResult.reason instanceof Error ? homeResult.reason.message : 'The shop could not load. Please try again.');
       setLoading(false);
       setRefreshing(false);
+      markInitialReady();
       return;
     }
 
@@ -91,7 +96,8 @@ export function HomeScreen() {
     });
     setLoading(false);
     setRefreshing(false);
-  }, []);
+    markInitialReady();
+  }, [markInitialReady]);
 
   useEffect(() => {
     void load();
@@ -101,7 +107,8 @@ export function HomeScreen() {
   return <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
     <AppHeader />
     {loading && !content ? <LoadingState /> : error ? <ErrorState message={error} onRetry={() => { void load(); }} />
-      : content ? <ScrollView style={{ flex: 1 }}
+      : content ? <ScrollView style={{ flex: 1 }} directionalLockEnabled={true} scrollEventThrottle={16}
+        contentContainerStyle={{ paddingBottom: tabBarClearance }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { void load(true); }}
           tintColor={theme.colors.accent} colors={[theme.colors.accent]} />}>
         <HomeHeroCarousel heroProducts={content.heroProducts} />
@@ -110,8 +117,10 @@ export function HomeScreen() {
         <ShopInMotionReelsSection products={content.videoProducts} />
         <FeaturedPiecesSection products={content.featured} />
         <ShopTheEditSection collection={content.edit} />
-        {content.categoryRows.map(({ category, products }, index) =>
-          <CategoryProductRow key={category.id} category={category} products={products} alternate={index % 2 === 1} />)}
+        {content.categoryRows.map(({ category, products }, index) => {
+          const cycle: ('cream' | 'peach' | 'sage')[] = ['peach', 'cream', 'sage', 'cream'];
+          return <CategoryProductRow key={category.id} category={category} products={products} tone={cycle[index % cycle.length]} />;
+        })}
         <ThoughtfulGestureSection products={content.giftProducts} giftingCollection={content.giftingCollection} />
         <AppFooter />
       </ScrollView> : <LoadingState />}

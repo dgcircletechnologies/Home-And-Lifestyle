@@ -5,9 +5,26 @@ import { AmbientBackdrop } from './AmbientBackdrop';
 import { AppButton } from './AppButton';
 import { AppText } from './AppText';
 
-export function HomeSectionFrame({ children, alternate = false }: { children: ReactNode; alternate?: boolean }) {
-  return <View style={{ position: 'relative', paddingVertical: 22,
-    backgroundColor: alternate ? theme.colors.backgroundAlt : theme.colors.background }}>
+export type HomeSectionTone = 'cream' | 'peach' | 'sage';
+
+export function HomeSectionFrame({
+  children,
+  alternate = false,
+  tone,
+}: {
+  children: ReactNode;
+  alternate?: boolean;
+  tone?: HomeSectionTone;
+}) {
+  const resolvedTone: HomeSectionTone = tone ?? (alternate ? 'peach' : 'cream');
+  const backgroundColor =
+    resolvedTone === 'peach'
+      ? theme.colors.sectionPeach
+      : resolvedTone === 'sage'
+        ? theme.colors.sectionSage
+        : theme.colors.background;
+
+  return <View style={{ position: 'relative', paddingVertical: 22, backgroundColor }}>
     <AmbientBackdrop variant="quiet" />
     <View style={{ position: 'relative' }}>{children}</View>
   </View>;

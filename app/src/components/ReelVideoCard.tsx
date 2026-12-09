@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
-import { Play } from 'lucide-react-native';
+import { Play } from 'phosphor-react-native';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { theme } from '../config/theme';
 import type { StoreStackParams } from '../navigation';
@@ -33,7 +33,7 @@ export function ReelVideoCard({ product, active = false, style }: ReelVideoCardP
       {product.videoUrl?.trim() ? <View style={{ position: 'absolute', top: 10, right: 10, width: 26, height: 26,
         borderRadius: theme.radii.pill, backgroundColor: 'rgba(43,37,32,0.48)',
         alignItems: 'center', justifyContent: 'center' }}>
-        <Play color={theme.colors.white} fill={theme.colors.white} size={12} strokeWidth={1.7} />
+        <Play color={theme.colors.white} size={20} weight="fill" />
       </View> : null}
     </View>
     <View style={{ width: 44, height: 44, alignSelf: 'center', marginTop: -22, zIndex: 1,

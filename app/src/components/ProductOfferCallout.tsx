@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import { Tag } from 'lucide-react-native';
+import { Tag } from 'phosphor-react-native';
 import { theme } from '../config/theme';
 import type { ProductOffer } from '../types';
 import { AppText } from './AppText';
@@ -19,7 +19,7 @@ export function ProductOfferCallout({ offer }: ProductOfferCalloutProps) {
     <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 4, borderRadius: theme.radii.pill,
         backgroundColor: theme.colors.ink }}>
-        <Tag color={theme.colors.white} size={12} strokeWidth={1.7} />
+        <Tag color={theme.colors.white} size={12} weight="regular" />
         <AppText variant="navLabel" style={{ color: theme.colors.white, fontSize: 11,
           fontFamily: theme.fonts.manropeSemiBold, fontVariant: ['tabular-nums'] }}>{label}</AppText>
       </View>

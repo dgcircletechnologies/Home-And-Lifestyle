@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, ScrollView, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
-import { Play } from 'lucide-react-native';
+import { Play } from 'phosphor-react-native';
 import { theme } from '../config/theme';
 import type { StoreImage } from '../types';
 import { MutedStoreVideo, StorefrontImage } from './StorefrontVisuals';
@@ -28,6 +28,7 @@ export function ImageGallery({ productName, primaryImage, secondaryImage, videoU
     setActive(Math.max(0, Math.min(items.length - 1, Math.round(event.nativeEvent.contentOffset.x / width))));
   return <View accessibilityLabel={`${productName} gallery`}>
     <FlatList ref={list} horizontal pagingEnabled data={items} keyExtractor={item => item.key}
+      directionalLockEnabled={true} nestedScrollEnabled={true} scrollEventThrottle={16}
       showsHorizontalScrollIndicator={false} onMomentumScrollEnd={settled}
       getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
       renderItem={({ item, index }) => <View style={{ width, height: Math.min(width, 520),
@@ -36,7 +37,8 @@ export function ImageGallery({ productName, primaryImage, secondaryImage, videoU
         {item.kind === 'video' && item.url ? <MutedStoreVideo url={item.url} active={active === index}
           style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }} /> : null}
       </View>} />
-    {items.length > 1 ? <ScrollView horizontal showsHorizontalScrollIndicator={false}
+    {items.length > 1 ? <ScrollView horizontal directionalLockEnabled={true} nestedScrollEnabled={true} scrollEventThrottle={16}
+      showsHorizontalScrollIndicator={false}
       accessibilityLabel="Product media thumbnails" contentContainerStyle={{ gap: 9, paddingHorizontal: 16,
         paddingTop: 10, paddingBottom: 10 }}>
       {items.map((item, index) => <Pressable key={item.key} accessibilityRole="button"
@@ -48,7 +50,7 @@ export function ImageGallery({ productName, primaryImage, secondaryImage, videoU
         <StorefrontImage image={item.image} alt="" style={{ flex: 1 }} />
         {item.kind === 'video' ? <View style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0,
           alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(43,37,32,0.26)' }}>
-          <Play color={theme.colors.white} fill={theme.colors.white} size={20} strokeWidth={1.7} />
+          <Play color={theme.colors.white} size={20} weight="fill" />
         </View> : null}
       </Pressable>)}
     </ScrollView> : null}

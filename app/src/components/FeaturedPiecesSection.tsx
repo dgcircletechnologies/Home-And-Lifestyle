@@ -17,6 +17,7 @@ export function FeaturedPiecesSection({ products }: FeaturedPiecesSectionProps) 
     <HomeSectionHeader eyebrow="THE CURRENT EDIT" title="Featured Pieces" action="Shop Featured"
       onAction={() => navigation.navigate('Main', { screen: 'Shop' })} />
     {products.length ? <FlatList horizontal data={products} keyExtractor={product => product.id}
+      directionalLockEnabled={true} nestedScrollEnabled={true} scrollEventThrottle={16}
       showsHorizontalScrollIndicator={false} ItemSeparatorComponent={() => <View style={{ width: 12 }} />}
       contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 12 }}
       renderItem={({ item }) => <ProductCard product={item} style={{ width: width * 0.46 }} />} />

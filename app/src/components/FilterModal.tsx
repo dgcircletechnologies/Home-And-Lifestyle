@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Check, X } from 'lucide-react-native';
+import { Check, X } from 'phosphor-react-native';
 import { theme } from '../config/theme';
 import type { ShopPage } from '../types';
 import { AmbientBackdrop } from './AmbientBackdrop';
@@ -47,7 +47,7 @@ export function FilterModal({ visible, value, facets = {}, lockedCategory, categ
           <AppText variant="sectionHeading" style={{ fontSize: 30 }}>Filters</AppText>
           <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close filters" hitSlop={10}
             style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}>
-            <X color={theme.colors.ink} size={22} strokeWidth={1.7} />
+            <X color={theme.colors.ink} size={22} weight="regular" />
           </Pressable>
         </View>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 24 }}>
@@ -102,7 +102,7 @@ export function FilterModal({ visible, value, facets = {}, lockedCategory, categ
               <View style={{ width: 21, height: 21, borderWidth: 1, borderRadius: 5, borderColor: theme.colors.accent,
                 backgroundColor: draft.stock ? theme.colors.accent : theme.colors.surface,
                 alignItems: 'center', justifyContent: 'center' }}>
-                {draft.stock ? <Check color={theme.colors.white} size={14} strokeWidth={2} /> : null}
+                {draft.stock ? <Check color={theme.colors.white} size={14} weight="regular" /> : null}
               </View><AppText variant="bodyMedium">In Stock Only</AppText>
             </Pressable>
             <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: Boolean(draft.sale) }}
@@ -111,7 +111,7 @@ export function FilterModal({ visible, value, facets = {}, lockedCategory, categ
               <View style={{ width: 21, height: 21, borderWidth: 1, borderRadius: 5, borderColor: theme.colors.accent,
                 backgroundColor: draft.sale ? theme.colors.accent : theme.colors.surface,
                 alignItems: 'center', justifyContent: 'center' }}>
-                {draft.sale ? <Check color={theme.colors.white} size={14} strokeWidth={2} /> : null}
+                {draft.sale ? <Check color={theme.colors.white} size={14} weight="regular" /> : null}
               </View><AppText variant="bodyMedium">On Sale Only</AppText>
             </Pressable>
           </View>

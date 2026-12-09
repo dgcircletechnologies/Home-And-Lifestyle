@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Modal, Pressable, View } from 'react-native';
-import { Check } from 'lucide-react-native';
+import { Check } from 'phosphor-react-native';
 import { theme } from '../config/theme';
 import { AppButton } from './AppButton';
 import { AppText } from './AppText';
@@ -47,7 +47,7 @@ export function AddedToCartModal({ visible, onClose, onViewCart, productName, sk
         opacity, transform: [{ scale }] }}>
         <View style={{ width: 52, height: 52, borderRadius: theme.radii.pill,
           backgroundColor: '#E3ECE5', alignItems: 'center', justifyContent: 'center' }}>
-          <Check color={theme.colors.price} size={26} strokeWidth={2} />
+          <Check color={theme.colors.price} size={26} weight="regular" />
         </View>
         <AppText variant="sectionHeading" style={{ fontSize: 31, lineHeight: 36,
           textAlign: 'center', marginTop: 12 }}>Added To Cart</AppText>

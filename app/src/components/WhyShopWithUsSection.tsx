@@ -20,7 +20,8 @@ export function WhyShopWithUsSection({ settings }: { settings: StoreSettings | n
       <AppText variant="sectionHeading">Why Shop With {settings?.storeName || 'Us'}?</AppText>
       <AppButton onPress={() => navigation.navigate('Main', { screen: 'Shop' })} style={{ alignSelf: 'flex-start' }}>Shop Now →</AppButton>
     </View>
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 18, gap: 12 }}>
+    <ScrollView horizontal directionalLockEnabled={true} nestedScrollEnabled={true} scrollEventThrottle={16}
+      showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 18, gap: 12 }}>
       {cards.map(([number, title, copy]) => <View key={number} style={{ width, minHeight: 190, padding: 19, backgroundColor: theme.colors.surface,
         borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radii.xl, ...theme.shadows.card }}>
         <View style={{ width: 38, height: 38, borderRadius: theme.radii.md, backgroundColor: theme.colors.surfaceMuted,

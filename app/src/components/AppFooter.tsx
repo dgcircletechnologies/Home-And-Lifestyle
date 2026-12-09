@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Image, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
-import { Mail, MapPin } from 'lucide-react-native';
+import { EnvelopeSimple, MapPin } from 'phosphor-react-native';
 import Svg, { Path } from 'react-native-svg';
 import { theme } from '../config/theme';
 import { usePublicSettings } from '../hooks/usePublicSettings';
@@ -97,11 +97,11 @@ export function AppFooter() {
         </View> : null}
         {email ? <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(`mailto:${email}`)}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Mail size={16} color={theme.colors.creamText} strokeWidth={1.7} />
+          <EnvelopeSimple size={16} color={theme.colors.creamText} weight="regular" />
           <AppText selectable style={{ flex: 1, fontFamily: theme.fonts.manropeMedium, fontSize: 14, lineHeight: 21, color: creamMuted }}>{email}</AppText>
         </Pressable> : null}
         {address ? <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
-          <MapPin size={16} color={theme.colors.creamText} strokeWidth={1.7} style={{ marginTop: 2 }} />
+          <MapPin size={16} color={theme.colors.creamText} weight="regular" style={{ marginTop: 2 }} />
           <AppText selectable style={{ flex: 1, fontFamily: theme.fonts.manropeMedium, fontSize: 14, lineHeight: 22, color: creamMuted }}>{address}</AppText>
         </View> : null}
         {socialLinks.length > 0 ? (

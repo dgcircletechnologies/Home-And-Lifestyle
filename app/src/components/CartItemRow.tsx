@@ -1,10 +1,11 @@
 import React from 'react';
 import { Pressable, View } from 'react-native';
-import { Minus, Plus, Trash2 } from 'lucide-react-native';
+import { Minus, Plus, Trash } from 'phosphor-react-native';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { theme } from '../config/theme';
 import type { StoreStackParams } from '../navigation';
 import type { CartLine } from '../types';
+import { AnimatedIconButton } from './AnimatedIconButton';
 import { AppText } from './AppText';
 import { GiftWrapOption } from './GiftWrapOption';
 import { formatInr, PriceDisplay } from './PriceDisplay';
@@ -63,28 +64,26 @@ export function CartItemRow({ item, busy = false, onQuantity, onRemove,
       <View accessibilityLabel={`Quantity for ${product?.name ?? 'item'}`} style={{ flexDirection: 'row',
         alignItems: 'center', borderWidth: 1, borderColor: theme.colors.borderStrong,
         borderRadius: theme.radii.pill, backgroundColor: theme.colors.surface }}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Decrease quantity"
+        <AnimatedIconButton accessibilityRole="button" accessibilityLabel="Decrease quantity"
           accessibilityState={{ disabled: busy || item.quantity <= 1 }}
           disabled={busy || item.quantity <= 1} onPress={() => onQuantity(item.quantity - 1)}
-          style={{ width: 38, height: 38, alignItems: 'center', justifyContent: 'center',
-            opacity: busy || item.quantity <= 1 ? 0.38 : 1 }}>
-          <Minus color={theme.colors.ink} size={16} strokeWidth={1.7} />
-        </Pressable>
+          size={38} style={{ opacity: busy || item.quantity <= 1 ? 0.38 : 1 }}>
+          <Minus color={theme.colors.ink} size={16} weight="regular" />
+        </AnimatedIconButton>
         <AppText variant="navLabel" style={{ minWidth: 24, textAlign: 'center',
           fontFamily: theme.fonts.manropeBold, fontVariant: ['tabular-nums'] }}>{item.quantity}</AppText>
-        <Pressable accessibilityRole="button" accessibilityLabel="Increase quantity"
+        <AnimatedIconButton accessibilityRole="button" accessibilityLabel="Increase quantity"
           accessibilityState={{ disabled: busy || stock <= 0 || item.quantity >= stock }}
           disabled={busy || stock <= 0 || item.quantity >= stock}
           onPress={() => onQuantity(item.quantity + 1)}
-          style={{ width: 38, height: 38, alignItems: 'center', justifyContent: 'center',
-            opacity: busy || stock <= 0 || item.quantity >= stock ? 0.38 : 1 }}>
-          <Plus color={theme.colors.ink} size={16} strokeWidth={1.7} />
-        </Pressable>
+          size={38} style={{ opacity: busy || stock <= 0 || item.quantity >= stock ? 0.38 : 1 }}>
+          <Plus color={theme.colors.ink} size={16} weight="regular" />
+        </AnimatedIconButton>
       </View>
       <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${product?.name ?? 'item'}`}
         accessibilityState={{ disabled: busy }} disabled={busy} onPress={onRemove}
         style={{ minHeight: 40, paddingHorizontal: 6, flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-        <Trash2 color={theme.colors.accent} size={15} strokeWidth={1.7} />
+        <Trash color={theme.colors.accent} size={15} weight="regular" />
         <AppText variant="navLabel" style={{ color: theme.colors.accent,
           fontFamily: theme.fonts.manropeSemiBold }}>Remove</AppText>
       </Pressable>

@@ -12,9 +12,11 @@ import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
 import { OrderSummaryCard } from '../components/OrderSummaryCard';
+import { useTabBarClearance } from '../components/TabBar';
 import { useCart } from '../state/CartContext';
 
 export function CartScreen() {
+  const tabBarClearance = useTabBarClearance();
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
   const cart = useCart();
   const [refreshing, setRefreshing] = useState(false);
@@ -60,7 +62,7 @@ export function CartScreen() {
             : <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
                 refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { void refresh(); }}
                   tintColor={theme.colors.accent} colors={[theme.colors.accent]} />}
-                contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: 30, flexGrow: 1 }}>
+                contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: tabBarClearance, flexGrow: 1 }}>
                 <AppText variant="pageHeading" accessibilityRole="header" style={{ fontFamily: theme.fonts.cormorantBoldItalic,
                   marginBottom: 13 }}>Cart ({cart.totalCount})</AppText>
                 {cart.error || actionError ? <AppText variant="navLabel" accessibilityRole="alert"

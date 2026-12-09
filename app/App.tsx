@@ -3,15 +3,27 @@ import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { View } from 'react-native';
 import { AppNavigation } from './src/navigation';
+import { BrandedLoader } from './src/components/BrandedLoader';
 import { FontAvailabilityContext } from './src/components/AppText';
 import { AuthProvider } from './src/state/AuthContext';
 import { CartProvider } from './src/state/CartContext';
+import { InitialLoadProvider, useInitialLoad } from './src/state/InitialLoadContext';
 
 void SplashScreen.preventAutoHideAsync().catch(error => {
   console.warn('Could not keep the splash screen visible:', error);
 });
 
+function RootShell({ fontsLoaded }: { fontsLoaded: boolean }) {
+  const { initialReady } = useInitialLoad();
+  return (
+    <View style={{ flex: 1 }}>
+      <AppNavigation fontsLoaded={fontsLoaded} />
+      <BrandedLoader visible={!initialReady} />
+    </View>
+  );
+}
 export default function App() {
   const [fontsLoaded, fontError] = useFonts({
     CormorantGaramond_400Regular: require('@expo-google-fonts/cormorant-garamond/400Regular/CormorantGaramond_400Regular.ttf'),
@@ -40,11 +52,13 @@ export default function App() {
     <FontAvailabilityContext.Provider value={fontsLoaded}>
       <SafeAreaProvider>
         <StatusBar style="dark" />
-        <AuthProvider>
-          <CartProvider>
-            <AppNavigation fontsLoaded={fontsLoaded} />
-          </CartProvider>
-        </AuthProvider>
+        <InitialLoadProvider>
+          <AuthProvider>
+            <CartProvider>
+              <RootShell fontsLoaded={fontsLoaded} />
+            </CartProvider>
+          </AuthProvider>
+        </InitialLoadProvider>
       </SafeAreaProvider>
     </FontAvailabilityContext.Provider>
   );

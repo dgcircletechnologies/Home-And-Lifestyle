@@ -38,7 +38,7 @@ export function CategoryCard({ category, offer, offerLabel, titleSize = 32, styl
     {badge ? <View style={{ position: 'absolute', top: 10, right: 10, maxWidth: '82%',
       paddingHorizontal: 10, paddingVertical: 5, borderRadius: theme.radii.pill,
       borderWidth: 1, borderColor: 'rgba(53, 75, 61, 0.16)', backgroundColor: theme.colors.butterYellow }}>
-      <AppText variant="navLabel" numberOfLines={1} style={{ color: theme.colors.ink,
+      <AppText variant="navLabel" numberOfLines={1} style={{ color: theme.colors.charcoal,
         fontFamily: theme.fonts.manropeBold, fontSize: 11, lineHeight: 15,
         fontVariant: ['tabular-nums'], letterSpacing: 0.5 }}>{badge}</AppText>
     </View> : null}

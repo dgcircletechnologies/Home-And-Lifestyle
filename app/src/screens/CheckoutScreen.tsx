@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
-import { Check } from 'lucide-react-native';
+import { Check } from 'phosphor-react-native';
 import { StackActions, useNavigation, useRoute, type NavigationProp, type RouteProp } from '@react-navigation/native';
 import { theme } from '../config/theme';
 import { env } from '../config/env';
@@ -202,7 +202,7 @@ export function CheckoutScreen() {
                         borderColor: theme.colors.accent,
                         backgroundColor: sameBilling ? theme.colors.accent : theme.colors.surface,
                         alignItems: 'center', justifyContent: 'center' }}>
-                        {sameBilling ? <Check color={theme.colors.white} size={14} strokeWidth={2} /> : null}
+                        {sameBilling ? <Check color={theme.colors.white} size={14} weight="regular" /> : null}
                       </View>
                       <AppText variant="navLabel" style={{ flex: 1 }}>
                         Billing address same as shipping address</AppText>
