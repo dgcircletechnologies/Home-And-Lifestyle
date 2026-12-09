@@ -66,7 +66,7 @@ function OffersBand({ offers }: { offers: Promotion[] }) {
     start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
     style={{ minHeight: 58, flexDirection: 'row', alignItems: 'center', paddingLeft: 14, overflow: 'hidden' }}>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, marginRight: 12, zIndex: 1 }}>
-      <Animated.View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: theme.colors.creamText,
+      <Animated.View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: theme.colors.white,
         opacity: reducedMotion ? 1 : pulse }} />
       <AppText variant="eyebrow" style={{ color: theme.colors.white, fontSize: 11,
         lineHeight: 15, letterSpacing: 1, maxWidth: 105 }}>OFFERS LIVE NOW</AppText>

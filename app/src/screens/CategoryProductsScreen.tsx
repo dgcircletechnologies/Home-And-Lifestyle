@@ -62,6 +62,17 @@ export function CategoryProductsScreen() {
   const [sortOpen, setSortOpen] = useState(false);
   const request = useRef(0);
   const morePending = useRef(false);
+  const childScope = useRef<{ slug: string; items: Category[] }>({ slug, items: [] });
+  const previousSlug = useRef(slug);
+
+  useEffect(() => {
+    if (previousSlug.current === slug) return;
+    previousSlug.current = slug;
+    childScope.current = { slug, items: [] };
+    setChildren([]);
+    setFilters({});
+    setSort('newest');
+  }, [slug]);
 
   const load = useCallback(async (refresh = false) => {
     const current = ++request.current;
@@ -71,7 +82,8 @@ export function CategoryProductsScreen() {
     setMoreError(null);
     const [detailResult, productResult, categoryResult, offerResult] = await Promise.allSettled([
       catalogApi.getCategoryBySlug(slug),
-      catalogApi.getProducts({ ...filters, category: slug, sort, page: 1 }),
+      catalogApi.getProducts({ ...filters, category: filters.category?.split(',').filter(value =>
+        childScope.current.slug === slug && childScope.current.items.some(child => child.slug === value)).join(',') || slug, sort, page: 1 }),
       catalogApi.categories(),
       catalogApi.getActiveOffers(),
     ]);
@@ -86,7 +98,9 @@ export function CategoryProductsScreen() {
       setProducts(result.items);
       setPage({ page: result.page, pageSize: result.pageSize, total: result.total, totalPages: result.totalPages });
       setFacets(result.filters);
-      setChildren(categoryResult.status === 'fulfilled' ? directChildren(categoryResult.value, slug) : []);
+      const nextChildren = categoryResult.status === 'fulfilled' ? directChildren(categoryResult.value, slug) : [];
+      childScope.current = { slug, items: nextChildren };
+      setChildren(nextChildren);
       setOffer(offerResult.status === 'fulfilled'
         ? offerResult.value.find(item => item.targetType === 'CATEGORY' && item.targetSlug === slug) ?? null
         : null);
@@ -110,7 +124,8 @@ export function CategoryProductsScreen() {
     setLoadingMore(true);
     setMoreError(null);
     try {
-      const next = await catalogApi.getProducts({ ...filters, category: slug, sort, page: page.page + 1 });
+      const next = await catalogApi.getProducts({ ...filters, category: filters.category?.split(',').filter(value =>
+        childScope.current.slug === slug && childScope.current.items.some(child => child.slug === value)).join(',') || slug, sort, page: page.page + 1 });
       if (current !== request.current) return;
       if (next.page > page.page) {
         setProducts(previous => {
@@ -197,6 +212,7 @@ export function CategoryProductsScreen() {
             : <LoadingState label="Finding category…" />}
     </View>
     <FilterModal visible={filterOpen} value={filters} facets={facets} lockedCategory={slug}
+      categoryOptions={children.map(child => ({ value: child.slug, label: child.name }))}
       onApply={setFilters} onClose={() => setFilterOpen(false)} />
     <SortModal visible={sortOpen} value={sort} onSelect={setSort} onClose={() => setSortOpen(false)} />
   </View>;

@@ -22,6 +22,8 @@ Phase 6, Step 2: Journal list/detail, native Markdown reading, About, Contact, F
 
 Footer revision: `AppFooter` uses the homepage cream theme and `AmbientBackdrop`, public Store Details, existing navigation routes, and four local transparent payment logos under `assets/images/payments/`. It appears after Home, Account, About, Journal, Contact, FAQ, and policy content.
 
+Category browse refinement: `CategoryProductsScreen` retains the shared Filter and Sort controls, now offers direct child categories within its route scope, and uses the same price, availability, sale, and attribute filters as Shop All. Filter or sort changes restart the paginated results at page one; an empty filtered result offers Clear Filters.
+
 ## Screens Tracker
 
 | Screen Name | File Path | Corresponding Web Route | Status |

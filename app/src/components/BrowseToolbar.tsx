@@ -16,6 +16,7 @@ export function BrowseToolbar({ filters, sort, facets = {}, shown, total, showFi
   const entries = Object.entries(filters).filter(([, value]) => value !== undefined && value !== false && value !== '') as [BrowseFilterKey, string | number | boolean][];
   const labelFor = (key: BrowseFilterKey, value: string | number | boolean) => {
     if (key === 'stock') return 'In Stock Only';
+    if (key === 'sale') return 'On Sale Only';
     if (key === 'min') return `Price: From ₹${number.format(Number(value))}`;
     if (key === 'max') return `Price: Up to ₹${number.format(Number(value))}`;
     const name = filterGroups.find(([group]) => group === key)?.[1] ?? titleCase(key);

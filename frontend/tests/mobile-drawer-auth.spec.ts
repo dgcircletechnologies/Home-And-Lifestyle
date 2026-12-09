@@ -29,125 +29,119 @@ const customerUser = {
   emailVerifiedAt: '2026-01-01T00:00:00.000Z',
 };
 
-test.describe('Mobile Sidebar Drawer & Top Navbar Auth Consolidation', () => {
-  const viewports = [
-    { name: '360px', width: 360, height: 740 },
-    { name: '375px', width: 375, height: 844 },
-  ];
+test.describe('Mobile storefront drawer', () => {
+  const viewports = [{ width: 360, height: 740 }, { width: 375, height: 844 }];
+  const prepare = async (page: import('@playwright/test').Page, signedIn: boolean) => {
+    await page.route('**/api/store/config', route => route.fulfill({ json: storeConfig }));
+    await page.route('**/api/storefront/navigation', route => route.fulfill({ json: navigationData }));
+    await page.route('**/api/storefront/home', route => route.fulfill({ json: {
+      categories: navigationData.categories, featured: [], latest: [], giftable: [], collections: [], offers: [],
+    } }));
+    await page.route('**/api/auth/refresh', route => route.fulfill(signedIn
+      ? { status: 200, json: { user: customerUser, accessToken: 'test-token', expiresIn: 900 } }
+      : { status: 401, json: { error: { code: 'REFRESH_INVALID', message: 'No session.' } } }));
+    await page.route('**/api/auth/me', route => route.fulfill(signedIn
+      ? { status: 200, json: customerUser } : { status: 401, json: { message: 'Unauthorized' } }));
+    await page.route('**/api/cart/**', route => route.fulfill({ json: {
+      lines: [], subtotalPaise: 0, discountPaise: 0, totalPaise: 0, itemsCount: 0, canCheckout: false,
+    } }));
+    await page.route('**/api/cart', route => route.fulfill({ json: {
+      lines: [], subtotalPaise: 0, discountPaise: 0, totalPaise: 0, itemsCount: 0, canCheckout: false,
+    } }));
+  };
 
-  for (const vp of viewports) {
-    test.describe(`Viewport ${vp.name}`, () => {
-      test('logged-out guest: mobile drawer shows only search and navbar links; top bar has login', async ({ page }) => {
-        await page.route('**/api/store/config', route => route.fulfill({ json: storeConfig }));
-        await page.route('**/api/storefront/navigation', route => route.fulfill({ json: navigationData }));
-        await page.route('**/api/storefront/home', route => route.fulfill({ json: { categories: navigationData.categories, featured: [], latest: [], giftable: [], collections: [], offers: [] } }));
-        await page.route('**/api/auth/refresh', route => route.fulfill({
-          status: 401,
-          contentType: 'application/json',
-          body: JSON.stringify({ error: { code: 'REFRESH_INVALID', message: 'No session.' } }),
-        }));
-        await page.route('**/api/auth/me', route => route.fulfill({ status: 401, json: { message: 'Unauthorized' } }));
-        await page.route('**/api/cart/**', route => route.fulfill({ json: { lines: [], subtotalPaise: 0, discountPaise: 0, totalPaise: 0, itemsCount: 0, canCheckout: false } }));
-        await page.route('**/api/cart', route => route.fulfill({ json: { lines: [], subtotalPaise: 0, discountPaise: 0, totalPaise: 0, itemsCount: 0, canCheckout: false } }));
-
-        await page.setViewportSize({ width: vp.width, height: vp.height });
-        await page.goto('/');
-
-        // 1. Top bar has the login link for guest
-        const topLogin = page.locator('.store-header-actions .store-login');
-        await expect(topLogin).toBeVisible();
-        await expect(topLogin).toHaveAttribute('href', /^\/login/);
-
-        // 2. Open mobile drawer via hamburger button
-        const hamburger = page.locator('.store-hamburger');
-        await expect(hamburger).toBeVisible();
-        await hamburger.click();
-
-        const drawer = page.locator('#store-drawer');
-        await expect(drawer).toBeVisible();
-
-        // 3. Drawer contains Search
-        const searchInput = drawer.locator('#mobile-shop-search');
-        await expect(searchInput).toBeVisible();
-
-        // 4. Drawer contains main navigation links
-        const nav = drawer.locator('nav[aria-label="Mobile shop"]');
-        await expect(nav).toBeVisible();
-        await expect(nav.getByRole('link', { name: 'Home', exact: true })).toBeVisible();
-        await expect(nav.getByRole('link', { name: 'Shop All', exact: true })).toBeVisible();
-        await expect(nav.getByRole('link', { name: 'New Arrivals', exact: true })).toBeVisible();
-        await expect(nav.getByRole('link', { name: 'About', exact: true })).toBeVisible();
-
-        // 5. Drawer strictly contains NO auth / login / sign up / account links
-        await expect(drawer.locator('.store-drawer-account')).toHaveCount(0);
-        await expect(drawer.locator('.store-drawer-login')).toHaveCount(0);
-        await expect(drawer.locator('a[href^="/login"]')).toHaveCount(0);
-        await expect(drawer.locator('a[href^="/register"]')).toHaveCount(0);
-        await expect(drawer.locator('a[href^="/account"]')).toHaveCount(0);
-        await expect(drawer.locator('.store-drawer-secondary')).toHaveCount(0);
-
-        // 6. Close drawer
-        await drawer.locator('[data-close]').click();
-        await expect(drawer).not.toHaveClass(/is-open/);
+  for (const viewport of viewports) {
+    test(`guest drawer animates and pins Login and Register at ${viewport.width}px`, async ({ page }) => {
+      await prepare(page, false);
+      await page.setViewportSize(viewport);
+      await page.goto('/');
+      const drawer = page.locator('#store-drawer');
+      const backdrop = page.locator('.store-drawer-backdrop');
+      await expect(drawer).toHaveCount(1);
+      await expect(drawer).toHaveAttribute('aria-hidden', 'true');
+      await expect(backdrop).toHaveCSS('opacity', '0');
+      expect(await drawer.evaluate(element => element.getBoundingClientRect().right)).toBeLessThanOrEqual(0);
+      await page.getByRole('button', { name: 'Open navigation' }).click();
+      await expect(drawer).toHaveClass(/is-open/);
+      await expect(drawer).toHaveCSS('transition-duration', '0.3s');
+      await expect(backdrop).toHaveCSS('transition-duration', '0.3s');
+      await expect(backdrop).toHaveCSS('opacity', '1');
+      await expect(drawer).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
+      await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
+      const auth = drawer.locator('.store-drawer-auth');
+      await expect(auth.getByRole('link', { name: 'Login' })).toHaveAttribute('href', '/login');
+      await expect(auth.getByRole('link', { name: 'Register' })).toHaveAttribute('href', '/register');
+      const placement = await drawer.evaluate(element => {
+        const footer = element.querySelector('.store-drawer-auth')!.getBoundingClientRect();
+        const nav = element.querySelector('.store-drawer-scroll')!.getBoundingClientRect();
+        return { footerBottom: footer.bottom, drawerBottom: element.getBoundingClientRect().bottom, navBottom: nav.bottom, footerTop: footer.top };
       });
+      expect(placement.footerBottom).toBeCloseTo(placement.drawerBottom, 0);
+      expect(placement.navBottom).toBeLessThanOrEqual(placement.footerTop);
+      await expect(drawer.locator('nav[aria-label="Mobile shop"]')).toBeVisible();
+      await expect(drawer.locator('nav > a').first()).toHaveCSS('border-bottom-color', 'rgb(217, 208, 197)');
+      await drawer.getByRole('button', { name: 'Close menu' }).click();
+      await expect(drawer).toHaveAttribute('aria-hidden', 'true');
+      await expect.poll(() => drawer.evaluate(element => element.getBoundingClientRect().right)).toBeLessThanOrEqual(0);
+      await expect(backdrop).toHaveCSS('opacity', '0');
+      await expect(page.locator('body')).not.toHaveCSS('overflow', 'hidden');
+    });
 
-      test('logged-in customer: mobile drawer shows only search and navbar links; top bar profile dropdown functions', async ({ page }) => {
-        await page.route('**/api/store/config', route => route.fulfill({ json: storeConfig }));
-        await page.route('**/api/storefront/navigation', route => route.fulfill({ json: navigationData }));
-        await page.route('**/api/storefront/home', route => route.fulfill({ json: { categories: navigationData.categories, featured: [], latest: [], giftable: [], collections: [], offers: [] } }));
-        await page.route('**/api/auth/refresh', route => route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify({ user: customerUser, accessToken: 'test-token', expiresIn: 900 }),
-        }));
-        await page.route('**/api/auth/me', route => route.fulfill({ status: 200, json: customerUser }));
-        await page.route('**/api/cart/**', route => route.fulfill({ json: { lines: [], subtotalPaise: 0, discountPaise: 0, totalPaise: 0, itemsCount: 0, canCheckout: false } }));
-        await page.route('**/api/cart', route => route.fulfill({ json: { lines: [], subtotalPaise: 0, discountPaise: 0, totalPaise: 0, itemsCount: 0, canCheckout: false } }));
-
-        await page.setViewportSize({ width: vp.width, height: vp.height });
-        await page.goto('/');
-
-        // 1. Top bar has the customer avatar account button
-        const accountButton = page.locator('.store-header-actions .store-account-button');
-        await expect(accountButton).toBeVisible();
-
-        // Click to open popover
-        await accountButton.click();
-        const popover = page.locator('.store-account-popover');
-        await expect(popover).toBeVisible();
-        await expect(popover.getByRole('menuitem', { name: 'My Account' })).toHaveAttribute('href', '/account');
-        await expect(popover.getByRole('menuitem', { name: 'Profile Details' })).toHaveAttribute('href', '/account/profile');
-        await expect(popover.getByRole('menuitem', { name: 'My Orders' })).toHaveAttribute('href', '/account/orders');
-        await expect(popover.getByRole('menuitem', { name: 'Manage Addresses' })).toHaveAttribute('href', '/account/addresses');
-        await expect(popover.getByRole('menuitem', { name: 'Logout' })).toBeVisible();
-
-        // Close account popover by clicking outside or pressing Escape
-        await page.keyboard.press('Escape');
-        await expect(popover).not.toBeVisible();
-
-        // 2. Open mobile drawer via hamburger button
-        const hamburger = page.locator('.store-hamburger');
-        await expect(hamburger).toBeVisible();
-        await hamburger.click();
-
-        const drawer = page.locator('#store-drawer');
-        await expect(drawer).toBeVisible();
-
-        // 3. Drawer contains Search and Navbar links only
-        await expect(drawer.locator('#mobile-shop-search')).toBeVisible();
-        const nav = drawer.locator('nav[aria-label="Mobile shop"]');
-        await expect(nav).toBeVisible();
-        await expect(nav.getByRole('link', { name: 'Home', exact: true })).toBeVisible();
-        await expect(nav.getByRole('link', { name: 'Shop All', exact: true })).toBeVisible();
-
-        // 4. Confirm strictly NO Profile / Account / Logout in drawer
-        await expect(drawer.locator('.store-drawer-account')).toHaveCount(0);
-        await expect(drawer.locator('.store-drawer-identity')).toHaveCount(0);
-        await expect(drawer.locator('a[href^="/account"]')).toHaveCount(0);
-        await expect(drawer.getByRole('button', { name: 'Logout' })).toHaveCount(0);
-        await expect(drawer.getByRole('button', { name: 'Signing out…' })).toHaveCount(0);
-        await expect(drawer.locator('.store-drawer-secondary')).toHaveCount(0);
-      });
+    test(`customer drawer shows Logout at ${viewport.width}px`, async ({ page }) => {
+      await prepare(page, true);
+      await page.route('**/api/auth/logout', route => route.fulfill({ status: 204, body: '' }));
+      await page.setViewportSize(viewport);
+      await page.goto('/');
+      await expect(page.locator('.store-header-actions .store-account-button')).toBeVisible();
+      await page.getByRole('button', { name: 'Open navigation' }).click();
+      const drawer = page.locator('#store-drawer');
+      await expect(drawer.getByRole('link', { name: 'Login' })).toHaveCount(0);
+      await expect(drawer.getByRole('link', { name: 'Register' })).toHaveCount(0);
+      await drawer.getByRole('button', { name: 'Logout' }).click();
+      await expect(drawer).toHaveAttribute('aria-hidden', 'true');
+      await expect(page.locator('.store-header-actions .store-login')).toBeVisible();
     });
   }
+
+  test('Escape, backdrop, and navigation close the mounted drawer', async ({ page }) => {
+    await prepare(page, false);
+    await page.setViewportSize({ width: 375, height: 844 });
+    await page.goto('/');
+    const drawer = page.locator('#store-drawer');
+    const open = () => page.getByRole('button', { name: 'Open navigation' }).click();
+    await open();
+    await page.keyboard.press('Escape');
+    await expect(drawer).toHaveAttribute('aria-hidden', 'true');
+    await open();
+    await page.locator('.store-drawer-backdrop').click({ position: { x: 370, y: 400 } });
+    await expect(drawer).toHaveAttribute('aria-hidden', 'true');
+    await open();
+    await drawer.getByRole('link', { name: 'About' }).click();
+    await expect(page).toHaveURL(/\/about$/);
+    await expect(drawer).toHaveAttribute('aria-hidden', 'true');
+    await open();
+    await drawer.getByRole('link', { name: 'Login' }).click();
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(drawer).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  test('auth actions wait for session restoration', async ({ page }) => {
+    await prepare(page, false);
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => { release = resolve; });
+    await page.route('**/api/auth/refresh', async route => {
+      await pending;
+      await route.fulfill({ status: 401, json: { error: { code: 'REFRESH_INVALID', message: 'No session.' } } });
+    });
+    await page.setViewportSize({ width: 375, height: 844 });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Open navigation' }).click();
+    const auth = page.locator('#store-drawer .store-drawer-auth');
+    await expect(auth.getByRole('status')).toHaveText('Restoring account…');
+    await expect(auth.getByRole('link')).toHaveCount(0);
+    await expect(auth.getByRole('button', { name: 'Logout' })).toHaveCount(0);
+    release();
+    await expect(auth.getByRole('link', { name: 'Login' })).toBeVisible();
+    await expect(auth.getByRole('link', { name: 'Register' })).toBeVisible();
+  });
 });

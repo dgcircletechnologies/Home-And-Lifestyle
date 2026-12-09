@@ -59,7 +59,7 @@ export function ProductCard({product,shop=false,video=false}:{product:StoreProdu
     </div>
   </article>;
   return <article className="store-product-card flex flex-col h-full rounded-2xl">
-    <Link className="store-product-photo aspect-square overflow-hidden" href={productHref(product)}>
+    <Link className="store-product-photo overflow-hidden" href={productHref(product)}>
       {video && product.videoUrl ? <><ProductImage product={product}/><video ref={videoRef} src={product.videoUrl} poster={product.primaryImage?.url ?? product.image?.url ?? undefined} autoPlay={motionAllowed} muted loop playsInline preload="metadata" aria-label={`${product.name} product video`} className="store-motion-video"/></> : <ProductImage product={product}/>}
       {offerRibbonLabel && <span className="store-offer-ribbon"><span className="store-offer-ribbon-surface">{offerRibbonLabel}</span></span>}
       {shop && !product.available && <span className="store-stock-overlay"><strong>Out of stock</strong></span>}

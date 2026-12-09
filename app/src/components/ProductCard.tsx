@@ -17,12 +17,12 @@ export function ProductCard({ product, style }: ProductCardProps) {
     style={({ pressed }) => [{ backgroundColor: theme.colors.surface, borderRadius: theme.radii.lg,
       borderWidth: 1, borderColor: theme.colors.border, opacity: pressed ? 0.9 : 1,
       ...theme.shadows.card }, style]}>
-    <View style={{ aspectRatio: 1, position: 'relative', borderTopLeftRadius: theme.radii.lg - 1,
+    <View style={{ aspectRatio: 7 / 8, position: 'relative', borderTopLeftRadius: theme.radii.lg - 1,
       borderTopRightRadius: theme.radii.lg - 1, overflow: 'hidden' }}>
       <StorefrontImage image={product.primaryImage ?? product.image} alt={product.name} style={{ flex: 1 }} />
       {offerLabel ? <View style={{ position: 'absolute', top: 10, right: 10, maxWidth: '80%', paddingHorizontal: 10,
         paddingVertical: 5, borderRadius: theme.radii.pill, backgroundColor: theme.colors.ink }}>
-        <AppText variant="navLabel" numberOfLines={1} style={{ color: theme.colors.creamText, fontSize: 11, lineHeight: 15,
+        <AppText variant="navLabel" numberOfLines={1} style={{ color: theme.colors.white, fontSize: 11, lineHeight: 15,
           fontFamily: theme.fonts.manropeSemiBold, fontVariant: ['tabular-nums'] }}>{offerLabel}</AppText>
       </View> : null}
     </View>

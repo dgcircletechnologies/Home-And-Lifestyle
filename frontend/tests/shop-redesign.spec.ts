@@ -7,6 +7,30 @@ const products = Array.from({ length: 26 }, (_, index) => ({
   categories: [{ name: 'Lighting', slug: 'demo-lighting' }],
 }));
 
+test('standard product cards are taller on mobile and square on desktop', async ({ page }) => {
+  await page.route('**/api/storefront/shop?*', route => route.fulfill({ json: {
+    items: products.slice(0, 2), total: 2, totalPages: 1, page: 1, pageSize: 20, filters: {}, onSale: false,
+  } }));
+  for (const width of [360, 375, 768]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/shop');
+    const cards = page.locator('.store-product-card');
+    await expect(cards).toHaveCount(2);
+    const boxes = await cards.evaluateAll(elements => elements.map(card => {
+      const photo = card.querySelector('.store-product-photo')!.getBoundingClientRect();
+      return { height: card.getBoundingClientRect().height, photoWidth: photo.width,
+        photoHeight: photo.height, photoRatio: photo.width / photo.height };
+    }));
+    expect(Math.abs(boxes[0].height - boxes[1].height)).toBeLessThan(1);
+    expect(boxes[0].photoRatio).toBeCloseTo(width < 768 ? 7 / 8 : 1, 2);
+    if (width < 768) {
+      const oldSquareHeight = boxes[0].height - boxes[0].photoHeight + boxes[0].photoWidth;
+      expect(boxes[0].height / oldSquareHeight).toBeGreaterThan(1.08);
+      expect(boxes[0].height / oldSquareHeight).toBeLessThan(1.12);
+    }
+  }
+});
+
 test('Shop All drawer and sort remain legible; URL restores filtered page two', async ({ page }) => {
   await page.route('**/api/storefront/shop?*', route => {
     const url = new URL(route.request().url()), sort = url.searchParams.get('sort') ?? 'newest', currentPage = Number(url.searchParams.get('page') ?? 1);
@@ -36,7 +60,7 @@ test('Shop All drawer and sort remain legible; URL restores filtered page two', 
   await expect(page.getByRole('button', { name: 'Clear all filters' })).toBeVisible();
   await page.getByRole('button', { name: /Sort by:/ }).click();
   await expect(page.getByRole('option')).toHaveCount(5);
-  for (const option of await page.getByRole('option').all()) await expect(option).toHaveCSS('color', 'rgb(32, 34, 30)');
+  for (const option of await page.getByRole('option').all()) await expect(option).toHaveCSS('color', 'rgb(43, 37, 32)');
   await page.getByRole('option', { name: 'Price: Low to high' }).click();
   await expect(page).toHaveURL(/sort=price-asc/);
   await expect(page.locator('.store-product-card')).toHaveCount(20);
@@ -49,7 +73,7 @@ test('Shop All drawer and sort remain legible; URL restores filtered page two', 
   await expect(page.getByRole('button', { name: /Sort by:/ })).toContainText('Price: Low to high');
 });
 
-test('discounted cards show a red pulsing corner ribbon; regular cards do not', async ({ page }) => {
+test('discounted cards show an espresso pulsing corner ribbon; regular cards do not', async ({ page }) => {
   await page.route('**/api/storefront/shop?*', route => route.fulfill({ json: {
     items: [
       { ...products[0], id: 'offer', minPricePaise: 16000, maxPricePaise: 16000, compareAtPricePaise: 20000, available: false },
@@ -65,7 +89,8 @@ test('discounted cards show a red pulsing corner ribbon; regular cards do not', 
   await expect(offered.locator('.store-stock-overlay')).toHaveCSS('color', 'rgb(255, 119, 126)');
   await expect(offered.locator('.store-price')).toHaveCSS('color', 'rgb(38, 83, 58)');
   await expect(offered.locator('.store-price del')).toHaveCSS('color', 'rgb(185, 28, 28)');
-  await expect(offered.locator('.store-offer-ribbon-surface')).toHaveCSS('background-color', 'rgb(169, 31, 40)');
+  await expect(offered.locator('.store-offer-ribbon-surface')).toHaveCSS('background-color', 'rgb(43, 40, 38)');
+  await expect(offered.locator('.store-offer-ribbon-surface')).toHaveCSS('color', 'rgb(250, 246, 240)');
   await expect(offered.locator('.store-offer-ribbon-surface')).toHaveCSS('animation-name', 'store-offer-pulse');
   await expect(regular.locator('.store-offer-ribbon')).toHaveCount(0);
   await page.emulateMedia({ reducedMotion: 'reduce' });

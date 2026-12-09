@@ -10,8 +10,9 @@ import { AppText } from './AppText';
 import { type BrowseFilters, filterGroups, titleCase } from './browseFilters';
 
 export type FilterModalProps = { visible: boolean; value: BrowseFilters; facets?: ShopPage['filters'];
-  lockedCategory?: string; onApply: (filters: BrowseFilters) => void; onClose: () => void };
-export function FilterModal({ visible, value, facets = {}, lockedCategory, onApply, onClose }: FilterModalProps) {
+  lockedCategory?: string; categoryOptions?: { value: string; label: string }[];
+  onApply: (filters: BrowseFilters) => void; onClose: () => void };
+export function FilterModal({ visible, value, facets = {}, lockedCategory, categoryOptions = [], onApply, onClose }: FilterModalProps) {
   const [draft, setDraft] = useState<BrowseFilters>(value);
   const [minimum, setMinimum] = useState('');
   const [maximum, setMaximum] = useState('');
@@ -50,10 +51,10 @@ export function FilterModal({ visible, value, facets = {}, lockedCategory, onApp
           </Pressable>
         </View>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 24 }}>
-          {filterGroups.filter(([key]) => key !== 'category' || !lockedCategory).map(([key, label]) => {
-            const options = [...(facets[key] ?? [])];
+          {filterGroups.filter(([key]) => key !== 'category' || !lockedCategory || categoryOptions.length > 0).map(([key, label]) => {
+            const options = key === 'category' && lockedCategory ? [...categoryOptions] : [...(facets[key] ?? [])];
             const selected = (draft[key] ?? '').split(',').filter(Boolean);
-            for (const item of selected) if (!options.some(option => option.value === item))
+            for (const item of selected) if (!(key === 'category' && lockedCategory) && !options.some(option => option.value === item))
               options.unshift({ value: item, label: titleCase(item) });
             if (!options.length) return null;
             return <View key={key} style={{ paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: theme.colors.border }}>
@@ -103,6 +104,15 @@ export function FilterModal({ visible, value, facets = {}, lockedCategory, onApp
                 alignItems: 'center', justifyContent: 'center' }}>
                 {draft.stock ? <Check color={theme.colors.white} size={14} strokeWidth={2} /> : null}
               </View><AppText variant="bodyMedium">In Stock Only</AppText>
+            </Pressable>
+            <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: Boolean(draft.sale) }}
+              onPress={() => setDraft(previous => ({ ...previous, sale: previous.sale ? undefined : true }))}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 }}>
+              <View style={{ width: 21, height: 21, borderWidth: 1, borderRadius: 5, borderColor: theme.colors.accent,
+                backgroundColor: draft.sale ? theme.colors.accent : theme.colors.surface,
+                alignItems: 'center', justifyContent: 'center' }}>
+                {draft.sale ? <Check color={theme.colors.white} size={14} strokeWidth={2} /> : null}
+              </View><AppText variant="bodyMedium">On Sale Only</AppText>
             </Pressable>
           </View>
         </ScrollView>

@@ -95,6 +95,8 @@ test('live product and category offers animate, route correctly, and badge only 
   await page.goto('/');
   const strip = page.locator('.store-offers');
   await expect(strip.getByRole('heading', { name: 'Offers live now', level: 2 })).toBeVisible();
+  await expect(strip.locator('#home-offers-title')).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await expect(strip.locator('.store-offers-live-dot')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
   expect(await strip.evaluate(element => Boolean(element.compareDocumentPosition(document.querySelector('.store-categories')!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
   const tracks = strip.locator('.store-offers-track');
@@ -114,6 +116,12 @@ test('live product and category offers animate, route correctly, and badge only 
   await expect(motion).toHaveCSS('animation-play-state', 'paused');
   await expect(strip.getByRole('link', { name: '₹200 off on Planters & Greenery' })).toHaveAttribute('href', '/categories/planters');
   await expect(page.locator('.store-categories .store-category-tile').nth(2).locator('.store-category-offer-badge')).toHaveText('₹200 OFF');
+  const categoryButton = page.locator('.store-categories .store-home-cta');
+  const categoryBadge = page.locator('.store-categories .store-category-tile').nth(2).locator('.store-category-offer-badge');
+  await expect(categoryBadge).toHaveCSS('background-color', 'rgb(43, 40, 38)');
+  await expect(categoryBadge).toHaveCSS('color', 'rgb(250, 246, 240)');
+  await expect(categoryButton).toHaveCSS('background-color', 'rgb(43, 40, 38)');
+  await expect(categoryButton).toHaveCSS('color', 'rgb(250, 246, 240)');
   await expect(page.locator('.store-categories .store-category-tile').first().locator('.store-category-offer-badge')).toHaveCount(0);
   await expect(page.locator('.store-home-category-row').nth(2).locator('.store-category-offer-badge')).toHaveText('₹200 OFF');
   await expect(page.locator('.store-home-category-row').first().locator('.store-category-offer-badge')).toHaveCount(0);

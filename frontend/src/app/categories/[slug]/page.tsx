@@ -1,3 +1,3 @@
 import { Suspense } from 'react';
-import { BrowsePage } from '../../../features/store/browse-page';
-export default async function CategoryPage({params}:{params:Promise<{slug:string}>}) { const {slug}=await params; return <Suspense fallback={<p>Finding pieces…</p>}><BrowsePage category={slug}/></Suspense>; }
+import { ShopAllPage } from '../../../features/store/shop-all-page';
+export default async function CategoryPage({params}:{params:Promise<{slug:string}>}) { const {slug}=await params; return <Suspense fallback={<p>Finding pieces…</p>}><ShopAllPage key={slug} categorySlug={slug}/></Suspense>; }
