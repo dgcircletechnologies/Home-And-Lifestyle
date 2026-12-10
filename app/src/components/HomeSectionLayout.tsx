@@ -33,7 +33,7 @@ export function HomeSectionFrame({
 export function HomeSectionHeader({ title, eyebrow, action, onAction }: {
   title: string; eyebrow?: string; action: string; onAction: () => void;
 }) {
-  return <View style={{ marginHorizontal: 16, marginBottom: 10, flexDirection: 'row',
+  return <View style={{ marginHorizontal: 14, marginBottom: 10, flexDirection: 'row',
     alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
     <View style={{ flex: 1, minWidth: 0 }}>
       {eyebrow ? <AppText variant="eyebrow" numberOfLines={1}

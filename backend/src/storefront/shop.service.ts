@@ -52,12 +52,13 @@ export class ShopService {
       });
       return { product,ids,variants };
     });
-    const match = (entry:typeof entries[number]) => {
+    const match = (entry:typeof entries[number], includePrice = true) => {
       if(input.giftable && !entry.product.giftWrapEligible) return [];
       if(input.featured && !entry.product.isFeatured) return [];
       if(input.collection === 'new-arrivals' && !entry.product.tags.some(link => link.tag.slug === 'new-arrival' || link.tag.slug === 'new-arrivals')) return [];
-      return entry.variants.filter(variant => (!input.stock||variant.stockQuantity>0) && (!input.sale||variant.original!==null) && (input.min===undefined||variant.price>=input.min*100) && (input.max===undefined||variant.price<=input.max*100) && groups.every(group => !selected.get(group)!.length || selected.get(group)!.some(value => variant.facets.get(group)!.has(value))));
+      return entry.variants.filter(variant => (!input.stock||variant.stockQuantity>0) && (!input.sale||variant.original!==null) && (!includePrice||input.min===undefined||variant.price>=input.min*100) && (!includePrice||input.max===undefined||variant.price<=input.max*100) && groups.every(group => !selected.get(group)!.length || selected.get(group)!.some(value => variant.facets.get(group)!.has(value))));
     };
+    const highestPricePaise = entries.reduce((highest, entry) => match(entry, false).reduce((value, variant) => Math.max(value, variant.price), highest), 0);
     const cards=entries.flatMap(entry => { const variants=match(entry).sort((a,b)=>a.price-b.price||a.id.localeCompare(b.id)); if(!variants.length)return [];const cheapest=variants[0];return [{id:entry.product.id,name:entry.product.name,slug:entry.product.slug,createdAt:entry.product.createdAt,image:entry.product.images[0]??cheapest.images[0]??null,primaryImage:entry.product.images[0]??cheapest.images[0]??null,secondaryImage:entry.product.images[1]??null,images:entry.product.images,minPricePaise:cheapest.price,maxPricePaise:variants.at(-1)!.price,compareAtPricePaise:cheapest.original,discountLabel:cheapest.discountLabel,variantCount:entry.product.variants.length,variants:entry.variants.map(variant=>({id:variant.id,sku:variant.sku,pricePaise:variant.pricePaise,effectivePricePaise:variant.price,compareAtPricePaise:variant.original,stockQuantity:variant.stockQuantity,available:variant.stockQuantity>0,attributes:variant.attributes??[],optionCombinationKey:variant.optionCombinationKey})),available:variants.some(v=>v.stockQuantity>0),categories:entry.product.categories.filter(link=>activeIds.includes(link.categoryId)).map(link=>link.category),categorySlugs:[...variants[0].facets.get('category')!.keys()]}]; });
     cards.sort((a,b)=>{let order=0;if(input.sort==='price-asc')order=a.minPricePaise-b.minPricePaise;else if(input.sort==='price-desc')order=b.minPricePaise-a.minPricePaise;else if(input.sort==='name-asc')order=a.name.localeCompare(b.name,undefined,{sensitivity:'base'});else if(input.sort==='name-desc')order=b.name.localeCompare(a.name,undefined,{sensitivity:'base'});else order=b.createdAt.getTime()-a.createdAt.getTime();return order||a.id.localeCompare(b.id);});
     const total=cards.length,totalPages=Math.ceil(total/input.pageSize),page=Math.min(input.page,Math.max(1,totalPages));
@@ -72,6 +73,6 @@ export class ShopService {
       return 0;
     });
     const categoryRows = input.includeCategoryRows ? homeCategories.map(category => ({ slug: category.slug, products: cards.filter(card => card.categorySlugs.includes(category.slug)).slice(0, 4) })).filter(row => row.products.length) : undefined;
-    return {items:cards.slice((page-1)*input.pageSize,page*input.pageSize),total,totalPages,page,pageSize:input.pageSize,filters,onSale,...(categoryRows ? {categoryRows} : {})};
+    return {items:cards.slice((page-1)*input.pageSize,page*input.pageSize),total,totalPages,page,pageSize:input.pageSize,highestPricePaise,filters,onSale,...(categoryRows ? {categoryRows} : {})};
   }
 }

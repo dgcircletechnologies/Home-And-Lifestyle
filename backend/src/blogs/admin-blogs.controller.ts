@@ -3,6 +3,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { z } from 'zod';
 import { Roles } from '../auth/access';
 import { parse } from '../auth/contracts';
+import { NewsletterService } from '../newsletter/newsletter.service';
 import { BlogsService } from './blogs.service';
 
 const idSchema = z.string().uuid();
@@ -58,7 +59,10 @@ const uploadLimit = (() => {
 @Roles('ADMIN')
 @Controller('admin/blogs')
 export class AdminBlogsController {
-  constructor(private readonly blogs: BlogsService) {}
+  constructor(
+    private readonly blogs: BlogsService,
+    private readonly newsletter: NewsletterService,
+  ) {}
 
   @Get()
   list(@Query() query: unknown) {
@@ -95,6 +99,12 @@ export class AdminBlogsController {
   @Delete(':id/cover')
   removeCover(@Param('id') id: string) {
     return this.blogs.adminRemoveCover(parse(idSchema, id));
+  }
+
+  @Post(':id/notify-subscribers')
+  notifySubscribers(@Param('id') id: string, @Body() body: unknown) {
+    const parsed = parse(z.object({ force: z.boolean().optional() }).strict().optional(), body);
+    return this.newsletter.sendNewBlogToSubscribers(parse(idSchema, id), parsed?.force ?? false);
   }
 
   @Delete(':id')

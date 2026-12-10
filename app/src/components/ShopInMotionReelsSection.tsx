@@ -25,7 +25,7 @@ export function ShopInMotionReelsSection({ products }: ShopInMotionReelsSectionP
       showsHorizontalScrollIndicator={false} onViewableItemsChanged={onViewableItemsChanged.current}
       viewabilityConfig={viewability.current} extraData={activeId}
       ItemSeparatorComponent={() => <View style={{ width: 14 }} />}
-      contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 12 }}
+      contentContainerStyle={{ paddingHorizontal: 14, paddingVertical: 12 }}
       renderItem={({ item }) => <ReelVideoCard product={item} active={item.id === activeId}
         style={{ width: (width - 44) / 1.5 }} />} />
   </HomeSectionFrame>;

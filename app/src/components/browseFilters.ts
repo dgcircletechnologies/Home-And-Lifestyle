@@ -3,7 +3,7 @@ import type { ShopFilters } from '../types';
 export type BrowseFilters = Pick<ShopFilters, 'category' | 'collection' | 'min' | 'max' | 'colour' | 'material' | 'room' | 'style' | 'size' | 'finish' | 'tag' | 'stock' | 'sale'>;
 export type BrowseFilterKey = keyof BrowseFilters;
 export const filterGroups = [
-  ['category', 'Category'], ['collection', 'Collection'], ['colour', 'Color'],
+  ['category', 'Category'], ['collection', 'Collection'], ['colour', 'Colour'],
   ['material', 'Material'], ['room', 'Room'], ['style', 'Style'],
   ['size', 'Size'], ['finish', 'Finish'], ['tag', 'Tag'],
 ] as const;

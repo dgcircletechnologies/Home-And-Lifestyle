@@ -19,7 +19,7 @@ import { PaginationControls } from '../components/PaginationControls';
 import { type BrowseFilters, type BrowseSort } from '../components/browseFilters';
 import { useTabBarClearance } from '../components/TabBar';
 
-type PageState = Pick<ShopPage, 'page' | 'pageSize' | 'total' | 'totalPages'>;
+type PageState = Pick<ShopPage, 'page' | 'pageSize' | 'total' | 'totalPages' | 'highestPricePaise'>;
 const numberFormat = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
 
 function offerLabel(offer: Promotion) {
@@ -98,7 +98,7 @@ export function CategoryProductsScreen() {
       const result = productResult.value;
       setDetail(detailResult.value);
       setProducts(result.items);
-      setPage({ page: result.page, pageSize: result.pageSize, total: result.total, totalPages: result.totalPages });
+      setPage({ page: result.page, pageSize: result.pageSize, total: result.total, totalPages: result.totalPages, highestPricePaise: result.highestPricePaise });
       setFacets(result.filters);
       const nextChildren = categoryResult.status === 'fulfilled' ? directChildren(categoryResult.value, slug) : [];
       childScope.current = { slug, items: nextChildren };
@@ -134,7 +134,7 @@ export function CategoryProductsScreen() {
           const seen = new Set(previous.map(product => product.id));
           return [...previous, ...next.items.filter(product => !seen.has(product.id))];
         });
-        setPage({ page: next.page, pageSize: next.pageSize, total: next.total, totalPages: next.totalPages });
+        setPage({ page: next.page, pageSize: next.pageSize, total: next.total, totalPages: next.totalPages, highestPricePaise: next.highestPricePaise });
       }
     } catch (cause) {
       if (current === request.current) setMoreError(cause instanceof Error ? cause.message : 'Could not load more pieces.');
@@ -213,7 +213,7 @@ export function CategoryProductsScreen() {
             renderItem={({ item }) => <ProductCard product={item} style={{ width: cardWidth, marginVertical: 8 }} />} />
             : <LoadingState label="Finding category…" />}
     </View>
-    <FilterModal visible={filterOpen} value={filters} facets={facets} lockedCategory={slug}
+    <FilterModal visible={filterOpen} value={filters} facets={facets} highestPricePaise={page?.highestPricePaise} lockedCategory={slug}
       categoryOptions={children.map(child => ({ value: child.slug, label: child.name }))}
       onApply={setFilters} onClose={() => setFilterOpen(false)} />
     <SortModal visible={sortOpen} value={sort} onSelect={setSort} onClose={() => setSortOpen(false)} />

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useIsFocused, useNavigation, type NavigationProp } from '@react-navigation/native';
+import { Sparkle, Tag } from 'phosphor-react-native';
 import { theme } from '../config/theme';
 import type { StoreStackParams } from '../navigation';
 import type { Promotion } from '../types';
@@ -13,6 +14,12 @@ function offerText(offer: Promotion) {
     ? formatInr(Math.round(offer.discountValue * 100))
     : `${new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(offer.discountValue)}%`;
   return `${value} off on ${offer.targetName}`;
+}
+
+function OfferIcon({ offer }: { offer: Promotion }) {
+  return offer.discountType === 'PERCENTAGE'
+    ? <Sparkle size={18} weight="regular" color={theme.colors.ink} />
+    : <Tag size={18} weight="regular" color={theme.colors.ink} />;
 }
 
 function OffersBand({ offers }: { offers: Promotion[] }) {
@@ -46,36 +53,34 @@ function OffersBand({ offers }: { offers: Promotion[] }) {
   const dotScale = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.88, 1.25] });
   const dotOpacity = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.45, 1] });
 
-  const chips = (duplicate: boolean) => <View style={{ flexDirection: 'row', gap: 9, paddingRight: 9, alignItems: 'center' }}
+  const chips = (duplicate: boolean) => <View style={{ flexDirection: 'row', gap: 32, paddingRight: 32, alignItems: 'center' }}
     onLayout={duplicate ? undefined : event => { const next = event.nativeEvent.layout.width;
       if (next !== trackWidth) setTrackWidth(next); }}>
     {offers.map(offer => <Pressable key={offer.id} accessibilityRole="link"
       accessibilityLabel={offerText(offer)} accessible={!duplicate}
       onPress={() => navigation.navigate(offer.targetType === 'PRODUCT' ? 'ProductDetail' : 'CategoryProducts',
         { slug: offer.targetSlug })}
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12,
-        paddingVertical: 8, borderRadius: theme.radii.pill,
-        backgroundColor: pressed ? 'rgba(255, 255, 255, 0.85)' : 'rgba(255, 255, 255, 0.55)',
-        borderWidth: 1, borderColor: 'rgba(53, 75, 61, 0.35)' })}>
-      <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: theme.colors.ink }} />
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4,
+        opacity: pressed ? 0.72 : 1 })}>
+      <OfferIcon offer={offer} />
       <AppText variant="navLabel" numberOfLines={1} style={{ color: theme.colors.charcoal,
-        fontFamily: theme.fonts.manropeSemiBold, fontVariant: ['tabular-nums'], fontSize: 12 }}>
-        {offerText(offer)} →
+        fontFamily: theme.fonts.manropeBold, fontVariant: ['tabular-nums'], fontSize: 15, lineHeight: 20 }}>
+        {offerText(offer)}
       </AppText>
     </Pressable>)}
   </View>;
 
-  return <View style={{ flexDirection: 'column', marginTop: -StyleSheet.hairlineWidth, paddingVertical: 13, gap: 10, overflow: 'hidden',
-    borderTopWidth: 0, borderBottomWidth: 0, backgroundColor: theme.colors.sectionPeach }}>
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16 }}>
+  return <View style={{ flexDirection: 'column', marginTop: -StyleSheet.hairlineWidth, paddingVertical: 13, gap: 8, overflow: 'hidden',
+    borderTopWidth: 0, borderBottomWidth: 0, backgroundColor: theme.colors.backgroundAlt }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14 }}>
       <Animated.View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: theme.colors.ink,
         opacity: reducedMotion ? 1 : dotOpacity,
         transform: [{ scale: reducedMotion ? 1 : dotScale }] }} />
-      <AppText variant="eyebrow" style={{ color: theme.colors.ink, fontSize: 12,
-        lineHeight: 15, letterSpacing: 1.2 }}>OFFERS LIVE NOW</AppText>
+      <AppText variant="navLabel" style={{ color: theme.colors.ink, fontFamily: theme.fonts.manropeBold,
+        fontSize: 15, lineHeight: 20 }}>Offers Live Now</AppText>
     </View>
     {reducedMotion ? <ScrollView horizontal directionalLockEnabled={true} nestedScrollEnabled={true} scrollEventThrottle={16}
-      showsHorizontalScrollIndicator={false} style={{ width: '100%' }} contentContainerStyle={{ alignItems: 'center', paddingHorizontal: 16 }}>{chips(false)}</ScrollView>
+      showsHorizontalScrollIndicator={false} style={{ width: '100%' }} contentContainerStyle={{ alignItems: 'center', paddingHorizontal: 14 }}>{chips(false)}</ScrollView>
       : <View pointerEvents="box-none" style={{ width: '100%', overflow: 'hidden' }}>
         <Animated.View pointerEvents="box-none" style={{ flexDirection: 'row', alignSelf: 'flex-start', transform: [{ translateX: translate }] }}>
           {chips(false)}{chips(true)}

@@ -10,14 +10,19 @@ const coupon = common.omit({ endsAt: true }).extend({ type: z.literal('COUPON'),
 const offer = z.discriminatedUnion('type', [automatic, coupon]);
 const query = z.object({ page: z.coerce.number().int().min(1).default(1), pageSize: z.coerce.number().int().min(1).max(100).default(20), search: z.string().trim().max(100).optional(), type: z.enum(['AUTOMATIC', 'COUPON']).optional(), status: z.enum(['DRAFT', 'SCHEDULED', 'ACTIVE', 'PAUSED', 'ENDED', 'EXPIRED', 'USAGE_LIMIT_REACHED']).optional() }).strict();
 const quote = z.object({ items: z.array(z.object({ productId: id, variantId: id, quantity: z.number().int().min(1).max(100) }).strict()).min(1).max(50), code: z.string().trim().max(40).optional(), customerId: id.optional(), at: z.iso.datetime({ offset: true }).optional(), offer: offer.optional() }).strict();
+const audienceSchema = z.enum(['VERIFIED_CUSTOMERS', 'NEWSLETTER_SUBSCRIBERS', 'ALL']).default('VERIFIED_CUSTOMERS');
 @Roles('ADMIN') @Controller('admin/promotions')
 export class AdminPromotionsController {
   constructor(private readonly service: AdminPromotionsService) {}
   @Get() list(@Query() value: unknown) { return this.service.list(parse(query, value)); }
   @Get('verified-customers-count') verifiedCustomersCount() { return this.service.verifiedCustomersCount(); }
+  @Get('audience-counts') audienceCounts() { return this.service.audienceCounts(); }
   @Get('options') options(@Query() value: unknown) { return this.service.options(parse(z.object({ type: z.enum(['product', 'category', 'collection']), search: z.string().trim().max(100).optional(), page: z.coerce.number().int().min(1).default(1) }).strict(), value)); }
   @Post('quote') quote(@Body() value: unknown) { return this.service.quote(parse(quote, value)); }
-  @Post(':id/share') share(@Param('id') value: string) { return this.service.share(parse(id, value)); }
+  @Post(':id/share') share(@Param('id') value: string, @Body() body: unknown) {
+    const parsedBody = parse(z.object({ audience: audienceSchema.optional() }).strict().optional(), body);
+    return this.service.share(parse(id, value), parsedBody?.audience ?? 'VERIFIED_CUSTOMERS');
+  }
   @Get(':type/:id') detail(@Param('type') type: string, @Param('id') value: string) { return this.service.detail(parse(z.enum(['automatic', 'coupon']), type), parse(id, value)); }
   @Post() create(@Body() value: unknown) { return this.service.create(parse(offer, value)); }
   @Patch(':type/:id') update(@Param('type') type: string, @Param('id') value: string, @Body() body: unknown) { return this.service.update(parse(z.enum(['automatic', 'coupon']), type), parse(id, value), parse(z.union([automatic.partial(), coupon.partial()]), body)); }

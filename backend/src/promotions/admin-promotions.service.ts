@@ -18,7 +18,10 @@ export class AdminPromotionsService {
     const count = await this.mailService.countVerifiedCustomers();
     return { count };
   }
-  async share(id: string) {
+  async audienceCounts() {
+    return this.mailService.getAudienceCounts();
+  }
+  async share(id: string, audience: 'VERIFIED_CUSTOMERS' | 'NEWSLETTER_SUBSCRIBERS' | 'ALL' = 'VERIFIED_CUSTOMERS') {
     const promotion = await this.db.promotion.findUnique({ where: { id } });
     if (!promotion) throw new NotFoundException({ code: 'PROMOTION_NOT_FOUND', message: 'Offer not found.' });
     if (!promotion.productId && !promotion.categoryId) {
@@ -28,8 +31,8 @@ export class AdminPromotionsService {
     if (effectiveStatus !== 'ACTIVE' && effectiveStatus !== 'SCHEDULED') {
       throw bad(`Cannot share an offer with status ${effectiveStatus}. It must be active or scheduled.`);
     }
-    const count = await this.mailService.countVerifiedCustomers();
-    void this.mailService.sendPromotionCampaign(id).catch(() => undefined);
+    const count = await this.mailService.countAudience(audience);
+    void this.mailService.sendPromotionCampaign(id, audience).catch(() => undefined);
     return { targetedCount: count, queued: true };
   }
   private async check(input: any) {

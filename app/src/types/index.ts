@@ -13,7 +13,7 @@ export type ShopProduct = Pick<Product, 'id' | 'name' | 'slug' | 'image' | 'prim
   categorySlugs: string[];
   variants: Pick<ProductVariant, 'id' | 'sku' | 'pricePaise' | 'effectivePricePaise' | 'compareAtPricePaise' | 'stockQuantity' | 'available' | 'attributes' | 'optionCombinationKey'>[];
 };
-export type ShopPage = Omit<ProductPage, 'items'> & { items: ShopProduct[]; totalPages: number; onSale: boolean; filters: Record<string, { value: string; label: string }[]> };
+export type ShopPage = Omit<ProductPage, 'items'> & { items: ShopProduct[]; totalPages: number; onSale: boolean; highestPricePaise: number; filters: Record<string, { value: string; label: string }[]> };
 export type StoreReview = { id: string; rating: number; title: string | null; body: string; createdAt: string; reviewerName: string; avatarUrl: string | null; verifiedPurchase: boolean; storeReply: { body: string; createdAt: string | null } | null };
 export type StoreReviews = { summary: { averageRating: number | null; reviewCount: number }; items: StoreReview[]; page: number; pageSize: number };
 export type BlogPost = { id: string; title: string; slug: string; excerpt: string; coverImageUrl: string | null; category: string | null; tags: string[]; authorName: string; readTimeMinutes: number; status: 'PUBLISHED'; publishedAt: string | null; createdAt: string; updatedAt: string };

@@ -33,6 +33,8 @@ const publicFields = {
   publishedAt: true,
   metaTitle: true,
   metaDescription: true,
+  newsletterNotifiedAt: true,
+  newsletterNotifiedCount: true,
   createdAt: true,
   updatedAt: true,
 } as const;
@@ -49,6 +51,8 @@ const cardFields = {
   readTimeMinutes: true,
   status: true,
   publishedAt: true,
+  newsletterNotifiedAt: true,
+  newsletterNotifiedCount: true,
   createdAt: true,
   updatedAt: true,
 } as const;

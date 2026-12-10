@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { BotanicalLeafSvg } from './storefront-ambient-backdrop';
 import { useStoreConfig } from '../features/store/use-store-config';
+import { FALLBACK_LOADING_IMAGES, readCachedArrivalImages } from '../features/store/loading-arrivals-cache';
 
 const QUOTES = [
   'Thoughtfully curated pieces for everyday living.',
@@ -10,10 +11,51 @@ const QUOTES = [
   'Designing spaces that feel unmistakably yours.',
 ] as const;
 
+const BUBBLE_CONFIG = [
+  {
+    wrapperClass: 'branded-bubble-1 left-2 top-3 sm:left-3 sm:top-2',
+    sizeClass: 'h-[86px] w-[86px] sm:h-[112px] sm:w-[112px]',
+    haloClass: 'bg-[#F4DCC5]/85',
+    alt: 'New arrival home decor accent',
+  },
+  {
+    wrapperClass: 'branded-bubble-2 right-1 top-8 sm:right-2 sm:top-7',
+    sizeClass: 'h-[90px] w-[90px] sm:h-[118px] sm:w-[118px]',
+    haloClass: 'bg-[#D7E5D1]/85',
+    alt: 'New arrival lighting and craft piece',
+  },
+  {
+    wrapperClass: 'branded-bubble-3 bottom-2 left-1/2 -translate-x-1/2 sm:bottom-1',
+    sizeClass: 'h-[82px] w-[82px] sm:h-[108px] sm:w-[108px]',
+    haloClass: 'bg-[#E8DFA5]/85',
+    alt: 'New arrival stoneware and table accent',
+  },
+] as const;
+
 export function BrandedLoader({ visible }: { visible: boolean }) {
   const store = useStoreConfig();
   const [dismissed, setDismissed] = useState(!visible);
   const [quoteIndex, setQuoteIndex] = useState(0);
+  const [images, setImages] = useState<[string, string, string]>(() => [...FALLBACK_LOADING_IMAGES]);
+
+  useEffect(() => {
+    let active = true;
+    const rafId = window.requestAnimationFrame(() => {
+      if (!active) return;
+      const cached = readCachedArrivalImages();
+      if (
+        cached[0] !== FALLBACK_LOADING_IMAGES[0] ||
+        cached[1] !== FALLBACK_LOADING_IMAGES[1] ||
+        cached[2] !== FALLBACK_LOADING_IMAGES[2]
+      ) {
+        setImages(cached);
+      }
+    });
+    return () => {
+      active = false;
+      window.cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   useEffect(() => {
     if (!visible) return;
@@ -42,6 +84,15 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
 
   const brand = store?.storeName?.trim() || 'Home & Lifestyle';
 
+  const handleImageError = (index: 0 | 1 | 2) => {
+    setImages((prev) => {
+      if (prev[index] === FALLBACK_LOADING_IMAGES[index]) return prev;
+      const next: [string, string, string] = [...prev] as [string, string, string];
+      next[index] = FALLBACK_LOADING_IMAGES[index];
+      return next;
+    });
+  };
+
   return (
     <div
       role="status"
@@ -51,94 +102,110 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
         visible ? 'scale-100 opacity-100' : 'pointer-events-none scale-[1.02] opacity-0'
       }`}
     >
-      {/* Layered drifting pastel blobs */}
+      {/* Subtle drifting ambient blobs */}
       <div
         aria-hidden="true"
-        className="branded-blob-1 pointer-events-none absolute -left-20 -top-16 h-80 w-80 rounded-full bg-[#F4DCC5]/55 blur-3xl sm:h-[420px] sm:w-[420px]"
+        className="branded-blob-1 pointer-events-none absolute -left-20 -top-16 h-72 w-72 rounded-full bg-[#F4DCC5]/45 blur-3xl sm:h-[400px] sm:w-[400px]"
       />
       <div
         aria-hidden="true"
-        className="branded-blob-2 pointer-events-none absolute -bottom-20 -right-16 h-80 w-80 rounded-full bg-[#D7E5D1]/55 blur-3xl sm:h-[440px] sm:w-[440px]"
-      />
-      <div
-        aria-hidden="true"
-        className="branded-blob-3 pointer-events-none absolute left-[52%] top-[36%] h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#E8DFA5]/35 blur-3xl sm:h-80 sm:w-80"
+        className="branded-blob-2 pointer-events-none absolute -bottom-20 -right-16 h-72 w-72 rounded-full bg-[#D7E5D1]/45 blur-3xl sm:h-[420px] sm:w-[420px]"
       />
 
       {/* Corner botanical accents */}
-      <BotanicalLeafSvg className="pointer-events-none absolute -left-2 -top-6 h-56 w-44 rotate-12 text-[#354B3D] opacity-[0.08] sm:h-72 sm:w-56" />
-      <BotanicalLeafSvg className="pointer-events-none absolute -right-2 -bottom-6 h-56 w-44 -scale-x-100 -rotate-12 text-[#354B3D] opacity-[0.08] sm:h-72 sm:w-56" />
+      <BotanicalLeafSvg className="pointer-events-none absolute -left-2 -top-6 h-56 w-44 rotate-12 text-[#354B3D] opacity-[0.075] sm:h-72 sm:w-56" />
+      <BotanicalLeafSvg className="pointer-events-none absolute -right-2 -bottom-6 h-56 w-44 -scale-x-100 -rotate-12 text-[#354B3D] opacity-[0.075] sm:h-72 sm:w-56" />
 
-      <div className="relative z-10 flex flex-col items-center">
-        {/* True 1:1 Circular Halo-framed logo + counter-rotating dual rings */}
-        <div className="relative flex h-28 w-28 shrink-0 items-center justify-center">
-          <svg
-            viewBox="0 0 112 112"
-            className="branded-loader-arc-outer absolute inset-0 h-28 w-28"
-            aria-hidden="true"
-          >
-            <circle
-              cx="56"
-              cy="56"
-              r="52"
-              fill="none"
-              stroke="#354B3D"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-              strokeDasharray="82 246"
-            />
-          </svg>
-          <svg
-            viewBox="0 0 96 96"
-            className="branded-loader-arc-inner absolute h-24 w-24"
-            aria-hidden="true"
-          >
-            <circle
-              cx="48"
-              cy="48"
-              r="44"
-              fill="none"
-              stroke="#E9BFA8"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeDasharray="46 34 22 174"
-            />
-          </svg>
-          <div className="branded-loader-pulse flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-[#E9BFA8]/50 bg-[#F4DCC5]/60">
-            <div className="flex h-10 w-10 aspect-square shrink-0 items-center justify-center">
-              <BotanicalLeafSvg className="h-full w-full object-contain text-[#354B3D]" />
+      <div className="relative flex flex-col items-center">
+        {/* Constellation stage: 3 New Arrival bubbles behind (z-10) + Circular brand logo center (z-20) */}
+        <div className="relative flex h-[276px] w-[286px] items-center justify-center sm:h-[336px] sm:w-[356px]">
+          {BUBBLE_CONFIG.map((bubble, idx) => {
+            const index = idx as 0 | 1 | 2;
+            return (
+              <div
+                key={bubble.wrapperClass}
+                className={`pointer-events-none absolute z-10 flex items-center justify-center ${bubble.wrapperClass}`}
+              >
+                {/* Soft pastel halo (~1.45x bubble diameter) */}
+                <div
+                  aria-hidden="true"
+                  className={`absolute h-[145%] w-[145%] rounded-full blur-2xl ${bubble.haloClass}`}
+                />
+                {/* Circular New Arrival product thumbnail */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={images[index]}
+                  alt={bubble.alt}
+                  onError={() => handleImageError(index)}
+                  className={`relative rounded-full border-2 border-[#FFF8EF]/90 object-cover shadow-[0_12px_30px_-8px_rgba(53,75,61,0.22)] ${bubble.sizeClass}`}
+                />
+              </div>
+            );
+          })}
+
+          {/* Center Anchor (z-20): Existing 1:1 Circular Halo-framed brand logo */}
+          <div className="relative z-20 flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-[#FFF8EF]/95 shadow-[0_10px_30px_-6px_rgba(53,75,61,0.18)]">
+            <svg
+              viewBox="0 0 96 96"
+              className="branded-loader-arc-outer absolute inset-0 h-24 w-24"
+              aria-hidden="true"
+            >
+              <circle
+                cx="48"
+                cy="48"
+                r="45"
+                fill="none"
+                stroke="#354B3D"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeDasharray="72 212"
+              />
+            </svg>
+            <svg
+              viewBox="0 0 84 84"
+              className="branded-loader-arc-inner absolute h-[84px] w-[84px]"
+              aria-hidden="true"
+            >
+              <circle
+                cx="42"
+                cy="42"
+                r="38"
+                fill="none"
+                stroke="#E9BFA8"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeDasharray="40 30 18 150"
+              />
+            </svg>
+            <div className="branded-loader-pulse flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-[#E9BFA8]/55 bg-[#F4DCC5]/65">
+              <div className="flex h-9 w-9 aspect-square shrink-0 items-center justify-center">
+                <BotanicalLeafSvg className="h-full w-full object-contain text-[#354B3D]" />
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Masked upward rise brand name */}
-        <div className="mt-6 overflow-hidden">
+        {/* Brand name, quote & progress below (z-20) */}
+        <div className="relative z-20 mt-2 overflow-hidden">
           <p className="branded-loader-title font-[family-name:var(--font-display)] text-[30px] font-normal leading-tight tracking-wide text-[#354B3D] sm:text-[34px]">
             {brand}
           </p>
         </div>
 
-        {/* Staggered & crossfading editorial décor quote */}
-        <div className="branded-loader-quote-wrap mt-2.5 grid min-h-[48px] w-full max-w-[300px] place-items-center">
-          {QUOTES.map((quote, index) => (
-            <p
-              key={quote}
-              aria-hidden={index !== quoteIndex}
-              className={`col-start-1 row-start-1 font-[family-name:var(--font-display)] text-[15px] italic leading-relaxed text-[#354B3D]/80 transition-opacity duration-500 ease-out sm:text-[16px] ${
-                index === quoteIndex ? 'opacity-100' : 'opacity-0'
-              }`}
-            >
-              {quote}
-            </p>
-          ))}
+        <div className="branded-loader-quote-wrap relative z-20 mt-2.5 flex min-h-[2.75rem] max-w-xs items-center justify-center">
+          <p
+            key={quoteIndex}
+            className="branded-loader-quote font-[family-name:var(--font-display)] text-[17px] italic leading-relaxed text-[#354B3D]/80 sm:text-[18px]"
+          >
+            {QUOTES[quoteIndex]}
+          </p>
         </div>
 
-        {/* Shimmering Mint & Forest-Green pill progress track */}
         <div
           aria-hidden="true"
-          className="relative mt-6 h-1 w-[140px] overflow-hidden rounded-full bg-[#D7E5D1]"
+          className="relative z-20 mt-6 h-1 w-36 overflow-hidden rounded-full bg-[#D7E5D1]"
         >
-          <div className="branded-loader-shimmer absolute inset-y-0 left-0 w-14 rounded-full bg-gradient-to-r from-[#354B3D] via-[#354B3D] to-[#E8DFA5]" />
+          <div className="branded-loader-shimmer h-full w-14 rounded-full bg-gradient-to-r from-[#354B3D] via-[#354B3D] to-[#E8DFA5]" />
         </div>
       </div>
     </div>

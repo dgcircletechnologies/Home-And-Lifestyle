@@ -1,4 +1,4 @@
-import { BookOpen, Boxes, CreditCard, FileText, FolderTree, LayoutDashboard, Package, Settings, Share2, ShoppingBag, Users } from 'lucide-react';
+import { BookOpen, Boxes, CreditCard, FileText, FolderTree, LayoutDashboard, Mail, Package, Settings, Share2, ShoppingBag, Users } from 'lucide-react';
 export const adminNavigation = [
   { label: 'Dashboard', href: '/admin', icon: LayoutDashboard, exact: true },
   { label: 'Catalogue', href: '/admin/categories', icon: FolderTree },
@@ -7,6 +7,7 @@ export const adminNavigation = [
   { label: 'Orders', href: '/admin/orders', icon: ShoppingBag },
   { label: 'Payments', href: '/admin/payments', icon: CreditCard },
   { label: 'Promotions', href: '/admin/promotions', icon: Boxes },
+  { label: 'Newsletter', href: '/admin/newsletter', icon: Mail },
   { label: 'Reviews', href: '/admin/reviews', icon: FileText },
   { label: 'Blogs', href: '/admin/blogs', icon: BookOpen },
   { label: 'Social Links', href: '/admin/social-links', icon: Share2 },

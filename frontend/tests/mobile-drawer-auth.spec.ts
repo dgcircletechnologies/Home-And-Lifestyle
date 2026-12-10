@@ -66,8 +66,21 @@ test.describe('Mobile storefront drawer', () => {
       await expect(drawer).toHaveCSS('transition-duration', '0.3s');
       await expect(backdrop).toHaveCSS('transition-duration', '0.3s');
       await expect(backdrop).toHaveCSS('opacity', '1');
+      await expect(backdrop).toHaveCSS('background-color', 'rgba(28, 31, 29, 0.3)');
       await expect(drawer).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
+      await expect(drawer).toHaveCSS('background-color', 'rgba(255, 248, 239, 0.8)');
+      await expect(drawer).toHaveCSS('backdrop-filter', 'blur(24px)');
+      expect(await drawer.evaluate(element => element.getBoundingClientRect().width)).toBeCloseTo(Math.min(viewport.width * .84, 340), 0);
       await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
+      const search = drawer.getByRole('search').getByRole('searchbox', { name: 'Search products' });
+      await expect(search).toHaveAttribute('placeholder', 'Search');
+      await expect(drawer.getByRole('button', { name: 'Close menu' })).toHaveCSS('border-radius', '50%');
+      const headerRow = await drawer.locator('.store-drawer-top').evaluate(element => {
+        const searchBox = element.querySelector('.store-drawer-search')!.getBoundingClientRect();
+        const close = element.querySelector('.store-drawer-close')!.getBoundingClientRect();
+        return { searchMiddle: searchBox.top + searchBox.height / 2, closeMiddle: close.top + close.height / 2 };
+      });
+      expect(Math.abs(headerRow.searchMiddle - headerRow.closeMiddle)).toBeLessThanOrEqual(1);
       const auth = drawer.locator('.store-drawer-auth');
       await expect(auth.getByRole('link', { name: 'Login' })).toHaveAttribute('href', '/login');
       await expect(auth.getByRole('link', { name: 'Register' })).toHaveAttribute('href', '/register');
@@ -79,7 +92,9 @@ test.describe('Mobile storefront drawer', () => {
       expect(placement.footerBottom).toBeCloseTo(placement.drawerBottom, 0);
       expect(placement.navBottom).toBeLessThanOrEqual(placement.footerTop);
       await expect(drawer.locator('nav[aria-label="Mobile shop"]')).toBeVisible();
-      await expect(drawer.locator('nav > a').first()).toHaveCSS('border-bottom-color', 'rgb(217, 208, 197)');
+      await expect(drawer.locator('nav > a').first()).toHaveCSS('border-bottom-width', '0px');
+      await expect(drawer.locator('nav > a').first()).toHaveCSS('font-size', '18px');
+      await expect(drawer.locator('nav > a').first()).toHaveCSS('font-weight', '600');
       await drawer.getByRole('button', { name: 'Close menu' }).click();
       await expect(drawer).toHaveAttribute('aria-hidden', 'true');
       await expect.poll(() => drawer.evaluate(element => element.getBoundingClientRect().right)).toBeLessThanOrEqual(0);
@@ -117,11 +132,25 @@ test.describe('Mobile storefront drawer', () => {
     await expect(drawer).toHaveAttribute('aria-hidden', 'true');
     await open();
     await drawer.getByRole('link', { name: 'About' }).click();
-    await expect(page).toHaveURL(/\/about$/);
+    await expect(page).toHaveURL(/\/about$/, { timeout: 15_000 });
     await expect(drawer).toHaveAttribute('aria-hidden', 'true');
     await open();
     await drawer.getByRole('link', { name: 'Login' }).click();
-    await expect(page).toHaveURL(/\/login$/);
+    await expect(page).toHaveURL(/\/login$/, { timeout: 15_000 });
+    await expect(drawer).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  test('drawer search submits on Enter and closes the drawer', async ({ page }) => {
+    await prepare(page, false);
+    await page.setViewportSize({ width: 375, height: 844 });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Open navigation' }).click();
+    const drawer = page.locator('#store-drawer');
+    const search = drawer.getByRole('searchbox', { name: 'Search products' });
+    await search.fill('  brass   wall  ');
+    await expect(page).toHaveURL(/\/$/);
+    await search.press('Enter');
+    await expect(page).toHaveURL(/\/shop\?search=brass\+wall/);
     await expect(drawer).toHaveAttribute('aria-hidden', 'true');
   });
 

@@ -14,6 +14,8 @@ export type BlogPostCard = {
   readTimeMinutes: number;
   status: BlogPostStatus;
   publishedAt: string | null;
+  newsletterNotifiedAt?: string | null;
+  newsletterNotifiedCount?: number | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -79,4 +81,9 @@ export const adminBlogService = {
   },
   removeCover: (id: string) =>
     api<BlogPostDetail>(`admin/blogs/${id}/cover`, { method: 'DELETE' }),
+  notifySubscribers: (id: string, force = false) =>
+    api<{ targetedCount: number; sentCount: number; failedCount: number }>(`admin/blogs/${id}/notify-subscribers`, {
+      method: 'POST',
+      body: { force },
+    }),
 };

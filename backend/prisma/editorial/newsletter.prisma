@@ -1,0 +1,13 @@
+model NewsletterSubscriber {
+  id               String    @id @default(uuid())
+  email            String    @unique
+  source           String    @default("web")
+  isSubscribed     Boolean   @default(true)
+  unsubscribeToken String    @unique @default(uuid())
+  subscribedAt     DateTime  @default(now())
+  unsubscribedAt   DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([isSubscribed, createdAt])
+}

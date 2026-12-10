@@ -18,7 +18,7 @@ export function CategoryProductRow({ category, products, alternate = false, tone
     <FlatList horizontal data={products} keyExtractor={product => product.id}
       directionalLockEnabled={true} nestedScrollEnabled={true} scrollEventThrottle={16}
       showsHorizontalScrollIndicator={false} ItemSeparatorComponent={() => <View style={{ width: 12 }} />}
-      contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 12 }}
+      contentContainerStyle={{ paddingHorizontal: 14, paddingVertical: 12 }}
       renderItem={({ item }) => <ProductCard product={item} style={{ width: width * 0.46 }} />} />
   </HomeSectionFrame>;
 }

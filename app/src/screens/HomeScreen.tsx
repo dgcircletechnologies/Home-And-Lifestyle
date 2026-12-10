@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { theme } from '../config/theme';
 import { catalogApi } from '../services/catalogApi';
+import { saveCachedArrivalImages } from '../services/loadingArrivalsCache';
 import type { Category, Product, Promotion, ShopProduct, StoreCollection } from '../types';
 import { AppHeader } from '../components/AppHeader';
 import { CategoryProductRow } from '../components/CategoryProductRow';
@@ -15,6 +16,7 @@ import { ThoughtfulGestureSection } from '../components/ThoughtfulGestureSection
 import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
 import { AppFooter } from '../components/AppFooter';
+import { NewsletterSection } from '../components/NewsletterSection';
 import { useTabBarClearance } from '../components/TabBar';
 import { useInitialLoad } from '../state/InitialLoadContext';
 
@@ -62,6 +64,7 @@ export function HomeScreen() {
     }
 
     const home = homeResult.value;
+    void saveCachedArrivalImages(home.latest.length ? home.latest : home.featured);
     const offers = offersResult.status === 'fulfilled' ? offersResult.value : home.offers ?? [];
     const directory = menuResult.status === 'fulfilled' ? menuResult.value.directory : home.categories;
     const categories = directory.filter(category => category.parentId === null).slice(0, 6);
@@ -122,6 +125,7 @@ export function HomeScreen() {
           return <CategoryProductRow key={category.id} category={category} products={products} tone={cycle[index % cycle.length]} />;
         })}
         <ThoughtfulGestureSection products={content.giftProducts} giftingCollection={content.giftingCollection} />
+        <NewsletterSection />
         <AppFooter />
       </ScrollView> : <LoadingState />}
   </View>;

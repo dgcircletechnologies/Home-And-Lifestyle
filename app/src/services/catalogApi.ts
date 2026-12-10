@@ -14,7 +14,7 @@ export const catalogApi = {
   navigation: () => apiClient<StoreMenu>('storefront/navigation', { auth: false }),
   categories: (params?: { showOnHomePage?: boolean }) => apiClient<Category[]>(`storefront/categories${queryString(params)}`, { auth: false }),
   category: (slug: string) => apiClient<CategoryDetail>(`storefront/categories/${encodeURIComponent(slug)}`, { auth: false }),
-  shop: (params?: Record<string, string | number | boolean | undefined>) => apiClient<ShopPage>(`storefront/shop${queryString(params)}`, { auth: false }),
+  shop: (params?: Record<string, string | number | boolean | undefined>, signal?: AbortSignal) => apiClient<ShopPage>(`storefront/shop${queryString(params)}`, { auth: false, signal }),
   products: (params?: Record<string, string | number | boolean | undefined>) => apiClient<ProductPage>(`storefront/products${queryString(params)}`, { auth: false }),
   searchProducts: (search: string, page = 1, signal?: AbortSignal) =>
     apiClient<ProductPage>(`storefront/products${queryString({ search: search.trim().replace(/\s+/gu, ' '), page })}`, { auth: false, signal }),

@@ -35,6 +35,14 @@ const discountBadgeText = (
   return `${formattedPct}% OFF`;
 };
 
+export type PromotionAudience = 'VERIFIED_CUSTOMERS' | 'NEWSLETTER_SUBSCRIBERS' | 'ALL';
+
+export type CampaignRecipient = {
+  email: string;
+  name: string | null;
+  unsubscribeToken: string | null;
+};
+
 @Injectable()
 export class PromotionMailService {
   private readonly logger = new Logger(PromotionMailService.name);
@@ -86,12 +94,80 @@ export class PromotionMailService {
     }
   }
 
+  async getAudienceRecipients(audience: PromotionAudience = 'VERIFIED_CUSTOMERS'): Promise<CampaignRecipient[]> {
+    const byEmail = new Map<string, CampaignRecipient>();
+
+    if (audience === 'VERIFIED_CUSTOMERS' || audience === 'ALL') {
+      const customers = await this.getVerifiedCustomers();
+      for (const customer of customers) {
+        const key = customer.email.trim().toLowerCase();
+        if (!byEmail.has(key)) {
+          byEmail.set(key, {
+            email: key,
+            name: customer.name,
+            unsubscribeToken: null,
+          });
+        }
+      }
+    }
+
+    if (audience === 'NEWSLETTER_SUBSCRIBERS' || audience === 'ALL') {
+      try {
+        const subscribers = await this.db.newsletterSubscriber.findMany({
+          where: { isSubscribed: true },
+          select: { email: true, unsubscribeToken: true },
+        });
+        for (const sub of subscribers) {
+          const key = sub.email.trim().toLowerCase();
+          if (!key.includes('@') || !key.includes('.')) continue;
+          const existing = byEmail.get(key);
+          byEmail.set(key, {
+            email: key,
+            name: existing?.name ?? null,
+            unsubscribeToken: sub.unsubscribeToken,
+          });
+        }
+      } catch (error) {
+        this.logger.error(`Failed to fetch newsletter subscribers: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    }
+
+    return Array.from(byEmail.values());
+  }
+
+  async countAudience(audience: PromotionAudience = 'VERIFIED_CUSTOMERS'): Promise<number> {
+    if (audience === 'VERIFIED_CUSTOMERS') return this.countVerifiedCustomers();
+    if (audience === 'NEWSLETTER_SUBSCRIBERS') {
+      try {
+        return await this.db.newsletterSubscriber.count({ where: { isSubscribed: true } });
+      } catch {
+        return 0;
+      }
+    }
+    const recipients = await this.getAudienceRecipients('ALL');
+    return recipients.length;
+  }
+
+  async getAudienceCounts(): Promise<{
+    verifiedCustomers: number;
+    newsletterSubscribers: number;
+    allUnique: number;
+  }> {
+    const [verifiedCustomers, newsletterSubscribers, allUnique] = await Promise.all([
+      this.countAudience('VERIFIED_CUSTOMERS'),
+      this.countAudience('NEWSLETTER_SUBSCRIBERS'),
+      this.countAudience('ALL'),
+    ]);
+    return { verifiedCustomers, newsletterSubscribers, allUnique };
+  }
+
   /**
-   * Send a promotion campaign to all active verified customers.
+   * Send a promotion campaign to the selected audience.
    * Runs in batches of 5–10 with non-blocking error isolation.
    */
   async sendPromotionCampaign(
     promotionId: string,
+    audience: PromotionAudience = 'VERIFIED_CUSTOMERS',
   ): Promise<{ targetedCount: number; sentCount: number; failedCount: number }> {
     let config: ReturnType<typeof authConfig>;
     try {
@@ -124,7 +200,7 @@ export class PromotionMailService {
       return { targetedCount: 0, sentCount: 0, failedCount: 0 };
     }
 
-    const customers = await this.getVerifiedCustomers();
+    const customers = await this.getAudienceRecipients(audience);
     if (customers.length === 0) {
       this.logger.log(`No verified customers found for promotion campaign ${promotionId}.`);
       return { targetedCount: 0, sentCount: 0, failedCount: 0 };
@@ -232,12 +308,16 @@ export class PromotionMailService {
         for (let i = 0; i < customers.length; i += batchSize) {
           const batch = customers.slice(i, i + batchSize);
           const promises = batch.map(async customer => {
+            const unsubscribeUrl = customer.unsubscribeToken
+              ? `${frontendUrl.replace(/\/+$/, '')}/newsletter/unsubscribe?token=${encodeURIComponent(customer.unsubscribeToken)}`
+              : null;
             const emailData = categoryPromotionEmail({
               storeName,
               supportEmail,
               supportPhone,
               frontendUrl,
               customerName: customer.name || 'Valued Customer',
+              unsubscribeUrl,
               promotionName: promotion.name,
               discountBadge,
               startsAt: promotion.startsAt,
@@ -296,12 +376,16 @@ export class PromotionMailService {
         for (let i = 0; i < customers.length; i += batchSize) {
           const batch = customers.slice(i, i + batchSize);
           const promises = batch.map(async customer => {
+            const unsubscribeUrl = customer.unsubscribeToken
+              ? `${frontendUrl.replace(/\/+$/, '')}/newsletter/unsubscribe?token=${encodeURIComponent(customer.unsubscribeToken)}`
+              : null;
             const emailData = productPromotionEmail({
               storeName,
               supportEmail,
               supportPhone,
               frontendUrl,
               customerName: customer.name || 'Valued Customer',
+              unsubscribeUrl,
               promotionName: promotion.name,
               discountBadge,
               startsAt: promotion.startsAt,

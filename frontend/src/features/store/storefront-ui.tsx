@@ -75,19 +75,15 @@ export function ProductCard({product,shop=false,video=false}:{product:StoreProdu
   </article>;
 }
 export function CategoryTile({category,offerLabel}:{category:StoreCategory;offerLabel?:string}) {
-  const words = category.name.trim().split(/\s+/);
-  const split = words.length === 1 ? 0 : Math.ceil(words.length / 2);
-  const upright = words.slice(0, split).join(" ");
-  const italic = words.slice(split).join(" ");
-  return <Link className="store-category-tile" href={categoryHref(category)}>
-    <div className="store-category-photo">
+  return <Link className="store-category-tile rounded-xl overflow-hidden" href={categoryHref(category)}>
+    <div className="store-category-photo aspect-[3/4]">
       <StorePhoto url={category.primaryImage?.url ?? category.image?.url} alt={category.name}/>
       {category.secondaryImage && <img className="store-category-alt" src={category.secondaryImage.url} alt="" loading="lazy"/>}
       {offerLabel && <span className="store-category-offer-badge">{offerLabel}</span>}
       <div className="store-category-scrim" aria-hidden="true"/>
       <div className="store-category-content">
-        <h3 className="store-category-name font-semibold">{upright && <><span className="font-semibold not-italic">{upright}</span>{" "}</>}<span className="font-semibold italic">{italic}</span></h3>
-        <span className="store-category-action">Explore <ArrowRight size={15} className="store-category-arrow"/></span>
+        <h3 className="store-category-name font-sans font-bold text-[20px] sm:text-[22px] text-white text-center">{category.name}</h3>
+        <span className="store-category-shop-btn mt-2.5 mb-5 inline-flex items-center justify-center rounded-full bg-white px-6 py-2.5 font-sans text-[11px] sm:text-[12px] font-bold uppercase tracking-wider text-[#1C1F1D] shadow-sm">SHOP NOW</span>
       </div>
     </div>
   </Link>;
@@ -122,7 +118,7 @@ export function HomeProductSection({
   return (
     <section className={`${bandClass ? `${bandClass} ` : ''}relative w-full overflow-hidden`} aria-labelledby={id}>
       <SectionAmbientAccents variant={accentVariant} />
-      <div className={`store-section relative z-10 mx-auto w-full max-w-[1460px] px-4 sm:px-6 lg:px-8 ${className}`}>
+      <div className={`store-section relative z-10 mx-auto w-full max-w-[1440px] px-3 sm:px-5 lg:px-8 ${className}`}>
         <div className="store-section-heading">
           <div>
             <p className="store-kicker">{kicker}</p>

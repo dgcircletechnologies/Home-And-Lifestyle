@@ -36,6 +36,7 @@ export { CategoryCard } from './CategoryCard';
 export { ReelVideoCard } from './ReelVideoCard';
 export { HomeHeroCarousel } from './HomeHeroCarousel';
 export { OffersMarqueeStrip } from './OffersMarqueeStrip';
+export { NewsletterSection } from './NewsletterSection';
 export { AppHeader } from './AppHeader';
 export { ShopByCategorySection } from './ShopByCategorySection';
 export { ShopInMotionReelsSection } from './ShopInMotionReelsSection';

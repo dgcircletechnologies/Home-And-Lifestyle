@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ExternalLink, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { ExternalLink, Mail, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { ApiError } from '../../lib/api';
 import { adminBlogService, type BlogPostCard, type BlogPostStatus } from './blogs';
@@ -27,7 +27,28 @@ export function BlogsPage() {
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [toast, setToast] = useState('');
   const [error, setError] = useState('');
+
+  async function notifySubscribers(post: BlogPostCard) {
+    const alreadySent = Boolean(post.newsletterNotifiedAt);
+    const promptMsg = alreadySent
+      ? `This story was already sent on ${formatDate(post.newsletterNotifiedAt ?? null)} (${post.newsletterNotifiedCount ?? 0} subscribers). Send again?`
+      : `Send "${post.title}" to all active newsletter subscribers?`;
+    if (!window.confirm(promptMsg)) return;
+    setBusyId(post.id);
+    setError('');
+    try {
+      const res = await adminBlogService.notifySubscribers(post.id, alreadySent);
+      setToast(`Sent "${post.title}" to ${res.sentCount} of ${res.targetedCount} active subscribers.`);
+      window.setTimeout(() => setToast(''), 5000);
+      await load();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Unable to notify newsletter subscribers.');
+    } finally {
+      setBusyId(null);
+    }
+  }
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -165,6 +186,11 @@ export function BlogsPage() {
         </label>
       </div>
 
+      {toast && (
+        <p role="status" className="mt-4 rounded-xl border border-[#b8dfc4] bg-[#eaf5ee] px-4 py-3 text-sm font-semibold text-[#28613a]">
+          {toast}
+        </p>
+      )}
       {error && (
         <p role="alert" className="mt-4 rounded-xl border border-[#dfb3aa] bg-[#fff5f2] px-4 py-3 text-sm text-[var(--hl-error)]">
           {error}
@@ -253,15 +279,31 @@ export function BlogsPage() {
                             {post.status === 'PUBLISHED' ? 'Unpublish' : 'Publish'}
                           </button>
                           {post.status === 'PUBLISHED' && (
-                            <Link
-                              href={`/blog/${post.slug}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              aria-label={`View live: ${post.title}`}
-                              className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-[var(--hl-border)] bg-white px-2.5 text-xs font-semibold text-[var(--hl-primary)] no-underline hover:bg-[var(--hl-page)]"
-                            >
-                              <ExternalLink size={13} /> Live
-                            </Link>
+                            <>
+                              <button
+                                type="button"
+                                disabled={busyId === post.id}
+                                onClick={() => void notifySubscribers(post)}
+                                title={
+                                  post.newsletterNotifiedAt
+                                    ? `Notified on ${formatDate(post.newsletterNotifiedAt)}`
+                                    : 'Notify newsletter subscribers'
+                                }
+                                className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-[var(--hl-border)] bg-white px-2.5 text-xs font-semibold text-[var(--hl-primary)] hover:bg-[var(--hl-page)] disabled:opacity-50"
+                              >
+                                <Mail size={13} />
+                                {post.newsletterNotifiedAt ? 'Notified' : 'Notify Subscribers'}
+                              </button>
+                              <Link
+                                href={`/blog/${post.slug}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={`View live: ${post.title}`}
+                                className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-[var(--hl-border)] bg-white px-2.5 text-xs font-semibold text-[var(--hl-primary)] no-underline hover:bg-[var(--hl-page)]"
+                              >
+                                <ExternalLink size={13} /> Live
+                              </Link>
+                            </>
                           )}
                           <Link
                             href={`/admin/blogs/${post.id}`}

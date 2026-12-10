@@ -12,6 +12,7 @@ import { BreadcrumbHeader } from '../components/BreadcrumbHeader';
 import { BrowseToolbar } from '../components/BrowseToolbar';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
+import { FilterModal } from '../components/FilterModal';
 import { LoadingState } from '../components/LoadingState';
 import { PaginationControls } from '../components/PaginationControls';
 import { ProductCard } from '../components/ProductCard';
@@ -29,6 +30,7 @@ export function CollectionProductsScreen() {
   const [detail, setDetail] = useState<StoreCollection | null>(null);
   const [detailError, setDetailError] = useState<string | null>(null);
   const [sortOpen, setSortOpen] = useState(false);
+  const [filterOpen, setFilterOpen] = useState(false);
   const [revision, setRevision] = useState(0);
   useEffect(() => {
     if (slug === 'new-arrivals') { setDetail({ name: 'New Arrivals', slug, description: null }); setDetailError(null); return; }
@@ -54,8 +56,10 @@ export function CollectionProductsScreen() {
             {browse.page?.total ?? 0} {(browse.page?.total ?? 0) === 1 ? 'piece' : 'pieces'}
           </AppText>
         </View>
-        <BrowseToolbar filters={{}} sort={browse.sort} shown={browse.items.length} total={browse.page?.total ?? 0}
-          showFilters={false} onOpenSort={() => setSortOpen(true)} />
+        <BrowseToolbar filters={browse.filters} sort={browse.sort} facets={browse.page?.filters}
+          shown={browse.items.length} total={browse.page?.total ?? 0} scopeLabel={`Collection: ${title}`}
+          onOpenFilters={() => setFilterOpen(true)} onOpenSort={() => setSortOpen(true)}
+          onRemoveFilter={key => browse.setFilters(previous => ({ ...previous, [key]: undefined }))} />
         {browse.loading && !browse.page ? <LoadingState label="Finding pieces…" />
           : browse.error && !browse.page ? <ErrorState title="Unable to load pieces" message={browse.error}
             onRetry={() => { void browse.reload(); }} />
@@ -65,14 +69,17 @@ export function CollectionProductsScreen() {
               refreshControl={<RefreshControl refreshing={browse.refreshing} onRefresh={() => {
                 void browse.reload(true); setRevision(value => value + 1);
               }} tintColor={theme.colors.accent} colors={[theme.colors.accent]} />}
-              ListEmptyComponent={<EmptyState title="No pieces here yet."
-                message="Try another collection or explore everything currently available."
-                actionLabel="Browse all pieces" onAction={() => navigation.navigate('Main', { screen: 'Shop' })} />}
+              ListEmptyComponent={<EmptyState title={Object.values(browse.filters).some(Boolean) ? 'No products match these filters' : 'No pieces here yet.'}
+                message={Object.values(browse.filters).some(Boolean) ? 'Try clearing a filter to see more pieces.' : 'Try another collection or explore everything currently available.'}
+                actionLabel={Object.values(browse.filters).some(Boolean) ? 'Clear Filters' : 'Browse all pieces'}
+                onAction={Object.values(browse.filters).some(Boolean) ? () => browse.setFilters({}) : () => navigation.navigate('Main', { screen: 'Shop' })} />}
               ListFooterComponent={<PaginationControls page={browse.page?.page ?? 1} totalPages={browse.page?.totalPages ?? 0}
                 loading={browse.loadingMore} error={browse.moreError} onLoadMore={() => { void browse.loadMore(); }} />}
               renderItem={({ item }) => <ProductCard product={item} style={{ width: cardWidth, marginVertical: 8 }} />} />}
       </>}
     </View>
+    <FilterModal visible={filterOpen} value={browse.filters} facets={browse.page?.filters} highestPricePaise={browse.page?.highestPricePaise}
+      lockedCollection={slug} onApply={browse.setFilters} onClose={() => setFilterOpen(false)} />
     <SortModal visible={sortOpen} value={browse.sort} onSelect={browse.setSort} onClose={() => setSortOpen(false)} />
   </View>;
 }

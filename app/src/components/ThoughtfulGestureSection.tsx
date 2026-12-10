@@ -16,9 +16,9 @@ export function ThoughtfulGestureSection({ products, giftingCollection }: Though
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
   const { width } = useWindowDimensions();
   if (!products.length) return null;
-  const photoWidth = Math.min((width - 44) / 2, 240);
+  const photoWidth = Math.min((width - 40) / 2, 240);
   return <HomeSectionFrame alternate>
-    <View style={{ marginHorizontal: 16 }}>
+    <View style={{ marginHorizontal: 14 }}>
       <AppText variant="eyebrow" style={{ fontSize: 10, lineHeight: 14, marginBottom: 5 }}>
         A THOUGHTFUL GESTURE
       </AppText>

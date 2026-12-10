@@ -46,6 +46,7 @@ export interface CategoryPromotionEmailData {
   supportPhone?: string | null;
   frontendUrl: string;
   customerName: string;
+  unsubscribeUrl?: string | null;
   promotionName: string;
   discountBadge: string;
   savingsLabel?: string | null;
@@ -66,6 +67,7 @@ export interface ProductPromotionEmailData {
   supportPhone?: string | null;
   frontendUrl: string;
   customerName: string;
+  unsubscribeUrl?: string | null;
   promotionName: string;
   discountBadge: string;
   savingsLabel?: string | null;
@@ -304,7 +306,7 @@ ${sharedEmailHead(subject)}
               </p>
               ` : ''}
               <p style="margin: 0; font-size: 11px; color: #a8a29e;">
-                You received this exclusive update because you are an active, verified customer of ${escapeHtml(storeName)}. Prices and discounts are in INR and subject to availability.
+                You received this exclusive update because you are ${data.unsubscribeUrl ? 'subscribed to' : 'an active, verified customer of'} ${escapeHtml(storeName)}. Prices and discounts are in INR and subject to availability.${data.unsubscribeUrl ? ` &middot; <a href="${escapeHtml(data.unsubscribeUrl)}" style="color: #354B3D; text-decoration: underline; font-weight: 600;">Unsubscribe</a>` : ''}
               </p>
             </td>
           </tr>
@@ -474,7 +476,7 @@ ${sharedEmailHead(subject)}
               </p>
               ` : ''}
               <p style="margin: 0; font-size: 11px; color: #a8a29e;">
-                You received this exclusive update because you are an active, verified customer of ${escapeHtml(storeName)}. Prices and discounts are in INR and subject to availability.
+                You received this exclusive update because you are ${data.unsubscribeUrl ? 'subscribed to' : 'an active, verified customer of'} ${escapeHtml(storeName)}. Prices and discounts are in INR and subject to availability.${data.unsubscribeUrl ? ` &middot; <a href="${escapeHtml(data.unsubscribeUrl)}" style="color: #354B3D; text-decoration: underline; font-weight: 600;">Unsubscribe</a>` : ''}
               </p>
             </td>
           </tr>

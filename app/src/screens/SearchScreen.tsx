@@ -5,7 +5,7 @@ import { useNavigation, useRoute, type NavigationProp, type RouteProp } from '@r
 import { theme } from '../config/theme';
 import type { StoreStackParams, StoreTabParams } from '../navigation';
 import { catalogApi } from '../services/catalogApi';
-import type { Category, Product, ProductPage } from '../types';
+import type { Category, ShopProduct, ShopPage } from '../types';
 import { AmbientBackdrop } from '../components/AmbientBackdrop';
 import { AppButton } from '../components/AppButton';
 import { AppText } from '../components/AppText';
@@ -15,9 +15,12 @@ import { LoadingState } from '../components/LoadingState';
 import { PaginationControls } from '../components/PaginationControls';
 import { ProductCard } from '../components/ProductCard';
 import { SearchBar } from '../components/SearchBar';
+import { BrowseToolbar } from '../components/BrowseToolbar';
+import { FilterModal } from '../components/FilterModal';
+import { SortModal } from '../components/SortModal';
+import type { BrowseFilters, BrowseSort } from '../components/browseFilters';
 import { useTabBarClearance } from '../components/TabBar';
 
-const number = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
 function rootCategories(categories: Category[]) {
   const ids = new Set<string>();
   const slugs = new Set<string>();
@@ -36,8 +39,12 @@ export function SearchScreen() {
   const [query, setQuery] = useState(route.params?.query ?? '');
   const [searched, setSearched] = useState('');
   const [categories, setCategories] = useState<Category[]>([]);
-  const [products, setProducts] = useState<Product[]>([]);
-  const [page, setPage] = useState<ProductPage | null>(null);
+  const [products, setProducts] = useState<ShopProduct[]>([]);
+  const [page, setPage] = useState<ShopPage | null>(null);
+  const [filters, setFilters] = useState<BrowseFilters>({});
+  const [sort, setSort] = useState<BrowseSort>('newest');
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [sortOpen, setSortOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -49,7 +56,7 @@ export function SearchScreen() {
   const clearSearch = useCallback(() => {
     generation.current += 1;
     controller.current?.abort();
-    setQuery(''); setSearched(''); setProducts([]); setPage(null);
+    setQuery(''); setSearched(''); setProducts([]); setPage(null); setFilters({}); setSort('newest');
     setError(null); setMoreError(null); setLoading(false); setLoadingMore(false);
   }, []);
   const updateQuery = useCallback((value: string) => {
@@ -57,7 +64,7 @@ export function SearchScreen() {
     setQuery(value);
   }, [clearSearch]);
 
-  const search = useCallback(async (term: string) => {
+  const search = useCallback(async (term: string, nextFilters: BrowseFilters, nextSort: BrowseSort) => {
     const normalized = term.trim().replace(/\s+/gu, ' ');
     if (!normalized) return;
     controller.current?.abort();
@@ -67,7 +74,7 @@ export function SearchScreen() {
     setSearched(normalized); setProducts([]); setPage(null);
     setLoading(true); setError(null); setMoreError(null); setLoadingMore(false);
     try {
-      const result = await catalogApi.searchProducts(normalized, 1, nextController.signal);
+      const result = await catalogApi.shop({ search: normalized, ...nextFilters, sort: nextSort, page: 1 }, nextController.signal);
       if (current !== generation.current) return;
       setProducts(result.items); setPage(result);
     } catch (cause) {
@@ -94,7 +101,8 @@ export function SearchScreen() {
   const submit = () => {
     const term = query.trim().replace(/\s+/gu, ' ');
     if (!term) return;
-    void search(term);
+    setFilters({}); setSort('newest');
+    void search(term, {}, 'newest');
   };
   const loadMore = async () => {
     if (!page || morePending.current || page.page * page.pageSize >= page.total) return;
@@ -103,7 +111,7 @@ export function SearchScreen() {
     controller.current = nextController;
     morePending.current = true; setLoadingMore(true); setMoreError(null);
     try {
-      const result = await catalogApi.searchProducts(searched, page.page + 1, nextController.signal);
+      const result = await catalogApi.shop({ search: searched, ...filters, sort, page: page.page + 1 }, nextController.signal);
       if (current !== generation.current) return;
       setProducts(previous => {
         const seen = new Set(previous.map(product => product.id));
@@ -118,7 +126,6 @@ export function SearchScreen() {
       if (current === generation.current) setLoadingMore(false);
     }
   };
-  const term = query.trim();
   const cardWidth = (width - 44) / 2;
   return <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.colors.background }}>
     <View style={{ flex: 1 }}><AmbientBackdrop variant="quiet" />
@@ -128,6 +135,11 @@ export function SearchScreen() {
         <SearchBar value={query} onChangeText={updateQuery} onClear={clearSearch}
           onSubmitEditing={submit} onSearch={submit} testID="storefront-search-input" />
       </View>
+      {searched ? <BrowseToolbar filters={filters} sort={sort} facets={page?.filters}
+        shown={products.length} total={page?.total ?? 0} onOpenFilters={() => setFilterOpen(true)}
+        onOpenSort={() => setSortOpen(true)} onRemoveFilter={key => {
+          const next = { ...filters, [key]: undefined }; setFilters(next); void search(searched, next, sort);
+        }} /> : null}
       {!searched ? <View style={{ paddingHorizontal: 16, paddingTop: 24, flex: 1 }}>
         <AppText variant="eyebrow">FIND YOUR NEXT FAVOURITE</AppText>
         <AppText variant="sectionHeading" style={{ marginTop: 3, marginBottom: 18 }}>Browse Categories</AppText>
@@ -143,24 +155,24 @@ export function SearchScreen() {
         <AppButton variant="primary" style={{ alignSelf: 'flex-start', marginTop: 25 }}
           onPress={() => navigation.navigate('Main', { screen: 'Shop' })}>Explore Shop All →</AppButton>
       </View> : loading && !page ? <LoadingState label="Searching pieces…" />
-        : error && !page ? <ErrorState title="Search is unavailable" message={error} onRetry={() => { void search(term); }} />
+        : error && !page ? <ErrorState title="Search is unavailable" message={error} onRetry={() => { void search(searched, filters, sort); }} />
           : <View style={{ flex: 1 }}>
-            <AppText variant="navLabel" style={{ paddingHorizontal: 16, paddingTop: 13, paddingBottom: 7,
-              color: theme.colors.inkSecondary, fontVariant: ['tabular-nums'] }}>
-              {page ? `${number.format(page.total)} ${page.total === 1 ? 'result' : 'results'} for “${searched}”` : 'Searching pieces…'}
-            </AppText>
             <FlatList data={products} keyExtractor={product => product.id} numColumns={2}
               columnWrapperStyle={{ gap: 12 }} ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
               contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: tabBarClearance, flexGrow: 1 }}
               keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
               ListEmptyComponent={page ? <EmptyState title={`No pieces found for “${searched}”`}
                 message="Try another name, category, tag, or SKU, or browse the full shop."
-                actionLabel="Clear Search" onAction={clearSearch} /> : undefined}
+                actionLabel={Object.values(filters).some(Boolean) ? 'Clear Filters' : 'Clear Search'}
+                onAction={Object.values(filters).some(Boolean) ? () => { setFilters({}); void search(searched, {}, sort); } : clearSearch} /> : undefined}
               ListFooterComponent={<PaginationControls page={page?.page ?? 1}
                 totalPages={page ? Math.ceil(page.total / page.pageSize) : 0}
                 loading={loadingMore} error={moreError} onLoadMore={() => { void loadMore(); }} />}
               renderItem={({ item }) => <ProductCard product={item} style={{ width: cardWidth, marginVertical: 8 }} />} />
           </View>}
     </View>
+    <FilterModal visible={filterOpen} value={filters} facets={page?.filters} highestPricePaise={page?.highestPricePaise}
+      onApply={next => { setFilters(next); void search(searched, next, sort); }} onClose={() => setFilterOpen(false)} />
+    <SortModal visible={sortOpen} value={sort} onSelect={next => { setSort(next); void search(searched, filters, next); }} onClose={() => setSortOpen(false)} />
   </SafeAreaView>;
 }

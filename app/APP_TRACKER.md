@@ -1,7 +1,7 @@
 # Mobile App Progress Tracker
 
 Total Screens: 30 | Empty (Pending): 3 | Implemented: 27
-Total Components: 75 | Empty (Pending): 20 | Implemented: 55
+Total Components: 76 | Empty (Pending): 20 | Implemented: 56
 
 Phase 1, Step 1: storefront theme tokens, Cormorant Garamond and Manrope font loading, branded React Navigation theme, dark status bar, and `AppText` are implemented. Customer screens and their existing placeholders remain at their tracked statuses.
 Phase 1, Step 2: timeout-aware mobile API client, secure Bearer access token storage, and the six core UI primitives below are implemented. Other component placeholders remain empty.
@@ -9,8 +9,8 @@ Phase 2: typed customer API services, `AuthContext` session restore and 401 hand
 Phase 3: product, category and reel cards, the timed mobile hero, and the live offers ticker are implemented with Expo LinearGradient and Video. The Home screen now uses these components. All remaining component placeholders remain empty.
 Phase 4, Step 1: the native Home screen composes all finalized storefront sections with parallel public data loading, curated category product rows, pull-to-refresh, a branded Safe Area header, and loading/error states. `ShopTheEditSection` replaces the editorial collections placeholder under its final section name.
 Phase 4, Step 2: the category directory and category product screens use the live public catalogue, one-level child navigation, shared compact breadcrumbs, a two-column card grid, pull-to-refresh, and category product pagination.
-Phase 4, Step 3: Shop All and collection product screens use live paginated catalogue data. A shared draft filter sheet, five-option sort sheet, browse toolbar, and load-more controls now also serve category products. `featured=true` is an additive public catalogue filter and requires the updated backend deployment.
-Phase 4, Step 4: Search uses a reusable rounded input, explicit keyboard Search or search-icon submission, cancellable page-one requests, root-category discovery, and paginated public product results. The shared public `search` parameter now matches all query words case-insensitively across product details, tags, categories, SKUs, and option labels; typing alone sends no request.
+Phase 4, Step 3: Shop All, category, and collection product screens use a pinned shared one-row Filters / Sort by toolbar above their grids, with the product count and active chips on separate lines. The shared filter sheet has Price open by default, other supported catalogue filters in collapsed accordions, a catalogue-derived highest price, synchronized price pills and dual-thumb range, and pinned CLEAR / APPLY FILTER buttons. Collection routes preserve their collection scope while allowing other filters. Five-option sorting and page-by-page loading remain available. `featured=true` is an additive public catalogue filter and requires the updated backend deployment.
+Phase 4, Step 4: Search uses a reusable rounded input, explicit keyboard Search or search-icon submission, cancellable page-one requests, root-category discovery, and paginated public shop results. Its pinned Filters / Sort by toolbar shares the same filter sheet and sorting as the other listing screens. The shared public `search` parameter matches all query words case-insensitively across product details, tags, categories, SKUs, and option labels; typing alone sends no request.
 Phase 4, Step 5: Product detail has swipeable image/video media, variant-specific price and stock, active offer callout, cart and direct checkout actions, animated add confirmation, and About/approved Reviews tabs with an authenticated submission form.
 Phase 5, Step 1: Login and registration use a shared native auth shell and fields, client-side and API field validation, structured post-auth return routes, and backend-required email activation. Existing `AuthContext` login continues the guest-cart merge.
 Phase 5, Step 2: Cart uses live guest/account summaries, stock-aware item controls, eligible per-item gift wrapping and messages, server-validated coupons, and a checkout summary with shipping included in cost.
@@ -37,6 +37,12 @@ Directional scroll disambiguation: `HomeScreen` outer `ScrollView` and all horiz
 Nested tab stacks: each tab (`Home`, `Shop`, `Search`, `Cart`, `Account`) wraps a `makeTabStack` `NativeStackNavigator` containing all browsing, account, and info/policy screens (`Categories`, `CategoryProducts`, `CollectionProducts`, `ShopAll`, `ProductDetail`, `BlogList`, `BlogDetail`, `About`, `Contact`, `FAQ`, `PolicyViewer`, `OrderList`, `OrderDetail`, `ProfileEdit`, `AddressList`, `AddressForm`) so the floating glass `TabBar` remains visible across all those routes, with `useTabBarClearance()` bottom scroll padding on every nested screen. Transactional/auth flows (`Checkout`, `PaymentResult`, `Login`, `Register`, `Activation`, `CheckEmail`, `AccessDenied`) remain on the outer `RootStack`.
 
 Typography color hierarchy & alternating bands: updated `theme.ts` and `ProductCard`/`CategoryCard`/`HomeSectionLayout` so section headings use `#354B3D` Forest Green, product titles use `#1C1F1D` warm charcoal, descriptions/metadata use `#5C645E` warm slate, active prices use `#26533A` deep sage, original prices use `#C2413B`/`#DC2626`, and Home sections alternate `#FFF8EF`, `#F4DCC5`/45% Peach, and `#D7E5D1`/40% Mint Sage.
+
+Offers marquee & Shop By Category redesign: `OffersMarqueeStrip` now uses a full-bleed `#F4DCC5` Peach strip with no outer borders, bold Manrope (`15px`) `"Offers Live Now"` heading with animated `#354B3D` live dot, and inline `phosphor-react-native` outline icons (`Sparkle`/`Tag`) + bold offer labels (`32px` gap) without pill boxes. `ShopByCategorySection` centers its bold Manrope (`25px`) heading and `"Explore all categories →"` link above a `78%` width peek carousel (`directionalLockEnabled`, `nestedScrollEnabled`, `12px` gap) of `3:4` portrait `CategoryCard` tiles (`12px` radius, `45%` bottom dark scrim, top-right `#E8DFA5` offer badge, bottom-centered bold Manrope white title, and bold Manrope white pill `"SHOP NOW"` CTA), with tightened `14px` horizontal padding across Home sections.
+
+Newsletter signup (`NewsletterSection` & `newsletterService.ts`): positioned directly above `AppFooter` on `HomeScreen`, featuring a full-bleed `#D7E5D1` Mint Sage band with far-edge translucent `#354B3D` leaf silhouettes, an elevated `#FFF8EF` Cream White editorial card, staggered `Animated` entrance (`useReducedMotion()` aware), floating `EnvelopeSimple`/`Sparkle` accent, pill email input + `#354B3D` `Subscribe →` button, inline validation, and a `CheckCircle` Mint Sage confirmation morph backed by `POST /api/newsletter/subscribe`.
+
+BrandedLoader 3-bubble constellation upgrade: `BrandedLoader.tsx` & `loadingArrivalsCache.ts` now cache the top 3 New Arrival primary image URLs in `AsyncStorage` (with 3 bundled local thumbnails under `assets/images/loading/arrival-{1,2,3}.png` for instant frame-1 rendering and `onError` fallback) behind the `96×96` circular brand logo (`zIndex: 20`) in a 3-phase `6s` `Animated.loop` (`useNativeDriver: true`) with Peach `#F4DCC5`, Mint Sage `#D7E5D1`, and Soft Butter Yellow `#E8DFA5` halos (`~1.45×`), respecting `useReducedMotion()`.
 
 ## Screens Tracker
 
@@ -102,6 +108,7 @@ Typography color hierarchy & alternating bands: updated `theme.ts` and `ProductC
 | ShopTheEditSection | `src/components/ShopTheEditSection.tsx` | Homepage collections/edit | [x] Implemented |
 | CategoryProductRow | `src/components/CategoryProductRow.tsx` | Homepage category rows | [x] Implemented |
 | ThoughtfulGestureSection | `src/components/ThoughtfulGestureSection.tsx` | Homepage gifting section | [x] Implemented |
+| NewsletterSection | `src/components/NewsletterSection.tsx` | `NewsletterSection` | [x] Implemented |
 | FilterModal | `src/components/FilterModal.tsx` | Shop filter dialog | [x] Implemented |
 | SortModal | `src/components/SortModal.tsx` | Shop sort menu | [x] Implemented |
 | BrowseToolbar | `src/components/BrowseToolbar.tsx` | Shop filter and sort controls | [x] Implemented |

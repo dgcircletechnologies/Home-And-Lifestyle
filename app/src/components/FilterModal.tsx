@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Check, X } from 'phosphor-react-native';
+import { CaretDown, Check, X } from 'phosphor-react-native';
 import { theme } from '../config/theme';
 import type { ShopPage } from '../types';
 import { AmbientBackdrop } from './AmbientBackdrop';
@@ -10,24 +10,65 @@ import { AppText } from './AppText';
 import { type BrowseFilters, filterGroups, titleCase } from './browseFilters';
 
 export type FilterModalProps = { visible: boolean; value: BrowseFilters; facets?: ShopPage['filters'];
-  lockedCategory?: string; categoryOptions?: { value: string; label: string }[];
+  lockedCategory?: string; lockedCollection?: string; highestPricePaise?: number; categoryOptions?: { value: string; label: string }[];
   onApply: (filters: BrowseFilters) => void; onClose: () => void };
-export function FilterModal({ visible, value, facets = {}, lockedCategory, categoryOptions = [], onApply, onClose }: FilterModalProps) {
+const forest = '#354B3D';
+const heading = '#1C1F1D';
+const helper = '#5C645E';
+const border = 'rgba(53, 75, 61, 0.12)';
+const number = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
+
+export function FilterModal({ visible, value, facets = {}, lockedCategory, lockedCollection, highestPricePaise = 0, categoryOptions = [], onApply, onClose }: FilterModalProps) {
   const [draft, setDraft] = useState<BrowseFilters>(value);
   const [minimum, setMinimum] = useState('');
   const [maximum, setMaximum] = useState('');
   const [priceError, setPriceError] = useState('');
+  const [expanded, setExpanded] = useState<Set<string>>(new Set(['price']));
+  const [trackWidth, setTrackWidth] = useState(0);
+  const activeThumb = useRef<'min' | 'max'>('min');
+  const highestPrice = Math.ceil(highestPricePaise / 100);
+  const priceLimit = Math.max(1, highestPrice);
+  const minValue = Math.min(priceLimit, Math.max(0, Number(minimum) || 0));
+  const maxValue = Math.max(minValue, Math.min(priceLimit, maximum === '' ? priceLimit : Number(maximum) || 0));
+  const trackTravel = Math.max(1, trackWidth - 26);
+  const toggle = (key: string) => setExpanded(previous => { const next = new Set(previous); if (next.has(key)) next.delete(key); else next.add(key); return next; });
+  const setPrice = (key: 'min' | 'max', text: string) => {
+    setPriceError('');
+    if (text === '') { (key === 'min' ? setMinimum : setMaximum)(''); return; }
+    const amount = Math.min(priceLimit, Math.max(0, Math.floor(Number(text) || 0)));
+    if (key === 'min') { setMinimum(String(amount)); if (maximum && Number(maximum) < amount) setMaximum(String(amount)); }
+    else { setMaximum(String(amount)); if (minimum && Number(minimum) > amount) setMinimum(String(amount)); }
+  };
+  const moveThumb = (locationX: number) => {
+    if (!trackWidth) return;
+    const amount = Math.round(Math.min(1, Math.max(0, (locationX - 13) / trackTravel)) * priceLimit);
+    setPrice(activeThumb.current, String(amount));
+  };
+  const sectionHeader = (key: string, label: string) => <Pressable accessibilityRole="button"
+    accessibilityState={{ expanded: expanded.has(key) }} onPress={() => toggle(key)}
+    style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 14 }}>
+    <AppText style={{ color: heading, fontSize: 16, fontFamily: theme.fonts.manropeBold }}>{label}</AppText>
+    <CaretDown color={heading} size={18} style={{ transform: [{ rotate: expanded.has(key) ? '180deg' : '0deg' }] }} />
+  </Pressable>;
+  const checkbox = (label: string, checked: boolean, onPress: () => void) => <Pressable accessibilityRole="checkbox"
+    accessibilityState={{ checked }} onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 }}>
+    <View style={{ width: 21, height: 21, borderWidth: 1, borderRadius: 5, borderColor: forest,
+      backgroundColor: checked ? forest : '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}>
+      {checked ? <Check color="#FFFFFF" size={14} weight="regular" /> : null}
+    </View><AppText variant="bodyMedium" style={{ color: heading }}>{label}</AppText>
+  </Pressable>;
   useEffect(() => {
     if (!visible) return;
     setDraft(value);
     setMinimum(value.min === undefined ? '' : String(value.min));
     setMaximum(value.max === undefined ? '' : String(value.max));
     setPriceError('');
+    setExpanded(new Set(['price']));
   }, [visible, value]);
   const apply = () => {
     const min = minimum.trim() === '' ? undefined : Number(minimum);
     const max = maximum.trim() === '' ? undefined : Number(maximum);
-    if ([min, max].some(number => number !== undefined && (!Number.isInteger(number) || number < 0 || number > 10000000)) ||
+    if ([min, max].some(value => value !== undefined && (!Number.isInteger(value) || value < 0 || value > 10000000)) ||
       (min !== undefined && max !== undefined && min > max)) {
       setPriceError('Enter whole-number prices from 0 to 10,000,000, with minimum no greater than maximum.');
       return;
@@ -51,15 +92,56 @@ export function FilterModal({ visible, value, facets = {}, lockedCategory, categ
           </Pressable>
         </View>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 24 }}>
-          {filterGroups.filter(([key]) => key !== 'category' || !lockedCategory || categoryOptions.length > 0).map(([key, label]) => {
+          <View style={{ borderBottomWidth: 1, borderBottomColor: border }}>
+            {sectionHeader('price', 'Price')}
+            {expanded.has('price') ? <View style={{ paddingBottom: 16 }}>
+              <AppText style={{ color: helper, fontSize: 13, marginBottom: 17, fontVariant: ['tabular-nums'] }}>
+                The highest price is ₹{number.format(highestPrice)}
+              </AppText>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                {([['min', minimum, 'Minimum price'], ['max', maximum, 'Maximum price']] as const).map(([key, value, label], index) => <React.Fragment key={key}>
+                  {index === 1 ? <AppText style={{ color: helper, fontSize: 17 }}>–</AppText> : null}
+                  <View style={{ flex: 1, minWidth: 0, height: 47, borderRadius: 999, borderWidth: 1,
+                    borderColor: 'rgba(53, 75, 61, 0.25)', backgroundColor: '#FFFFFF', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14 }}>
+                    <AppText style={{ color: heading, fontSize: 16 }}>₹</AppText>
+                    <TextInput accessibilityLabel={label} keyboardType="number-pad" value={value}
+                      onChangeText={text => setPrice(key, text)} placeholder={index === 0 ? '0' : String(highestPrice)}
+                      placeholderTextColor={helper} style={{ flex: 1, minWidth: 0, padding: 0, marginLeft: 5, color: heading,
+                        fontFamily: theme.fonts.manropeMedium, fontSize: 16, fontVariant: ['tabular-nums'] }} />
+                  </View>
+                </React.Fragment>)}
+              </View>
+              <View onLayout={event => setTrackWidth(event.nativeEvent.layout.width)}
+                onStartShouldSetResponder={() => true} onMoveShouldSetResponder={() => true}
+                onResponderGrant={event => { const location = event.nativeEvent.locationX;
+                  activeThumb.current = Math.abs((location - 13) / trackTravel * priceLimit - minValue) <= Math.abs((location - 13) / trackTravel * priceLimit - maxValue) ? 'min' : 'max'; moveThumb(location); }}
+                onResponderMove={event => moveThumb(event.nativeEvent.locationX)}
+                accessibilityLabel="Price range slider" style={{ width: '100%', height: 44, marginTop: 16,
+                  marginBottom: 8, borderWidth: 0, borderRadius: 0, backgroundColor: 'transparent', justifyContent: 'center' }}>
+                <View pointerEvents="none" style={{ position: 'absolute', left: 13, right: 13,
+                  height: 3, borderRadius: 3, backgroundColor: '#D7E5D1' }} />
+                <View pointerEvents="none" style={{ position: 'absolute', left: 13 + minValue / priceLimit * trackTravel,
+                  width: (maxValue - minValue) / priceLimit * trackTravel, height: 3, backgroundColor: forest }} />
+                {([minValue, maxValue] as const).map((value, index) => <View key={index} pointerEvents="none"
+                  style={{ position: 'absolute', left: value / priceLimit * trackTravel, width: 26, height: 26,
+                    borderRadius: 13, borderWidth: 1, borderColor: 'rgba(53, 75, 61, 0.30)', backgroundColor: '#FFFFFF',
+                    alignItems: 'center', justifyContent: 'center', shadowColor: '#1C1F1D', shadowOpacity: 0.14,
+                    shadowRadius: 5, shadowOffset: { width: 0, height: 2 }, elevation: 2 }}>
+                  <AppText style={{ color: helper, fontSize: 9, letterSpacing: -1 }}>|||</AppText>
+                </View>)}
+              </View>
+              {priceError ? <AppText variant="navLabel" style={{ color: theme.colors.error }}>{priceError}</AppText> : null}
+            </View> : null}
+          </View>
+          {filterGroups.filter(([key]) => (key !== 'category' || !lockedCategory || categoryOptions.length > 0) && !(key === 'collection' && lockedCollection)).map(([key, label]) => {
             const options = key === 'category' && lockedCategory ? [...categoryOptions] : [...(facets[key] ?? [])];
             const selected = (draft[key] ?? '').split(',').filter(Boolean);
             for (const item of selected) if (!(key === 'category' && lockedCategory) && !options.some(option => option.value === item))
               options.unshift({ value: item, label: titleCase(item) });
             if (!options.length) return null;
-            return <View key={key} style={{ paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: theme.colors.border }}>
-              <AppText variant="cardTitle" style={{ marginBottom: 10 }}>{label}</AppText>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            return <View key={key} style={{ borderBottomWidth: 1, borderBottomColor: border }}>
+              {sectionHeader(key, lockedCategory && key === 'category' ? 'Subcategories' : label)}
+              {expanded.has(key) ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingBottom: 16 }}>
                 {options.map(option => {
                   const active = selected.includes(option.value);
                   return <Pressable key={option.value} accessibilityRole="button" accessibilityState={{ selected: active }}
@@ -69,57 +151,33 @@ export function FilterModal({ visible, value, facets = {}, lockedCategory, categ
                       return { ...previous, [key]: [...values].join(',') || undefined };
                     })}
                     style={{ paddingHorizontal: 13, paddingVertical: 9, borderRadius: theme.radii.pill, borderWidth: 1,
-                      borderColor: active ? theme.colors.ink : theme.colors.borderStrong,
-                      backgroundColor: active ? theme.colors.ink : theme.colors.surface }}>
-                    <AppText variant="navLabel" style={{ color: active ? theme.colors.white : theme.colors.ink }}>
+                      borderColor: active ? forest : 'rgba(53, 75, 61, 0.25)',
+                      backgroundColor: active ? forest : '#FFFFFF' }}>
+                    <AppText variant="navLabel" style={{ color: active ? '#FFFFFF' : heading }}>
                       {titleCase(option.label || option.value)}
                     </AppText>
                   </Pressable>;
                 })}
-              </View>
+              </View> : null}
             </View>;
           })}
-          <View style={{ paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: theme.colors.border }}>
-            <AppText variant="cardTitle" style={{ marginBottom: 10 }}>Price Range</AppText>
-            <View style={{ flexDirection: 'row', gap: 10 }}>
-              {([['Minimum', minimum, setMinimum], ['Maximum', maximum, setMaximum]] as const).map(([label, current, setter]) =>
-                <View key={label} style={{ flex: 1 }}>
-                  <AppText variant="navLabel" style={{ marginBottom: 5 }}>{label}</AppText>
-                  <TextInput accessibilityLabel={`${label} price in INR`} keyboardType="number-pad" value={current}
-                    onChangeText={text => { setter(text); setPriceError(''); }} placeholder={label === 'Minimum' ? '₹ Min' : '₹ Max'}
-                    placeholderTextColor={theme.colors.inkMuted} style={{ color: theme.colors.ink, fontFamily: theme.fonts.manropeMedium,
-                      fontVariant: ['tabular-nums'], backgroundColor: theme.colors.surface, borderWidth: 1,
-                      borderColor: theme.colors.borderStrong, borderRadius: theme.radii.md, paddingHorizontal: 12, height: 46 }} />
-                </View>)}
-            </View>
-            {priceError ? <AppText variant="navLabel" style={{ color: theme.colors.error, marginTop: 7 }}>{priceError}</AppText> : null}
+          <View style={{ borderBottomWidth: 1, borderBottomColor: border }}>
+            {sectionHeader('availability', 'Availability')}
+            {expanded.has('availability') ? <View style={{ paddingBottom: 16 }}>
+              {checkbox('In Stock Only', Boolean(draft.stock), () => setDraft(previous => ({ ...previous, stock: previous.stock ? undefined : true })))}
+            </View> : null}
           </View>
-          <View style={{ paddingVertical: 16 }}>
-            <AppText variant="cardTitle" style={{ marginBottom: 10 }}>Availability</AppText>
-            <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: Boolean(draft.stock) }}
-              onPress={() => setDraft(previous => ({ ...previous, stock: previous.stock ? undefined : true }))}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 }}>
-              <View style={{ width: 21, height: 21, borderWidth: 1, borderRadius: 5, borderColor: theme.colors.accent,
-                backgroundColor: draft.stock ? theme.colors.accent : theme.colors.surface,
-                alignItems: 'center', justifyContent: 'center' }}>
-                {draft.stock ? <Check color={theme.colors.white} size={14} weight="regular" /> : null}
-              </View><AppText variant="bodyMedium">In Stock Only</AppText>
-            </Pressable>
-            <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: Boolean(draft.sale) }}
-              onPress={() => setDraft(previous => ({ ...previous, sale: previous.sale ? undefined : true }))}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 }}>
-              <View style={{ width: 21, height: 21, borderWidth: 1, borderRadius: 5, borderColor: theme.colors.accent,
-                backgroundColor: draft.sale ? theme.colors.accent : theme.colors.surface,
-                alignItems: 'center', justifyContent: 'center' }}>
-                {draft.sale ? <Check color={theme.colors.white} size={14} weight="regular" /> : null}
-              </View><AppText variant="bodyMedium">On Sale Only</AppText>
-            </Pressable>
+          <View style={{ borderBottomWidth: 1, borderBottomColor: border }}>
+            {sectionHeader('offers', 'Offers & Discounts')}
+            {expanded.has('offers') ? <View style={{ paddingBottom: 16 }}>
+              {checkbox('On Sale / Active Offer', Boolean(draft.sale), () => setDraft(previous => ({ ...previous, sale: previous.sale ? undefined : true })))}
+            </View> : null}
           </View>
         </ScrollView>
-        <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 9,
-          backgroundColor: theme.colors.surface, borderTopWidth: 1, borderTopColor: theme.colors.border }}>
-          <View style={{ flex: 1 }}><AppButton variant="outline" onPress={clear}>Clear All</AppButton></View>
-          <View style={{ flex: 1 }}><AppButton variant="primary" onPress={apply}>Apply Filters</AppButton></View>
+        <View style={{ flexDirection: 'row', gap: 12, paddingHorizontal: 20, paddingVertical: 14,
+          backgroundColor: '#FFF8EF', borderTopWidth: 1, borderTopColor: border }}>
+          <View style={{ flex: 1 }}><AppButton variant="outline" onPress={clear}>CLEAR</AppButton></View>
+          <View style={{ flex: 1 }}><AppButton variant="primary" onPress={apply}>APPLY FILTER</AppButton></View>
         </View>
       </SafeAreaView>
     </View>

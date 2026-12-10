@@ -13,7 +13,7 @@ export type ShopTheEditSectionProps = { collection?: StoreCollection | null };
 export function ShopTheEditSection({ collection }: ShopTheEditSectionProps) {
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
   const image = collection?.products?.[0]?.primaryImage ?? collection?.products?.[0]?.image;
-  return <View style={{ backgroundColor: theme.colors.sectionSage, paddingHorizontal: 16, paddingVertical: 22 }}>
+  return <View style={{ backgroundColor: theme.colors.sectionSage, paddingHorizontal: 14, paddingVertical: 22 }}>
     <View style={{ overflow: 'hidden', borderRadius: theme.radii.xl, backgroundColor: theme.colors.ink }}>
       {image ? <StorefrontImage image={image} alt={collection?.name ?? 'The current edit'}
         style={{ width: '100%', aspectRatio: 1.7 }} /> : null}
