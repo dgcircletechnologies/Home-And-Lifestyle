@@ -346,6 +346,7 @@ small, [role=alert] { color: #a12f26; }
 @media (min-width:701px) { .store-hero-copy { padding-top:48px; padding-bottom:48px; }.store-hero h1 { font-size:clamp(3.1rem,5vw,5.3rem); } }
 .store-hero-art img { object-position:center 74%; }
 .store-drawer-search { display:block!important; margin:0 0 8px; }.store-drawer-search>div { display:flex; align-items:center; gap:10px; padding:10px 16px; border:1px solid rgb(0 0 0 / .15); border-radius:9999px; background:white; transition:border-color 150ms ease; }.store-drawer-search>div:focus-within { border-color:rgb(0 0 0 / .35); outline:none; }.store-drawer-search input { flex:1; min-width:0; padding:0; border:0; outline:none; background:transparent; color:var(--store-ink); font-size:16px; line-height:1.4; }.store-drawer-search input::placeholder { color:#78706a; opacity:1; }.store-drawer-search input:focus { outline:none; }.store-drawer-search input::-webkit-search-cancel-button { display:none; }
+.store-drawer-search button { display:grid; place-items:center; flex:none; width:28px; height:28px; padding:0; border:0; border-radius:50%; background:transparent; color:var(--store-ink); }
 .store-drawer-backdrop { width:100vw; height:100dvh; }
 @media (min-width:701px) { .store-hero-art img { object-position:center bottom; } }
 /* Customer Shop All. Scoped so admin panels and other storefront dialogs keep their styles. */

@@ -37,7 +37,9 @@ export function ShopAllPage({ categorySlug }: { categorySlug?: string } = {}) {
   const current = new URLSearchParams(query), rawApplied = read(current);
   const applied = categorySlug ? { ...rawApplied, category: rawApplied.category.split(',').filter(value => children.some(child => child.value === value)).join(',') } : rawApplied;
   const sort = current.get('sort') ?? 'newest';
-  const [data, setData] = useState<ShopPage | null>(null);
+  const [responseData, setData] = useState<ShopPage | null>(null);
+  const [loadedQuery, setLoadedQuery] = useState<string | null>(null);
+  const data = loadedQuery === query ? responseData : null;
   const [error, setError] = useState(false), [loading, setLoading] = useState(true), [retry, setRetry] = useState(0);
   const [drawer, setDrawer] = useState<'closed' | 'open' | 'closing'>('closed');
   const [draft, setDraft] = useState<Draft>(applied), [priceError, setPriceError] = useState('');
@@ -99,7 +101,7 @@ export function ShopAllPage({ categorySlug }: { categorySlug?: string } = {}) {
     if (!input.has('page')) input.set('page', '1');
     catalog.shop(input, controller.signal).then(value => {
       if (id !== request.current) return;
-      setData(value); setError(false); setLoading(false);
+      setData(value); setLoadedQuery(query); setError(false); setLoading(false);
       const requested = Number(input.get('page'));
       if (value.page !== requested) {
         const next = new URLSearchParams(query); next.set('page', String(value.page));
@@ -107,7 +109,7 @@ export function ShopAllPage({ categorySlug }: { categorySlug?: string } = {}) {
       }
       if (!firstLoad.current) heading.current?.scrollIntoView({ behavior: 'instant', block: 'start' });
       firstLoad.current = false;
-    }).catch(() => { if (id === request.current && !controller.signal.aborted) { setError(true); setLoading(false); } });
+    }).catch(() => { if (id === request.current && !controller.signal.aborted) { setLoadedQuery(query); setError(true); setLoading(false); } });
     return () => controller.abort();
   }, [query, retry, router, pathname, categorySlug, categoryReady, categoryError, applied.category]);
 
@@ -168,7 +170,9 @@ export function ShopAllPage({ categorySlug }: { categorySlug?: string } = {}) {
   if (applied.min || applied.max) filterSummaries.push({ key: 'price', label: `Price: ${applied.min ? `from ₹${applied.min}` : ''}${applied.min && applied.max ? ' ' : ''}${applied.max ? `up to ₹${applied.max}` : ''}` });
   if (applied.stock || applied.sale) filterSummaries.push({ key: 'availability', label: `Availability: ${[applied.stock && 'In stock', applied.sale && 'On sale'].filter(Boolean).join(', ')}` });
   const active = count(applied), total = data?.total ?? 0, displayPage = data?.page ?? 1, pageSize = data?.pageSize ?? 20;
-  const pageTitle = categorySlug ? categoryDetail?.name ?? 'Category' : applied.collection === 'new-arrivals' ? 'New Arrivals' : 'Shop All';
+  const submittedSearch = current.get('search')?.trim() ?? '';
+  const pageTitle = categorySlug ? categoryDetail?.name ?? 'Category' : submittedSearch ? `Results for “${submittedSearch}”` : applied.collection === 'new-arrivals' ? 'New Arrivals' : 'Shop All';
+  const loadingResults = loading || loadedQuery !== query;
   useEffect(() => {
     document.title = `${pageTitle} | Home & Lifestyle`;
   }, [pageTitle]);
@@ -193,7 +197,7 @@ export function ShopAllPage({ categorySlug }: { categorySlug?: string } = {}) {
     <div className="shop-toolbar flex flex-wrap items-center justify-between gap-3">
       <div className="shop-toolbar-left flex flex-wrap items-center gap-3">
         <button ref={filterTrigger} type="button" onClick={() => openDrawer()}><SlidersHorizontal size={18}/><span>Filters</span>{active > 0 && <span className="shop-filter-count tabular-nums">{active}</span>}</button>
-        <p className="store-result-count tabular-nums" role="status" aria-live="polite">{loading && data ? 'Updating results… ' : ''}{data ? total ? `Showing ${(displayPage - 1) * pageSize + 1}–${Math.min(displayPage * pageSize, total)} of ${total} products` : 'Showing 0 products' : 'Finding pieces…'}</p>
+        <p className="store-result-count tabular-nums" role="status" aria-live="polite">{loadingResults && data ? 'Updating results… ' : ''}{data ? total ? `Showing ${(displayPage - 1) * pageSize + 1}–${Math.min(displayPage * pageSize, total)} of ${total} products` : 'Showing 0 products' : 'Finding pieces…'}</p>
       </div>
       <div ref={sortBox} className="shop-sort" onKeyDown={sortKey}>
         <button ref={sortTrigger} type="button" aria-expanded={sortOpen} aria-haspopup="listbox" onClick={() => setSortOpen(value => !value)}><ArrowDownUp size={17}/><span>Sort by: <strong>{sorts.find(option => option.value === sort)?.label ?? 'Newest first'}</strong></span><ChevronDown className="shop-sort-chevron" size={15}/></button>
@@ -201,10 +205,10 @@ export function ShopAllPage({ categorySlug }: { categorySlug?: string } = {}) {
       </div>
     </div>
     {active > 0 && <div className="shop-chips" aria-label="Applied filters">{filterSummaries.map(filter => <button key={filter.key} type="button" onClick={() => openDrawer(filter.key)} aria-label={`Edit ${filter.label}`}>{filter.label}<ChevronDown size={13}/></button>)}<button className="shop-clear" onClick={clear}>Clear all filters</button></div>}
-    {categoryError || error ? <div className="store-empty" role="alert"><h2>Couldn’t load {categorySlug ? 'this category' : 'the catalogue'}</h2><button onClick={() => { setCategoryError(false); setRetry(n => n + 1); }}>Try again</button><button onClick={() => router.push('/shop')}>Reset view</button></div>
-      : loading && !data ? <div className="store-product-grid" aria-label="Loading products">{Array.from({ length: 8 }, (_, i) => <div className="shop-skeleton" key={i}><div/><span/><span/></div>)}</div>
-      : data?.items.length ? <><div className="store-product-grid" aria-busy={loading}>{data.items.map(product => <ProductCard key={product.id} product={product} shop/>)}</div>{data.totalPages > 1 && <nav className="shop-pagination" aria-label="Product pages"><button disabled={displayPage === 1} onClick={() => navigate(next => next.set('page', String(displayPage - 1)))}>Previous</button>{pageNumbers(displayPage, data.totalPages).map((number, index, list) => <span key={number}>{index > 0 && number - list[index - 1] > 1 && <span aria-hidden="true">…</span>}<button aria-current={number === displayPage ? 'page' : undefined} aria-label={`Page ${number}`} onClick={() => navigate(next => next.set('page', String(number)))}>{number}</button></span>)}<button disabled={displayPage === data.totalPages} onClick={() => navigate(next => next.set('page', String(displayPage + 1)))}>Next</button></nav>}</>
-        : <div className="store-empty"><h2>{active ? 'No products match these filters' : 'No products yet'}</h2><p>{active ? 'Try clearing a filter to see more pieces.' : 'The public catalogue is empty right now.'}</p>{active && <button onClick={clear}>Clear filters</button>}</div>}
+    {categoryError || (error && loadedQuery === query) ? <div className="store-empty" role="alert"><h2>Couldn’t load {categorySlug ? 'this category' : 'the catalogue'}</h2><button onClick={() => { setCategoryError(false); setRetry(n => n + 1); }}>Try again</button><button onClick={() => router.push('/shop')}>Reset view</button></div>
+      : loadingResults && !data ? <div className="store-product-grid" aria-label="Loading products">{Array.from({ length: 8 }, (_, i) => <div className="shop-skeleton" key={i}><div/><span/><span/></div>)}</div>
+      : data?.items.length ? <><div className="store-product-grid" aria-busy={loadingResults}>{data.items.map(product => <ProductCard key={product.id} product={product} shop/>)}</div>{data.totalPages > 1 && <nav className="shop-pagination" aria-label="Product pages"><button disabled={displayPage === 1} onClick={() => navigate(next => next.set('page', String(displayPage - 1)))}>Previous</button>{pageNumbers(displayPage, data.totalPages).map((number, index, list) => <span key={number}>{index > 0 && number - list[index - 1] > 1 && <span aria-hidden="true">…</span>}<button aria-current={number === displayPage ? 'page' : undefined} aria-label={`Page ${number}`} onClick={() => navigate(next => next.set('page', String(number)))}>{number}</button></span>)}<button disabled={displayPage === data.totalPages} onClick={() => navigate(next => next.set('page', String(displayPage + 1)))}>Next</button></nav>}</>
+        : <div className="store-empty"><h2>{submittedSearch ? `No products found for “${submittedSearch}”` : active ? 'No products match these filters' : 'No products yet'}</h2><p>{submittedSearch ? 'Try another product name, category, tag, or SKU.' : active ? 'Try clearing a filter to see more pieces.' : 'The public catalogue is empty right now.'}</p>{active && <button onClick={clear}>Clear filters</button>}{submittedSearch && <button type="button" onClick={() => router.push('/shop')}>Browse all products</button>}</div>}
     {drawer !== 'closed' && <div className={`shop-filter-layer ${drawer === 'open' ? 'is-open' : 'is-closing'}`} onTransitionEnd={event => { if (drawer === 'closing' && event.target === event.currentTarget) setDrawer('closed'); }}>
       <button className="shop-filter-backdrop" aria-label="Dismiss filter panel" onClick={closeDrawer}/>
       <div ref={filterPanel} role="dialog" aria-modal="true" aria-labelledby="shop-filter-title" className="shop-filter-drawer overflow-hidden">

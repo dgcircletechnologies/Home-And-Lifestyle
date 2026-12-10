@@ -10,7 +10,7 @@ Phase 3: product, category and reel cards, the timed mobile hero, and the live o
 Phase 4, Step 1: the native Home screen composes all finalized storefront sections with parallel public data loading, curated category product rows, pull-to-refresh, a branded Safe Area header, and loading/error states. `ShopTheEditSection` replaces the editorial collections placeholder under its final section name.
 Phase 4, Step 2: the category directory and category product screens use the live public catalogue, one-level child navigation, shared compact breadcrumbs, a two-column card grid, pull-to-refresh, and category product pagination.
 Phase 4, Step 3: Shop All and collection product screens use live paginated catalogue data. A shared draft filter sheet, five-option sort sheet, browse toolbar, and load-more controls now also serve category products. `featured=true` is an additive public catalogue filter and requires the updated backend deployment.
-Phase 4, Step 4: Search uses a reusable rounded input, 380ms debounce with cancellation and immediate keyboard submission, root-category discovery, and paginated public product results.
+Phase 4, Step 4: Search uses a reusable rounded input, explicit keyboard Search or search-icon submission, cancellable page-one requests, root-category discovery, and paginated public product results. The shared public `search` parameter now matches all query words case-insensitively across product details, tags, categories, SKUs, and option labels; typing alone sends no request.
 Phase 4, Step 5: Product detail has swipeable image/video media, variant-specific price and stock, active offer callout, cart and direct checkout actions, animated add confirmation, and About/approved Reviews tabs with an authenticated submission form.
 Phase 5, Step 1: Login and registration use a shared native auth shell and fields, client-side and API field validation, structured post-auth return routes, and backend-required email activation. Existing `AuthContext` login continues the guest-cart merge.
 Phase 5, Step 2: Cart uses live guest/account summaries, stock-aware item controls, eligible per-item gift wrapping and messages, server-validated coupons, and a checkout summary with shipping included in cost.
@@ -46,7 +46,7 @@ Typography color hierarchy & alternating bands: updated `theme.ts` and `ProductC
 | Shop All | `src/screens/ShopAllScreen.tsx` | `/shop` | [x] Implemented |
 | Category Products | `src/screens/CategoryProductsScreen.tsx` | `/categories/[slug]` | [x] Implemented |
 | Collection Products | `src/screens/CollectionProductsScreen.tsx` | `/collections/[slug]` | [x] Implemented |
-| Search | `src/screens/SearchScreen.tsx` | `/search` (mobile tab; web inline) | [x] Implemented |
+| Search | `src/screens/SearchScreen.tsx` | `/shop?search=...` (mobile Search tab; web Navbar/drawer) | [x] Implemented |
 | Product Details | `src/screens/ProductDetailScreen.tsx` | `/products/[slug]` | [x] Implemented |
 | Cart | `src/screens/CartScreen.tsx` | `/cart` | [x] Implemented |
 | Checkout | `src/screens/CheckoutScreen.tsx` | `/checkout` | [x] Implemented |

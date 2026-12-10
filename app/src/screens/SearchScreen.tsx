@@ -44,26 +44,30 @@ export function SearchScreen() {
   const [moreError, setMoreError] = useState<string | null>(null);
   const generation = useRef(0);
   const controller = useRef<AbortController | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const morePending = useRef(false);
 
-  const updateQuery = useCallback((value: string) => {
+  const clearSearch = useCallback(() => {
     generation.current += 1;
     controller.current?.abort();
-    if (timer.current) clearTimeout(timer.current);
-    setQuery(value); setSearched(''); setProducts([]); setPage(null);
+    setQuery(''); setSearched(''); setProducts([]); setPage(null);
     setError(null); setMoreError(null); setLoading(false); setLoadingMore(false);
   }, []);
+  const updateQuery = useCallback((value: string) => {
+    if (!value) { clearSearch(); return; }
+    setQuery(value);
+  }, [clearSearch]);
 
   const search = useCallback(async (term: string) => {
-    if (!term) return;
+    const normalized = term.trim().replace(/\s+/gu, ' ');
+    if (!normalized) return;
     controller.current?.abort();
     const nextController = new AbortController();
     controller.current = nextController;
     const current = ++generation.current;
-    setSearched(term); setLoading(true); setError(null); setMoreError(null);
+    setSearched(normalized); setProducts([]); setPage(null);
+    setLoading(true); setError(null); setMoreError(null); setLoadingMore(false);
     try {
-      const result = await catalogApi.searchProducts(term, 1, nextController.signal);
+      const result = await catalogApi.searchProducts(normalized, 1, nextController.signal);
       if (current !== generation.current) return;
       setProducts(result.items); setPage(result);
     } catch (cause) {
@@ -82,22 +86,14 @@ export function SearchScreen() {
   useEffect(() => {
     if (route.params?.query !== undefined) updateQuery(route.params.query);
   }, [route.params?.query, updateQuery]);
-  useEffect(() => {
-    const term = query.trim();
-    if (!term) return;
-    timer.current = setTimeout(() => { timer.current = null; void search(term); }, 380);
-    return () => { if (timer.current) clearTimeout(timer.current); timer.current = null; };
-  }, [query, search]);
   useEffect(() => () => {
     generation.current += 1;
     controller.current?.abort();
-    if (timer.current) clearTimeout(timer.current);
   }, []);
 
   const submit = () => {
-    const term = query.trim();
+    const term = query.trim().replace(/\s+/gu, ' ');
     if (!term) return;
-    if (timer.current) { clearTimeout(timer.current); timer.current = null; }
     void search(term);
   };
   const loadMore = async () => {
@@ -129,10 +125,10 @@ export function SearchScreen() {
       <View style={{ paddingHorizontal: 16, paddingTop: 17, paddingBottom: 14,
         borderBottomWidth: 1, borderBottomColor: theme.colors.border }}>
         <AppText variant="pageHeading" accessibilityRole="header" style={{ marginBottom: 12 }}>Search</AppText>
-        <SearchBar value={query} onChangeText={updateQuery} onClear={() => updateQuery('')}
-          onSubmitEditing={submit} testID="storefront-search-input" />
+        <SearchBar value={query} onChangeText={updateQuery} onClear={clearSearch}
+          onSubmitEditing={submit} onSearch={submit} testID="storefront-search-input" />
       </View>
-      {!term ? <View style={{ paddingHorizontal: 16, paddingTop: 24, flex: 1 }}>
+      {!searched ? <View style={{ paddingHorizontal: 16, paddingTop: 24, flex: 1 }}>
         <AppText variant="eyebrow">FIND YOUR NEXT FAVOURITE</AppText>
         <AppText variant="sectionHeading" style={{ marginTop: 3, marginBottom: 18 }}>Browse Categories</AppText>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 9 }}>
@@ -158,8 +154,8 @@ export function SearchScreen() {
               contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: tabBarClearance, flexGrow: 1 }}
               keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
               ListEmptyComponent={page ? <EmptyState title={`No pieces found for “${searched}”`}
-                message="Try another product name or browse the full shop."
-                actionLabel="Clear Search" onAction={() => updateQuery('')} /> : undefined}
+                message="Try another name, category, tag, or SKU, or browse the full shop."
+                actionLabel="Clear Search" onAction={clearSearch} /> : undefined}
               ListFooterComponent={<PaginationControls page={page?.page ?? 1}
                 totalPages={page ? Math.ceil(page.total / page.pageSize) : 0}
                 loading={loadingMore} error={moreError} onLoadMore={() => { void loadMore(); }} />}

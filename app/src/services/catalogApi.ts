@@ -17,7 +17,7 @@ export const catalogApi = {
   shop: (params?: Record<string, string | number | boolean | undefined>) => apiClient<ShopPage>(`storefront/shop${queryString(params)}`, { auth: false }),
   products: (params?: Record<string, string | number | boolean | undefined>) => apiClient<ProductPage>(`storefront/products${queryString(params)}`, { auth: false }),
   searchProducts: (search: string, page = 1, signal?: AbortSignal) =>
-    apiClient<ProductPage>(`storefront/products${queryString({ search, page })}`, { auth: false, signal }),
+    apiClient<ProductPage>(`storefront/products${queryString({ search: search.trim().replace(/\s+/gu, ' '), page })}`, { auth: false, signal }),
   product: (slug: string) => apiClient<Product>(`storefront/products/${encodeURIComponent(slug)}`, { auth: false }),
   reviews: (slug: string, page = 1) => apiClient<StoreReviews>(`storefront/products/${encodeURIComponent(slug)}/reviews${queryString({ page })}`, { auth: false }),
   submitReview: (slug: string, body: ReviewInput) => apiClient<ReviewSubmission>(`customer/products/${encodeURIComponent(slug)}/reviews`, { method: 'POST', body }),

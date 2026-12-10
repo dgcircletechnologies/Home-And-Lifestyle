@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
 import { categoryVisibility, branchIds } from '../categories/category-visibility';
 import { activeAutomaticPromotionWhere, promotionDiscountLabel } from '../promotions/public-promotion';
+import { productSearchWhere } from './product-search';
 
 export type ShopInput = { category?: string; material?: string; colour?: string; room?: string; style?: string; size?: string; finish?: string; tag?: string; collection?: string; featured?: 'true'; stock?: 'true'; sale?: 'true'; min?: number; max?: number; sort: 'newest'|'price-asc'|'price-desc'|'name-asc'|'name-desc'; page: number; pageSize: number; search?: string; giftable?: 'true'; includeCategoryRows?: boolean };
 const groups = ['category','material','colour','room','style','size','finish','tag','collection'] as const;
@@ -17,7 +18,7 @@ export class ShopService {
     const branch = new Map(categories.map(item => [item.slug, new Set(branchIds(tree,item.id))]));
     const activeIds = categories.map(item => item.id);
     const [products, promotions] = await Promise.all([
-      this.db.product.findMany({ where: { status: 'PUBLISHED', categories: { some: { categoryId: { in: activeIds } } }, variants: { some: {} } }, select: {
+      this.db.product.findMany({ where: { status: 'PUBLISHED', categories: { some: { categoryId: { in: activeIds } } }, variants: { some: {} }, ...(input.search ? productSearchWhere(input.search) : {}) }, select: {
         id:true,name:true,slug:true,createdAt:true,isFeatured:true,giftWrapEligible:true,materials:true,
         images:{orderBy:[{position:'asc' as const},{id:'asc' as const}],take:2,select:{url:true,altText:true}},
         attributes:{select:{key:true,textValue:true}}, categories:{select:{categoryId:true,category:{select:{name:true,slug:true}}}},
@@ -52,7 +53,6 @@ export class ShopService {
       return { product,ids,variants };
     });
     const match = (entry:typeof entries[number]) => {
-      if(input.search && !entry.product.name.toLowerCase().includes(input.search.toLowerCase())) return [];
       if(input.giftable && !entry.product.giftWrapEligible) return [];
       if(input.featured && !entry.product.isFeatured) return [];
       if(input.collection === 'new-arrivals' && !entry.product.tags.some(link => link.tag.slug === 'new-arrival' || link.tag.slug === 'new-arrivals')) return [];

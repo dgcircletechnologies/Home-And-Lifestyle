@@ -4,6 +4,7 @@ import type { Prisma } from '../../generated/prisma/client';
 import { branchIds, categoryVisibility, uniqueCategoryRows } from '../categories/category-visibility';
 import { ShopService } from './shop.service';
 import { activeAutomaticPromotionWhere, promotionDiscountLabel } from '../promotions/public-promotion';
+import { productSearchWhere } from './product-search';
 
 const activeCollection = (now: Date): Prisma.CollectionWhereInput => ({ AND: [{ OR: [{ startsAt: null }, { startsAt: { lte: now } }] }, { OR: [{ endsAt: null }, { endsAt: { gt: now } }] }] });
 const productSelect = {
@@ -144,7 +145,7 @@ export class StorefrontService {
     const tree = input.category ? await categoryVisibility(this.db) : null;
     const category = tree?.categories.find(item => item.slug === input.category);
     if (input.category && (!category || !tree?.isActive(category.id))) throw new NotFoundException('Category not found.');
-    const where = { ...visible, variants: { some: {} }, ...(category && tree ? { categories: { some: { categoryId: { in: branchIds(tree, category.id) } } } } : {}), ...(input.collection === 'new-arrivals' ? { tags: { some: { tag: { slug: { in: ['new-arrival', 'new-arrivals'] } } } } } : input.collection ? { collections: { some: { collection: { slug: input.collection, ...activeCollection(new Date()) } } } } : {}), ...(input.search ? { name: { contains: input.search, mode: 'insensitive' as const } } : {}), ...(input.giftable ? { giftWrapEligible: true } : {}) };
+    const where = { ...visible, variants: { some: {} }, ...(category && tree ? { categories: { some: { categoryId: { in: branchIds(tree, category.id) } } } } : {}), ...(input.collection === 'new-arrivals' ? { tags: { some: { tag: { slug: { in: ['new-arrival', 'new-arrivals'] } } } } } : input.collection ? { collections: { some: { collection: { slug: input.collection, ...activeCollection(new Date()) } } } } : {}), ...(input.search ? productSearchWhere(input.search) : {}), ...(input.giftable ? { giftWrapEligible: true } : {}) };
     const orderBy = [{ createdAt: 'desc' as const }, { id: 'asc' as const }];
     const [total, rows] = await this.db.$transaction([this.db.product.count({ where }), this.db.product.findMany({ where, select: productSelect, orderBy, skip: (input.page - 1) * 24, take: 24 })]);
     const pricing = await this.priceRules();
