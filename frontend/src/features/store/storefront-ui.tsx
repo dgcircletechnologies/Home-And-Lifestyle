@@ -118,37 +118,37 @@ export function HomeProductSection({
   accentVariant?: number;
   bandTone?: 'cream' | 'peach' | 'sage';
 }) {
-  const section = (
-    <section className={`store-section relative overflow-hidden ${className}`} aria-labelledby={id}>
+  const bandClass = bandTone === 'peach' ? 'store-band-peach' : bandTone === 'sage' ? 'store-band-sage' : bandTone === 'cream' ? 'store-band-cream' : '';
+  return (
+    <section className={`${bandClass ? `${bandClass} ` : ''}relative w-full overflow-hidden`} aria-labelledby={id}>
       <SectionAmbientAccents variant={accentVariant} />
-      <div className="store-section-heading relative z-10">
-        <div>
-          <p className="store-kicker">{kicker}</p>
-          {badge ? (
-            <div className="store-home-category-title">
+      <div className={`store-section relative z-10 mx-auto w-full max-w-[1460px] px-4 sm:px-6 lg:px-8 ${className}`}>
+        <div className="store-section-heading">
+          <div>
+            <p className="store-kicker">{kicker}</p>
+            {badge ? (
+              <div className="store-home-category-title">
+                <h2 id={id} className="store-editorial-section-title font-bold italic">{title}</h2>
+                <span className="store-category-offer-badge hidden sm:inline-flex">{badge}</span>
+              </div>
+            ) : (
               <h2 id={id} className="store-editorial-section-title font-bold italic">{title}</h2>
-              <span className="store-category-offer-badge hidden sm:inline-flex">{badge}</span>
-            </div>
-          ) : (
-            <h2 id={id} className="store-editorial-section-title font-bold italic">{title}</h2>
-          )}
+            )}
+          </div>
+          <Link href={ctaHref} className="store-text-link store-home-cta">
+            {ctaLabel} <ArrowRight size={17} />
+          </Link>
         </div>
-        <Link href={ctaHref} className="store-text-link store-home-cta">
-          {ctaLabel} <ArrowRight size={17} />
-        </Link>
+        {products.length ? (
+          <div className="store-product-grid" role="region" aria-label={title} tabIndex={0}>
+            {products.map(product => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        ) : emptyMessage ? (
+          <p className="store-no-products">{emptyMessage}</p>
+        ) : null}
       </div>
-      {products.length ? (
-        <div className="store-product-grid relative z-10" role="region" aria-label={title} tabIndex={0}>
-          {products.map(product => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
-      ) : emptyMessage ? (
-        <p className="store-no-products relative z-10">{emptyMessage}</p>
-      ) : null}
     </section>
   );
-  if (!bandTone) return section;
-  const bandClass = bandTone === 'peach' ? 'store-band-peach' : bandTone === 'sage' ? 'store-band-sage' : 'store-band-cream';
-  return <div className={bandClass}>{section}</div>;
 }

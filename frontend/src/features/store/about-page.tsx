@@ -139,16 +139,18 @@ export function AboutPage() {
     <div className="store-about-v2 w-full min-w-0 overflow-x-hidden bg-[#FFF8EF] text-[#354B3D]">
       {/* 1. Top Hero Split */}
       <section
-        className="relative overflow-hidden bg-[#FFF8EF]"
+        className="relative w-full overflow-hidden bg-[#FFF8EF]"
         aria-labelledby="about-title"
       >
-        <BotanicalShadow className="absolute -left-10 -top-6 h-64 w-48 text-[#354B3D] opacity-[0.06] sm:h-80 sm:w-60" />
+        <div className="store-edge-accents pointer-events-none absolute inset-0" aria-hidden="true">
+          <BotanicalShadow className="absolute -left-2 -top-4 h-40 w-32 text-[#354B3D] opacity-[0.05] sm:-top-6 sm:h-80 sm:w-60 sm:opacity-[0.06]" />
+        </div>
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-24 top-10 h-96 w-96 rounded-full bg-[#354B3D]/10 blur-3xl"
         />
 
-        <div className="relative mx-auto grid w-full max-w-[1460px] grid-cols-1 items-center gap-8 px-4 pt-5 pb-6 sm:px-6 sm:pt-7 sm:pb-8 lg:grid-cols-12 lg:items-start lg:gap-12 lg:px-8 lg:pt-8 lg:pb-10">
+        <div className="relative z-10 mx-auto grid w-full max-w-[1460px] grid-cols-1 items-center gap-8 px-4 pt-5 pb-6 sm:px-6 sm:pt-7 sm:pb-8 lg:grid-cols-12 lg:items-start lg:gap-12 lg:px-8 lg:pt-8 lg:pb-10">
           <div className="flex flex-col items-start text-left lg:col-span-6">
             <p className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.18em] text-[#354B3D]">
               THE STORY SO FAR
@@ -213,12 +215,14 @@ export function AboutPage() {
 
       {/* 2. WHAT GUIDES US (Pillars 01–04) */}
       <section
-        className="relative overflow-hidden bg-[#FBF8F3] pt-6 pb-14 sm:pt-8 sm:pb-20"
+        className="relative w-full overflow-hidden bg-[#FBF8F3] pt-6 pb-14 sm:pt-8 sm:pb-20"
         aria-labelledby="about-philosophy"
       >
-        <BotanicalShadow className="absolute -right-8 top-6 h-72 w-52 -scale-x-100 text-[#354B3D] opacity-[0.05] sm:h-80 sm:w-60" />
+        <div className="store-edge-accents pointer-events-none absolute inset-0" aria-hidden="true">
+          <BotanicalShadow className="absolute -right-2 top-6 h-40 w-32 -scale-x-100 text-[#354B3D] opacity-[0.045] sm:h-80 sm:w-60 sm:opacity-[0.05]" />
+        </div>
 
-        <div className="relative mx-auto w-full max-w-[1460px] px-4 sm:px-6 lg:px-8">
+        <div className="relative z-10 mx-auto w-full max-w-[1460px] px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl text-left">
             <p className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.18em] text-[#354B3D]">
               WHAT GUIDES US
@@ -477,13 +481,15 @@ export function AboutPage() {
 
       {/* 5. Closing CTA Band */}
       <section
-        className="relative overflow-hidden bg-[#F4DCC5] py-12 sm:py-16"
+        className="relative w-full overflow-hidden bg-[#F4DCC5] py-12 sm:py-16"
         aria-labelledby="about-next"
       >
-        <BotanicalShadow className="absolute -left-8 bottom-0 hidden h-56 w-44 text-[#354B3D] opacity-[0.06] sm:block" />
-        <BotanicalShadow className="absolute -right-8 top-0 hidden h-56 w-44 -scale-x-100 text-[#354B3D] opacity-[0.09] sm:block" />
+        <div className="store-edge-accents pointer-events-none absolute inset-0" aria-hidden="true">
+          <BotanicalShadow className="absolute -left-2 bottom-0 hidden h-56 w-44 text-[#354B3D] opacity-[0.06] sm:block" />
+          <BotanicalShadow className="absolute -right-2 top-0 hidden h-56 w-44 -scale-x-100 text-[#354B3D] opacity-[0.09] sm:block" />
+        </div>
 
-        <div className="relative mx-auto flex max-w-2xl flex-col items-center px-4 text-center sm:px-6">
+        <div className="relative z-10 mx-auto flex max-w-2xl flex-col items-center px-4 text-center sm:px-6">
           <p className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.18em] text-[#354B3D]">
             FIND SOMETHING FOR YOUR SPACE
           </p>

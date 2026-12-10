@@ -66,8 +66,8 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
       />
 
       {/* Corner botanical accents */}
-      <BotanicalLeafSvg className="pointer-events-none absolute -left-10 -top-6 h-56 w-44 rotate-12 text-[#354B3D] opacity-[0.08] sm:h-72 sm:w-56" />
-      <BotanicalLeafSvg className="pointer-events-none absolute -right-10 -bottom-6 h-56 w-44 -scale-x-100 -rotate-12 text-[#354B3D] opacity-[0.08] sm:h-72 sm:w-56" />
+      <BotanicalLeafSvg className="pointer-events-none absolute -left-2 -top-6 h-56 w-44 rotate-12 text-[#354B3D] opacity-[0.08] sm:h-72 sm:w-56" />
+      <BotanicalLeafSvg className="pointer-events-none absolute -right-2 -bottom-6 h-56 w-44 -scale-x-100 -rotate-12 text-[#354B3D] opacity-[0.08] sm:h-72 sm:w-56" />
 
       <div className="relative z-10 flex flex-col items-center">
         {/* True 1:1 Circular Halo-framed logo + counter-rotating dual rings */}

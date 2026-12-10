@@ -34,8 +34,10 @@ export function StoreFooter() {
   const address = store?.publicAddress?.trim();
 
   return <footer className="store-footer">
-    <BotanicalLeafSvg className="pointer-events-none absolute -left-10 -top-6 z-0 h-56 w-44 rotate-6 text-[#FFF8EF] opacity-[0.07]" />
-    <BotanicalLeafSvg className="pointer-events-none absolute -right-10 -bottom-6 z-0 h-56 w-44 -scale-x-100 -rotate-12 text-[#FFF8EF] opacity-[0.07]" />
+    <div className="store-edge-accents pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+      <BotanicalLeafSvg className="pointer-events-none absolute -left-2 -top-4 z-0 h-36 w-28 rotate-6 text-[#FFF8EF] opacity-[0.06] sm:-top-6 sm:h-56 sm:w-44 sm:opacity-[0.07]" />
+      <BotanicalLeafSvg className="pointer-events-none absolute -right-2 -bottom-4 z-0 h-36 w-28 -scale-x-100 -rotate-12 text-[#FFF8EF] opacity-[0.06] sm:-bottom-6 sm:h-56 sm:w-44 sm:opacity-[0.07]" />
+    </div>
     <div className="store-footer-inner">
       <div className="store-footer-columns">
         <div className="store-footer-intro">
