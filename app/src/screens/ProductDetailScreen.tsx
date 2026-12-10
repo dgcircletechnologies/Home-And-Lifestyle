@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, View, type ScrollViewInstance } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, type NavigationProp, type RouteProp } from '@react-navigation/native';
 import { theme } from '../config/theme';
 import type { StoreStackParams } from '../navigation';
@@ -20,11 +21,13 @@ import { ProductOfferCallout } from '../components/ProductOfferCallout';
 import { ProductReviewsTab } from '../components/ProductReviewsTab';
 import { StarRating } from '../components/StarRating';
 import { preferredVariant, VariantPriceSelector } from '../components/VariantPriceSelector';
-import { useTabBarClearance } from '../components/TabBar';
+import { TAB_BAR_PILL_HEIGHT, useTabBarClearance } from '../components/TabBar';
 
 type Tab = 'about' | 'reviews';
 export function ProductDetailScreen() {
   const tabBarClearance = useTabBarClearance();
+  const insets = useSafeAreaInsets();
+  const bottomBarOffset = Math.max(insets.bottom, 12) + TAB_BAR_PILL_HEIGHT + 8;
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
   const route = useRoute<RouteProp<StoreStackParams, 'ProductDetail'>>();
   const { slug } = route.params;
@@ -108,7 +111,7 @@ export function ProductDetailScreen() {
       {loading && !product ? <LoadingState label="Opening the piece…" />
         : error && !product ? <ErrorState title="Piece unavailable" message={error} onRetry={() => { void loadProduct(); }} />
           : product ? <ScrollView ref={scroll} showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingBottom: tabBarClearance }}>
+            contentContainerStyle={{ paddingBottom: tabBarClearance + 80 }}>
             <ImageGallery productName={product.name} primaryImage={product.primaryImage ?? product.image}
               secondaryImage={product.secondaryImage} videoUrl={product.videoUrl} />
             <View onLayout={event => { summaryY.current = event.nativeEvent.layout.y; }}
@@ -136,14 +139,6 @@ export function ProductDetailScreen() {
               <ProductOfferCallout offer={selected?.offer ?? (selected ? null : product.offer)} />
               <VariantPriceSelector variants={product.variants} selectedId={variantId}
                 onSelect={id => { setVariantId(id); setNotice(null); }} />
-              <View style={{ flexDirection: 'row', gap: 10, marginTop: 22 }}>
-                <View style={{ flex: 1 }}><AppButton size="md" disabled={!selected || selected.stockQuantity <= 0}
-                  loading={adding} onPress={() => { void addToCart(); }}>Add to Cart</AppButton></View>
-                <View style={{ flex: 1 }}><AppButton variant="outline" size="md"
-                  disabled={!selected || selected.stockQuantity <= 0}
-                  onPress={() => selected && navigation.navigate('Checkout', { mode: 'DIRECT',
-                    variantId: selected.id, quantity: 1 })}>Order Now</AppButton></View>
-              </View>
               {notice ? <AppText variant="navLabel" style={{ color: theme.colors.error, marginTop: 9 }}>{notice}</AppText> : null}
               <View onLayout={event => { tabsY.current = summaryY.current + event.nativeEvent.layout.y; }} style={{ marginTop: 31 }}>
                 <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: theme.colors.borderStrong }}>
@@ -165,6 +160,39 @@ export function ProductDetailScreen() {
             </View>
           </ScrollView> : <LoadingState label="Opening the piece…" />}
     </View>
+    {product ? (
+      <View
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          bottom: bottomBarOffset,
+          backgroundColor: theme.colors.background,
+          borderTopWidth: 1,
+          borderTopColor: 'rgba(53, 75, 61, 0.15)',
+          shadowColor: theme.colors.ink,
+          shadowOffset: { width: 0, height: -4 },
+          shadowOpacity: 0.08,
+          shadowRadius: 12,
+          elevation: 8,
+          paddingHorizontal: 16,
+          paddingVertical: 10,
+        }}
+      >
+        <View style={{ flexDirection: 'row', gap: 12 }}>
+          <View style={{ flex: 1 }}>
+            <AppButton variant="secondary" size="md" disabled={!selected || selected.stockQuantity <= 0}
+              loading={adding} onPress={() => { void addToCart(); }}>Add to Cart</AppButton>
+          </View>
+          <View style={{ flex: 1 }}>
+            <AppButton variant="primary" size="md"
+              disabled={!selected || selected.stockQuantity <= 0}
+              onPress={() => selected && navigation.navigate('Checkout', { mode: 'DIRECT',
+                variantId: selected.id, quantity: 1 })}>Order Now</AppButton>
+          </View>
+        </View>
+      </View>
+    ) : null}
     {product ? <AddedToCartModal visible={addedOpen} onClose={() => setAddedOpen(false)}
       productName={product.name} sku={selected?.sku}
       variantSummary={selected?.attributes?.filter(item => item.title && item.value).map(item => item.value).join(' · ')}

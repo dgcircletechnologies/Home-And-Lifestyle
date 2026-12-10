@@ -78,7 +78,7 @@ export function ProductPage({ slug }: { slug: string }) {
   const activeOffer = chosen?.offer ?? product.offer ?? null;
   const offerEndDate = activeOffer?.endsAt ? new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: 'Asia/Kolkata' }).format(new Date(activeOffer.endsAt)) : null;
 
-  return <div className="store-detail store-pdp">
+  return <div className="store-detail store-pdp pb-24 md:pb-0">
     <StoreBreadcrumb current={product.name} parent={product.categories[0] ? { label: product.categories[0].name, href: `/categories/${product.categories[0].slug}` } : undefined}/>
     <div className="store-pdp-grid">
       <section className="store-pdp-gallery" aria-label={`${product.name} gallery`}><div className="store-pdp-main" onTouchStart={event => { swipeStart.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={event => { if (swipeStart.current === null || mediaCount < 2) return; const distance = event.changedTouches[0]?.clientX - swipeStart.current; if (Math.abs(distance) > 50) moveImage(distance < 0 ? 1 : -1); swipeStart.current = null; }}>{product.videoUrl && image === images.length ? <video key={product.videoUrl} src={product.videoUrl} poster={images[0]?.url} controls playsInline preload="metadata" aria-label={`${product.name} video`}/> : <StorePhoto key={picture?.url ?? 'missing'} url={picture?.url} alt={picture?.altText || product.name} priority/>}{mediaCount > 1 && <><button type="button" className="store-gallery-arrow store-gallery-prev bg-white/90 hover:bg-white text-[#354B3D] border border-black/10 shadow-sm" aria-label={product.videoUrl ? 'Previous gallery item' : 'Previous image'} onClick={() => moveImage(-1)}><ArrowLeft size={20}/></button><button type="button" className="store-gallery-arrow store-gallery-next bg-white/90 hover:bg-white text-[#354B3D] border border-black/10 shadow-sm" aria-label={product.videoUrl ? 'Next gallery item' : 'Next image'} onClick={() => moveImage(1)}><ArrowRight size={20}/></button><span className="store-gallery-count" aria-live="polite">{image + 1} / {mediaCount}</span></>}</div>{mediaCount > 1 && <div className="store-pdp-thumbnails" aria-label="Product media">{images.map((item, index) => <button type="button" key={`${item.url}-${index}`} aria-label={`Show image ${index + 1}`} aria-pressed={image === index} onClick={() => setImage(index)}><img src={item.url} alt=""/></button>)}{product.videoUrl && <button type="button" className="store-pdp-video-thumb" aria-label="Show product video" aria-pressed={image === images.length} onClick={() => setImage(images.length)}>{images[0]?.url && <img src={images[0].url} alt=""/>}<Play size={22} aria-hidden="true"/></button>}</div>}</section>
@@ -108,5 +108,11 @@ export function ProductPage({ slug }: { slug: string }) {
         priceLabel={chosen ? rupees(chosen.effectivePricePaise) : undefined}
       />
     )}
+    <div className="store-pdp-mobile-bar fixed bottom-0 left-0 right-0 z-50 md:hidden bg-[#FFF8EF] border-t border-[#354B3D]/15 shadow-[0_-6px_20px_-6px_rgba(53,75,61,0.12)] px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+      <div className="grid grid-cols-2 gap-3">
+        <button type="button" className="store-pdp-button store-pdp-button-solid-outline" disabled={!chosen || stock <= 0 || adding} onClick={() => { if (chosen) void addToCart(chosen); }}><ShoppingBag size={18}/> {adding ? 'Adding…' : 'Add to Cart'}</button>
+        {chosen && stock > 0 ? <Link className="store-pdp-button store-pdp-button-primary" href={`/checkout?mode=direct&variantId=${encodeURIComponent(chosen.id)}&quantity=1`}>Order Now <ArrowRight size={17}/></Link> : <button type="button" className="store-pdp-button store-pdp-button-primary" disabled>Order Now <ArrowRight size={17}/></button>}
+      </div>
+    </div>
   </div>;
 }

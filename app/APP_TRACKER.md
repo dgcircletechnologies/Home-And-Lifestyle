@@ -46,6 +46,8 @@ BrandedLoader 3-bubble constellation upgrade: `BrandedLoader.tsx` & `loadingArri
 
 Header & Footer weight bump: `AppHeader.tsx` brand title now uses `cormorantBold` / `cormorantBoldItalic` (`700`) and `AppFooter.tsx` link items use `manropeSemiBold` (`600`), while preserving the established font family, style, and weights across the rest of the app.
 
+ProductDetailScreen sticky bottom action bar: `ProductDetailScreen.tsx` pins `Add to Cart` and `Order Now` side-by-side (`flexDirection: 'row', gap: 12`) at `bottom: Math.max(insets.bottom, 12) + TAB_BAR_PILL_HEIGHT + 8` above the floating glass `TabBar`, with matching `tabBarClearance + 80` bottom scroll padding.
+
 ## Screens Tracker
 
 | Screen Name | File Path | Corresponding Web Route | Status |

@@ -16,7 +16,7 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
       <Suspense fallback={<div className="store-header" aria-hidden="true" />}>
         <Header />
       </Suspense>
-      <main id="main" className="relative flex-1 overflow-x-clip">
+      <main id="main" className="flex-1 overflow-x-clip">
         {storePage && pathname !== '/about' && pathname !== '/' && <StorefrontAmbientBackdrop />}
         {children}
       </main>
