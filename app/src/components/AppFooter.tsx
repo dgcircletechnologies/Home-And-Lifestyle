@@ -72,7 +72,7 @@ export function AppFooter() {
       {links.map(([label, destination]) => <Pressable key={label} accessibilityRole="link" onPress={() => navigate(destination)}
         style={{ flexDirection: 'row', gap: 10, alignItems: 'center', minHeight: 34 }}>
         <View style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: creamMuted }} />
-        <AppText style={{ flex: 1, fontFamily: theme.fonts.manropeMedium, fontSize: 14, lineHeight: 21, color: creamMuted }}>{label}</AppText>
+        <AppText style={{ flex: 1, fontFamily: theme.fonts.manropeSemiBold, fontSize: 14, lineHeight: 21, color: creamMuted }}>{label}</AppText>
       </Pressable>)}
     </View>;
 

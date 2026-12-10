@@ -14,9 +14,9 @@ export function AppHeader() {
   const { isAuthenticated } = useAuth();
   const { width } = useWindowDimensions();
   const fontsAvailable = useContext(FontAvailabilityContext);
-  const serif = fontsAvailable ? theme.fonts.cormorantSemiBold
+  const serif = fontsAvailable ? theme.fonts.cormorantBold
     : Platform.select({ ios: 'Georgia', android: 'serif', default: 'serif' });
-  const italic = fontsAvailable ? theme.fonts.cormorantSemiBoldItalic : serif;
+  const italic = fontsAvailable ? theme.fonts.cormorantBoldItalic : serif;
   return <SafeAreaView edges={['top']} style={{ backgroundColor: theme.colors.background }}>
     <View style={{ minHeight: 60, paddingHorizontal: theme.spacing.md, flexDirection: 'row',
       alignItems: 'center', justifyContent: 'space-between', gap: 8,

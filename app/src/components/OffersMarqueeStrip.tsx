@@ -64,7 +64,7 @@ function OffersBand({ offers }: { offers: Promotion[] }) {
         opacity: pressed ? 0.72 : 1 })}>
       <OfferIcon offer={offer} />
       <AppText variant="navLabel" numberOfLines={1} style={{ color: theme.colors.charcoal,
-        fontFamily: theme.fonts.manropeBold, fontVariant: ['tabular-nums'], fontSize: 15, lineHeight: 20 }}>
+        fontFamily: theme.fonts.manropeMedium, fontVariant: ['tabular-nums'], fontSize: 15, lineHeight: 20 }}>
         {offerText(offer)}
       </AppText>
     </Pressable>)}
@@ -76,7 +76,7 @@ function OffersBand({ offers }: { offers: Promotion[] }) {
       <Animated.View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: theme.colors.ink,
         opacity: reducedMotion ? 1 : dotOpacity,
         transform: [{ scale: reducedMotion ? 1 : dotScale }] }} />
-      <AppText variant="navLabel" style={{ color: theme.colors.ink, fontFamily: theme.fonts.manropeBold,
+      <AppText variant="navLabel" style={{ color: theme.colors.ink, fontFamily: theme.fonts.manropeMedium,
         fontSize: 15, lineHeight: 20 }}>Offers Live Now</AppText>
     </View>
     {reducedMotion ? <ScrollView horizontal directionalLockEnabled={true} nestedScrollEnabled={true} scrollEventThrottle={16}

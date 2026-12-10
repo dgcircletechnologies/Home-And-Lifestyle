@@ -44,6 +44,8 @@ Newsletter signup (`NewsletterSection` & `newsletterService.ts`): positioned dir
 
 BrandedLoader 3-bubble constellation upgrade: `BrandedLoader.tsx` & `loadingArrivalsCache.ts` now cache the top 3 New Arrival primary image URLs in `AsyncStorage` (with 3 bundled local thumbnails under `assets/images/loading/arrival-{1,2,3}.png` for instant frame-1 rendering and `onError` fallback) behind the `96×96` circular brand logo (`zIndex: 20`) in a 3-phase `6s` `Animated.loop` (`useNativeDriver: true`) with Peach `#F4DCC5`, Mint Sage `#D7E5D1`, and Soft Butter Yellow `#E8DFA5` halos (`~1.45×`), respecting `useReducedMotion()`.
 
+Header & Footer weight bump: `AppHeader.tsx` brand title now uses `cormorantBold` / `cormorantBoldItalic` (`700`) and `AppFooter.tsx` link items use `manropeSemiBold` (`600`), while preserving the established font family, style, and weights across the rest of the app.
+
 ## Screens Tracker
 
 | Screen Name | File Path | Corresponding Web Route | Status |
