@@ -13,6 +13,7 @@ import { AppText } from '../components/AppText';
 import { BreadcrumbHeader } from '../components/BreadcrumbHeader';
 import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
+import { useTabBarClearance } from '../components/TabBar';
 import { OrderStatusBadge } from '../components/OrderStatusBadge';
 import { OrderStatusTimeline } from '../components/OrderStatusTimeline';
 import { addressSnapshot, canRetryPayment, formatIst } from '../components/orderDisplay';
@@ -46,6 +47,7 @@ function AddressBlock({ title, snapshot }: { title: string; snapshot: unknown })
 }
 
 export function OrderDetailScreen() {
+  const tabBarClearance = useTabBarClearance();
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
   const route = useRoute<RouteProp<StoreStackParams, 'OrderDetail'>>();
   const auth = useAuth();
@@ -88,7 +90,7 @@ export function OrderDetailScreen() {
               : order ? <ScrollView showsVerticalScrollIndicator={false}
                   refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { void load(true); }}
                     tintColor={theme.colors.accent} colors={[theme.colors.accent]} />}
-                  contentContainerStyle={{ padding: 16, paddingBottom: 36, gap: 15 }}>
+                  contentContainerStyle={{ padding: 16, paddingBottom: tabBarClearance, gap: 15 }}>
                   <View>
                     <AppText variant="eyebrow">YOUR ORDER</AppText>
                     <AppText variant="pageHeading" selectable accessibilityRole="header"

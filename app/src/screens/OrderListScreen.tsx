@@ -16,8 +16,10 @@ import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
 import { OrderCard } from '../components/OrderCard';
 import { RazorpayCheckoutModal } from '../components/RazorpayCheckoutModal';
+import { useTabBarClearance } from '../components/TabBar';
 
 export function OrderListScreen() {
+  const tabBarClearance = useTabBarClearance();
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
   const auth = useAuth();
   const [orders, setOrders] = useState<Order[]>([]);
@@ -57,7 +59,7 @@ export function OrderListScreen() {
               : <ScrollView showsVerticalScrollIndicator={false}
                   refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { void load(true); }}
                     tintColor={theme.colors.accent} colors={[theme.colors.accent]} />}
-                  contentContainerStyle={{ padding: 16, paddingBottom: 36, flexGrow: 1 }}>
+                  contentContainerStyle={{ padding: 16, paddingBottom: tabBarClearance, flexGrow: 1 }}>
                   <AppText variant="pageHeading" accessibilityRole="header">My Orders</AppText>
                   <AppText variant="body" style={{ fontSize: 14, marginBottom: 18 }}>
                     See your pieces, payment progress, and delivery status together.</AppText>

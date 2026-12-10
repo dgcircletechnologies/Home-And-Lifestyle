@@ -15,6 +15,7 @@ import { StoreContactDetails } from '../components/StoreContactDetails';
 import { StorefrontImage } from '../components/StorefrontVisuals';
 import { AppFooter } from '../components/AppFooter';
 import { WhyShopWithUsSection } from '../components/WhyShopWithUsSection';
+import { useTabBarClearance } from '../components/TabBar';
 const pillars = [
   ['01', 'Intentional craft', 'Useful pieces with character, chosen for the details you notice every day.'],
   ['02', 'Tactile materials', 'Textures, finishes and forms that make a room feel lived in and loved.'],
@@ -23,11 +24,12 @@ const pillars = [
 ];
 export function AboutScreen() {
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
+  const tabBarClearance = useTabBarClearance();
   const { settings, loading, error, refresh } = usePublicSettings();
   return <View style={{ flex: 1, backgroundColor: theme.colors.background }}><AmbientBackdrop />
     <BreadcrumbHeader title="About Us" items={[{ label: 'About' }]} />
     {loading && !settings ? <LoadingState /> : error && !settings ? <ErrorState message={error} onRetry={() => void refresh()} /> :
-      <ScrollView>
+      <ScrollView contentContainerStyle={{ paddingBottom: tabBarClearance }}>
         <View style={{ padding: 16, alignItems: 'flex-start', gap: 12 }}>
           <AppText variant="eyebrow">THE STORY SO FAR</AppText>
           <AppText variant="heroHeading">A home that feels a little more <AppText variant="heroHeading" style={{ color: theme.colors.accent }}>you.</AppText></AppText>

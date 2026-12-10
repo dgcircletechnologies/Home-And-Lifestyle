@@ -37,7 +37,18 @@ export function finishCustomerLogin(navigation: NavigationProp<StoreStackParams>
     return;
   }
   const target = destination(returnTo) ?? { name: 'Main', params: { screen: 'Account' } };
-  const routes: Route[] = target.name === 'Main' ? [target]
-    : [{ name: 'Main', params: { screen: 'Home' } }, target];
-  navigation.dispatch(CommonActions.reset({ index: routes.length - 1, routes }));
+  if (target.name === 'Main') {
+    navigation.dispatch(CommonActions.reset({ index: 0, routes: [target] }));
+    return;
+  }
+  if (target.name === 'Checkout') {
+    navigation.dispatch(CommonActions.reset({ index: 1, routes: [{ name: 'Main', params: { screen: 'Home' } }, target] }));
+    return;
+  }
+  const tab = target.name === 'OrderList' || target.name === 'OrderDetail' || target.name === 'AddressList' || target.name === 'ProfileEdit'
+    ? 'Account' : 'Home';
+  navigation.dispatch(CommonActions.reset({
+    index: 0,
+    routes: [{ name: 'Main', params: { screen: tab, params: { screen: target.name, params: target.params } } }],
+  }));
 }

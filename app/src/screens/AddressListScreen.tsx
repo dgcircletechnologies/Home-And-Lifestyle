@@ -14,8 +14,10 @@ import { BreadcrumbHeader } from '../components/BreadcrumbHeader';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
+import { useTabBarClearance } from '../components/TabBar';
 
 export function AddressListScreen() {
+  const tabBarClearance = useTabBarClearance();
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
   const { isAuthenticated, isRestoring } = useAuth();
   const [addresses, setAddresses] = useState<Address[]>([]);
@@ -61,7 +63,7 @@ export function AddressListScreen() {
               : <ScrollView showsVerticalScrollIndicator={false}
                   refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { void load(true); }}
                     tintColor={theme.colors.accent} colors={[theme.colors.accent]} />}
-                  contentContainerStyle={{ padding: 16, paddingBottom: 35, flexGrow: 1 }}>
+                  contentContainerStyle={{ padding: 16, paddingBottom: tabBarClearance, flexGrow: 1 }}>
                   <AppText variant="pageHeading" accessibilityRole="header" style={{ marginBottom: 10 }}>
                     Manage Addresses</AppText>
                   <AppButton variant="primary" onPress={add} style={{ alignSelf: 'flex-start', marginBottom: 17 }}>

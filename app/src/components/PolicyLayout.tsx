@@ -5,10 +5,12 @@ import { AmbientBackdrop } from './AmbientBackdrop';
 import { AppText } from './AppText';
 import { BreadcrumbHeader } from './BreadcrumbHeader';
 import { AppFooter } from './AppFooter';
+import { useTabBarClearance } from './TabBar';
 export function PolicyLayout({ title, subtitle, eyebrow, children }: { title: string; subtitle: string; eyebrow?: string; children: ReactNode }) {
+  const tabBarClearance = useTabBarClearance();
   return <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
     <AmbientBackdrop /><BreadcrumbHeader title={title} items={[{ label: title }]} />
-    <ScrollView>
+    <ScrollView contentContainerStyle={{ paddingBottom: tabBarClearance }}>
       <View style={{ paddingHorizontal: 16, paddingTop: 15, paddingBottom: 44 }}>
         <AppText variant="eyebrow">{eyebrow || 'GOOD TO KNOW'}</AppText>
         <AppText variant="pageHeading" style={{ marginTop: 8 }}>{title}</AppText>

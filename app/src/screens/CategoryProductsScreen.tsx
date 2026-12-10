@@ -17,6 +17,7 @@ import { FilterModal } from '../components/FilterModal';
 import { SortModal } from '../components/SortModal';
 import { PaginationControls } from '../components/PaginationControls';
 import { type BrowseFilters, type BrowseSort } from '../components/browseFilters';
+import { useTabBarClearance } from '../components/TabBar';
 
 type PageState = Pick<ShopPage, 'page' | 'pageSize' | 'total' | 'totalPages'>;
 const numberFormat = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
@@ -41,6 +42,7 @@ function directChildren(directory: Category[], slug: string) {
 }
 
 export function CategoryProductsScreen() {
+  const tabBarClearance = useTabBarClearance();
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
   const route = useRoute<RouteProp<StoreStackParams, 'CategoryProducts'>>();
   const { slug } = route.params;
@@ -162,7 +164,7 @@ export function CategoryProductsScreen() {
           : detail ? <FlatList data={products} keyExtractor={product => product.id} numColumns={2}
             showsVerticalScrollIndicator={false} columnWrapperStyle={{ gap: 12 }}
             ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
-            contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 28, flexGrow: 1 }}
+            contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: tabBarClearance, flexGrow: 1 }}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { void load(true); }}
               tintColor={theme.colors.accent} colors={[theme.colors.accent]} />}
             ListHeaderComponent={<View style={{ paddingTop: 7, paddingBottom: 13 }}>

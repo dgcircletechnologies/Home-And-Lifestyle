@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { WarningCircle, CheckCircle, Clock } from 'phosphor-react-native';
-import { useFocusEffect, useNavigation, useRoute, type NavigationProp, type RouteProp } from '@react-navigation/native';
+import { CommonActions, useFocusEffect, useNavigation, useRoute, type NavigationProp, type RouteProp } from '@react-navigation/native';
 import { theme } from '../config/theme';
 import { env } from '../config/env';
 import type { StoreStackParams } from '../navigation';
@@ -106,9 +106,15 @@ export function PaymentResultScreen() {
                 {pending && orderId ? <AppButton variant="primary" loading={loading} onPress={() => { void refresh(); }}>
                   Refresh Status</AppButton> : null}
                 <AppButton variant={success ? 'primary' : 'outline'}
-                  onPress={() => navigation.navigate('OrderList')}>View My Orders</AppButton>
+                  onPress={() => navigation.dispatch(CommonActions.reset({
+                    index: 0,
+                    routes: [{ name: 'Main', params: { screen: 'Account', params: { screen: 'OrderList' } } }],
+                  }))}>View My Orders</AppButton>
                 {success ? <AppButton variant="outline"
-                  onPress={() => navigation.navigate('Main', { screen: 'Shop' })}>Continue Shopping</AppButton> : null}
+                  onPress={() => navigation.dispatch(CommonActions.reset({
+                    index: 0,
+                    routes: [{ name: 'Main', params: { screen: 'Shop' } }],
+                  }))}>Continue Shopping</AppButton> : null}
               </View>
             </View>
           </ScrollView>}

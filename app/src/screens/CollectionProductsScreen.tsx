@@ -17,8 +17,10 @@ import { PaginationControls } from '../components/PaginationControls';
 import { ProductCard } from '../components/ProductCard';
 import { SortModal } from '../components/SortModal';
 import { titleCase } from '../components/browseFilters';
+import { useTabBarClearance } from '../components/TabBar';
 
 export function CollectionProductsScreen() {
+  const tabBarClearance = useTabBarClearance();
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
   const route = useRoute<RouteProp<StoreStackParams, 'CollectionProducts'>>();
   const { slug } = route.params;
@@ -59,7 +61,7 @@ export function CollectionProductsScreen() {
             onRetry={() => { void browse.reload(); }} />
             : <FlatList data={browse.items} keyExtractor={item => item.id} numColumns={2}
               columnWrapperStyle={{ gap: 12 }} ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
-              contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24, flexGrow: 1 }}
+              contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: tabBarClearance, flexGrow: 1 }}
               refreshControl={<RefreshControl refreshing={browse.refreshing} onRefresh={() => {
                 void browse.reload(true); setRevision(value => value + 1);
               }} tintColor={theme.colors.accent} colors={[theme.colors.accent]} />}

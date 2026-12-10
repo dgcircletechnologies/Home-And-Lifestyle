@@ -55,10 +55,10 @@ function OffersBand({ offers }: { offers: Promotion[] }) {
         { slug: offer.targetSlug })}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12,
         paddingVertical: 8, borderRadius: theme.radii.pill,
-        backgroundColor: pressed ? 'rgba(255, 255, 255, 0.16)' : 'rgba(255, 255, 255, 0.08)',
-        borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.45)' })}>
-      <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: theme.colors.white }} />
-      <AppText variant="navLabel" numberOfLines={1} style={{ color: theme.colors.white,
+        backgroundColor: pressed ? 'rgba(255, 255, 255, 0.85)' : 'rgba(255, 255, 255, 0.55)',
+        borderWidth: 1, borderColor: 'rgba(53, 75, 61, 0.35)' })}>
+      <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: theme.colors.ink }} />
+      <AppText variant="navLabel" numberOfLines={1} style={{ color: theme.colors.charcoal,
         fontFamily: theme.fonts.manropeSemiBold, fontVariant: ['tabular-nums'], fontSize: 12 }}>
         {offerText(offer)} →
       </AppText>
@@ -66,12 +66,12 @@ function OffersBand({ offers }: { offers: Promotion[] }) {
   </View>;
 
   return <View style={{ flexDirection: 'column', marginTop: -StyleSheet.hairlineWidth, paddingVertical: 13, gap: 10, overflow: 'hidden',
-    borderTopWidth: 0, borderBottomWidth: 0, backgroundColor: theme.colors.ink }}>
+    borderTopWidth: 0, borderBottomWidth: 0, backgroundColor: theme.colors.sectionPeach }}>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16 }}>
-      <Animated.View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: theme.colors.white,
+      <Animated.View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: theme.colors.ink,
         opacity: reducedMotion ? 1 : dotOpacity,
         transform: [{ scale: reducedMotion ? 1 : dotScale }] }} />
-      <AppText variant="eyebrow" style={{ color: theme.colors.white, fontSize: 12,
+      <AppText variant="eyebrow" style={{ color: theme.colors.ink, fontSize: 12,
         lineHeight: 15, letterSpacing: 1.2 }}>OFFERS LIVE NOW</AppText>
     </View>
     {reducedMotion ? <ScrollView horizontal directionalLockEnabled={true} nestedScrollEnabled={true} scrollEventThrottle={16}

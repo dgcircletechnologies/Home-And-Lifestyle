@@ -20,9 +20,11 @@ import { ProductOfferCallout } from '../components/ProductOfferCallout';
 import { ProductReviewsTab } from '../components/ProductReviewsTab';
 import { StarRating } from '../components/StarRating';
 import { preferredVariant, VariantPriceSelector } from '../components/VariantPriceSelector';
+import { useTabBarClearance } from '../components/TabBar';
 
 type Tab = 'about' | 'reviews';
 export function ProductDetailScreen() {
+  const tabBarClearance = useTabBarClearance();
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
   const route = useRoute<RouteProp<StoreStackParams, 'ProductDetail'>>();
   const { slug } = route.params;
@@ -106,7 +108,7 @@ export function ProductDetailScreen() {
       {loading && !product ? <LoadingState label="Opening the piece…" />
         : error && !product ? <ErrorState title="Piece unavailable" message={error} onRetry={() => { void loadProduct(); }} />
           : product ? <ScrollView ref={scroll} showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingBottom: 30 }}>
+            contentContainerStyle={{ paddingBottom: tabBarClearance }}>
             <ImageGallery productName={product.name} primaryImage={product.primaryImage ?? product.image}
               secondaryImage={product.secondaryImage} videoUrl={product.videoUrl} />
             <View onLayout={event => { summaryY.current = event.nativeEvent.layout.y; }}

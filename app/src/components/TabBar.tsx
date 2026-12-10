@@ -1,13 +1,14 @@
 import React, { useRef } from 'react';
-import { Animated, Pressable, Text, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
+import { BlurView } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { House, MagnifyingGlass, ShoppingBag, SquaresFour, User } from 'phosphor-react-native';
 import { theme } from '../config/theme';
 import { useCart } from '../state/CartContext';
 import { useReducedMotion } from './StorefrontVisuals';
 
-const MUTED_CREAM = 'rgba(255, 248, 239, 0.65)';
+const INACTIVE_ICON = 'rgba(255, 255, 255, 0.72)';
 export const TAB_BAR_PILL_HEIGHT = 56;
 
 export function useTabBarClearance(): number {
@@ -22,7 +23,7 @@ function TabIcon({
   name: string;
   focused: boolean;
 }) {
-  const color = focused ? theme.colors.creamText : MUTED_CREAM;
+  const color = focused ? theme.colors.white : INACTIVE_ICON;
   const weight = focused ? 'fill' : 'regular';
   const size = 22;
 
@@ -95,12 +96,12 @@ function TabItem({
           justifyContent: 'center',
           borderRadius: 999,
           backgroundColor: focused
-            ? 'rgba(255, 248, 239, 0.16)'
+            ? 'rgba(255, 255, 255, 0.20)'
             : pressed
-              ? 'rgba(255, 248, 239, 0.10)'
+              ? 'rgba(255, 255, 255, 0.12)'
               : 'transparent',
           borderWidth: 1,
-          borderColor: focused ? 'rgba(255, 248, 239, 0.35)' : 'transparent',
+          borderColor: focused ? 'rgba(255, 255, 255, 0.40)' : 'transparent',
         })}
       >
         <View style={{ position: 'relative', alignItems: 'center', justifyContent: 'center' }}>
@@ -122,7 +123,7 @@ function TabItem({
             >
               <Text
                 style={{
-                  color: theme.colors.ink,
+                  color: theme.colors.charcoal,
                   fontFamily: theme.fonts.manropeBold,
                   fontSize: 10,
                   lineHeight: 12,
@@ -160,63 +161,82 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
     >
       <View
         style={{
-          height: TAB_BAR_PILL_HEIGHT,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 4,
-          paddingHorizontal: 6,
           borderRadius: 999,
-          backgroundColor: theme.colors.ink,
-          borderWidth: 1,
-          borderColor: 'rgba(255, 248, 239, 0.14)',
-          shadowColor: '#1B2820',
+          shadowColor: theme.colors.charcoal,
           shadowOffset: { width: 0, height: 8 },
-          shadowOpacity: 0.18,
+          shadowOpacity: 0.22,
           shadowRadius: 18,
           elevation: 8,
         }}
       >
-        {state.routes.map((route, index) => {
-          const { options } = descriptors[route.key];
-          const label =
-            typeof options.tabBarLabel === 'string'
-              ? options.tabBarLabel
-              : typeof options.title === 'string'
-                ? options.title
-                : route.name;
-          const focused = state.index === index;
+        <View
+          style={{
+            height: TAB_BAR_PILL_HEIGHT,
+            borderRadius: 999,
+            overflow: 'hidden',
+            borderWidth: 1,
+            borderColor: 'rgba(255, 255, 255, 0.28)',
+          }}
+        >
+          <BlurView
+            intensity={68}
+            tint="dark"
+            experimentalBlurMethod="dimezisBlurView"
+            style={StyleSheet.absoluteFill}
+          />
+          <View
+            style={{
+              flex: 1,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 4,
+              paddingHorizontal: 6,
+              backgroundColor: 'rgba(28, 31, 29, 0.52)',
+            }}
+          >
+            {state.routes.map((route, index) => {
+              const { options } = descriptors[route.key];
+              const label =
+                typeof options.tabBarLabel === 'string'
+                  ? options.tabBarLabel
+                  : typeof options.title === 'string'
+                    ? options.title
+                    : route.name;
+              const focused = state.index === index;
 
-          const onPress = () => {
-            const event = navigation.emit({
-              type: 'tabPress',
-              target: route.key,
-              canPreventDefault: true,
-            });
-            if (!focused && !event.defaultPrevented) {
-              navigation.navigate(route.name);
-            }
-          };
+              const onPress = () => {
+                const event = navigation.emit({
+                  type: 'tabPress',
+                  target: route.key,
+                  canPreventDefault: true,
+                });
+                if (!focused && !event.defaultPrevented) {
+                  navigation.navigate(route.name);
+                }
+              };
 
-          const onLongPress = () => {
-            navigation.emit({
-              type: 'tabLongPress',
-              target: route.key,
-            });
-          };
+              const onLongPress = () => {
+                navigation.emit({
+                  type: 'tabLongPress',
+                  target: route.key,
+                });
+              };
 
-          return (
-            <TabItem
-              key={route.key}
-              name={route.name}
-              label={label}
-              focused={focused}
-              badgeCount={route.name === 'Cart' ? totalCount : undefined}
-              accessibilityLabel={options.tabBarAccessibilityLabel}
-              onPress={onPress}
-              onLongPress={onLongPress}
-            />
-          );
-        })}
+              return (
+                <TabItem
+                  key={route.key}
+                  name={route.name}
+                  label={label}
+                  focused={focused}
+                  badgeCount={route.name === 'Cart' ? totalCount : undefined}
+                  accessibilityLabel={options.tabBarAccessibilityLabel}
+                  onPress={onPress}
+                  onLongPress={onLongPress}
+                />
+              );
+            })}
+          </View>
+        </View>
       </View>
     </View>
   );

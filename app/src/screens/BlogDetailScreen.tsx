@@ -16,8 +16,10 @@ import { LoadingState } from '../components/LoadingState';
 import { MarkdownContent } from '../components/MarkdownContent';
 import { StorefrontImage } from '../components/StorefrontVisuals';
 import { formatIst } from '../components/orderDisplay';
+import { useTabBarClearance } from '../components/TabBar';
 
 export function BlogDetailScreen() {
+  const tabBarClearance = useTabBarClearance();
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
   const { params } = useRoute<RouteProp<StoreStackParams, 'BlogDetail'>>();
   const [data, setData] = useState<BlogDetailResponse | null>(null);
@@ -41,7 +43,7 @@ export function BlogDetailScreen() {
     <BreadcrumbHeader title={post?.title ?? 'The Journal'} items={[{ label: 'Blog', onPress: () => navigation.navigate('BlogList') }, { label: post?.title ?? 'Story' }]} />
     {loading && !post ? <LoadingState /> : error && !post ? <ErrorState message={error} onRetry={() => void load()} /> : post ?
       <ScrollView refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void load(true)} tintColor={theme.colors.accent} />}
-        contentContainerStyle={{ alignItems: 'stretch' }}>
+        contentContainerStyle={{ alignItems: 'stretch', paddingBottom: tabBarClearance }}>
         <View style={{ padding: 16, paddingBottom: 48, alignItems: 'flex-start' }}>
         {post.category ? <AppText variant="eyebrow" style={{ marginBottom: 10 }}>{post.category}</AppText> : null}
         <AppText variant="pageHeading" style={{ marginBottom: 10 }}>{post.title}</AppText>

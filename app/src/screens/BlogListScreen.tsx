@@ -15,8 +15,10 @@ import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
 import { AppButton } from '../components/AppButton';
 import { AppFooter } from '../components/AppFooter';
+import { useTabBarClearance } from '../components/TabBar';
 
 export function BlogListScreen() {
+  const tabBarClearance = useTabBarClearance();
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
   const [topic, setTopic] = useState('');
   const [data, setData] = useState<BlogList | null>(null);
@@ -44,7 +46,7 @@ export function BlogListScreen() {
   return <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
     <AmbientBackdrop />
     <BreadcrumbHeader title="The Journal" items={[{ label: 'Blog' }]} />
-    <FlatList data={data?.items ?? []} keyExtractor={item => item.id} contentContainerStyle={{ flexGrow: 1 }}
+    <FlatList data={data?.items ?? []} keyExtractor={item => item.id} contentContainerStyle={{ flexGrow: 1, paddingBottom: tabBarClearance }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void load(1, true)} tintColor={theme.colors.accent} />}
       ListHeaderComponent={<View style={{ alignItems: 'flex-start', gap: 11, padding: 16, marginBottom: 5 }}>
         <AppText variant="eyebrow">THE JOURNAL</AppText>

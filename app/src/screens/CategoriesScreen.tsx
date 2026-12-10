@@ -12,6 +12,7 @@ import { CategoryCard } from '../components/CategoryCard';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
+import { useTabBarClearance } from '../components/TabBar';
 
 function uniqueRoots(categories: Category[]) {
   const ids = new Set<string>();
@@ -25,6 +26,7 @@ function uniqueRoots(categories: Category[]) {
 }
 
 export function CategoriesScreen() {
+  const tabBarClearance = useTabBarClearance();
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
   const { width } = useWindowDimensions();
   const [categories, setCategories] = useState<Category[]>([]);
@@ -65,7 +67,7 @@ export function CategoriesScreen() {
           : <FlatList data={categories} keyExtractor={category => category.id} numColumns={2}
             showsVerticalScrollIndicator={false} columnWrapperStyle={{ gap: 12 }}
             ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
-            contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 26, flexGrow: 1 }}
+            contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: tabBarClearance, flexGrow: 1 }}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { void load(true); }}
               tintColor={theme.colors.accent} colors={[theme.colors.accent]} />}
             ListHeaderComponent={<View style={{ paddingTop: 7, paddingBottom: 16 }}>

@@ -12,8 +12,10 @@ import { AppText } from '../components/AppText';
 import { BreadcrumbHeader } from '../components/BreadcrumbHeader';
 import { FormField } from '../components/FormField';
 import { LoadingState } from '../components/LoadingState';
+import { useTabBarClearance } from '../components/TabBar';
 
 export function ProfileEditScreen() {
+  const tabBarClearance = useTabBarClearance();
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
   const auth = useAuth();
   const [name, setName] = useState(auth.user?.name ?? '');
@@ -55,7 +57,7 @@ export function ProfileEditScreen() {
           </View>
           : <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
               <ScrollView keyboardShouldPersistTaps="handled"
-                contentContainerStyle={{ padding: 16, paddingBottom: 35 }}>
+                contentContainerStyle={{ padding: 16, paddingBottom: tabBarClearance }}>
                 <AppText variant="pageHeading" accessibilityRole="header">Profile Details</AppText>
                 <AppText variant="body" style={{ fontSize: 14, marginBottom: 17 }}>
                   Keep your name and account details close at hand.</AppText>
