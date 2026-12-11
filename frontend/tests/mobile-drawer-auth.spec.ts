@@ -55,12 +55,10 @@ test.describe('Mobile storefront drawer', () => {
       await prepare(page, false);
       await page.setViewportSize(viewport);
       await page.goto('/');
+      await expect(page.locator('.store-home-loading')).toHaveCount(0);
       const drawer = page.locator('#store-drawer');
       const backdrop = page.locator('.store-drawer-backdrop');
-      await expect(drawer).toHaveCount(1);
-      await expect(drawer).toHaveAttribute('aria-hidden', 'true');
-      await expect(backdrop).toHaveCSS('opacity', '0');
-      expect(await drawer.evaluate(element => element.getBoundingClientRect().right)).toBeLessThanOrEqual(0);
+      await expect(drawer).toHaveCount(0);
       await page.getByRole('button', { name: 'Open navigation' }).click();
       await expect(drawer).toHaveClass(/is-open/);
       await expect(drawer).toHaveCSS('transition-duration', '0.3s');
@@ -68,8 +66,8 @@ test.describe('Mobile storefront drawer', () => {
       await expect(backdrop).toHaveCSS('opacity', '1');
       await expect(backdrop).toHaveCSS('background-color', 'rgba(28, 31, 29, 0.3)');
       await expect(drawer).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
-      await expect(drawer).toHaveCSS('background-color', 'rgba(255, 248, 239, 0.8)');
-      await expect(drawer).toHaveCSS('backdrop-filter', 'blur(24px)');
+      await expect(drawer).toHaveCSS('background-color', 'rgba(255, 248, 239, 0.78)');
+      await expect(drawer).toHaveCSS('backdrop-filter', 'blur(12px)');
       expect(await drawer.evaluate(element => element.getBoundingClientRect().width)).toBeCloseTo(Math.min(viewport.width * .84, 340), 0);
       await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
       const search = drawer.getByRole('search').getByRole('searchbox', { name: 'Search products' });
@@ -93,12 +91,11 @@ test.describe('Mobile storefront drawer', () => {
       expect(placement.navBottom).toBeLessThanOrEqual(placement.footerTop);
       await expect(drawer.locator('nav[aria-label="Mobile shop"]')).toBeVisible();
       await expect(drawer.locator('nav > a').first()).toHaveCSS('border-bottom-width', '0px');
-      await expect(drawer.locator('nav > a').first()).toHaveCSS('font-size', '18px');
-      await expect(drawer.locator('nav > a').first()).toHaveCSS('font-weight', '600');
+      await expect(drawer.locator('nav > a').first()).toHaveCSS('font-size', '19px');
+      await expect(drawer.locator('nav > a').first()).toHaveCSS('font-weight', '700');
       await drawer.getByRole('button', { name: 'Close menu' }).click();
-      await expect(drawer).toHaveAttribute('aria-hidden', 'true');
-      await expect.poll(() => drawer.evaluate(element => element.getBoundingClientRect().right)).toBeLessThanOrEqual(0);
-      await expect(backdrop).toHaveCSS('opacity', '0');
+      await expect(drawer).toHaveCount(0);
+      await expect(backdrop).toHaveCount(0);
       await expect(page.locator('body')).not.toHaveCSS('overflow', 'hidden');
     });
 
@@ -113,7 +110,7 @@ test.describe('Mobile storefront drawer', () => {
       await expect(drawer.getByRole('link', { name: 'Login' })).toHaveCount(0);
       await expect(drawer.getByRole('link', { name: 'Register' })).toHaveCount(0);
       await drawer.getByRole('button', { name: 'Logout' }).click();
-      await expect(drawer).toHaveAttribute('aria-hidden', 'true');
+      await expect(drawer).toHaveCount(0);
       await expect(page.locator('.store-header-actions .store-login')).toBeVisible();
     });
   }
@@ -123,27 +120,28 @@ test.describe('Mobile storefront drawer', () => {
     await page.setViewportSize({ width: 375, height: 844 });
     await page.goto('/');
     const drawer = page.locator('#store-drawer');
-    const open = () => page.getByRole('button', { name: 'Open navigation' }).click();
+    const open = async () => { await page.getByRole('button', { name: 'Open navigation' }).click(); await expect(drawer).toHaveAttribute('aria-hidden', 'false'); };
     await open();
     await page.keyboard.press('Escape');
-    await expect(drawer).toHaveAttribute('aria-hidden', 'true');
+    await expect(drawer).toHaveCount(0);
     await open();
     await page.locator('.store-drawer-backdrop').click({ position: { x: 370, y: 400 } });
-    await expect(drawer).toHaveAttribute('aria-hidden', 'true');
+    await expect(drawer).toHaveCount(0);
     await open();
     await drawer.getByRole('link', { name: 'About' }).click();
     await expect(page).toHaveURL(/\/about$/, { timeout: 15_000 });
-    await expect(drawer).toHaveAttribute('aria-hidden', 'true');
+    await expect(drawer).toHaveCount(0);
     await open();
     await drawer.getByRole('link', { name: 'Login' }).click();
     await expect(page).toHaveURL(/\/login$/, { timeout: 15_000 });
-    await expect(drawer).toHaveAttribute('aria-hidden', 'true');
+    await expect(drawer).toHaveCount(0);
   });
 
   test('drawer search submits on Enter and closes the drawer', async ({ page }) => {
     await prepare(page, false);
     await page.setViewportSize({ width: 375, height: 844 });
     await page.goto('/');
+    await expect(page.locator('.store-home-loading')).toHaveCount(0);
     await page.getByRole('button', { name: 'Open navigation' }).click();
     const drawer = page.locator('#store-drawer');
     const search = drawer.getByRole('searchbox', { name: 'Search products' });
@@ -151,7 +149,7 @@ test.describe('Mobile storefront drawer', () => {
     await expect(page).toHaveURL(/\/$/);
     await search.press('Enter');
     await expect(page).toHaveURL(/\/shop\?search=brass\+wall/);
-    await expect(drawer).toHaveAttribute('aria-hidden', 'true');
+    await expect(drawer).toHaveCount(0);
   });
 
   test('auth actions wait for session restoration', async ({ page }) => {
@@ -172,5 +170,41 @@ test.describe('Mobile storefront drawer', () => {
     release();
     await expect(auth.getByRole('link', { name: 'Login' })).toBeVisible();
     await expect(auth.getByRole('link', { name: 'Register' })).toBeVisible();
+  });
+
+  test('the whole panel stays painted during its close slide', async ({ page }) => {
+    await prepare(page, false);
+    await page.setViewportSize({ width: 375, height: 844 });
+    await page.goto('/');
+    await expect(page.locator('.store-home-loading')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Open navigation' }).click();
+    const drawer = page.locator('#store-drawer');
+    await expect(drawer).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
+    expect(await drawer.evaluate(element => element.parentElement === document.body)).toBe(true);
+    await drawer.getByRole('button', { name: 'Close menu' }).click();
+    await expect(drawer).toHaveAttribute('aria-hidden', 'true');
+    await page.waitForTimeout(100);
+    const duringClose = await drawer.evaluate(element => {
+      const style = getComputedStyle(element);
+      const width = element.getBoundingClientRect().width;
+      const offset = new DOMMatrixReadOnly(style.transform).m41;
+      return {
+        background: style.backgroundColor,
+        opacity: style.opacity,
+        border: style.borderRightWidth,
+        transition: style.transitionProperty,
+        offset,
+        width,
+        content: element.querySelector('.store-drawer-search') !== null && element.querySelector('.store-drawer-auth')?.textContent,
+      };
+    });
+    expect(duringClose.background).toBe('rgba(255, 248, 239, 0.78)');
+    expect(duringClose.opacity).toBe('1');
+    expect(duringClose.border).toBe('1px');
+    expect(duringClose.transition).toBe('transform');
+    expect(duringClose.offset).toBeLessThan(0);
+    expect(duringClose.offset).toBeGreaterThan(-duringClose.width);
+    expect(duringClose.content).toContain('Login');
+    await expect(drawer).toHaveCount(0);
   });
 });
