@@ -14,7 +14,7 @@ export function FeaturedPiecesSection({ products }: FeaturedPiecesSectionProps) 
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
   const { width } = useWindowDimensions();
   return <HomeSectionFrame>
-    <HomeSectionHeader eyebrow="THE CURRENT EDIT" title="Featured Pieces" action="Shop Featured"
+    <HomeSectionHeader eyebrow="THE CURRENT EDIT" lead="Featured" emphasis="Pieces" action="Shop Featured"
       onAction={() => navigation.navigate('Main', { screen: 'Shop' })} />
     {products.length ? <FlatList horizontal data={products} keyExtractor={product => product.id}
       directionalLockEnabled={true} nestedScrollEnabled={true} scrollEventThrottle={16}

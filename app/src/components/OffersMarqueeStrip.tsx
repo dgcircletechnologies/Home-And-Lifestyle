@@ -6,6 +6,7 @@ import { theme } from '../config/theme';
 import type { StoreStackParams } from '../navigation';
 import type { Promotion } from '../types';
 import { AppText } from './AppText';
+import { EditorialSectionHeading } from './HomeSectionLayout';
 import { formatInr } from './PriceDisplay';
 import { useReducedMotion } from './StorefrontVisuals';
 
@@ -76,8 +77,8 @@ function OffersBand({ offers }: { offers: Promotion[] }) {
       <Animated.View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: theme.colors.ink,
         opacity: reducedMotion ? 1 : dotOpacity,
         transform: [{ scale: reducedMotion ? 1 : dotScale }] }} />
-      <AppText variant="navLabel" style={{ color: theme.colors.ink, fontFamily: theme.fonts.manropeMedium,
-        fontSize: 15, lineHeight: 20 }}>Offers Live Now</AppText>
+      <EditorialSectionHeading lead="Offers Live" emphasis="Now"
+        style={{ color: theme.colors.ink, fontSize: 18, lineHeight: 22 }} />
     </View>
     {reducedMotion ? <ScrollView horizontal directionalLockEnabled={true} nestedScrollEnabled={true} scrollEventThrottle={16}
       showsHorizontalScrollIndicator={false} style={{ width: '100%' }} contentContainerStyle={{ alignItems: 'center', paddingHorizontal: 14 }}>{chips(false)}</ScrollView>

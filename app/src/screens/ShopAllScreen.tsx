@@ -52,7 +52,8 @@ export function ShopAllScreen() {
       <BrowseToolbar filters={browse.filters} sort={browse.sort} facets={browse.page?.filters}
         shown={browse.items.length} total={browse.page?.total ?? 0} onOpenFilters={() => setFilterOpen(true)}
         onOpenSort={() => setSortOpen(true)} scopeLabel={scope.collection ? `Collection: ${title}` : undefined}
-        onRemoveFilter={key => browse.setFilters(previous => ({ ...previous, [key]: undefined }))} />
+        onRemoveFilter={key => browse.setFilters(previous => ({ ...previous, [key]: undefined }))}
+        onClearAll={() => browse.setFilters({})} />
       {browse.loading && !browse.page ? <LoadingState label="Finding pieces…" />
         : browse.error && !browse.page ? <ErrorState title="Couldn’t load the catalogue" message={browse.error}
           onRetry={() => { void browse.reload(); }} />

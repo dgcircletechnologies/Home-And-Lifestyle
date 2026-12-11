@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowRight, CheckCircle2, Loader2, Mail, Sparkles } from 'lucide-react';
 import { BotanicalLeafSvg } from '../../components/storefront-ambient-backdrop';
 import { api, ApiError } from '../../lib/api';
+import { EditorialSectionHeading } from './editorial-section-heading';
 
 type SubscribeResponse = {
   subscribed: boolean;
@@ -125,13 +126,10 @@ export function NewsletterSection() {
                 />
               </div>
 
-              <h2
-                id="newsletter-heading"
+              <EditorialSectionHeading id="newsletter-heading"
+                lead="First look at new arrivals & quiet living" emphasis="stories"
                 style={staggerStyle(90)}
-                className="m-0 font-serif text-[28px] leading-[1.16] font-bold text-[#354B3D] sm:text-[32px] lg:text-[36px] motion-reduce:!opacity-100 motion-reduce:!transform-none"
-              >
-                First look at new arrivals &amp; quiet living stories
-              </h2>
+                className="m-0 text-[#354B3D] motion-reduce:!opacity-100 motion-reduce:!transform-none" />
 
               <p
                 style={staggerStyle(180)}

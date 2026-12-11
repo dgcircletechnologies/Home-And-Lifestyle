@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { Sparkles, Tag } from 'lucide-react';
 import { categoryHref, rupees, type StoreOffer } from './catalog';
+import { EditorialSectionHeading } from './editorial-section-heading';
 
 const percent = (value: number) => new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(value);
 export const offerBadge = (offer: StoreOffer) => offer.discountType === 'FIXED' ? `${rupees(Math.round(offer.discountValue * 100))} OFF` : `${percent(offer.discountValue)}% OFF`;
@@ -25,5 +26,5 @@ function Track({ offers, repetitions, copy }: { offers: StoreOffer[]; repetition
 export function HomeOffersStrip({ offers }: { offers: StoreOffer[] }) {
   if (!offers.length) return null;
   const repetitions = Math.max(2, Math.ceil(4800 / (offers.length * 150)));
-  return <section className="store-offers relative w-full px-0" aria-labelledby="home-offers-title"><div className="store-offers-inner w-full"><div className="store-offers-heading px-4 sm:px-6"><span className="store-offers-live relative inline-flex h-2.5 w-2.5 shrink-0 items-center justify-center" aria-hidden="true"><span className="store-offers-live-ping absolute inline-flex h-full w-full rounded-full bg-[#354B3D] opacity-60 animate-ping motion-reduce:animate-none"/><span className="store-offers-live-dot relative inline-flex h-2 w-2 rounded-full bg-[#354B3D]"/></span><h2 id="home-offers-title" className="font-sans font-medium">Offers Live Now</h2></div><div className="store-offers-window w-full overflow-x-clip overflow-y-visible"><div className="store-offers-motion" style={{ animationDuration: `${Math.max(40, repetitions * offers.length * 3.2)}s` }}><Track offers={offers} repetitions={repetitions} copy={0}/><Track offers={offers} repetitions={repetitions} copy={1}/></div></div></div></section>;
+  return <section className="store-offers relative w-full px-0" aria-labelledby="home-offers-title"><div className="store-offers-inner w-full"><div className="store-offers-heading px-4 sm:px-6"><span className="store-offers-live relative inline-flex h-2.5 w-2.5 shrink-0 items-center justify-center" aria-hidden="true"><span className="store-offers-live-ping absolute inline-flex h-full w-full rounded-full bg-[#354B3D] opacity-60 animate-ping motion-reduce:animate-none"/><span className="store-offers-live-dot relative inline-flex h-2 w-2 rounded-full bg-[#354B3D]"/></span><EditorialSectionHeading id="home-offers-title" lead="Offers Live" emphasis="Now" /></div><div className="store-offers-window w-full overflow-x-clip overflow-y-visible"><div className="store-offers-motion" style={{ animationDuration: `${Math.max(40, repetitions * offers.length * 3.2)}s` }}><Track offers={offers} repetitions={repetitions} copy={0}/><Track offers={offers} repetitions={repetitions} copy={1}/></div></div></div></section>;
 }

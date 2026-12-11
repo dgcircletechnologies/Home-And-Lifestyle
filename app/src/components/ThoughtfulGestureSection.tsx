@@ -7,7 +7,7 @@ import type { StoreStackParams } from '../navigation';
 import type { Product, StoreCollection } from '../types';
 import { AppButton } from './AppButton';
 import { AppText } from './AppText';
-import { HomeSectionFrame } from './HomeSectionLayout';
+import { EditorialSectionHeading, HomeSectionFrame } from './HomeSectionLayout';
 import { StorefrontImage } from './StorefrontVisuals';
 
 export type ThoughtfulGestureSectionProps = { products: Product[]; giftingCollection?: StoreCollection | null };
@@ -20,21 +20,22 @@ export function ThoughtfulGestureSection({ products, giftingCollection }: Though
   return <HomeSectionFrame alternate>
     <View style={{ marginHorizontal: 14 }}>
       <AppText variant="eyebrow" style={{ fontSize: 10, lineHeight: 14, marginBottom: 5 }}>
-        A THOUGHTFUL GESTURE
+        GIFTABLE FINDS
       </AppText>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        <AppText variant="sectionHeading" numberOfLines={2} style={{ flex: 1, minWidth: 0,
-          fontFamily: theme.fonts.cormorantBoldItalic, fontSize: 26, lineHeight: 29 }}>
-          A good gift feels personal.
-        </AppText>
-        <AppButton variant="primary" size="sm" textStyle={{ fontSize: 11, lineHeight: 15 }}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between',
+        rowGap: 10, columnGap: 12 }}>
+        <View style={{ flex: 1, flexShrink: 1, minWidth: 190 }}>
+          <EditorialSectionHeading lead="A Thoughtful" emphasis="Gesture" style={{ fontSize: 26, lineHeight: 32 }} />
+        </View>
+        <AppButton variant="primary" size="sm" style={{ flexShrink: 0 }}
+          textStyle={{ fontSize: 11, lineHeight: 15 }}
           onPress={() => giftingCollection ? navigation.navigate('CollectionProducts', { slug: giftingCollection.slug })
             : navigation.navigate('Main', { screen: 'Shop' })}>
           Shop Gifts →
         </AppButton>
       </View>
       <AppText variant="body" style={{ marginTop: 9, marginBottom: 16, fontSize: 14, lineHeight: 21 }}>
-        Discover pieces selected for giving, from small accents to everyday favorites.
+        A good gift feels personal. Discover pieces selected for giving, from small accents to everyday favorites.
       </AppText>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
         {products.slice(0, 2).map(product => <Pressable key={product.id} accessibilityRole="link"

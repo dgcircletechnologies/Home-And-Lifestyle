@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { BlurView } from 'expo-blur';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CaretDown, Check, X } from 'phosphor-react-native';
 import { theme } from '../config/theme';
@@ -15,7 +16,7 @@ export type FilterModalProps = { visible: boolean; value: BrowseFilters; facets?
 const forest = '#354B3D';
 const heading = '#1C1F1D';
 const helper = '#5C645E';
-const border = 'rgba(53, 75, 61, 0.12)';
+const border = 'rgba(53, 75, 61, 0.14)';
 const number = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
 
 export function FilterModal({ visible, value, facets = {}, lockedCategory, lockedCollection, highestPricePaise = 0, categoryOptions = [], onApply, onClose }: FilterModalProps) {
@@ -78,19 +79,22 @@ export function FilterModal({ visible, value, facets = {}, lockedCategory, locke
   };
   const clear = () => { setDraft({}); setMinimum(''); setMaximum(''); setPriceError(''); };
   return <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
-    <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.45)' }}>
+    <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(28, 31, 29, 0.28)' }}>
       <Pressable accessibilityRole="button" accessibilityLabel="Dismiss filters" onPress={onClose} style={{ flex: 1 }} />
-      <SafeAreaView edges={['bottom']} style={{ height: '82%', backgroundColor: theme.colors.background,
-        borderTopLeftRadius: theme.radii.xl, borderTopRightRadius: theme.radii.xl, overflow: 'hidden' }}>
-        <AmbientBackdrop variant="quiet" />
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20,
-          paddingVertical: 15, borderBottomWidth: 1, borderBottomColor: theme.colors.border }}>
-          <AppText variant="sectionHeading" style={{ fontSize: 30 }}>Filters</AppText>
-          <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close filters" hitSlop={10}
-            style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}>
-            <X color={theme.colors.ink} size={22} weight="regular" />
-          </Pressable>
-        </View>
+      <SafeAreaView edges={['bottom']} style={{ height: '82%', backgroundColor: 'transparent',
+        borderTopLeftRadius: theme.radii.xl, borderTopRightRadius: theme.radii.xl, overflow: 'hidden',
+        borderWidth: 1, borderBottomWidth: 0, borderColor: border }}>
+        <BlurView intensity={42} tint="light" experimentalBlurMethod="dimezisBlurView"
+          style={{ flex: 1, backgroundColor: 'rgba(255, 248, 239, 0.56)' }}>
+          <AmbientBackdrop variant="quiet" />
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20,
+            paddingVertical: 15, borderBottomWidth: 1, borderBottomColor: border }}>
+            <AppText variant="sectionHeading" style={{ fontSize: 30 }}>Filters</AppText>
+            <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close filters" hitSlop={10}
+              style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}>
+              <X color={theme.colors.ink} size={22} weight="regular" />
+            </Pressable>
+          </View>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 24 }}>
           <View style={{ borderBottomWidth: 1, borderBottomColor: border }}>
             {sectionHeader('price', 'Price')}
@@ -174,11 +178,12 @@ export function FilterModal({ visible, value, facets = {}, lockedCategory, locke
             </View> : null}
           </View>
         </ScrollView>
-        <View style={{ flexDirection: 'row', gap: 12, paddingHorizontal: 20, paddingVertical: 14,
-          backgroundColor: '#FFF8EF', borderTopWidth: 1, borderTopColor: border }}>
-          <View style={{ flex: 1 }}><AppButton variant="outline" onPress={clear}>CLEAR</AppButton></View>
-          <View style={{ flex: 1 }}><AppButton variant="primary" onPress={apply}>APPLY FILTER</AppButton></View>
-        </View>
+          <View style={{ flexDirection: 'row', gap: 12, paddingHorizontal: 20, paddingVertical: 14,
+            backgroundColor: 'transparent', borderTopWidth: 1, borderTopColor: border }}>
+            <View style={{ flex: 1 }}><AppButton variant="outline" onPress={clear}>CLEAR</AppButton></View>
+            <View style={{ flex: 1 }}><AppButton variant="primary" onPress={apply}>APPLY FILTER</AppButton></View>
+          </View>
+        </BlurView>
       </SafeAreaView>
     </View>
   </Modal>;

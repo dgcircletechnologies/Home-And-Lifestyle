@@ -5,7 +5,7 @@ import { AppText } from './AppText';
 
 export type AppButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   children: ReactNode;
-  variant?: 'primary' | 'accent' | 'secondary' | 'outline' | 'ghost';
+  variant?: 'primary' | 'accent' | 'hero' | 'secondary' | 'outline' | 'ghost';
   size?: 'sm' | 'md' | 'lg';
   leftIcon?: ReactNode;
   rightIcon?: ReactNode;
@@ -27,8 +27,8 @@ export function AppButton({
   const scale = useRef(new Animated.Value(1)).current;
   const unavailable = Boolean(disabled || loading);
   const filled = variant === 'primary' || variant === 'accent';
-  const foreground = filled ? theme.colors.creamText : theme.colors.ink;
-  const backgroundColor = filled ? theme.colors.ink
+  const foreground = variant === 'hero' ? theme.colors.charcoal : filled ? theme.colors.creamText : theme.colors.ink;
+  const backgroundColor = variant === 'hero' ? theme.colors.creamText : filled ? theme.colors.ink
     : variant === 'secondary' ? theme.colors.background : 'transparent';
   const animate = (value: number) => Animated.timing(scale, { toValue: value, duration: 110, useNativeDriver: true }).start();
 
@@ -50,7 +50,7 @@ export function AppButton({
         }]}
       >
         {leftIcon}
-        <AppText variant="button" style={[{ color: foreground, textAlign: 'center' }, textStyle]}>{children}</AppText>
+        <AppText variant="button" style={[{ color: foreground, textAlign: 'center' }, variant === 'hero' && { fontFamily: theme.fonts.manropeBold }, textStyle]}>{children}</AppText>
         {loading ? <ActivityIndicator size="small" color={foreground} /> : rightIcon}
       </Pressable>
     </Animated.View>

@@ -6,6 +6,7 @@ import type { StoreStackParams } from '../navigation';
 import type { StoreCollection } from '../types';
 import { AppButton } from './AppButton';
 import { AppText } from './AppText';
+import { EditorialSectionHeading } from './HomeSectionLayout';
 import { StorefrontImage } from './StorefrontVisuals';
 
 export type ShopTheEditSectionProps = { collection?: StoreCollection | null };
@@ -18,11 +19,11 @@ export function ShopTheEditSection({ collection }: ShopTheEditSectionProps) {
       {image ? <StorefrontImage image={image} alt={collection?.name ?? 'The current edit'}
         style={{ width: '100%', aspectRatio: 1.7 }} /> : null}
       <View style={{ paddingHorizontal: 22, paddingVertical: 24, alignItems: 'flex-start' }}>
-        <AppText variant="eyebrow" style={{ color: theme.colors.surfaceMuted }}>SHOP THE EDIT</AppText>
-        <AppText variant="sectionHeading" numberOfLines={2} style={{ color: theme.colors.creamText,
-          fontFamily: theme.fonts.cormorantBoldItalic, marginTop: 5 }}>
-          {collection?.name ?? 'The current edit'}
+        <AppText variant="eyebrow" style={{ color: theme.colors.surfaceMuted }}>
+          {collection?.name ?? 'THE CURRENT EDIT'}
         </AppText>
+        <EditorialSectionHeading lead="Shop the" emphasis="Edit" style={{ color: theme.colors.creamText,
+          fontSize: 34, lineHeight: 41, marginTop: 5 }} />
         <AppText variant="body" style={{ color: 'rgba(250,246,240,0.85)', marginTop: 8, marginBottom: 18 }}>
           {collection?.description ?? 'A few pieces that feel right together.'}
         </AppText>

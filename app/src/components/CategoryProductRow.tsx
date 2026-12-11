@@ -13,7 +13,7 @@ export function CategoryProductRow({ category, products, alternate = false, tone
   const { width } = useWindowDimensions();
   if (!category.showOnHomePage || !products.length) return null;
   return <HomeSectionFrame alternate={alternate} tone={tone}>
-    <HomeSectionHeader eyebrow="EXPLORE THE COLLECTION" title={`Shop ${category.name}`}
+    <HomeSectionHeader eyebrow="EXPLORE THE COLLECTION" lead="Shop" emphasis={category.name}
       action="Shop All" onAction={() => navigation.navigate('CategoryProducts', { slug: category.slug })} />
     <FlatList horizontal data={products} keyExtractor={product => product.id}
       directionalLockEnabled={true} nestedScrollEnabled={true} scrollEventThrottle={16}

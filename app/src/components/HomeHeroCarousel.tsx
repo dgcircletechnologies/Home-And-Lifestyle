@@ -404,7 +404,13 @@ function HeroCopyOverlay({
       </Animated.View>
 
       <Animated.View style={{ opacity: ctaOpacity, transform: [{ translateY: ctaY }] }}>
-        <AppButton variant="primary" size="md" onPress={onShop} accessibilityLabel={`Shop ${product.name}`}>
+        <AppButton
+          variant="hero"
+          size="md"
+          style={{ shadowColor: '#000000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.22, shadowRadius: 12, elevation: 5 }}
+          onPress={onShop}
+          accessibilityLabel={`Shop ${product.name}`}
+        >
           Shop Now →
         </AppButton>
       </Animated.View>

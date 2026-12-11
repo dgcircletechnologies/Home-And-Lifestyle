@@ -14,7 +14,7 @@ export function ShopByCategorySection({ categories, offers }: ShopByCategorySect
   if (!categories.length) return null;
   const cardWidth = Math.round(width * 0.78);
   return <HomeSectionFrame>
-    <HomeSectionHeader eyebrow="FIND YOUR CORNER" title="Shop By Category"
+    <HomeSectionHeader eyebrow="FIND YOUR CORNER" lead="Shop by" emphasis="Category"
       action="Explore" onAction={() => navigation.navigate('Categories')} />
     <FlatList horizontal data={categories} keyExtractor={category => category.id}
       directionalLockEnabled={true} nestedScrollEnabled={true} scrollEventThrottle={16}

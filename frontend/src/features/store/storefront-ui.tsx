@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { SectionAmbientAccents } from '../../components/storefront-ambient-backdrop';
+import { EditorialSectionHeading } from './editorial-section-heading';
 import { categoryHref, productHref, rupees, type StoreCategory, type StoreProduct } from './catalog';
 export function StorePrice({
   pricePaise,
@@ -93,7 +94,8 @@ export function HomeProductSection({
   id,
   className,
   kicker,
-  title,
+  lead,
+  emphasis,
   badge,
   ctaHref,
   ctaLabel,
@@ -105,7 +107,8 @@ export function HomeProductSection({
   id: string;
   className: string;
   kicker: string;
-  title: string;
+  lead: string;
+  emphasis: string;
   badge?: string;
   ctaHref: string;
   ctaLabel: string;
@@ -115,23 +118,24 @@ export function HomeProductSection({
   bandTone?: 'cream' | 'peach' | 'sage';
 }) {
   const bandClass = bandTone === 'peach' ? 'store-band-peach' : bandTone === 'sage' ? 'store-band-sage' : bandTone === 'cream' ? 'store-band-cream' : '';
+  const title = `${lead} ${emphasis}`;
   return (
     <section className={`${bandClass ? `${bandClass} ` : ''}relative w-full overflow-hidden`} aria-labelledby={id}>
       <SectionAmbientAccents variant={accentVariant} />
       <div className={`store-section relative z-10 mx-auto w-full max-w-[1440px] px-3 sm:px-5 lg:px-8 ${className}`}>
-        <div className="store-section-heading">
-          <div>
+        <div className="store-section-heading flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5">
+          <div className="min-w-[200px] sm:min-w-0 flex-1">
             <p className="store-kicker">{kicker}</p>
             {badge ? (
-              <div className="store-home-category-title">
-                <h2 id={id} className="store-editorial-section-title font-bold italic">{title}</h2>
+              <div className="store-home-category-title flex flex-wrap items-center gap-2">
+                <EditorialSectionHeading id={id} lead={lead} emphasis={emphasis} />
                 <span className="store-category-offer-badge hidden sm:inline-flex">{badge}</span>
               </div>
             ) : (
-              <h2 id={id} className="store-editorial-section-title font-bold italic">{title}</h2>
+              <EditorialSectionHeading id={id} lead={lead} emphasis={emphasis} />
             )}
           </div>
-          <Link href={ctaHref} className="store-text-link store-home-cta">
+          <Link href={ctaHref} className="store-text-link store-home-cta shrink-0 whitespace-nowrap">
             {ctaLabel} <ArrowRight size={17} />
           </Link>
         </div>

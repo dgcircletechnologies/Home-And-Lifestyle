@@ -6,6 +6,7 @@ import { theme } from '../config/theme';
 import { ApiError } from '../services/apiClient';
 import { newsletterService } from '../services/newsletterService';
 import { AppText } from './AppText';
+import { EditorialSectionHeading } from './HomeSectionLayout';
 import { useReducedMotion } from './StorefrontVisuals';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -204,17 +205,8 @@ export function NewsletterSection() {
         </Animated.View>
 
         <Animated.View style={revealStyle(headlineAnim)}>
-          <AppText
-            variant="sectionHeading"
-            style={{
-              fontFamily: theme.fonts.cormorantBold,
-              fontSize: 28,
-              lineHeight: 33,
-              color: theme.colors.ink,
-            }}
-          >
-            First look at new arrivals &amp; quiet living stories
-          </AppText>
+          <EditorialSectionHeading lead="First look at new arrivals & quiet living" emphasis="stories"
+            style={{ fontSize: 28, lineHeight: 34, color: theme.colors.ink }} />
         </Animated.View>
 
         <Animated.View style={revealStyle(subtitleAnim)}>

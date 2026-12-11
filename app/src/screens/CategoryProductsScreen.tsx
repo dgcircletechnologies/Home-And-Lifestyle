@@ -158,7 +158,8 @@ export function CategoryProductsScreen() {
       {detail && !error ? <BrowseToolbar filters={filters} sort={sort} facets={facets}
         shown={products.length} total={page?.total ?? 0} onOpenFilters={() => setFilterOpen(true)}
         onOpenSort={() => setSortOpen(true)}
-        onRemoveFilter={key => setFilters(previous => ({ ...previous, [key]: undefined }))} /> : null}
+        onRemoveFilter={key => setFilters(previous => ({ ...previous, [key]: undefined }))}
+        onClearAll={() => setFilters({})} /> : null}
       {loading && !detail ? <LoadingState label="Finding pieces…" />
         : error ? <ErrorState title="Unable to load category" message={error} onRetry={() => { void load(); }} />
           : detail ? <FlatList data={products} keyExtractor={product => product.id} numColumns={2}

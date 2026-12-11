@@ -18,7 +18,7 @@ export function ShopInMotionReelsSection({ products }: ShopInMotionReelsSectionP
   });
   if (!products.length) return null;
   return <HomeSectionFrame alternate>
-    <HomeSectionHeader eyebrow="SEE IT IN YOUR SPACE" title="Shop In Motion"
+    <HomeSectionHeader eyebrow="SEE IT IN YOUR SPACE" lead="Shop in" emphasis="motion"
       action="Shop All" onAction={() => navigation.navigate('Main', { screen: 'Shop' })} />
     <FlatList horizontal data={products} keyExtractor={product => product.id}
       directionalLockEnabled={true} nestedScrollEnabled={true} scrollEventThrottle={16}

@@ -139,7 +139,7 @@ export function SearchScreen() {
         shown={products.length} total={page?.total ?? 0} onOpenFilters={() => setFilterOpen(true)}
         onOpenSort={() => setSortOpen(true)} onRemoveFilter={key => {
           const next = { ...filters, [key]: undefined }; setFilters(next); void search(searched, next, sort);
-        }} /> : null}
+        }} onClearAll={() => { setFilters({}); void search(searched, {}, sort); }} /> : null}
       {!searched ? <View style={{ paddingHorizontal: 16, paddingTop: 24, flex: 1 }}>
         <AppText variant="eyebrow">FIND YOUR NEXT FAVOURITE</AppText>
         <AppText variant="sectionHeading" style={{ marginTop: 3, marginBottom: 18 }}>Browse Categories</AppText>
