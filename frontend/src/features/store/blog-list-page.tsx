@@ -1,46 +1,44 @@
 'use client';
 
 import Link from 'next/link';
+import { Clock, Tag } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { ApiError } from '../../lib/api';
 import { StoreBreadcrumb } from '../../components/store-breadcrumb';
-import { formatBlogDate, publicBlogApi, type PublicBlogCard } from './blog-api';
+import { publicBlogApi, type PublicBlogCard } from './blog-api';
 
 export function BlogListCard({ post }: { post: PublicBlogCard }) {
   return (
-    <article className="store-blog-card flex flex-col overflow-hidden rounded-2xl border border-black/10 bg-white text-left">
-      <Link href={`/blog/${post.slug}`} className="block aspect-[16/10] w-full overflow-hidden bg-[#FAF8F5]">
+    <article className="store-blog-card flex flex-col overflow-hidden rounded-2xl border border-[rgba(53,75,61,0.12)] bg-white text-left">
+      <Link href={`/blog/${post.slug}`} className="store-blog-card-link group flex h-full flex-col text-left">
+      <div className="block aspect-[16/10] w-full overflow-hidden bg-[#F4DCC5]/45">
         {post.coverImageUrl ? (
           <img
             src={post.coverImageUrl}
             alt={post.title}
-            className="size-full object-cover"
+            className="size-full object-cover transition-transform duration-300 ease-out group-hover:scale-105 group-focus-visible:scale-105"
             loading="lazy"
           />
         ) : (
-          <div className="grid size-full place-items-center bg-gradient-to-br from-[#ede3d6] to-[#d9c9ba] p-6 text-center font-[family-name:var(--font-display)] text-xl font-bold italic text-[#4d2946]">
-            Home &amp; Lifestyle Journal
+          <div className="grid size-full place-items-center p-6 text-center font-[family-name:var(--font-display)] text-2xl font-semibold italic text-[#354B3D]">
+            The Journal
           </div>
         )}
-      </Link>
+      </div>
       <div className="flex flex-1 flex-col items-start gap-2 p-5 text-left">
         {post.category && (
-          <span className="w-fit rounded-full bg-[#FFF8EF] border border-black/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#3B2D26]">
-            {post.category}
+          <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-[rgba(53,75,61,0.12)] bg-[#FFF8EF] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#354B3D]">
+            <Tag size={14} className="shrink-0 text-[#354B3D]" aria-hidden="true" />
+            <span className="min-w-0 truncate">{post.category}</span>
           </span>
         )}
-        <h2 className="m-0 font-[family-name:var(--font-display)] text-2xl font-bold not-italic leading-snug text-[#354B3D] line-clamp-2">
-          <Link href={`/blog/${post.slug}`} className="store-blog-card-title text-inherit no-underline hover:text-[#354B3D]">
-            {post.title}
-          </Link>
-        </h2>
-        <p className="m-0 text-sm leading-relaxed text-[#5d5650] line-clamp-3">{post.excerpt}</p>
-        <p className="mt-auto pt-2 text-xs font-medium text-[#766d66] tabular-nums">
-          {formatBlogDate(post.publishedAt)}
-          {post.publishedAt ? ' · ' : ''}
-          {post.readTimeMinutes} min read
-        </p>
+        <h2 className="m-0 line-clamp-2 font-[family-name:var(--font-display)] text-[22px] font-semibold not-italic leading-[1.25] text-[#1C1F1D]">{post.title}</h2>
+        {post.excerpt && <p className="m-0 line-clamp-2 font-[family-name:var(--font-sans)] text-sm font-normal leading-relaxed text-[#5C645E]">{post.excerpt}</p>}
+        <span className="mt-auto inline-flex items-center gap-1.5 whitespace-nowrap pt-2 font-[family-name:var(--font-sans)] text-[13px] font-medium text-[#5C645E] tabular-nums">
+          <Clock size={14} className="shrink-0" aria-hidden="true" /> {post.readTimeMinutes} min read
+        </span>
       </div>
+      </Link>
     </article>
   );
 }
@@ -95,10 +93,10 @@ export function BlogListPage() {
   }, [category, page]);
 
   return (
-    <div className="store-browse text-left">
+    <div className="store-browse store-blog-page text-left">
       <div className="store-browse-intro text-left">
         <StoreBreadcrumb current="Blog" />
-        <h1>The Journal</h1>
+        <h1 className="store-journal-heading">The <em>Journal</em></h1>
         <p>Notes on warm interiors, everyday rituals, and caring for crafted pieces.</p>
       </div>
 
@@ -137,7 +135,7 @@ export function BlogListPage() {
       )}
 
       {loading ? (
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3" role="status">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6 lg:grid-cols-3" role="status">
           {Array.from({ length: 3 }, (_, idx) => (
             <div
               key={idx}
@@ -164,7 +162,7 @@ export function BlogListPage() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
             {items.map(post => (
               <BlogListCard key={post.id} post={post} />
             ))}

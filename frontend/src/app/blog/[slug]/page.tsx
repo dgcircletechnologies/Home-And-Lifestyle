@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { BlogBotanicalFrame } from '../../../components/blog-botanical-frame';
 import { BlogDetailPage } from '../../../features/store/blog-detail-page';
 import { apiBase } from '../../../lib/api';
 
@@ -53,5 +54,5 @@ export default async function BlogDetailRoute({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  return <BlogDetailPage key={slug} slug={slug} />;
+  return <BlogBotanicalFrame><BlogDetailPage key={slug} slug={slug} /></BlogBotanicalFrame>;
 }

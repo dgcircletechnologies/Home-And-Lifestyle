@@ -23,7 +23,7 @@ const accountLinks = [
 ] as const;
 const informationLinks = [
   ['Our Story', 'About'],
-  ['Latest News', 'BlogList'],
+  ['The Journal', 'BlogList'],
   ['FAQ', 'FAQ'],
   ['Privacy Policy', 'privacy'],
   ['Terms & Conditions', 'terms'],

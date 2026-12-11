@@ -49,12 +49,14 @@ export function BlogListScreen() {
     <FlatList data={data?.items ?? []} keyExtractor={item => item.id} contentContainerStyle={{ flexGrow: 1, paddingBottom: tabBarClearance }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void load(1, true)} tintColor={theme.colors.accent} />}
       ListHeaderComponent={<View style={{ alignItems: 'flex-start', gap: 11, padding: 16, marginBottom: 5 }}>
-        <AppText variant="eyebrow">THE JOURNAL</AppText>
-        <AppText variant="pageHeading">The Journal</AppText>
-        <AppText variant="body">Notes on warm interiors, everyday rituals, and caring for crafted pieces.</AppText>
+        <AppText variant="pageHeading" style={{ fontFamily: theme.fonts.cormorantSemiBold, fontSize: 38,
+          lineHeight: 46, color: theme.colors.ink }}>The <AppText style={{ fontFamily: theme.fonts.cormorantSemiBoldItalic,
+          fontSize: 38, lineHeight: 46, color: theme.colors.ink }}>Journal</AppText></AppText>
+        <AppText variant="body" style={{ fontFamily: theme.fonts.manropeRegular,
+          color: theme.colors.inkSecondary }}>Notes on warm interiors, everyday rituals, and caring for crafted pieces.</AppText>
         <BlogTopicFilter topics={topics} selected={topic} onSelect={setTopic} />
       </View>}
-      renderItem={({ item }) => <View style={{ paddingHorizontal: 16, paddingBottom: 18 }}><BlogCard post={item} onPress={open} /></View>}
+      renderItem={({ item }) => <View style={{ paddingHorizontal: 16, paddingBottom: 16 }}><BlogCard post={item} onPress={open} /></View>}
       ListEmptyComponent={<View style={{ paddingHorizontal: 16 }}>{loading ? <LoadingState /> : error ? <ErrorState message={error} onRetry={() => void load()} />
         : <EmptyState title="No stories yet" message="More stories are on their way." />}</View>}
       ListFooterComponent={<View style={{ marginTop: 20 }}>

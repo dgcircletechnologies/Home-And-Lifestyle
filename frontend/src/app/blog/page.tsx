@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { BlogBotanicalFrame } from '../../components/blog-botanical-frame';
 import { BlogListPage } from '../../features/store/blog-list-page';
 
 export const metadata: Metadata = {
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function BlogRoute() {
-  return <BlogListPage />;
+  return <BlogBotanicalFrame><BlogListPage /></BlogBotanicalFrame>;
 }

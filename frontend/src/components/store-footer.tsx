@@ -17,7 +17,7 @@ const accountLinks = [
 ] as const;
 const informationLinks = [
   ['Our Story', '/about'],
-  ['Latest News', '/blog'],
+  ['The Journal', '/blog'],
   ['FAQ', '/faq'],
   ['Privacy Policy', '/privacy-policy'],
   ['Terms & Conditions', '/terms-and-conditions'],
