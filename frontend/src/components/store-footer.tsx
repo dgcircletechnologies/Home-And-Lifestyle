@@ -35,8 +35,8 @@ export function StoreFooter() {
 
   return <footer className="store-footer">
     <div className="store-edge-accents pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
-      <BotanicalLeafSvg className="pointer-events-none absolute -left-2 -top-4 z-0 h-36 w-28 rotate-6 text-[#FFF8EF] opacity-[0.06] sm:-top-6 sm:h-56 sm:w-44 sm:opacity-[0.07]" />
-      <BotanicalLeafSvg className="pointer-events-none absolute -right-2 -bottom-4 z-0 h-36 w-28 -scale-x-100 -rotate-12 text-[#FFF8EF] opacity-[0.06] sm:-bottom-6 sm:h-56 sm:w-44 sm:opacity-[0.07]" />
+      <span className="pointer-events-none absolute -left-2 -top-4 z-0 h-36 w-28 rotate-6 text-[#FFF8EF] opacity-[0.06] sm:-top-6 sm:h-56 sm:w-44 sm:opacity-[0.07]"><BotanicalLeafSvg /></span>
+      <span className="pointer-events-none absolute -right-2 -bottom-4 z-0 h-36 w-28 -scale-x-100 -rotate-12 text-[#FFF8EF] opacity-[0.06] sm:-bottom-6 sm:h-56 sm:w-44 sm:opacity-[0.07]"><BotanicalLeafSvg /></span>
     </div>
     <div className="store-footer-inner">
       <div className="store-footer-columns">
@@ -67,9 +67,12 @@ export function StoreFooter() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={socialPlatformAriaLabel(link.platform)}
-                    className="inline-flex items-center justify-center rounded-sm transition-transform duration-200 ease-out hover:scale-110 focus-visible:outline-2 focus-visible:outline-[#E8DFA5] focus-visible:outline-offset-4"
+                    className="group inline-flex items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FFF8EF]"
                   >
-                    <SocialPlatformIcon platform={link.platform} size={22} brandColor />
+                    <span className="relative block h-[22px] w-[22px] transition-all duration-200 ease-out group-hover:scale-125 group-focus-visible:scale-125 group-hover:drop-shadow-[0_0_10px_rgba(212,175,55,0.85)] group-focus-visible:drop-shadow-[0_0_10px_rgba(212,175,55,0.85)]">
+                      <SocialPlatformIcon platform={link.platform} size={22} className="absolute inset-0 text-[#FFF8EF] opacity-100 transition-opacity duration-200 group-hover:opacity-0 group-focus-visible:opacity-0" />
+                      <SocialPlatformIcon platform={link.platform} size={22} brandColor className="absolute inset-0 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100" />
+                    </span>
                   </a>
                 ))}
               </div>

@@ -75,16 +75,16 @@ export function ProductCard({product,shop=false,video=false}:{product:StoreProdu
     </div>
   </article>;
 }
-export function CategoryTile({category,offerLabel}:{category:StoreCategory;offerLabel?:string}) {
+export function CategoryTile({category,offerLabel,showCta=true}:{category:StoreCategory;offerLabel?:string;showCta?:boolean}) {
   return <Link className="store-category-tile rounded-xl overflow-hidden" href={categoryHref(category)}>
     <div className="store-category-photo aspect-[3/4]">
       <StorePhoto url={category.primaryImage?.url ?? category.image?.url} alt={category.name}/>
       {category.secondaryImage && <img className="store-category-alt" src={category.secondaryImage.url} alt="" loading="lazy"/>}
       {offerLabel && <span className="store-category-offer-badge">{offerLabel}</span>}
       <div className="store-category-scrim" aria-hidden="true"/>
-      <div className="store-category-content">
+      <div className={`store-category-content ${showCta?'':'store-category-content-no-cta'}`}>
         <h3 className="store-category-name font-sans font-bold text-[20px] sm:text-[22px] text-white text-center">{category.name}</h3>
-        <span className="store-category-shop-btn mt-2.5 mb-5 inline-flex items-center justify-center rounded-full bg-white px-6 py-2.5 font-sans text-[11px] sm:text-[12px] font-bold uppercase tracking-wider text-[#1C1F1D] shadow-sm">SHOP NOW</span>
+        {showCta && <span className="store-category-shop-btn mt-2.5 mb-5 inline-flex items-center justify-center rounded-full bg-white px-6 py-2.5 font-sans text-[11px] sm:text-[12px] font-bold uppercase tracking-wider text-[#1C1F1D] shadow-sm">SHOP NOW</span>}
       </div>
     </div>
   </Link>;

@@ -113,8 +113,8 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
       />
 
       {/* Corner botanical accents */}
-      <BotanicalLeafSvg className="pointer-events-none absolute -left-2 -top-6 h-56 w-44 rotate-12 text-[#354B3D] opacity-[0.075] sm:h-72 sm:w-56" />
-      <BotanicalLeafSvg className="pointer-events-none absolute -right-2 -bottom-6 h-56 w-44 -scale-x-100 -rotate-12 text-[#354B3D] opacity-[0.075] sm:h-72 sm:w-56" />
+      <span className="pointer-events-none absolute -left-2 -top-6 h-56 w-44 rotate-12 text-[#354B3D] opacity-[0.075] sm:h-72 sm:w-56"><BotanicalLeafSvg /></span>
+      <span className="pointer-events-none absolute -right-2 -bottom-6 h-56 w-44 -scale-x-100 -rotate-12 text-[#354B3D] opacity-[0.075] sm:h-72 sm:w-56"><BotanicalLeafSvg /></span>
 
       <div className="relative flex flex-col items-center">
         {/* Constellation stage: 3 New Arrival bubbles behind (z-10) + Circular brand logo center (z-20) */}
@@ -179,7 +179,7 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
             </svg>
             <div className="branded-loader-pulse flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-[#E9BFA8]/55 bg-[#F4DCC5]/65">
               <div className="flex h-9 w-9 aspect-square shrink-0 items-center justify-center">
-                <BotanicalLeafSvg className="h-full w-full object-contain text-[#354B3D]" />
+                <span className="h-full w-full object-contain text-[#354B3D]"><BotanicalLeafSvg /></span>
               </div>
             </div>
           </div>

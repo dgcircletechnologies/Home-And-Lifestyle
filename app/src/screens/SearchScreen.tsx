@@ -18,7 +18,7 @@ import { SearchBar } from '../components/SearchBar';
 import { BrowseToolbar } from '../components/BrowseToolbar';
 import { FilterModal } from '../components/FilterModal';
 import { SortModal } from '../components/SortModal';
-import type { BrowseFilters, BrowseSort } from '../components/browseFilters';
+import { removeBrowseFilter, type BrowseFilters, type BrowseSort } from '../components/browseFilters';
 import { useTabBarClearance } from '../components/TabBar';
 
 function rootCategories(categories: Category[]) {
@@ -137,8 +137,8 @@ export function SearchScreen() {
       </View>
       {searched ? <BrowseToolbar filters={filters} sort={sort} facets={page?.filters}
         shown={products.length} total={page?.total ?? 0} onOpenFilters={() => setFilterOpen(true)}
-        onOpenSort={() => setSortOpen(true)} onRemoveFilter={key => {
-          const next = { ...filters, [key]: undefined }; setFilters(next); void search(searched, next, sort);
+        onOpenSort={() => setSortOpen(true)} onRemoveFilter={(key, value) => {
+          const next = removeBrowseFilter(filters, key, value); setFilters(next); void search(searched, next, sort);
         }} onClearAll={() => { setFilters({}); void search(searched, {}, sort); }} /> : null}
       {!searched ? <View style={{ paddingHorizontal: 16, paddingTop: 24, flex: 1 }}>
         <AppText variant="eyebrow">FIND YOUR NEXT FAVOURITE</AppText>
@@ -159,7 +159,7 @@ export function SearchScreen() {
           : <View style={{ flex: 1 }}>
             <FlatList data={products} keyExtractor={product => product.id} numColumns={2}
               columnWrapperStyle={{ gap: 12 }} ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
-              contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: tabBarClearance, flexGrow: 1 }}
+              contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: tabBarClearance, flexGrow: 1 }}
               keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
               ListEmptyComponent={page ? <EmptyState title={`No pieces found for “${searched}”`}
                 message="Try another name, category, tag, or SKU, or browse the full shop."
@@ -168,7 +168,7 @@ export function SearchScreen() {
               ListFooterComponent={<PaginationControls page={page?.page ?? 1}
                 totalPages={page ? Math.ceil(page.total / page.pageSize) : 0}
                 loading={loadingMore} error={moreError} onLoadMore={() => { void loadMore(); }} />}
-              renderItem={({ item }) => <ProductCard product={item} style={{ width: cardWidth, marginVertical: 8 }} />} />
+              renderItem={({ item }) => <ProductCard product={item} style={{ width: cardWidth }} />} />
           </View>}
     </View>
     <FilterModal visible={filterOpen} value={filters} facets={page?.filters} highestPricePaise={page?.highestPricePaise}

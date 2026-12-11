@@ -24,6 +24,7 @@ test('navbar links to /categories, homepage CTA links to /categories, and /categ
 
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/');
+  await expect(page.locator('.store-categories .store-category-shop-btn')).toHaveCount(4);
 
   // Desktop navbar order: Home -> Categories -> Shop All
   const desktopLinks = await page.locator('.store-desktop-nav > a').evaluateAll(els => els.map(el => el.textContent?.trim()));
@@ -40,6 +41,8 @@ test('navbar links to /categories, homepage CTA links to /categories, and /categ
   await expect(page.getByRole('heading', { level: 1, name: 'Categories' })).toBeVisible();
   const cards = page.locator('.store-categories-grid .store-category-tile');
   await expect(cards).toHaveCount(4);
+  await expect(cards.locator('.store-category-shop-btn')).toHaveCount(0);
+  await expect(cards.first().locator('.store-category-name')).toBeVisible();
   await expect(cards.first().locator('.store-category-offer-badge')).toHaveText('15% OFF');
   await expect(cards.first()).toHaveAttribute('href', '/categories/home-decor');
 
@@ -68,4 +71,7 @@ test('navbar links to /categories, homepage CTA links to /categories, and /categ
   const mobileCardBox = await cards.first().boundingBox();
   expect(mobileCardBox).not.toBeNull();
   expect(mobileCardBox!.height).toBeLessThanOrEqual(200);
+  await expect(cards.locator('.store-category-shop-btn')).toHaveCount(0);
+  await cards.first().click({ position: { x: 20, y: 20 } });
+  await expect(page).toHaveURL(/\/categories\/home-decor$/);
 });

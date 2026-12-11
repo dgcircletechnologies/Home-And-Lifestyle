@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../../lib/api';
+import { BotanicalLeafSvg } from '../../components/storefront-ambient-backdrop';
 import type { PublicStoreConfig } from './use-store-config';
 
 const pillars = [
@@ -149,9 +150,11 @@ export function AboutPage() {
           aria-hidden="true"
           className="pointer-events-none absolute -right-24 top-10 h-96 w-96 rounded-full bg-[#354B3D]/10 blur-3xl"
         />
+        <span className="pointer-events-none absolute bottom-10 left-[38%] z-0 hidden h-56 w-44 -rotate-[18deg] select-none text-[#7A9382] opacity-[0.12] lg:block"><BotanicalLeafSvg /></span>
+        <span className="pointer-events-none absolute bottom-16 left-[48%] z-0 hidden h-60 w-48 rotate-[14deg] select-none text-[#354B3D] opacity-[0.09] lg:block"><BotanicalLeafSvg /></span>
 
         <div className="relative z-10 mx-auto grid w-full max-w-[1460px] grid-cols-1 items-center gap-8 px-4 pt-5 pb-6 sm:px-6 sm:pt-7 sm:pb-8 lg:grid-cols-12 lg:items-start lg:gap-12 lg:px-8 lg:pt-8 lg:pb-10">
-          <div className="flex flex-col items-start text-left lg:col-span-6">
+          <div className="relative z-10 flex flex-col items-start text-left lg:col-span-6">
             <p className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.18em] text-[#354B3D]">
               THE STORY SO FAR
             </p>
@@ -175,17 +178,17 @@ export function AboutPage() {
             </Link>
           </div>
 
-          <div className="relative flex justify-center lg:col-span-6 lg:justify-end">
+          <div className="relative z-10 flex justify-center lg:col-span-6 lg:justify-end">
             <div className="relative w-full max-w-[380px]">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -bottom-3 -left-3 h-3/4 w-3/4 rounded-[46%_54%_42%_58%/55%_44%_56%_45%] bg-[#354B3D]/18"
+                className="pointer-events-none absolute -bottom-3 -left-3 z-10 h-3/4 w-3/4 rounded-[46%_54%_42%_58%/55%_44%_56%_45%] bg-[#354B3D]/18"
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -right-3 top-5 h-32 w-32 rounded-full bg-[#E8D8CA]/70"
+                className="pointer-events-none absolute -right-3 top-5 z-10 h-32 w-32 rounded-full bg-[#E8D8CA]/70"
               />
-              <div className="relative aspect-[4/4.2] max-h-[360px] w-full overflow-hidden rounded-t-[200px] rounded-b-[28px] border-4 border-[#FFF8EF] bg-[#EAE2D6] shadow-[0_20px_50px_rgba(43,37,32,0.12)] lg:max-h-[400px]">
+              <div className="relative z-10 aspect-[4/4.2] max-h-[360px] w-full overflow-hidden rounded-t-[200px] rounded-b-[28px] border-4 border-[#FFF8EF] bg-[#EAE2D6] shadow-[0_20px_50px_rgba(43,37,32,0.12)] lg:max-h-[400px]">
                 <Image
                   src="/images/home-hero-placeholder.png"
                   alt="Sunlit living room with a sculptural lamp, cushions and a ceramic vase"

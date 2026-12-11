@@ -16,13 +16,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function NewsletterSection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const [revealed, setRevealed] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    return (
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-      typeof IntersectionObserver === 'undefined'
-    );
-  });
+  const [revealed, setRevealed] = useState(false);
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -31,7 +25,10 @@ export function NewsletterSection() {
   useEffect(() => {
     if (revealed) return;
     const node = sectionRef.current;
-    if (!node || typeof IntersectionObserver === 'undefined') return;
+    if (!node || typeof IntersectionObserver === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const rafId = window.requestAnimationFrame(() => setRevealed(true));
+      return () => window.cancelAnimationFrame(rafId);
+    }
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
@@ -99,8 +96,8 @@ export function NewsletterSection() {
     >
       {/* Translucent botanical leaf silhouettes anchored at far-left and far-right edges */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden select-none">
-        <BotanicalLeafSvg className="absolute left-0 -bottom-6 h-48 w-36 sm:h-64 sm:w-48 text-[#354B3D] opacity-[0.09] rotate-12" />
-        <BotanicalLeafSvg className="absolute right-0 -top-6 h-48 w-36 sm:h-64 sm:w-48 text-[#354B3D] opacity-[0.09] -scale-x-100 -rotate-12" />
+        <span className="absolute left-0 -bottom-6 h-48 w-36 sm:h-64 sm:w-48 text-[#354B3D] opacity-[0.09] rotate-12"><BotanicalLeafSvg /></span>
+        <span className="absolute right-0 -top-6 h-48 w-36 sm:h-64 sm:w-48 text-[#354B3D] opacity-[0.09] -scale-x-100 -rotate-12"><BotanicalLeafSvg /></span>
       </div>
 
       <div className="relative z-10 mx-auto w-full max-w-[1440px] px-3 sm:px-5 lg:px-8">

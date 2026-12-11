@@ -81,7 +81,7 @@ export function CategoriesScreen() {
             ListEmptyComponent={<EmptyState title="No categories available yet."
               message="Check back soon or browse everything currently in the shop."
               actionLabel="Browse Shop All" onAction={() => navigation.navigate('Main', { screen: 'Shop' })} />}
-            renderItem={({ item }) => <CategoryCard category={item}
+            renderItem={({ item }) => <CategoryCard category={item} showCta={false}
               offer={offers.find(offer => offer.targetType === 'CATEGORY' && offer.targetId === item.id)}
               titleSize={width < 390 ? 23 : width < 768 ? 27 : 32}
               style={{ width: cardWidth, aspectRatio: width >= 768 ? 1.25 : 0.9 }} />} />}

@@ -25,7 +25,7 @@ const keys = [...groups, 'stock', 'sale', 'min', 'max'] as const;
 type Draft = Record<(typeof keys)[number], string>;
 const read = (query: URLSearchParams) => Object.fromEntries(keys.map(key => [key, query.get(key) ?? ''])) as Draft;
 const count = (draft: Draft) => groups.reduce((sum, key) => sum + (draft[key] ? draft[key].split(',').filter(Boolean).length : 0), 0)
-  + Number(Boolean(draft.stock)) + Number(Boolean(draft.sale)) + Number(Boolean(draft.min)) + Number(Boolean(draft.max));
+  + Number(Boolean(draft.stock)) + Number(Boolean(draft.sale)) + Number(Boolean(draft.min || draft.max));
 const pageNumbers = (page: number, total: number) => Array.from(new Set([1, total, page - 1, page, page + 1].filter(n => n >= 1 && n <= total))).sort((a, b) => a - b);
 const formatSlugTitle = (slug: string) => slug.trim().replace(/[-_]+/g, ' ').replace(/\b\w/g, char => char.toUpperCase());
 
@@ -169,20 +169,21 @@ export function ShopAllPage({ categorySlug, collectionSlug }: { categorySlug?: s
     closeDrawer();
   };
   const clear = () => navigate(next => { keys.forEach(key => next.delete(key)); next.delete('page'); });
-  const removeFilter = (key: Group | 'price' | 'availability') => navigate(next => {
+  const removeFilter = (key: Group | 'price' | 'stock' | 'sale', value?: string) => navigate(next => {
     if (key === 'price') { next.delete('min'); next.delete('max'); }
-    else if (key === 'availability') { next.delete('stock'); next.delete('sale'); }
-    else { next.delete(key); }
+    else if (value !== undefined) {
+      const remaining = (next.get(key) ?? '').split(',').filter(item => item && item !== value);
+      if (remaining.length) next.set(key, remaining.join(',')); else next.delete(key);
+    } else next.delete(key);
     next.delete('page');
   });
-  const filterSummaries: { key: Group | 'price' | 'availability'; label: string }[] = groups.filter(group => !(collectionSlug && group === 'collection')).flatMap(group => {
+  const filterSummaries: { key: Group | 'price' | 'stock' | 'sale'; value?: string; label: string }[] = groups.filter(group => !(collectionSlug && group === 'collection')).flatMap(group => {
     const selected = applied[group].split(',').filter(Boolean);
-    if (!selected.length) return [];
-    const labels = selected.map(value => data?.filters[group]?.find(option => option.value === value)?.label ?? formatSlugTitle(value));
-    return [{ key: group, label: `${group === 'category' ? 'Category' : names[group]}: ${labels.join(', ')}` }];
+    return selected.map(value => ({ key: group, value, label: `${group === 'category' ? 'Category' : names[group]}: ${data?.filters[group]?.find(option => option.value === value)?.label ?? formatSlugTitle(value)}` }));
   });
-  if (applied.min || applied.max) filterSummaries.push({ key: 'price', label: `Price: ${applied.min ? `from ₹${applied.min}` : ''}${applied.min && applied.max ? ' ' : ''}${applied.max ? `up to ₹${applied.max}` : ''}` });
-  if (applied.stock || applied.sale) filterSummaries.push({ key: 'availability', label: [applied.stock && 'Availability: In stock', applied.sale && 'Offers & Discounts: On sale'].filter(Boolean).join(', ') });
+  if (applied.min || applied.max) filterSummaries.push({ key: 'price', label: `Price: ${applied.min ? `₹${Number(applied.min).toLocaleString('en-IN')}` : 'Any'} – ${applied.max ? `₹${Number(applied.max).toLocaleString('en-IN')}` : 'Any'}` });
+  if (applied.stock) filterSummaries.push({ key: 'stock', label: 'In Stock' });
+  if (applied.sale) filterSummaries.push({ key: 'sale', label: 'On Sale' });
   const active = count(applied), total = data?.total ?? 0, displayPage = data?.page ?? 1, pageSize = data?.pageSize ?? 20;
   const submittedSearch = current.get('search')?.trim() ?? '';
   const pageTitle = categorySlug ? categoryDetail?.name ?? 'Category' : collectionSlug ? collectionDetail?.name ?? formatSlugTitle(collectionSlug) : submittedSearch ? `Results for “${submittedSearch}”` : applied.collection === 'new-arrivals' ? 'New Arrivals' : 'Shop All';
@@ -229,9 +230,9 @@ export function ShopAllPage({ categorySlug, collectionSlug }: { categorySlug?: s
           {sortOpen && <div role="listbox" aria-label="Sort products" className="shop-sort-menu">{sorts.map(option => <button key={option.value} type="button" role="option" aria-selected={sort === option.value} onClick={() => { navigate(next => { next.set('sort', option.value); next.delete('page'); }); setSortOpen(false); }}><span>{option.label}</span>{sort === option.value && <Check size={17}/>}</button>)}</div>}
         </div>
       </div>
-      <p className="store-result-count tabular-nums" role="status" aria-live="polite">{loadingResults && data ? 'Updating results… ' : ''}{data ? total ? `Showing ${(displayPage - 1) * pageSize + 1}–${Math.min(displayPage * pageSize, total)} of ${total} products` : 'Showing 0 products' : 'Finding pieces…'}</p>
+      <div className="shop-count-row"><p className="store-result-count tabular-nums" role="status" aria-live="polite">{loadingResults && data ? 'Updating results… ' : ''}{data ? total ? `Showing ${(displayPage - 1) * pageSize + 1}–${Math.min(displayPage * pageSize, total)} of ${total} products` : 'Showing 0 products' : 'Finding pieces…'}</p>{active > 0 && <button type="button" className="shop-clear" onClick={clear}>Clear all</button>}</div>
     </div>
-    {(active > 0 || collectionSlug) && <div className="shop-chips flex flex-wrap items-center gap-2" aria-label="Applied filters">{collectionSlug && <span className="shop-scope-chip rounded-full px-3.5 py-1.5 text-[13px] sm:text-sm font-semibold text-[#1C1F1D] max-w-full">Collection: {pageTitle}</span>}{filterSummaries.map(filter => <button key={filter.key} type="button" onClick={() => removeFilter(filter.key)} aria-label={`Remove ${filter.label} filter`} className="rounded-full px-3.5 py-1.5 bg-white border border-[#354B3D]/25 text-[13px] sm:text-sm font-semibold text-[#1C1F1D] max-w-full"><span className="min-w-0 break-words">{filter.label}</span><X size={14} className="shrink-0 text-[#354B3D]" aria-hidden="true"/></button>)}{active > 0 && <button type="button" className="shop-clear text-[13px] sm:text-sm font-semibold text-[#354B3D] underline underline-offset-4" onClick={clear}>Clear all filters</button>}</div>}
+    {(active > 0 || collectionSlug) && <div className="shop-chips flex flex-wrap items-center gap-2" aria-label="Applied filters">{collectionSlug && <span className="shop-scope-chip rounded-full px-3.5 py-1.5 text-[13px] sm:text-sm font-semibold text-[#1C1F1D] max-w-full">Collection: {pageTitle}</span>}{filterSummaries.map(filter => <button key={`${filter.key}:${filter.value ?? ''}`} type="button" onClick={() => removeFilter(filter.key, filter.value)} aria-label={`Remove ${filter.label} filter`} className="rounded-full px-3.5 py-1.5 bg-white border border-[#354B3D]/25 text-[13px] sm:text-sm font-semibold text-[#1C1F1D] max-w-full"><span className="min-w-0 break-words">{filter.label}</span><X size={14} className="shrink-0 text-[#354B3D]" aria-hidden="true"/></button>)}</div>}
     {categoryError || (error && loadedQuery === query) ? <div className="store-empty" role="alert"><h2>Couldn’t load {categorySlug ? 'this category' : 'the catalogue'}</h2><button onClick={() => { setCategoryError(false); setRetry(n => n + 1); }}>Try again</button><button onClick={() => router.push('/shop')}>Reset view</button></div>
       : loadingResults && !data ? <div className="store-product-grid" aria-label="Loading products">{Array.from({ length: 8 }, (_, i) => <div className="shop-skeleton" key={i}><div/><span/><span/></div>)}</div>
       : data?.items.length ? <><div className="store-product-grid" aria-busy={loadingResults}>{data.items.map(product => <ProductCard key={product.id} product={product} shop/>)}</div>{data.totalPages > 1 && <nav className="shop-pagination" aria-label="Product pages"><button disabled={displayPage === 1} onClick={() => navigate(next => next.set('page', String(displayPage - 1)))}>Previous</button>{pageNumbers(displayPage, data.totalPages).map((number, index, list) => <span key={number}>{index > 0 && number - list[index - 1] > 1 && <span aria-hidden="true">…</span>}<button aria-current={number === displayPage ? 'page' : undefined} aria-label={`Page ${number}`} onClick={() => navigate(next => next.set('page', String(number)))}>{number}</button></span>)}<button disabled={displayPage === data.totalPages} onClick={() => navigate(next => next.set('page', String(displayPage + 1)))}>Next</button></nav>}</>

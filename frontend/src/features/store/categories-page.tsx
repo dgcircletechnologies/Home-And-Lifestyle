@@ -76,6 +76,7 @@ export function CategoriesPage() {
             <CategoryTile
               key={category.id}
               category={category}
+              showCta={false}
               offerLabel={categoryOffers.get(category.id) ? offerBadge(categoryOffers.get(category.id)!) : undefined}
             />
           ))}

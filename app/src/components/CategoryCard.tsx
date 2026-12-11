@@ -12,6 +12,7 @@ export type CategoryCardProps = {
   category: Category & { activeOffer?: Promotion | null };
   offer?: Promotion | null;
   offerLabel?: string | null;
+  showCta?: boolean;
   titleSize?: number;
   style?: StyleProp<ViewStyle>;
 };
@@ -25,7 +26,7 @@ function labelFor(offer?: Promotion | null) {
     : `₹${whole.format(Math.round(offer.discountValue))} OFF`;
 }
 
-export function CategoryCard({ category, offer, offerLabel, titleSize = 21, style }: CategoryCardProps) {
+export function CategoryCard({ category, offer, offerLabel, showCta = true, titleSize = 21, style }: CategoryCardProps) {
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
   const badge = offerLabel ?? labelFor(offer ?? category.activeOffer);
   return <Pressable accessibilityRole="link" accessibilityLabel={`Explore ${category.name}`}
@@ -35,22 +36,23 @@ export function CategoryCard({ category, offer, offerLabel, titleSize = 21, styl
     <StorefrontImage image={category.primaryImage ?? category.image} alt={category.name} style={{ flex: 1 }} />
     <LinearGradient colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.62)']}
       locations={[0, 1]} pointerEvents="none" style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '45%' }} />
-    {badge ? <View style={{ position: 'absolute', top: 10, right: 10, maxWidth: '82%',
+    {badge ? <View pointerEvents="none" style={{ position: 'absolute', top: 10, right: 10, maxWidth: '82%',
       paddingHorizontal: 10, paddingVertical: 5, borderRadius: theme.radii.pill,
       borderWidth: 1, borderColor: 'rgba(53, 75, 61, 0.16)', backgroundColor: theme.colors.butterYellow }}>
       <AppText variant="navLabel" numberOfLines={1} style={{ color: theme.colors.charcoal,
         fontFamily: theme.fonts.manropeBold, fontSize: 11, lineHeight: 15,
         fontVariant: ['tabular-nums'], letterSpacing: 0.5 }}>{badge}</AppText>
     </View> : null}
-    <View style={{ position: 'absolute', bottom: 0, left: 14, right: 14, alignItems: 'center' }}>
+    <View pointerEvents="none" style={{ position: 'absolute', bottom: showCta ? 0 : 18, left: 14, right: 14, alignItems: 'center' }}>
       <AppText variant="cardTitle" numberOfLines={2} style={{ color: theme.colors.white,
         fontFamily: theme.fonts.manropeBold, fontSize: titleSize, lineHeight: Math.round(titleSize * 1.2),
-        textAlign: 'center' }}>{category.name}</AppText>
-      <View style={{ marginTop: 10, marginBottom: 20, borderRadius: theme.radii.pill,
+        textAlign: 'center', textShadowColor: 'rgba(0, 0, 0, 0.45)', textShadowRadius: 4,
+        textShadowOffset: { width: 0, height: 1 } }}>{category.name}</AppText>
+      {showCta && <View style={{ marginTop: 10, marginBottom: 20, borderRadius: theme.radii.pill,
         backgroundColor: theme.colors.white, paddingHorizontal: 24, paddingVertical: 10 }}>
         <AppText variant="navLabel" style={{ color: theme.colors.charcoal, fontFamily: theme.fonts.manropeBold,
           fontSize: 11, lineHeight: 14, letterSpacing: 1.1, textTransform: 'uppercase' }}>SHOP NOW</AppText>
-      </View>
+      </View>}
     </View>
   </Pressable>;
 }

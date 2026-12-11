@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import type { SocialPlatform } from '../features/admin/social-links';
 
 const PLATFORM_LABELS: Record<SocialPlatform, string> = {
@@ -14,7 +15,7 @@ export const SOCIAL_BRAND_COLORS: Record<SocialPlatform, string> = {
   instagram: '#E4405F',
   facebook: '#1877F2',
   youtube: '#FF0000',
-  twitter: '#111111',
+  twitter: '#1DA1F2',
   pinterest: '#E60023',
   linkedin: '#0A66C2',
   whatsapp: '#25D366',
@@ -35,6 +36,7 @@ export function SocialPlatformIcon({
   className?: string;
   brandColor?: boolean;
 }) {
+  const instagramGradientId = useId();
   const strokeColor = brandColor ? SOCIAL_BRAND_COLORS[platform] : 'currentColor';
   const common = {
     width: size,
@@ -53,16 +55,25 @@ export function SocialPlatformIcon({
     switch (platform) {
       case 'instagram':
         return (
-          <svg {...common}>
+          <svg {...common} stroke={`url(#${instagramGradientId})`}>
+            <defs>
+              <linearGradient id={instagramGradientId} x1="0" y1="24" x2="24" y2="0" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stopColor="#F58529" />
+                <stop offset="0.33" stopColor="#DD2A7B" />
+                <stop offset="0.67" stopColor="#8134AF" />
+                <stop offset="1" stopColor="#515BD4" />
+              </linearGradient>
+            </defs>
             <rect x="2" y="2" width="20" height="20" rx="5.5" ry="5.5" />
             <circle cx="12" cy="12" r="4.25" />
-            <circle cx="17.5" cy="6.5" r="1" fill={strokeColor} stroke="none" />
+            <circle cx="17.5" cy="6.5" r="1" fill={`url(#${instagramGradientId})`} stroke="none" />
           </svg>
         );
       case 'facebook':
         return (
-          <svg width={size} height={size} viewBox="0 0 24 24" fill={strokeColor} className={className} aria-hidden="true">
-            <path d="M22 12.06C22 6.504 17.523 2 12 2S2 6.504 2 12.06c0 5.022 3.657 9.184 8.438 9.94v-7.03H7.898v-2.91h2.54V9.845c0-2.522 1.492-3.915 3.777-3.915 1.094 0 2.238.196 2.238.196v2.476h-1.26c-1.243 0-1.63.775-1.63 1.57v1.888h2.773l-.443 2.91h-2.33V22c4.78-.756 8.437-4.918 8.437-9.94z" />
+          <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+            <circle cx="12" cy="12" r="10" fill={strokeColor} />
+            <path d="M13.55 21.88v-7.03h2.36l.45-2.91h-2.81v-1.89c0-.8.39-1.57 1.63-1.57h1.27V6c-.22-.04-1.15-.2-2.23-.2-2.29 0-3.78 1.4-3.78 3.92v2.22H7.9v2.91h2.54v7.03" fill="#FFFFFF" />
           </svg>
         );
       case 'youtube':

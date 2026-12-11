@@ -1,10 +1,10 @@
-export function BotanicalLeafSvg({ className }: { className?: string }) {
+export function BotanicalLeafSvg() {
   return (
     <svg
       viewBox="0 0 240 320"
       fill="none"
       aria-hidden="true"
-      className={`pointer-events-none select-none ${className ?? ''}`}
+      className="pointer-events-none select-none h-full w-full"
     >
       <path
         d="M36 306C54 224 98 148 186 42"
@@ -39,9 +39,9 @@ export function NavbarAmbientAccents() {
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none"
     >
       {/* Left */}
-      <BotanicalLeafSvg className="absolute -left-2 -top-3 h-24 w-20 rotate-12 text-[#354B3D] opacity-[0.06] sm:opacity-[0.075]" />
+      <span className="absolute -left-2 -top-3 h-24 w-20 rotate-12 text-[#354B3D] opacity-[0.075] sm:opacity-[0.09]"><BotanicalLeafSvg /></span>
       {/* Right */}
-      <BotanicalLeafSvg className="absolute -right-2 -bottom-4 h-24 w-20 -scale-x-100 -rotate-12 text-[#354B3D] opacity-[0.06] sm:opacity-[0.075]" />
+      <span className="absolute -right-2 -bottom-4 h-24 w-20 -scale-x-100 -rotate-12 text-[#354B3D] opacity-[0.075] sm:opacity-[0.09]"><BotanicalLeafSvg /></span>
     </div>
   );
 }
@@ -52,8 +52,8 @@ export function DrawerAmbientAccents() {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none"
     >
-      <BotanicalLeafSvg className="absolute -right-2 top-4 h-40 w-32 -scale-x-100 rotate-12 text-[#354B3D] opacity-[0.045]" />
-      <BotanicalLeafSvg className="absolute -right-2 -bottom-4 h-40 w-32 -scale-x-100 -rotate-12 text-[#354B3D] opacity-[0.055]" />
+      <span className="absolute -right-2 top-4 h-40 w-32 -scale-x-100 rotate-12 text-[#354B3D] opacity-[0.045]"><BotanicalLeafSvg /></span>
+      <span className="absolute -right-2 -bottom-4 h-40 w-32 -scale-x-100 -rotate-12 text-[#354B3D] opacity-[0.055]"><BotanicalLeafSvg /></span>
     </div>
   );
 }
@@ -64,7 +64,7 @@ export function DropdownAmbientAccent() {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none"
     >
-      <BotanicalLeafSvg className="absolute -right-2 -bottom-4 h-28 w-24 -scale-x-100 -rotate-12 text-[#354B3D] opacity-[0.06]" />
+      <span className="absolute -right-2 -bottom-4 h-28 w-24 -scale-x-100 -rotate-12 text-[#354B3D] opacity-[0.06]"><BotanicalLeafSvg /></span>
     </div>
   );
 }
@@ -78,22 +78,22 @@ export function SectionAmbientAccents({ variant = 0 }: { variant?: number }) {
     >
       {v === 0 && (
         <>
-          <BotanicalLeafSvg className="absolute -left-2 -top-4 h-36 w-28 rotate-6 text-[#354B3D] opacity-[0.05] sm:h-64 sm:w-48 sm:opacity-[0.065]" />
+          <span className="absolute -left-2 -top-4 h-36 w-28 rotate-6 text-[#354B3D] opacity-[0.05] sm:h-64 sm:w-48 sm:opacity-[0.065]"><BotanicalLeafSvg /></span>
         </>
       )}
       {v === 1 && (
         <>
-          <BotanicalLeafSvg className="absolute -right-2 bottom-0 h-36 w-28 -scale-x-100 -rotate-6 text-[#354B3D] opacity-[0.055] sm:h-64 sm:w-48 sm:opacity-[0.075]" />
+          <span className="absolute -right-2 bottom-0 h-36 w-28 -scale-x-100 -rotate-6 text-[#354B3D] opacity-[0.055] sm:h-64 sm:w-48 sm:opacity-[0.075]"><BotanicalLeafSvg /></span>
         </>
       )}
       {v === 2 && (
         <>
-          <BotanicalLeafSvg className="absolute -left-2 bottom-2 h-36 w-28 rotate-12 text-[#354B3D] opacity-[0.05] sm:h-64 sm:w-48 sm:opacity-[0.07]" />
+          <span className="absolute -left-2 bottom-2 h-36 w-28 rotate-12 text-[#354B3D] opacity-[0.05] sm:h-64 sm:w-48 sm:opacity-[0.07]"><BotanicalLeafSvg /></span>
         </>
       )}
       {v === 3 && (
         <>
-          <BotanicalLeafSvg className="absolute -right-2 -top-2 h-36 w-28 -scale-x-100 rotate-12 text-[#354B3D] opacity-[0.05] sm:h-64 sm:w-48 sm:opacity-[0.065]" />
+          <span className="absolute -right-2 -top-2 h-36 w-28 -scale-x-100 rotate-12 text-[#354B3D] opacity-[0.05] sm:h-64 sm:w-48 sm:opacity-[0.065]"><BotanicalLeafSvg /></span>
         </>
       )}
     </div>
@@ -114,22 +114,22 @@ export function StorefrontAmbientBackdrop() {
           <div key={idx} className="relative h-[660px] w-full shrink-0 sm:h-[740px]">
             {variant === 0 && (
               <>
-                <BotanicalLeafSvg className="absolute -left-2 top-6 h-36 w-28 text-[#354B3D] opacity-[0.04] sm:h-72 sm:w-52 sm:opacity-[0.055]" />
+                <span className="absolute -left-2 top-6 h-36 w-28 text-[#354B3D] opacity-[0.04] sm:h-72 sm:w-52 sm:opacity-[0.055]"><BotanicalLeafSvg /></span>
               </>
             )}
             {variant === 1 && (
               <>
-                <BotanicalLeafSvg className="absolute -right-2 top-[34%] h-36 w-28 -scale-x-100 text-[#354B3D] opacity-[0.045] sm:h-72 sm:w-52 sm:opacity-[0.065]" />
+                <span className="absolute -right-2 top-[34%] h-36 w-28 -scale-x-100 text-[#354B3D] opacity-[0.045] sm:h-72 sm:w-52 sm:opacity-[0.065]"><BotanicalLeafSvg /></span>
               </>
             )}
             {variant === 2 && (
               <>
-                <BotanicalLeafSvg className="absolute -left-2 top-20 h-36 w-28 rotate-12 text-[#354B3D] opacity-[0.04] sm:h-68 sm:w-48 sm:opacity-[0.06]" />
+                <span className="absolute -left-2 top-20 h-36 w-28 rotate-12 text-[#354B3D] opacity-[0.04] sm:h-68 sm:w-48 sm:opacity-[0.06]"><BotanicalLeafSvg /></span>
               </>
             )}
             {variant === 3 && (
               <>
-                <BotanicalLeafSvg className="absolute -right-2 bottom-10 h-36 w-28 -scale-x-100 -rotate-12 text-[#354B3D] opacity-[0.04] sm:h-72 sm:w-52 sm:opacity-[0.055]" />
+                <span className="absolute -right-2 bottom-10 h-36 w-28 -scale-x-100 -rotate-12 text-[#354B3D] opacity-[0.04] sm:h-72 sm:w-52 sm:opacity-[0.055]"><BotanicalLeafSvg /></span>
               </>
             )}
           </div>

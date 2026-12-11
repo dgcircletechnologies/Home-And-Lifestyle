@@ -67,6 +67,12 @@ Status: discovery baseline, 16 November 2026. Sources: the owner's project brief
 
 ## ENG-01 Schema ownership and repository review
 
+- Desktop navbar dropdown contrast, 11 December 2026 (CAT-01, UX-01, ENG-01): direct category child menus, More, and the account popover share a pure-white panel, Forest Green Manrope medium options, soft Peach hover/focus tint, a 1px Forest Green translucent border, 12px corners, and a soft shadow. Category menu decoration is removed so links remain crisp. Navigation destinations and eligibility are unchanged.
+
+- Category directory CTA refinement, 11 December 2026 (CAT-01, UX-01, ENG-01): web and Expo category directory cards omit the visual “SHOP NOW” pill while keeping the entire tile navigable, category title legible over the scrim, and offer badges visible. The shared category cards retain the pill by default for the Home Shop by Category section. This changes presentation only.
+
+- Listing filter chip and mobile grid refinement, 11 December 2026 (CAT-01, UX-01, ENG-01): web Shop All, category, collection, and search results and the four corresponding Expo screens show one removable chip per selected facet value. Removing a chip preserves other values, updates the filter count, and refreshes results; price is one range chip, while stock and sale have separate chips. Mobile listing grids use two columns with 12px gaps, with separate toolbar, count/clear, and chip rows. This presentation and interaction change does not alter catalogue filtering rules or product data.
+
 - Home section heading presentation, 11 December 2026 (UX-01, ENG-01): web and Expo Home section headings share Cormorant Garamond with upright lead words, italic final words or dynamic category names, 1.2 line height, and trailing space for italic glyphs. Fixed headings read “Offers Live Now”, “Shop by Category”, “Shop in motion”, “Featured Pieces”, “Shop the Edit”, and “A Thoughtful Gesture”; newsletter italicizes “stories”. The collection name and gifting message remain nearby as supporting copy.
 
 - Hero banner CTA presentation, 11 December 2026 (UX-01, ENG-01): web and Expo populated hero banners use a Cream White pill with charcoal Manrope bold text and arrow, plus subtle elevation. Web hover uses a Peach tint and arrow nudge; Expo retains press scale and opacity feedback. The web fallback banner follows the same hero styling. Primary actions on light surfaces retain Forest Green fills. The charcoal bold treatment supersedes the earlier Forest Green semibold hero text.

@@ -17,7 +17,7 @@ import { LoadingState } from '../components/LoadingState';
 import { PaginationControls } from '../components/PaginationControls';
 import { ProductCard } from '../components/ProductCard';
 import { SortModal } from '../components/SortModal';
-import { titleCase } from '../components/browseFilters';
+import { removeBrowseFilter, titleCase } from '../components/browseFilters';
 import { useTabBarClearance } from '../components/TabBar';
 
 export function CollectionProductsScreen() {
@@ -51,22 +51,18 @@ export function CollectionProductsScreen() {
           <AppText variant="pageHeading" accessibilityRole="header">{title}</AppText>
           {detail?.description ? <AppText variant="body" numberOfLines={3} style={{ fontSize: 14, lineHeight: 21 }}>
             {detail.description}</AppText> : null}
-          <AppText variant="navLabel" style={{ color: theme.colors.inkSecondary,
-            fontVariant: ['tabular-nums'], marginTop: 4 }}>
-            {browse.page?.total ?? 0} {(browse.page?.total ?? 0) === 1 ? 'piece' : 'pieces'}
-          </AppText>
         </View>
         <BrowseToolbar filters={browse.filters} sort={browse.sort} facets={browse.page?.filters}
           shown={browse.items.length} total={browse.page?.total ?? 0} scopeLabel={`Collection: ${title}`}
           onOpenFilters={() => setFilterOpen(true)} onOpenSort={() => setSortOpen(true)}
-          onRemoveFilter={key => browse.setFilters(previous => ({ ...previous, [key]: undefined }))}
+          onRemoveFilter={(key, value) => browse.setFilters(previous => removeBrowseFilter(previous, key, value))}
           onClearAll={() => browse.setFilters({})} />
         {browse.loading && !browse.page ? <LoadingState label="Finding pieces…" />
           : browse.error && !browse.page ? <ErrorState title="Unable to load pieces" message={browse.error}
             onRetry={() => { void browse.reload(); }} />
             : <FlatList data={browse.items} keyExtractor={item => item.id} numColumns={2}
               columnWrapperStyle={{ gap: 12 }} ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
-              contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: tabBarClearance, flexGrow: 1 }}
+              contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: tabBarClearance, flexGrow: 1 }}
               refreshControl={<RefreshControl refreshing={browse.refreshing} onRefresh={() => {
                 void browse.reload(true); setRevision(value => value + 1);
               }} tintColor={theme.colors.accent} colors={[theme.colors.accent]} />}
@@ -76,7 +72,7 @@ export function CollectionProductsScreen() {
                 onAction={Object.values(browse.filters).some(Boolean) ? () => browse.setFilters({}) : () => navigation.navigate('Main', { screen: 'Shop' })} />}
               ListFooterComponent={<PaginationControls page={browse.page?.page ?? 1} totalPages={browse.page?.totalPages ?? 0}
                 loading={browse.loadingMore} error={browse.moreError} onLoadMore={() => { void browse.loadMore(); }} />}
-              renderItem={({ item }) => <ProductCard product={item} style={{ width: cardWidth, marginVertical: 8 }} />} />}
+              renderItem={({ item }) => <ProductCard product={item} style={{ width: cardWidth }} />} />}
       </>}
     </View>
     <FilterModal visible={filterOpen} value={browse.filters} facets={browse.page?.filters} highestPricePaise={browse.page?.highestPricePaise}

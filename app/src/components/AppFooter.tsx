@@ -131,7 +131,7 @@ export function AppFooter() {
                   <SocialLinkIcon
                     platform={link.platform}
                     size={22}
-                    brandColor
+                    color="#FFF8EF"
                   />
                 </Pressable>
               ))}
