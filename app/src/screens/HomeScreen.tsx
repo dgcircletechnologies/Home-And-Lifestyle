@@ -122,7 +122,9 @@ export function HomeScreen() {
         <ShopTheEditSection collection={content.edit} />
         {content.categoryRows.map(({ category, products }, index) => {
           const cycle: ('cream' | 'peach' | 'sage')[] = ['peach', 'cream', 'sage', 'cream'];
-          return <CategoryProductRow key={category.id} category={category} products={products} tone={cycle[index % cycle.length]} />;
+          return <CategoryProductRow key={category.id} category={category} products={products}
+            offer={content.offers.find(offer => offer.targetType === 'CATEGORY' && offer.targetId === category.id)}
+            tone={cycle[index % cycle.length]} />;
         })}
         <ThoughtfulGestureSection products={content.giftProducts} giftingCollection={content.giftingCollection} />
         <NewsletterSection />

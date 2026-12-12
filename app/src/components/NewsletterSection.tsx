@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
 import { CheckCircle, EnvelopeSimple, Sparkle } from 'phosphor-react-native';
 import Svg, { Path } from 'react-native-svg';
 import { theme } from '../config/theme';
@@ -30,6 +30,7 @@ function LeafSilhouette({ flip = false }: { flip?: boolean }) {
 }
 
 export function NewsletterSection() {
+  const { width } = useWindowDimensions();
   const reducedMotion = useReducedMotion();
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
@@ -153,7 +154,7 @@ export function NewsletterSection() {
         position: 'relative',
         overflow: 'hidden',
         backgroundColor: theme.colors.mintSage,
-        paddingVertical: 28,
+        paddingVertical: Math.round(width * 0.075),
         paddingHorizontal: 14,
       }}
     >

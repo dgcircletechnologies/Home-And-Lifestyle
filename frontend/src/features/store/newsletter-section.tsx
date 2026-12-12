@@ -92,7 +92,7 @@ export function NewsletterSection() {
     <section
       ref={sectionRef}
       aria-labelledby="newsletter-heading"
-      className="relative w-full overflow-hidden bg-[#D7E5D1] py-10 sm:py-14 lg:py-16"
+      className="relative w-full overflow-hidden bg-[#D7E5D1] py-[clamp(2.5rem,4.5vw,4.25rem)]"
     >
       {/* Translucent botanical leaf silhouettes anchored at far-left and far-right edges */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden select-none">

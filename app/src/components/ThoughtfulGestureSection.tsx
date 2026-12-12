@@ -23,8 +23,8 @@ export function ThoughtfulGestureSection({ products, giftingCollection }: Though
         GIFTABLE FINDS
       </AppText>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between',
-        rowGap: 10, columnGap: 12 }}>
-        <View style={{ flex: 1, flexShrink: 1, minWidth: 190 }}>
+        rowGap: 8, columnGap: 12 }}>
+        <View style={{ flex: 1, minWidth: 0 }}>
           <EditorialSectionHeading lead="A Thoughtful" emphasis="Gesture" style={{ fontSize: 26, lineHeight: 32 }} />
         </View>
         <AppButton variant="primary" size="sm" style={{ flexShrink: 0 }}

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { SectionAmbientAccents } from '../../components/storefront-ambient-backdrop';
+import { CategoryOfferSunburst } from './category-offer-sunburst';
 import { EditorialSectionHeading } from './editorial-section-heading';
 import { categoryHref, productHref, rupees, type StoreCategory, type StoreProduct } from './catalog';
 export function StorePrice({
@@ -123,19 +124,19 @@ export function HomeProductSection({
     <section className={`${bandClass ? `${bandClass} ` : ''}relative w-full overflow-hidden`} aria-labelledby={id}>
       <SectionAmbientAccents variant={accentVariant} />
       <div className={`store-section relative z-10 mx-auto w-full max-w-[1440px] px-3 sm:px-5 lg:px-8 ${className}`}>
-        <div className="store-section-heading flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5">
-          <div className="min-w-[200px] sm:min-w-0 flex-1">
-            <p className="store-kicker">{kicker}</p>
+        <div className="mb-1"><p className="store-kicker">{kicker}</p></div>
+        <div className="store-section-heading flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-2">
             {badge ? (
-              <div className="store-home-category-title flex flex-wrap items-center gap-2">
-                <EditorialSectionHeading id={id} lead={lead} emphasis={emphasis} />
-                <span className="store-category-offer-badge hidden sm:inline-flex">{badge}</span>
-              </div>
+              <>
+                <EditorialSectionHeading id={id} lead={lead} emphasis={emphasis} className="max-w-full shrink-0" />
+                <CategoryOfferSunburst label={badge} />
+              </>
             ) : (
               <EditorialSectionHeading id={id} lead={lead} emphasis={emphasis} />
             )}
           </div>
-          <Link href={ctaHref} className="store-text-link store-home-cta shrink-0 whitespace-nowrap">
+          <Link href={ctaHref} className={`store-text-link store-home-cta shrink-0 whitespace-nowrap${badge ? ' mt-1 self-start md:mt-0 md:self-center' : ''}`}>
             {ctaLabel} <ArrowRight size={17} />
           </Link>
         </div>

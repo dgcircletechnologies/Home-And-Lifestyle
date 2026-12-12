@@ -123,12 +123,18 @@ test('live product and category offers animate, route correctly, and badge only 
   await expect(categoryButton).toHaveCSS('background-color', 'rgb(43, 40, 38)');
   await expect(categoryButton).toHaveCSS('color', 'rgb(250, 246, 240)');
   await expect(page.locator('.store-categories .store-category-tile').first().locator('.store-category-offer-badge')).toHaveCount(0);
-  await expect(page.locator('.store-home-category-row').nth(2).locator('.store-category-offer-badge')).toHaveText('₹200 OFF');
-  await expect(page.locator('.store-home-category-row').first().locator('.store-category-offer-badge')).toHaveCount(0);
+  await expect(page.locator('.store-home-category-row').nth(2).locator('.category-offer-sunburst')).toHaveAttribute('aria-label', '₹200 OFF');
+  await expect(page.locator('.store-home-category-row').first().locator('.category-offer-sunburst')).toHaveCount(0);
   await page.setViewportSize({ width: 375, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   const rowHeader = page.locator('.store-home-category-row').nth(2).locator('.store-section-heading');
-  expect(await rowHeader.evaluate(element => { const title = element.querySelector('.store-home-category-title')!.getBoundingClientRect(), button = element.querySelector('.store-home-cta')!.getBoundingClientRect(); return title.right < button.left && button.right <= innerWidth; })).toBe(true);
+  expect(await rowHeader.evaluate(element => {
+    const title = element.querySelector('h2')!.getBoundingClientRect();
+    const seal = element.querySelector('.category-offer-sunburst')!.getBoundingClientRect();
+    const button = element.querySelector('.store-home-cta')!.getBoundingClientRect();
+    const overlaps = !(seal.right <= button.left || seal.left >= button.right || seal.bottom <= button.top || seal.top >= button.bottom);
+    return seal.top >= title.bottom && !overlaps && button.right <= innerWidth;
+  })).toBe(true);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(motion).toHaveCSS('animation-name', 'none');
   await expect(strip.locator('.store-offers-window')).toHaveCSS('overflow-x', 'auto');

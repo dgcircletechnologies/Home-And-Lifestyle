@@ -1,14 +1,16 @@
 # Mobile App Progress Tracker
 
 Total Screens: 30 | Empty (Pending): 3 | Implemented: 27
-Total Components: 76 | Empty (Pending): 20 | Implemented: 56
+Total Components: 77 | Empty (Pending): 20 | Implemented: 57
 
 Phase 1, Step 1: storefront theme tokens, Cormorant Garamond and Manrope font loading, branded React Navigation theme, dark status bar, and `AppText` are implemented. Customer screens and their existing placeholders remain at their tracked statuses.
 Phase 1, Step 2: timeout-aware mobile API client, secure Bearer access token storage, and the six core UI primitives below are implemented. Other component placeholders remain empty.
 Phase 2: typed customer API services, `AuthContext` session restore and 401 handling, `CartContext` guest preview/account sync/additive merge/coupons/gift options, and the live Cart tab badge are implemented. State and service modules are outside the Screens and Components tables.
 Phase 3: product, category and reel cards, the timed mobile hero, and the live offers ticker are implemented with Expo LinearGradient and Video. The Home screen now uses these components. All remaining component placeholders remain empty.
 Hero banner CTA: the populated `HomeHeroCarousel` uses a Cream White pill with charcoal Manrope bold text and arrow, subtle elevation, and the existing press scale and opacity feedback. The light fallback and other primary actions retain Forest Green fills.
-Home section headings: `HomeSectionLayout` shares Cormorant upright and final-word italic typography with 1.2 line height and right glyph clearance across offers, fixed sections, and dynamic category rows. Shop the Edit and A Thoughtful Gesture are the visible headings; newsletter italicizes “stories”. `HomeSectionHeader` and `ThoughtfulGestureSection` use `flexWrap: 'wrap'` (`rowGap: 10, columnGap: 12`), `minWidth: 190` on the heading wrapper, and `flexShrink: 0` on the CTA pill so long category headings wrap cleanly and drop the CTA below on narrow screens.
+Home section headings: `HomeSectionLayout` shares Cormorant upright and final-word italic typography with 1.2 line height and right glyph clearance across offers, fixed sections, and dynamic category rows. Shop the Edit and A Thoughtful Gesture are the visible headings; newsletter italicizes “stories”. Every section overline sits above a wrapping heading and CTA row with centered alignment (`rowGap: 8`, `columnGap: 12`); Shop the Edit, gifting, and all shared category, motion, and featured headers follow the same structure. Long category offer rows anchor the CTA beside the heading when the seal wraps below it.
+Home category offer seals, 12 December 2026: every curated `Shop <Category>` product row with an active category offer shows a reusable 48px terracotta `CategoryOfferSunburst` beside its heading, with a 24-lobe SVG seal and two-line cream discount text. The overline sits above the heading, seal, and Shop All button row; the left heading group wraps with 10px horizontal / 8px vertical gaps while the button stays on the right. The offer comes from the existing public offers response; rows without an offer remain unchanged. Category tile badges and promotion rules are unchanged.
+Home section spacing, 12 December 2026: shared Home content frames, Shop the Edit, and Newsletter use width-based vertical padding of 7.5% of the current window width, rounded to whole pixels. Hero and live-offers ticker retain their compact spacing; section backgrounds remain contiguous.
 Phase 4, Step 1: the native Home screen composes all finalized storefront sections with parallel public data loading, curated category product rows, pull-to-refresh, a branded Safe Area header, and loading/error states. `ShopTheEditSection` replaces the editorial collections placeholder under its final section name.
 Phase 4, Step 2: the category directory and category product screens use the live public catalogue, one-level child navigation, shared compact breadcrumbs, a two-column card grid, pull-to-refresh, and category product pagination.
 Category directory CTA refinement, 11 December 2026: `CategoriesScreen` passes `showCta={false}` to each full-card `CategoryCard` press target. Directory tiles keep the white category title, gradient scrim, offer badge, and press feedback without a “SHOP NOW” pill. `ShopByCategorySection` uses the default `showCta=true`, retaining the Home carousel pill.
@@ -116,6 +118,7 @@ ProductDetailScreen sticky bottom action bar: `ProductDetailScreen.tsx` pins `Ad
 | FeaturedPiecesSection | `src/components/FeaturedPiecesSection.tsx` | Homepage featured section | [x] Implemented |
 | ShopTheEditSection | `src/components/ShopTheEditSection.tsx` | Homepage collections/edit | [x] Implemented |
 | CategoryProductRow | `src/components/CategoryProductRow.tsx` | Homepage category rows | [x] Implemented |
+| CategoryOfferSunburst | `src/components/CategoryOfferSunburst.tsx` | CategoryOfferSunburst | [x] Implemented |
 | ThoughtfulGestureSection | `src/components/ThoughtfulGestureSection.tsx` | Homepage gifting section | [x] Implemented |
 | NewsletterSection | `src/components/NewsletterSection.tsx` | `NewsletterSection` | [x] Implemented |
 | FilterModal | `src/components/FilterModal.tsx` | Shop filter dialog | [x] Implemented |

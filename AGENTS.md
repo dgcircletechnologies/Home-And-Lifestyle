@@ -67,6 +67,12 @@ Status: discovery baseline, 16 November 2026. Sources: the owner's project brief
 
 ## ENG-01 Schema ownership and repository review
 
+- Home category offer seal presentation, 12 December 2026 (UX-01, MKT-01, ENG-01): web and Expo curated `Shop <Category>` Home rows show a 24-lobe warm terracotta sunburst with two-line cream discount text for each active category offer. The “EXPLORE THE COLLECTION” overline sits above a shared heading, seal, and Shop All row; heading and seal wrap with 10px horizontal and 8px vertical gaps while Shop All remains on the right. The seal replaces only the flat heading badge; category tile badges, offer eligibility, prices and merchandising ownership are unchanged.
+
+- Home section header alignment, 12 December 2026 (UX-01, ENG-01): web and Expo place each Home section overline above its heading and CTA row. Shop by Category, Shop in motion, Featured Pieces, Shop the Edit, curated category rows, and A Thoughtful Gesture center their heading and CTA in a wrapping row with 12px horizontal and 8px vertical gaps. Long category offer rows keep the CTA beside the heading when the sunburst wraps. This changes presentation only.
+
+- Home section vertical rhythm, 12 December 2026 (UX-01, ENG-01): web content sections use internal vertical padding of `clamp(2.5rem, 4.5vw, 4.25rem)`; Expo Home content sections use internal vertical padding equal to 7.5% of the current window width, rounded to whole pixels. Hero and live-offers ticker keep their compact spacing. Full-bleed band backgrounds remain contiguous.
+
 - Desktop navbar dropdown contrast, 11 December 2026 (CAT-01, UX-01, ENG-01): direct category child menus, More, and the account popover share a pure-white panel, Forest Green Manrope medium options, soft Peach hover/focus tint, a 1px Forest Green translucent border, 12px corners, and a soft shadow. Category menu decoration is removed so links remain crisp. Navigation destinations and eligibility are unchanged.
 
 - Category directory CTA refinement, 11 December 2026 (CAT-01, UX-01, ENG-01): web and Expo category directory cards omit the visual “SHOP NOW” pill while keeping the entire tile navigable, category title legible over the scrim, and offer badges visible. The shared category cards retain the pill by default for the Home Shop by Category section. This changes presentation only.
