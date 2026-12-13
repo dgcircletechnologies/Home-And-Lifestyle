@@ -7,7 +7,6 @@ import { AmbientBackdrop } from '../components/AmbientBackdrop';
 import { AppText } from '../components/AppText';
 import { BreadcrumbHeader } from '../components/BreadcrumbHeader';
 import { CartItemRow } from '../components/CartItemRow';
-import { CouponBox } from '../components/CouponBox';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
@@ -62,7 +61,7 @@ export function CartScreen() {
             : <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
                 refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { void refresh(); }}
                   tintColor={theme.colors.accent} colors={[theme.colors.accent]} />}
-                contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: tabBarClearance, flexGrow: 1 }}>
+                contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: tabBarClearance + 16, flexGrow: 1 }}>
                 <AppText variant="pageHeading" accessibilityRole="header" style={{ fontFamily: theme.fonts.cormorantBoldItalic,
                   marginBottom: 13 }}>Cart ({cart.totalCount})</AppText>
                 {cart.error || actionError ? <AppText variant="navLabel" accessibilityRole="alert"
@@ -81,9 +80,8 @@ export function CartScreen() {
                         onGiftChange={(enabled, message) => cart.setGiftWrap(key, enabled, message)}
                         registerGiftFlush={registerGiftFlush} />;
                     })}
-                    <CouponBox />
                     {cart.summary ? <OrderSummaryCard summary={cart.summary} hasStockIssues={cart.hasStockIssues}
-                      checkingOut={checkingOut} onCheckout={() => { void checkout(); }} onContinueShopping={shop} /> : null}
+                      checkingOut={checkingOut} showCoupon onCheckout={() => { void checkout(); }} /> : null}
                   </View>}
               </ScrollView>}
       </KeyboardAvoidingView>

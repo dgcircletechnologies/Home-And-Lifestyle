@@ -219,8 +219,7 @@ export function CheckoutScreen() {
                       <OrderSummaryCard summary={summary} hasStockIssues={!summary.canCheckout}
                         checkingOut={initiating || processing} checkoutLabel="Proceed to Payment"
                         disabled={!shippingId || !selectedBillingId || !!launch}
-                        onCheckout={() => { void startPayment(); }}
-                        onContinueShopping={() => navigation.navigate('Main', { screen: 'Shop' })} />
+                        onCheckout={() => { void startPayment(); }} />
                     </View>
                     {paymentError ? <AppText variant="navLabel" accessibilityRole="alert"
                       style={{ color: theme.colors.error, marginTop: 10 }}>{paymentError}</AppText> : null}

@@ -82,6 +82,16 @@ test.describe('Mobile storefront drawer', () => {
       const auth = drawer.locator('.store-drawer-auth');
       await expect(auth.getByRole('link', { name: 'Login' })).toHaveAttribute('href', '/login');
       await expect(auth.getByRole('link', { name: 'Register' })).toHaveAttribute('href', '/register');
+      const login = auth.getByRole('link', { name: 'Login' });
+      const register = auth.getByRole('link', { name: 'Register' });
+      await expect(login).toHaveCSS('border-radius', '9999px');
+      await expect(register).toHaveCSS('border-radius', '9999px');
+      await expect(login).toHaveCSS('background-color', 'rgb(53, 75, 61)');
+      expect(await auth.evaluate(element => {
+        const left = element.querySelector('a[href="/login"]')!.getBoundingClientRect();
+        const right = element.querySelector('a[href="/register"]')!.getBoundingClientRect();
+        return Math.abs(left.top - right.top) < 1 && left.right < right.left && left.height === 44 && right.height === 44;
+      })).toBe(true);
       const placement = await drawer.evaluate(element => {
         const footer = element.querySelector('.store-drawer-auth')!.getBoundingClientRect();
         const nav = element.querySelector('.store-drawer-scroll')!.getBoundingClientRect();
@@ -109,6 +119,8 @@ test.describe('Mobile storefront drawer', () => {
       const drawer = page.locator('#store-drawer');
       await expect(drawer.getByRole('link', { name: 'Login' })).toHaveCount(0);
       await expect(drawer.getByRole('link', { name: 'Register' })).toHaveCount(0);
+      await expect(drawer.getByRole('button', { name: 'Logout' })).toHaveCSS('border-radius', '9999px');
+      await expect(drawer.locator('.store-drawer-auth-logout svg')).toBeVisible();
       await drawer.getByRole('button', { name: 'Logout' }).click();
       await expect(drawer).toHaveCount(0);
       await expect(page.locator('.store-header-actions .store-login')).toBeVisible();

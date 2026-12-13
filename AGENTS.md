@@ -67,6 +67,10 @@ Status: discovery baseline, 16 November 2026. Sources: the owner's project brief
 
 ## ENG-01 Schema ownership and repository review
 
+- Mobile drawer authentication control presentation, 12 December 2026 (UX-01, ORD-01, ENG-01): web guests see Login and Register as adjacent 44px Forest Green and outlined cream pills below the navigation divider. Signed-in customers see a full-width outlined Logout pill with an icon. Authentication routes and session behavior remain unchanged.
+
+- Cart order summary presentation, 12 December 2026 (ORD-01, MKT-01, SHP-01, UX-01, ENG-01): web and Expo cart summaries use a white bordered card, item count, clear price hierarchy, included shipping, a pill coupon control, a Forest Green checkout action, and a secure-payment trust line with its shield aligned to the first text line on narrow screens. Expo places the coupon control inside the cart summary while checkout continues to use the shared summary without that control. Cart views omit the redundant Continue Shopping action; empty-cart discovery remains available. Cart, coupon, gift, and server-owned totals remain unchanged.
+
 - Home category offer seal presentation, 12 December 2026 (UX-01, MKT-01, ENG-01): web and Expo curated `Shop <Category>` Home rows show a 24-lobe warm terracotta sunburst with two-line cream discount text for each active category offer. The “EXPLORE THE COLLECTION” overline sits above a shared heading, seal, and Shop All row; heading and seal wrap with 10px horizontal and 8px vertical gaps while Shop All remains on the right. The seal replaces only the flat heading badge; category tile badges, offer eligibility, prices and merchandising ownership are unchanged.
 
 - Home section header alignment, 12 December 2026 (UX-01, ENG-01): web and Expo place each Home section overline above its heading and CTA row. Shop by Category, Shop in motion, Featured Pieces, Shop the Edit, curated category rows, and A Thoughtful Gesture center their heading and CTA in a wrapping row with 12px horizontal and 8px vertical gaps. Long category offer rows keep the CTA beside the heading when the sunburst wraps. This changes presentation only.

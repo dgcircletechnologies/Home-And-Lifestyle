@@ -30,7 +30,8 @@ test('guest cart survives reload, respects stock, applies coupon, and fits mobil
   await expect(page.getByRole('link', { name: 'View Cart' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Cart, 1 item' })).toBeVisible();
   await page.getByRole('link', { name: 'View Cart' }).click();
-  await expect(page.getByText('SKU VASE-L')).toBeVisible();
+  await expect(page.getByRole('link', { name: /continue shopping/i })).toHaveCount(0);
+  await expect(page.getByText('SKU VASE-L', { exact: true })).toBeVisible();
   await expect(page.getByText('Size: Large · Color: Terracotta')).toBeVisible();
   await expect(page.getByText('₹1,000', { exact: true }).first()).toBeVisible();
   const inspectCartLayout = async () => page.evaluate(() => {
@@ -42,7 +43,12 @@ test('guest cart survives reload, respects stock, applies coupon, and fits mobil
     const summary = document.querySelector('.store-cart-summary')!.getBoundingClientRect();
     return { square: Math.abs(photo.width - photo.height) < 1, numericFont: price.fontFamily, numericVariant: price.fontVariantNumeric, couponAligned: Math.abs(input.height - apply.height) < 1 && Math.abs(input.top - apply.top) < 1, summaryInsidePage: summary.left >= pageBox.left - 1 && summary.right <= pageBox.right + 1 };
   });
-  expect(await inspectCartLayout()).toMatchObject({ square: true, numericFont: expect.stringMatching(/Arial/i), numericVariant: expect.stringContaining('tabular-nums'), couponAligned: true, summaryInsidePage: true });
+  expect(await inspectCartLayout()).toMatchObject({ square: true, numericFont: expect.stringMatching(/Manrope/i), numericVariant: expect.stringContaining('tabular-nums'), couponAligned: true, summaryInsidePage: true });
+  const orderSummary = page.getByRole('complementary', { name: 'Order summary' });
+  await expect(orderSummary).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(orderSummary.getByText('Included', { exact: true })).toBeVisible();
+  await expect(orderSummary.getByText('Estimated Total')).toBeVisible();
+  await expect(orderSummary.getByText(/Prices & stock verified at checkout/)).toBeVisible();
   await page.getByRole('button', { name: 'Increase quantity' }).click();
   await expect(page.getByRole('link', { name: 'Cart, 2 items' })).toBeVisible();
   await page.reload();
@@ -59,7 +65,16 @@ test('guest cart survives reload, respects stock, applies coupon, and fits mobil
   await expect(page.getByText('Coupon code not found.')).toBeVisible();
   await page.setViewportSize({ width: 375, height: 812 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
-  expect(await inspectCartLayout()).toMatchObject({ square: true, numericFont: expect.stringMatching(/Arial/i), numericVariant: expect.stringContaining('tabular-nums'), couponAligned: true, summaryInsidePage: true });
+  expect(await inspectCartLayout()).toMatchObject({ square: true, numericFont: expect.stringMatching(/Manrope/i), numericVariant: expect.stringContaining('tabular-nums'), couponAligned: true, summaryInsidePage: true });
+  await page.setViewportSize({ width: 360, height: 780 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await expect(orderSummary).toBeVisible();
+  await expect(orderSummary.locator('.store-cart-coupon form button')).toHaveCSS('background-color', 'rgb(53, 75, 61)');
+  expect(await orderSummary.locator('.store-cart-note').evaluate(note => {
+    const icon = note.querySelector('svg')!.getBoundingClientRect();
+    const text = note.querySelector('span')!.getBoundingClientRect();
+    return Math.abs(icon.top - text.top) <= 3;
+  })).toBe(true);
   await page.getByRole('button', { name: 'Remove' }).first().click();
   await expect(page.getByRole('link', { name: 'Explore Shop All' })).toBeVisible();
   expect(hydrationErrors).toEqual([]);
