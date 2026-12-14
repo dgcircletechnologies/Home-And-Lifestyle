@@ -126,12 +126,9 @@ export function HomeProductSection({
       <div className={`store-section relative z-10 mx-auto w-full max-w-[1440px] px-3 sm:px-5 lg:px-8 ${className}`}>
         <div className="mb-1"><p className="store-kicker">{kicker}</p></div>
         <div className={`store-section-heading flex flex-wrap items-center justify-between gap-x-3 gap-y-2${badge ? ' overflow-visible py-2' : ''}`}>
-          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2 overflow-visible pr-2 sm:gap-x-3.5">
+          <div className="min-w-0 flex-1 overflow-visible pr-2">
             {badge ? (
-              <>
-                <EditorialSectionHeading id={id} lead={lead} emphasis={emphasis} className="max-w-full shrink-0" style={{ lineHeight: 1.15, margin: 0, paddingTop: 0, paddingBottom: 0 }} />
-                <CategoryOfferSunburst label={badge} />
-              </>
+              <EditorialSectionHeading id={id} lead={lead} emphasis={emphasis} trailing={<CategoryOfferSunburst label={badge} />} className="max-w-full" style={{ lineHeight: 1.15, margin: 0, paddingTop: 0, paddingBottom: 0 }} />
             ) : (
               <EditorialSectionHeading id={id} lead={lead} emphasis={emphasis} />
             )}

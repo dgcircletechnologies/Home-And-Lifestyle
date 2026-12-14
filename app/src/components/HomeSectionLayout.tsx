@@ -49,6 +49,21 @@ export function EditorialSectionHeading({ lead, emphasis, style }: {
   </AppText>;
 }
 
+function CategoryOfferHeading({ lead, emphasis, badge }: { lead: string; emphasis: string; badge: ReactNode }) {
+  const fontsAvailable = useContext(FontAvailabilityContext);
+  const fallbackFont = Platform.select({ ios: 'Georgia', android: 'serif', default: 'serif' });
+  const words = emphasis.trim().split(/\s+/);
+  const lastWord = words.pop() ?? '';
+  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 4, rowGap: 0, overflow: 'visible' }}>
+    <EditorialSectionHeading lead={lead} emphasis={words.join(' ')} style={{ flexShrink: 1, lineHeight: 29 }} />
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 0, overflow: 'visible' }}>
+      <AppText variant="sectionHeading" style={{ fontFamily: fontsAvailable ? theme.fonts.cormorantBoldItalic : fallbackFont,
+        fontStyle: fontsAvailable ? 'normal' : 'italic', fontSize: 25, lineHeight: 29, paddingRight: 4 }}>{lastWord}</AppText>
+      {badge}
+    </View>
+  </View>;
+}
+
 export function HomeSectionHeader({ lead, emphasis, eyebrow, action, onAction, badge }: {
   lead: string; emphasis: string; eyebrow?: string; action: string; onAction: () => void; badge?: ReactNode;
 }) {
@@ -56,9 +71,9 @@ export function HomeSectionHeader({ lead, emphasis, eyebrow, action, onAction, b
     {eyebrow ? <AppText variant="eyebrow" numberOfLines={1}
       style={{ fontSize: 10, lineHeight: 14, marginBottom: 4 }}>{eyebrow}</AppText> : null}
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 12, rowGap: 8 }}>
-      <View style={{ flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: badge ? 14 : 10, rowGap: 8, paddingRight: badge ? 8 : 0, overflow: 'visible' }}>
-        <EditorialSectionHeading lead={lead} emphasis={emphasis} style={{ maxWidth: '100%', flexShrink: 0, ...(badge ? { lineHeight: 29 } : {}) }} />
-        {badge}
+      <View style={{ flex: 1, minWidth: 0, paddingRight: badge ? 8 : 0, overflow: 'visible' }}>
+        {badge ? <CategoryOfferHeading lead={lead} emphasis={emphasis} badge={badge} />
+          : <EditorialSectionHeading lead={lead} emphasis={emphasis} style={{ maxWidth: '100%' }} />}
       </View>
       <AppButton variant="primary" size="sm" onPress={onAction}
         style={{ flexShrink: 0 }}

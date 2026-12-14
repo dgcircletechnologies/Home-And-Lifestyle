@@ -82,6 +82,8 @@ Status: discovery baseline, 16 November 2026. Sources: the owner's project brief
 
 - Home editorial split action layout, 14 December 2026 (UX-01, ENG-01): web and Expo gifting and Shop the Edit sections place their actions beneath the description in a left-aligned stack. The web gifting grid centers its copy against the paired product images on desktop and stacks at narrower widths. About hero already follows this pattern; full-width Home section heading rows are unchanged.
 
+- Home category offer heading wrap, 14 December 2026 (UX-01, MKT-01, ENG-01): the final category word and active offer sunburst stay in one nonbreaking group inside the web heading and the equivalent Expo heading group. This prevents an orphaned seal below multi-line names while the Shop All action remains a separate wrapping item. Seal size, pulse, offer eligibility, category tile badges, and navigation are unchanged.
+
 - Home category offer seal pulse, 14 December 2026 (UX-01, MKT-01, ENG-01): curated Home offer seals now measure 48px on phones, 56px on tablets, and 64px on wide web/native layouts, with proportional two-line labels and a gentle 2.2-second scale pulse from 1 to 1.12. Web and Expo honor reduced-motion settings. Heading rows retain wrapping and CTA spacing. This supersedes the earlier 40/48/56px sizing.
 
 - Home category offer seal sizing, 14 December 2026 (UX-01, MKT-01, ENG-01): curated Home category heading seals use 40px on phones, 48px from the web tablet breakpoint, and 56px on wide web screens. The Expo phone seal is 40px beside its fixed-size heading. Both heading groups and Shop All actions center vertically without a top offset; long headings and seals may wrap. The prior 48px mobile seal size is superseded.
