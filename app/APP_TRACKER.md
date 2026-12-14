@@ -1,4 +1,9 @@
+Home category offer pulse, 14 December 2026: the terracotta heading seal scales to 48px on phones, 56px on tablets, and 64px on wide screens. A 2.2-second native-driven scale loop pulses between 1 and 1.12, pauses for reduced motion, and keeps the Shop All row wrapped with extra clearance.
+Home editorial split actions, 14 December 2026: Thoughtful Gesture and Shop the Edit now show overline, heading, description, then CTA in a left-aligned vertical stack; navigation and product cards are unchanged.
+Home category offer seal alignment, 14 December 2026: `CategoryOfferSunburst` uses a 40px phone seal with proportional Manrope labels, and `HomeSectionHeader` centers the heading, seal, and Shop All action without a top offset. Long heading groups can still wrap. Web scales the same seal from 40px on phones to 48px on tablets and 56px on wide screens.
 # Mobile App Progress Tracker
+
+Warm Ivory & Caramel Brown theme migration, 14 December 2026: `src/config/theme.ts` now owns the shared `#F4EFE6` Warm Ivory, `#E5D6C4` Soft Beige, `#D5BCA1` Sand, `#8B5E3C` Caramel (`#734D30` pressed), `#AAA093` Warm Taupe, `#25221F` Charcoal, `#887D70` Soft Grey, and white surfaces. Home, browse/filter controls, product detail, cart/checkout, account, editorial screens, loader, frosted TabBar, newsletter, and charcoal footer use these tokens. The terracotta category sunburst and red original-price accents remain. Existing fonts, animations, navigation, data contracts, and commerce flows are unchanged; this supersedes older green, mint, peach, and cream color descriptions below.
 
 Total Screens: 30 | Empty (Pending): 3 | Implemented: 27
 Total Components: 77 | Empty (Pending): 20 | Implemented: 57

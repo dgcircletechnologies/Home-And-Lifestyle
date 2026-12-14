@@ -24,11 +24,11 @@ export function StorePrice({
   }
   const hasDiscount = compareAtPricePaise !== null && compareAtPricePaise !== undefined && compareAtPricePaise > pricePaise;
   const prefixClass = variant === 'hero'
-    ? 'store-price-prefix text-sm sm:text-base font-normal text-[#FFF8EF]/80'
-    : 'store-price-prefix text-xs font-normal text-[#5C645E]';
+    ? 'store-price-prefix text-sm sm:text-base font-normal text-store-ivory/80'
+    : 'store-price-prefix text-xs font-normal text-store-grey';
   const amountClass = variant === 'hero'
-    ? 'store-price-amount text-xl sm:text-2xl font-semibold tabular-nums text-[#FFF8EF] whitespace-nowrap'
-    : 'store-price-amount text-base sm:text-[17px] font-bold tabular-nums text-[#26533A] whitespace-nowrap';
+    ? 'store-price-amount text-xl sm:text-2xl font-semibold tabular-nums text-store-ivory whitespace-nowrap'
+    : 'store-price-amount text-base sm:text-[17px] font-bold tabular-nums text-store-caramel whitespace-nowrap';
 
   return (
     <>
@@ -85,7 +85,7 @@ export function CategoryTile({category,offerLabel,showCta=true}:{category:StoreC
       <div className="store-category-scrim" aria-hidden="true"/>
       <div className={`store-category-content ${showCta?'':'store-category-content-no-cta'}`}>
         <h3 className="store-category-name font-sans font-bold text-[20px] sm:text-[22px] text-white text-center">{category.name}</h3>
-        {showCta && <span className="store-category-shop-btn mt-2.5 mb-5 inline-flex items-center justify-center rounded-full bg-white px-6 py-2.5 font-sans text-[11px] sm:text-[12px] font-bold uppercase tracking-wider text-[#1C1F1D] shadow-sm">SHOP NOW</span>}
+        {showCta && <span className="store-category-shop-btn mt-2.5 mb-5 inline-flex items-center justify-center rounded-full bg-white px-6 py-2.5 font-sans text-[11px] sm:text-[12px] font-bold uppercase tracking-wider text-store-charcoal shadow-sm">SHOP NOW</span>}
       </div>
     </div>
   </Link>;
@@ -125,18 +125,18 @@ export function HomeProductSection({
       <SectionAmbientAccents variant={accentVariant} />
       <div className={`store-section relative z-10 mx-auto w-full max-w-[1440px] px-3 sm:px-5 lg:px-8 ${className}`}>
         <div className="mb-1"><p className="store-kicker">{kicker}</p></div>
-        <div className="store-section-heading flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-2">
+        <div className={`store-section-heading flex flex-wrap items-center justify-between gap-x-3 gap-y-2${badge ? ' overflow-visible py-2' : ''}`}>
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2 overflow-visible pr-2 sm:gap-x-3.5">
             {badge ? (
               <>
-                <EditorialSectionHeading id={id} lead={lead} emphasis={emphasis} className="max-w-full shrink-0" />
+                <EditorialSectionHeading id={id} lead={lead} emphasis={emphasis} className="max-w-full shrink-0" style={{ lineHeight: 1.15, margin: 0, paddingTop: 0, paddingBottom: 0 }} />
                 <CategoryOfferSunburst label={badge} />
               </>
             ) : (
               <EditorialSectionHeading id={id} lead={lead} emphasis={emphasis} />
             )}
           </div>
-          <Link href={ctaHref} className={`store-text-link store-home-cta shrink-0 whitespace-nowrap${badge ? ' mt-1 self-start md:mt-0 md:self-center' : ''}`}>
+          <Link href={ctaHref} className="store-text-link store-home-cta shrink-0 whitespace-nowrap">
             {ctaLabel} <ArrowRight size={17} />
           </Link>
         </div>

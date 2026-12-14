@@ -165,7 +165,7 @@ export function CategoryProductsScreen() {
         {children.length ? <ScrollView horizontal showsHorizontalScrollIndicator={false}
           contentContainerStyle={{ alignItems: 'center', gap: 8, paddingVertical: 4 }}
           style={{ marginTop: 12 }} accessibilityLabel="Subcategories">
-          <View style={{ borderRadius: theme.radii.pill, paddingHorizontal: 13, paddingVertical: 8, backgroundColor: theme.colors.ink }}>
+          <View style={{ borderRadius: theme.radii.pill, paddingHorizontal: 13, paddingVertical: 8, backgroundColor: theme.colors.caramelBrown }}>
             <AppText variant="navLabel" style={{ color: theme.colors.white, fontFamily: theme.fonts.manropeSemiBold }}>All {detail.name}</AppText>
           </View>
           {children.map(child => <Pressable key={child.id} accessibilityRole="link" accessibilityLabel={`Shop ${child.name}`}

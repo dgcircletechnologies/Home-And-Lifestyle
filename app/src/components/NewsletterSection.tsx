@@ -20,11 +20,11 @@ function LeafSilhouette({ flip = false }: { flip?: boolean }) {
       fill="none"
       style={flip ? { transform: [{ scaleX: -1 }, { rotate: '-12deg' }] } : { transform: [{ rotate: '12deg' }] }}
     >
-      <Path d="M36 306C54 224 98 148 186 42" stroke={theme.colors.ink} strokeWidth={2.5} strokeLinecap="round" />
-      <Path d="M96 196C52 172 28 134 26 92C68 104 98 136 108 182" fill={theme.colors.ink} />
-      <Path d="M126 154C168 144 206 116 226 78C184 82 148 104 126 140" fill={theme.colors.ink} />
-      <Path d="M72 242C36 228 12 200 6 164C44 172 70 198 78 232" fill={theme.colors.ink} />
-      <Path d="M154 110C132 76 130 40 144 8C172 34 180 72 164 106" fill={theme.colors.ink} />
+      <Path d="M36 306C54 224 98 148 186 42" stroke={theme.colors.warmTaupe} strokeWidth={2.5} strokeLinecap="round" />
+      <Path d="M96 196C52 172 28 134 26 92C68 104 98 136 108 182" fill={theme.colors.warmTaupe} />
+      <Path d="M126 154C168 144 206 116 226 78C184 82 148 104 126 140" fill={theme.colors.warmTaupe} />
+      <Path d="M72 242C36 228 12 200 6 164C44 172 70 198 78 232" fill={theme.colors.warmTaupe} />
+      <Path d="M154 110C132 76 130 40 144 8C172 34 180 72 164 106" fill={theme.colors.warmTaupe} />
     </Svg>
   );
 }
@@ -249,7 +249,7 @@ export function NewsletterSection() {
                   borderRadius: theme.radii.pill,
                   backgroundColor: theme.colors.white,
                   borderWidth: 1,
-                  borderColor: error ? theme.colors.error : 'rgba(53, 75, 61, 0.24)',
+                  borderColor: error ? theme.colors.error : theme.colors.borderSubtle,
                   paddingHorizontal: 20,
                   fontFamily: theme.fonts.manropeRegular,
                   fontSize: 14,
@@ -268,7 +268,7 @@ export function NewsletterSection() {
                   width: '100%',
                   height: 48,
                   borderRadius: theme.radii.pill,
-                  backgroundColor: theme.colors.ink,
+                  backgroundColor: pressed ? theme.colors.caramelPressed : theme.colors.caramelBrown,
                   alignItems: 'center',
                   justifyContent: 'center',
                   flexDirection: 'row',

@@ -15,19 +15,19 @@ const BUBBLE_CONFIG = [
   {
     wrapperClass: 'branded-bubble-1 left-2 top-3 sm:left-3 sm:top-2',
     sizeClass: 'h-[86px] w-[86px] sm:h-[112px] sm:w-[112px]',
-    haloClass: 'bg-[#F4DCC5]/85',
+    haloClass: 'bg-store-beige/85',
     alt: 'New arrival home decor accent',
   },
   {
     wrapperClass: 'branded-bubble-2 right-1 top-8 sm:right-2 sm:top-7',
     sizeClass: 'h-[90px] w-[90px] sm:h-[118px] sm:w-[118px]',
-    haloClass: 'bg-[#D7E5D1]/85',
+    haloClass: 'bg-store-sand/85',
     alt: 'New arrival lighting and craft piece',
   },
   {
     wrapperClass: 'branded-bubble-3 bottom-2 left-1/2 -translate-x-1/2 sm:bottom-1',
     sizeClass: 'h-[82px] w-[82px] sm:h-[108px] sm:w-[108px]',
-    haloClass: 'bg-[#E8DFA5]/85',
+    haloClass: 'bg-store-sand/85',
     alt: 'New arrival stoneware and table accent',
   },
 ] as const;
@@ -98,23 +98,23 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
       role="status"
       aria-live="polite"
       aria-label={`Loading ${brand}`}
-      className={`branded-loader fixed inset-0 z-[9999] flex h-[100dvh] w-screen flex-col items-center justify-center overflow-hidden bg-[#FFF8EF] px-6 text-center transition-[opacity,transform] duration-[380ms] ease-out ${
+      className={`branded-loader fixed inset-0 z-[9999] flex h-[100dvh] w-screen flex-col items-center justify-center overflow-hidden bg-store-ivory px-6 text-center transition-[opacity,transform] duration-[380ms] ease-out ${
         visible ? 'scale-100 opacity-100' : 'pointer-events-none scale-[1.02] opacity-0'
       }`}
     >
       {/* Subtle drifting ambient blobs */}
       <div
         aria-hidden="true"
-        className="branded-blob-1 pointer-events-none absolute -left-20 -top-16 h-72 w-72 rounded-full bg-[#F4DCC5]/45 blur-3xl sm:h-[400px] sm:w-[400px]"
+        className="branded-blob-1 pointer-events-none absolute -left-20 -top-16 h-72 w-72 rounded-full bg-store-beige/45 blur-3xl sm:h-[400px] sm:w-[400px]"
       />
       <div
         aria-hidden="true"
-        className="branded-blob-2 pointer-events-none absolute -bottom-20 -right-16 h-72 w-72 rounded-full bg-[#D7E5D1]/45 blur-3xl sm:h-[420px] sm:w-[420px]"
+        className="branded-blob-2 pointer-events-none absolute -bottom-20 -right-16 h-72 w-72 rounded-full bg-store-beige/45 blur-3xl sm:h-[420px] sm:w-[420px]"
       />
 
       {/* Corner botanical accents */}
-      <span className="pointer-events-none absolute -left-2 -top-6 h-56 w-44 rotate-12 text-[#354B3D] opacity-[0.075] sm:h-72 sm:w-56"><BotanicalLeafSvg /></span>
-      <span className="pointer-events-none absolute -right-2 -bottom-6 h-56 w-44 -scale-x-100 -rotate-12 text-[#354B3D] opacity-[0.075] sm:h-72 sm:w-56"><BotanicalLeafSvg /></span>
+      <span className="pointer-events-none absolute -left-2 -top-6 h-56 w-44 rotate-12 text-store-taupe opacity-[0.12] sm:h-72 sm:w-56"><BotanicalLeafSvg /></span>
+      <span className="pointer-events-none absolute -right-2 -bottom-6 h-56 w-44 -scale-x-100 -rotate-12 text-store-taupe opacity-[0.12] sm:h-72 sm:w-56"><BotanicalLeafSvg /></span>
 
       <div className="relative flex flex-col items-center">
         {/* Constellation stage: 3 New Arrival bubbles behind (z-10) + Circular brand logo center (z-20) */}
@@ -137,14 +137,14 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
                   src={images[index]}
                   alt={bubble.alt}
                   onError={() => handleImageError(index)}
-                  className={`relative rounded-full border-2 border-[#FFF8EF]/90 object-cover shadow-[0_12px_30px_-8px_rgba(53,75,61,0.22)] ${bubble.sizeClass}`}
+                  className={`relative rounded-full border-2 border-store-ivory/90 object-cover shadow-[0_12px_30px_-8px_rgba(170,160,147,0.22)] ${bubble.sizeClass}`}
                 />
               </div>
             );
           })}
 
           {/* Center Anchor (z-20): Existing 1:1 Circular Halo-framed brand logo */}
-          <div className="relative z-20 flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-[#FFF8EF]/95 shadow-[0_10px_30px_-6px_rgba(53,75,61,0.18)]">
+          <div className="relative z-20 flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-store-ivory/95 shadow-[0_10px_30px_-6px_rgba(170,160,147,0.18)]">
             <svg
               viewBox="0 0 96 96"
               className="branded-loader-arc-outer absolute inset-0 h-24 w-24"
@@ -155,7 +155,7 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
                 cy="48"
                 r="45"
                 fill="none"
-                stroke="#354B3D"
+                stroke="#8B5E3C"
                 strokeWidth="1.75"
                 strokeLinecap="round"
                 strokeDasharray="72 212"
@@ -171,15 +171,15 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
                 cy="42"
                 r="38"
                 fill="none"
-                stroke="#E9BFA8"
+                stroke="#D5BCA1"
                 strokeWidth="1.6"
                 strokeLinecap="round"
                 strokeDasharray="40 30 18 150"
               />
             </svg>
-            <div className="branded-loader-pulse flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-[#E9BFA8]/55 bg-[#F4DCC5]/65">
+            <div className="branded-loader-pulse flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-store-sand/55 bg-store-beige/65">
               <div className="flex h-9 w-9 aspect-square shrink-0 items-center justify-center">
-                <span className="h-full w-full object-contain text-[#354B3D]"><BotanicalLeafSvg /></span>
+                <span className="h-full w-full object-contain text-store-charcoal"><BotanicalLeafSvg /></span>
               </div>
             </div>
           </div>
@@ -187,7 +187,7 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
 
         {/* Brand name, quote & progress below (z-20) */}
         <div className="relative z-20 mt-2 overflow-hidden">
-          <p className="branded-loader-title font-[family-name:var(--font-display)] text-[30px] font-normal leading-tight tracking-wide text-[#354B3D] sm:text-[34px]">
+          <p className="branded-loader-title font-[family-name:var(--font-display)] text-[30px] font-normal leading-tight tracking-wide text-store-charcoal sm:text-[34px]">
             {brand}
           </p>
         </div>
@@ -195,7 +195,7 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
         <div className="branded-loader-quote-wrap relative z-20 mt-2.5 flex min-h-[2.75rem] max-w-xs items-center justify-center">
           <p
             key={quoteIndex}
-            className="branded-loader-quote font-[family-name:var(--font-display)] text-[17px] italic leading-relaxed text-[#354B3D]/80 sm:text-[18px]"
+            className="branded-loader-quote font-[family-name:var(--font-display)] text-[17px] italic leading-relaxed text-store-grey sm:text-[18px]"
           >
             {QUOTES[quoteIndex]}
           </p>
@@ -203,9 +203,9 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
 
         <div
           aria-hidden="true"
-          className="relative z-20 mt-6 h-1 w-36 overflow-hidden rounded-full bg-[#D7E5D1]"
+          className="relative z-20 mt-6 h-1 w-36 overflow-hidden rounded-full bg-store-sand"
         >
-          <div className="branded-loader-shimmer h-full w-14 rounded-full bg-gradient-to-r from-[#354B3D] via-[#354B3D] to-[#E8DFA5]" />
+          <div className="branded-loader-shimmer h-full w-14 rounded-full bg-gradient-to-r from-store-caramel via-store-caramel to-store-sand" />
         </div>
       </div>
     </div>

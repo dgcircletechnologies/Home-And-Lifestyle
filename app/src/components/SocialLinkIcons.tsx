@@ -1,5 +1,6 @@
 import React from 'react';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import { theme } from '../config/theme';
 import type { SocialPlatform } from '../services/socialLinksService';
 
 const LABELS: Record<SocialPlatform, string> = {
@@ -37,7 +38,7 @@ export function SocialLinkIcon({
   color?: string;
   brandColor?: boolean;
 }) {
-  const activeColor = brandColor ? SOCIAL_BRAND_COLORS[platform] : (color ?? '#354B3D');
+  const activeColor = brandColor ? SOCIAL_BRAND_COLORS[platform] : (color ?? theme.colors.charcoal);
 
   switch (platform) {
     case 'instagram':

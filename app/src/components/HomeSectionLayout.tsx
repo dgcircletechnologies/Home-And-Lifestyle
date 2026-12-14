@@ -52,16 +52,16 @@ export function EditorialSectionHeading({ lead, emphasis, style }: {
 export function HomeSectionHeader({ lead, emphasis, eyebrow, action, onAction, badge }: {
   lead: string; emphasis: string; eyebrow?: string; action: string; onAction: () => void; badge?: ReactNode;
 }) {
-  return <View style={{ marginHorizontal: 14, marginBottom: 10 }}>
+  return <View style={{ marginHorizontal: 14, marginBottom: 10, ...(badge ? { paddingVertical: 8, overflow: 'visible' as const } : {}) }}>
     {eyebrow ? <AppText variant="eyebrow" numberOfLines={1}
       style={{ fontSize: 10, lineHeight: 14, marginBottom: 4 }}>{eyebrow}</AppText> : null}
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 12, rowGap: 8 }}>
-      <View style={{ flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 10, rowGap: 8 }}>
-        <EditorialSectionHeading lead={lead} emphasis={emphasis} style={{ maxWidth: '100%', flexShrink: 0 }} />
+      <View style={{ flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: badge ? 14 : 10, rowGap: 8, paddingRight: badge ? 8 : 0, overflow: 'visible' }}>
+        <EditorialSectionHeading lead={lead} emphasis={emphasis} style={{ maxWidth: '100%', flexShrink: 0, ...(badge ? { lineHeight: 29 } : {}) }} />
         {badge}
       </View>
       <AppButton variant="primary" size="sm" onPress={onAction}
-        style={{ flexShrink: 0, ...(badge ? { alignSelf: 'flex-start' as const, marginTop: 5 } : {}) }}
+        style={{ flexShrink: 0 }}
         textStyle={{ fontSize: 11, lineHeight: 15 }}>
         {action} →
       </AppButton>

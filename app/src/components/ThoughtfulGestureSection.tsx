@@ -18,26 +18,21 @@ export function ThoughtfulGestureSection({ products, giftingCollection }: Though
   if (!products.length) return null;
   const photoWidth = Math.min((width - 40) / 2, 240);
   return <HomeSectionFrame alternate>
-    <View style={{ marginHorizontal: 14 }}>
+    <View style={{ marginHorizontal: 14, alignItems: 'flex-start' }}>
       <AppText variant="eyebrow" style={{ fontSize: 10, lineHeight: 14, marginBottom: 5 }}>
         GIFTABLE FINDS
       </AppText>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between',
-        rowGap: 8, columnGap: 12 }}>
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <EditorialSectionHeading lead="A Thoughtful" emphasis="Gesture" style={{ fontSize: 26, lineHeight: 32 }} />
-        </View>
-        <AppButton variant="primary" size="sm" style={{ flexShrink: 0 }}
-          textStyle={{ fontSize: 11, lineHeight: 15 }}
-          onPress={() => giftingCollection ? navigation.navigate('CollectionProducts', { slug: giftingCollection.slug })
-            : navigation.navigate('Main', { screen: 'Shop' })}>
-          Shop Gifts →
-        </AppButton>
-      </View>
-      <AppText variant="body" style={{ marginTop: 9, marginBottom: 16, fontSize: 14, lineHeight: 21 }}>
+      <EditorialSectionHeading lead="A Thoughtful" emphasis="Gesture" style={{ fontSize: 26, lineHeight: 32 }} />
+      <AppText variant="body" style={{ marginTop: 9, fontSize: 14, lineHeight: 21 }}>
         A good gift feels personal. Discover pieces selected for giving, from small accents to everyday favorites.
       </AppText>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+      <AppButton variant="primary" size="sm" style={{ marginTop: 20 }}
+        textStyle={{ fontSize: 11, lineHeight: 15 }}
+        onPress={() => giftingCollection ? navigation.navigate('CollectionProducts', { slug: giftingCollection.slug })
+          : navigation.navigate('Main', { screen: 'Shop' })}>
+        Shop Gifts →
+      </AppButton>
+      <View style={{ alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'space-between', gap: 12, marginTop: 24 }}>
         {products.slice(0, 2).map(product => <Pressable key={product.id} accessibilityRole="link"
           accessibilityLabel={`View ${product.name}`}
           onPress={() => navigation.navigate('ProductDetail', { slug: product.slug })}

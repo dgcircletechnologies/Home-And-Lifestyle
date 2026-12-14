@@ -32,7 +32,7 @@ const BUBBLE_SPECS = [
   },
   {
     size: 88,
-    haloColor: theme.colors.mintSage,
+    haloColor: theme.colors.sand,
     basePos: { top: 24, right: 6 },
     drift: {
       x: [0, 7, -32, -7, 0],
@@ -42,7 +42,7 @@ const BUBBLE_SPECS = [
   },
   {
     size: 80,
-    haloColor: theme.colors.butterYellow,
+    haloColor: theme.colors.softBeige,
     basePos: { bottom: 8, left: 103 },
     drift: {
       x: [0, 6, 0, -6, 0],
@@ -320,7 +320,7 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
           width: 270,
           height: 270,
           borderRadius: 135,
-          backgroundColor: theme.colors.mintSage,
+          backgroundColor: theme.colors.sand,
           opacity: 0.45,
           transform: [{ translateX: b2X }, { translateY: b2Y }, { scale: b2Scale }],
         }}
@@ -336,7 +336,7 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
         <Svg width="100%" height="100%" viewBox="0 0 390 850" preserveAspectRatio="xMidYMid slice">
           <Path
             d="M-12 220 C34 178 55 127 46 66 M25 187 C4 165 -4 147 -3 126 M35 162 C58 151 69 132 74 108"
-            stroke={theme.colors.ink}
+            stroke={theme.colors.warmTaupe}
             strokeWidth="1.6"
             opacity={0.075}
             fill="none"
@@ -344,12 +344,12 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
           />
           <Path
             d="M-3 127 C14 117 25 122 29 135 C13 141 4 137 -3 127 Z M74 108 C60 107 49 116 49 131 C63 129 72 121 74 108 Z"
-            fill={theme.colors.ink}
+            fill={theme.colors.warmTaupe}
             opacity={0.075}
           />
           <Path
             d="M405 600 C358 626 338 670 342 725 M379 616 C380 638 374 652 357 666 M345 700 C367 692 380 699 389 713"
-            stroke={theme.colors.ink}
+            stroke={theme.colors.warmTaupe}
             strokeWidth="1.5"
             opacity={0.075}
             fill="none"
@@ -357,7 +357,7 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
           />
           <Path
             d="M357 666 C364 649 379 642 391 648 C387 662 375 671 357 666 Z M389 713 C372 716 359 711 354 698 C368 694 381 700 389 713 Z"
-            fill={theme.colors.ink}
+            fill={theme.colors.warmTaupe}
             opacity={0.075}
           />
         </Svg>
@@ -425,7 +425,7 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
                     height: spec.size,
                     borderRadius: spec.size / 2,
                     borderWidth: 2,
-                    borderColor: 'rgba(255, 248, 239, 0.92)',
+                    borderColor: 'rgba(244, 239, 230, 0.92)',
                     backgroundColor: theme.colors.backgroundAlt,
                   }}
                 />
@@ -440,7 +440,7 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
               width: 96,
               height: 96,
               borderRadius: 48,
-              backgroundColor: 'rgba(255, 248, 239, 0.95)',
+              backgroundColor: 'rgba(244, 239, 230, 0.95)',
               alignItems: 'center',
               justifyContent: 'center',
               shadowColor: theme.colors.ink,
@@ -466,7 +466,7 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
                   cy="48"
                   r="45"
                   fill="none"
-                  stroke={theme.colors.ink}
+                  stroke={theme.colors.caramelBrown}
                   strokeWidth="1.75"
                   strokeLinecap="round"
                   strokeDasharray="72 212"
@@ -490,7 +490,7 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
                   cy="42"
                   r="38"
                   fill="none"
-                  stroke={theme.colors.surfaceMuted}
+                  stroke={theme.colors.sand}
                   strokeWidth="1.6"
                   strokeLinecap="round"
                   strokeDasharray="40 30 18 150"
@@ -504,8 +504,8 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
                 height: 64,
                 borderRadius: 32,
                 borderWidth: 1,
-                borderColor: 'rgba(233, 191, 168, 0.55)',
-                backgroundColor: 'rgba(244, 220, 197, 0.65)',
+                borderColor: 'rgba(213, 188, 161, 0.55)',
+                backgroundColor: 'rgba(229, 214, 196, 0.65)',
                 alignItems: 'center',
                 justifyContent: 'center',
                 opacity: pulseOpacity,
@@ -553,7 +553,7 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
               fontStyle: fontsAvailable ? 'normal' : 'italic',
               fontSize: 16,
               lineHeight: 23,
-              color: 'rgba(53, 75, 61, 0.80)',
+              color: theme.colors.softGrey,
               textAlign: 'center',
             }}
           >
@@ -561,14 +561,14 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
           </Text>
         </Animated.View>
 
-        {/* Shimmering Mint & Forest-Green pill progress bar */}
+        {/* Shimmering Sand and Caramel pill progress bar */}
         <View
           style={{
             marginTop: 22,
             width: 140,
             height: 4,
             borderRadius: 999,
-            backgroundColor: theme.colors.mintSage,
+            backgroundColor: theme.colors.sand,
             overflow: 'hidden',
           }}
         >
@@ -577,14 +577,14 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
               width: 56,
               height: 4,
               borderRadius: 999,
-              backgroundColor: theme.colors.ink,
+              backgroundColor: theme.colors.caramelBrown,
               flexDirection: 'row',
               overflow: 'hidden',
               transform: [{ translateX: reducedMotion ? 42 : shimmerX }],
             }}
           >
-            <View style={{ flex: 2, backgroundColor: theme.colors.ink }} />
-            <View style={{ flex: 1, backgroundColor: theme.colors.butterYellow, opacity: 0.85 }} />
+            <View style={{ flex: 2, backgroundColor: theme.colors.caramelBrown }} />
+            <View style={{ flex: 1, backgroundColor: theme.colors.sand, opacity: 0.85 }} />
           </Animated.View>
         </View>
       </View>

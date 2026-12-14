@@ -169,7 +169,7 @@ export function ProductDetailScreen() {
           bottom: bottomBarOffset,
           backgroundColor: theme.colors.background,
           borderTopWidth: 1,
-          borderTopColor: 'rgba(53, 75, 61, 0.15)',
+          borderTopColor: theme.colors.borderSubtle,
           shadowColor: theme.colors.ink,
           shadowOffset: { width: 0, height: -4 },
           shadowOpacity: 0.08,

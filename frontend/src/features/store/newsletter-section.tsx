@@ -92,27 +92,27 @@ export function NewsletterSection() {
     <section
       ref={sectionRef}
       aria-labelledby="newsletter-heading"
-      className="relative w-full overflow-hidden bg-[#D7E5D1] py-[clamp(2.5rem,4.5vw,4.25rem)]"
+      className="relative w-full overflow-hidden bg-store-beige py-[clamp(2.5rem,4.5vw,4.25rem)]"
     >
       {/* Translucent botanical leaf silhouettes anchored at far-left and far-right edges */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden select-none">
-        <span className="absolute left-0 -bottom-6 h-48 w-36 sm:h-64 sm:w-48 text-[#354B3D] opacity-[0.09] rotate-12"><BotanicalLeafSvg /></span>
-        <span className="absolute right-0 -top-6 h-48 w-36 sm:h-64 sm:w-48 text-[#354B3D] opacity-[0.09] -scale-x-100 -rotate-12"><BotanicalLeafSvg /></span>
+        <span className="absolute left-0 -bottom-6 h-48 w-36 sm:h-64 sm:w-48 text-store-taupe opacity-[0.12] rotate-12"><BotanicalLeafSvg /></span>
+        <span className="absolute right-0 -top-6 h-48 w-36 sm:h-64 sm:w-48 text-store-taupe opacity-[0.12] -scale-x-100 -rotate-12"><BotanicalLeafSvg /></span>
       </div>
 
       <div className="relative z-10 mx-auto w-full max-w-[1440px] px-3 sm:px-5 lg:px-8">
-        <div className="rounded-2xl border border-[#354B3D]/12 bg-[#FFF8EF] p-6 sm:p-10 lg:p-12 shadow-[0_14px_40px_-14px_rgba(53,75,61,0.14)]">
+        <div className="rounded-2xl border border-store-taupe/35 bg-store-ivory p-6 sm:p-10 lg:p-12 shadow-[0_14px_40px_-14px_rgba(170,160,147,0.14)]">
           <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-[1.1fr_1fr] lg:gap-10">
             {/* Left column: editorial copy */}
             <div className="min-w-0">
               <EditorialSectionHeading id="newsletter-heading"
                 lead="The Studio" emphasis="Note"
                 style={staggerStyle(0)}
-                className="m-0 text-[#354B3D] motion-reduce:!opacity-100 motion-reduce:!transform-none" />
+                className="m-0 text-store-charcoal motion-reduce:!opacity-100 motion-reduce:!transform-none" />
 
               <p
                 style={staggerStyle(90)}
-                className="mt-2.5 mb-0 font-sans text-[14px] leading-relaxed text-[#5C645E] sm:text-[15px] motion-reduce:!opacity-100 motion-reduce:!transform-none"
+                className="mt-2.5 mb-0 font-sans text-[14px] leading-relaxed text-store-grey sm:text-[15px] motion-reduce:!opacity-100 motion-reduce:!transform-none"
               >
                 Get new arrivals, seasonal offers, and styling ideas in your inbox.
               </p>
@@ -127,10 +127,10 @@ export function NewsletterSection() {
                 <div
                   role="status"
                   aria-live="polite"
-                  className="store-newsletter-confirm flex items-center gap-3 rounded-full border border-[#354B3D]/25 bg-[#D7E5D1] px-5 py-3.5 text-[#354B3D]"
+                  className="store-newsletter-confirm flex items-center gap-3 rounded-full border border-store-taupe/35 bg-store-beige px-5 py-3.5 text-store-charcoal"
                 >
-                  <CheckCircle2 size={20} strokeWidth={2.2} className="shrink-0 text-[#354B3D]" aria-hidden="true" />
-                  <span className="font-sans text-[14px] sm:text-[15px] font-bold text-[#1C1F1D]">
+                  <CheckCircle2 size={20} strokeWidth={2.2} className="shrink-0 text-store-charcoal" aria-hidden="true" />
+                  <span className="font-sans text-[14px] sm:text-[15px] font-bold text-store-charcoal">
                     {confirmation}
                   </span>
                 </div>
@@ -154,12 +154,12 @@ export function NewsletterSection() {
                       placeholder="Enter your email"
                       aria-invalid={Boolean(error)}
                       aria-describedby={error ? 'newsletter-error' : undefined}
-                      className="h-12 w-full min-w-0 flex-1 rounded-full border border-[rgba(53,75,61,0.24)] bg-white px-5 font-sans text-[14px] text-[#1C1F1D] placeholder:text-[#5C645E]/75 transition-colors focus:border-[#354B3D] focus:outline-none disabled:opacity-60 sm:w-auto"
+                      className="h-12 w-full min-w-0 flex-1 rounded-full border border-[rgba(170,160,147,0.35)] bg-white px-5 font-sans text-[14px] text-store-charcoal placeholder:text-store-grey/75 transition-colors focus:border-store-caramel focus:outline-none disabled:opacity-60 sm:w-auto"
                     />
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="store-newsletter-submit inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#354B3D] px-7 font-sans text-[14px] font-semibold text-[#FFF8EF] transition-colors hover:bg-[#26382D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#354B3D] disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
+                      className="store-newsletter-submit inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-store-caramel px-7 font-sans text-[14px] font-semibold text-store-ivory transition-colors hover:bg-store-caramel-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-store-charcoal disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
                     >
                       {submitting ? (
                         <>

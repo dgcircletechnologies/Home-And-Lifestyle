@@ -173,6 +173,7 @@ test('AdminPromotionsService share triggers campaign asynchronously and validate
   let campaignStartedWithId = null;
   const mockMailService = {
     countVerifiedCustomers: async () => 15,
+    countAudience: async () => 15,
     sendPromotionCampaign: async (id) => {
       campaignStartedWithId = id;
       return { targetedCount: 15, sentCount: 15, failedCount: 0 };

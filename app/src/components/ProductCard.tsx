@@ -15,13 +15,13 @@ export function ProductCard({ product, style }: ProductCardProps) {
   return <Pressable accessibilityRole="link" accessibilityLabel={`View ${product.name}`}
     onPress={() => navigation.navigate('ProductDetail', { slug: product.slug })}
     style={({ pressed }) => [{ backgroundColor: theme.colors.surface, borderRadius: theme.radii.lg,
-      borderWidth: 1, borderColor: 'rgba(53, 75, 61, 0.10)', opacity: pressed ? 0.92 : 1,
+      borderWidth: 1, borderColor: theme.colors.borderSubtle, opacity: pressed ? 0.92 : 1,
       ...theme.shadows.card }, style]}>
     <View style={{ aspectRatio: 4 / 5, position: 'relative', borderTopLeftRadius: theme.radii.lg - 1,
       borderTopRightRadius: theme.radii.lg - 1, overflow: 'hidden', backgroundColor: theme.colors.background }}>
       <StorefrontImage image={product.primaryImage ?? product.image} alt={product.name} style={{ flex: 1 }} />
       {offerLabel ? <View style={{ position: 'absolute', top: 10, right: 10, maxWidth: '80%', paddingHorizontal: 10,
-        paddingVertical: 5, borderRadius: theme.radii.pill, backgroundColor: theme.colors.butterYellow }}>
+        paddingVertical: 5, borderRadius: theme.radii.pill, backgroundColor: theme.colors.sand }}>
         <AppText variant="navLabel" numberOfLines={1} style={{ color: theme.colors.charcoal, fontSize: 11, lineHeight: 15,
           fontFamily: theme.fonts.manropeBold, fontVariant: ['tabular-nums'] }}>{offerLabel}</AppText>
       </View> : null}

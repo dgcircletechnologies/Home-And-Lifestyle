@@ -336,7 +336,7 @@ function HeroCopyOverlay({
               borderRadius: theme.radii.pill,
               backgroundColor: theme.colors.ink,
               borderWidth: 1,
-              borderColor: 'rgba(255,248,239,0.18)',
+              borderColor: 'rgba(244,239,230,0.18)',
             }}
           >
             <AppText

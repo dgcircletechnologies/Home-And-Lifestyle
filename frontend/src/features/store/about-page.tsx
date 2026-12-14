@@ -137,42 +137,42 @@ export function AboutPage() {
   const storeName = store?.storeName?.trim() || 'Home & Lifestyle';
 
   return (
-    <div className="store-about-v2 w-full min-w-0 overflow-x-hidden bg-[#FFF8EF] text-[#354B3D]">
+    <div className="store-about-v2 w-full min-w-0 overflow-x-hidden bg-store-ivory text-store-charcoal">
       {/* 1. Top Hero Split */}
       <section
-        className="relative w-full overflow-hidden bg-[#FFF8EF]"
+        className="relative w-full overflow-hidden bg-store-ivory"
         aria-labelledby="about-title"
       >
         <div className="store-edge-accents pointer-events-none absolute inset-0" aria-hidden="true">
-          <BotanicalShadow className="absolute -left-2 -top-4 h-40 w-32 text-[#354B3D] opacity-[0.05] sm:-top-6 sm:h-80 sm:w-60 sm:opacity-[0.06]" />
+          <BotanicalShadow className="absolute -left-2 -top-4 h-40 w-32 text-store-charcoal opacity-[0.05] sm:-top-6 sm:h-80 sm:w-60 sm:opacity-[0.06]" />
         </div>
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-24 top-10 h-96 w-96 rounded-full bg-[#354B3D]/10 blur-3xl"
+          className="pointer-events-none absolute -right-24 top-10 h-96 w-96 rounded-full bg-store-caramel/10 blur-3xl"
         />
-        <span className="pointer-events-none absolute bottom-10 left-[38%] z-0 hidden h-56 w-44 -rotate-[18deg] select-none text-[#7A9382] opacity-[0.12] lg:block"><BotanicalLeafSvg /></span>
-        <span className="pointer-events-none absolute bottom-16 left-[48%] z-0 hidden h-60 w-48 rotate-[14deg] select-none text-[#354B3D] opacity-[0.09] lg:block"><BotanicalLeafSvg /></span>
+        <span className="pointer-events-none absolute bottom-10 left-[38%] z-0 hidden h-56 w-44 -rotate-[18deg] select-none text-store-taupe opacity-[0.12] lg:block"><BotanicalLeafSvg /></span>
+        <span className="pointer-events-none absolute bottom-16 left-[48%] z-0 hidden h-60 w-48 rotate-[14deg] select-none text-store-charcoal opacity-[0.09] lg:block"><BotanicalLeafSvg /></span>
 
         <div className="relative z-10 mx-auto grid w-full max-w-[1460px] grid-cols-1 items-center gap-8 px-4 pt-5 pb-6 sm:px-6 sm:pt-7 sm:pb-8 lg:grid-cols-12 lg:items-start lg:gap-12 lg:px-8 lg:pt-8 lg:pb-10">
           <div className="relative z-10 flex flex-col items-start text-left lg:col-span-6">
-            <p className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.18em] text-[#354B3D]">
+            <p className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.18em] text-store-charcoal">
               THE STORY SO FAR
             </p>
             <h1
               id="about-title"
-              className="mt-3 mb-5 font-[family-name:var(--font-display)] text-4xl font-bold leading-[1.06] tracking-normal text-[#354B3D] sm:text-5xl lg:text-[60px]"
+              className="mt-3 mb-5 font-[family-name:var(--font-display)] text-4xl font-bold leading-[1.06] tracking-normal text-store-charcoal sm:text-5xl lg:text-[60px]"
             >
               A home that feels a little more{' '}
-              <em className="italic text-[#354B3D]">you.</em>
+              <em className="italic text-store-charcoal">you.</em>
             </h1>
-            <p className="mb-7 max-w-xl font-[family-name:var(--font-sans)] text-[15px] leading-relaxed text-[#4A5E51] sm:text-base">
+            <p className="mb-7 max-w-xl font-[family-name:var(--font-sans)] text-[15px] leading-relaxed text-store-grey sm:text-base">
               We bring together considered home décor, kitchenware and everyday objects for the
               spaces you call your own. Rooted in India, our edit is about color, texture and
               the small rituals that make a place feel like home.
             </p>
             <Link
               href="/shop"
-              className="store-about-pill inline-flex min-h-12 items-center gap-2.5 rounded-full bg-[#354B3D] px-6 py-3 text-sm font-semibold text-white no-underline transition-colors hover:bg-[#1D1815]"
+              className="store-about-pill inline-flex min-h-12 items-center gap-2.5 rounded-full bg-store-caramel px-6 py-3 text-sm font-semibold text-white no-underline transition-colors hover:bg-store-caramel-hover"
             >
               Explore the collection <ArrowRight size={17} />
             </Link>
@@ -182,13 +182,13 @@ export function AboutPage() {
             <div className="relative w-full max-w-[380px]">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -bottom-3 -left-3 z-10 h-3/4 w-3/4 rounded-[46%_54%_42%_58%/55%_44%_56%_45%] bg-[#354B3D]/18"
+                className="pointer-events-none absolute -bottom-3 -left-3 z-10 h-3/4 w-3/4 rounded-[46%_54%_42%_58%/55%_44%_56%_45%] bg-store-caramel/18"
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -right-3 top-5 z-10 h-32 w-32 rounded-full bg-[#E8D8CA]/70"
+                className="pointer-events-none absolute -right-3 top-5 z-10 h-32 w-32 rounded-full bg-store-beige/70"
               />
-              <div className="relative z-10 aspect-[4/4.2] max-h-[360px] w-full overflow-hidden rounded-t-[200px] rounded-b-[28px] border-4 border-[#FFF8EF] bg-[#EAE2D6] shadow-[0_20px_50px_rgba(43,37,32,0.12)] lg:max-h-[400px]">
+              <div className="relative z-10 aspect-[4/4.2] max-h-[360px] w-full overflow-hidden rounded-t-[200px] rounded-b-[28px] border-4 border-store-ivory bg-store-beige shadow-[0_20px_50px_rgba(43,37,32,0.12)] lg:max-h-[400px]">
                 <Image
                   src="/images/home-hero-placeholder.png"
                   alt="Sunlit living room with a sculptural lamp, cushions and a ceramic vase"
@@ -207,7 +207,7 @@ export function AboutPage() {
           viewBox="0 0 1440 72"
           preserveAspectRatio="none"
           aria-hidden="true"
-          className="pointer-events-none block h-8 w-full text-[#FBF8F3] sm:h-10 lg:h-12"
+          className="pointer-events-none block h-8 w-full text-store-ivory sm:h-10 lg:h-12"
         >
           <path
             d="M0 32C280 72 560 0 880 34C1120 58 1310 44 1440 18V72H0V32Z"
@@ -218,21 +218,21 @@ export function AboutPage() {
 
       {/* 2. WHAT GUIDES US (Pillars 01–04) */}
       <section
-        className="relative w-full overflow-hidden bg-[#FBF8F3] pt-6 pb-14 sm:pt-8 sm:pb-20"
+        className="relative w-full overflow-hidden bg-store-ivory pt-6 pb-14 sm:pt-8 sm:pb-20"
         aria-labelledby="about-philosophy"
       >
         <div className="store-edge-accents pointer-events-none absolute inset-0" aria-hidden="true">
-          <BotanicalShadow className="absolute -right-2 top-6 h-40 w-32 -scale-x-100 text-[#354B3D] opacity-[0.045] sm:h-80 sm:w-60 sm:opacity-[0.05]" />
+          <BotanicalShadow className="absolute -right-2 top-6 h-40 w-32 -scale-x-100 text-store-charcoal opacity-[0.045] sm:h-80 sm:w-60 sm:opacity-[0.05]" />
         </div>
 
         <div className="relative z-10 mx-auto w-full max-w-[1460px] px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl text-left">
-            <p className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.18em] text-[#354B3D]">
+            <p className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.18em] text-store-charcoal">
               WHAT GUIDES US
             </p>
             <h2
               id="about-philosophy"
-              className="mt-2.5 mb-0 font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-[#354B3D] sm:text-4xl lg:text-[44px]"
+              className="mt-2.5 mb-0 font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-store-charcoal sm:text-4xl lg:text-[44px]"
             >
               Good things, thoughtfully chosen.
             </h2>
@@ -247,21 +247,21 @@ export function AboutPage() {
                 <div className="flex items-center gap-3">
                   <span
                     aria-hidden="true"
-                    className="font-[family-name:var(--font-sans)] text-xs font-bold tracking-[0.14em] text-[#354B3D] tabular-nums"
+                    className="font-[family-name:var(--font-sans)] text-xs font-bold tracking-[0.14em] text-store-charcoal tabular-nums"
                   >
                     {number}
                   </span>
                   <span
                     aria-hidden="true"
-                    className="inline-flex rounded-xl bg-[#F4DCC5] p-2.5 text-[#354B3D]"
+                    className="inline-flex rounded-xl bg-store-beige p-2.5 text-store-charcoal"
                   >
                     <Icon size={18} strokeWidth={1.75} />
                   </span>
                 </div>
-                <h3 className="store-about-pillar-title mt-5 mb-2 font-[family-name:var(--font-display)] text-2xl font-bold leading-snug text-[#354B3D]">
+                <h3 className="store-about-pillar-title mt-5 mb-2 font-[family-name:var(--font-display)] text-2xl font-bold leading-snug text-store-charcoal">
                   {title}
                 </h3>
-                <p className="m-0 font-[family-name:var(--font-sans)] text-sm leading-relaxed text-[#4A5E51]">
+                <p className="m-0 font-[family-name:var(--font-sans)] text-sm leading-relaxed text-store-grey">
                   {body}
                 </p>
               </article>
@@ -272,28 +272,28 @@ export function AboutPage() {
 
       {/* 3. Why Shop With <Store Name>? (4 Feature Cards) */}
       <section
-        className="overflow-hidden bg-[#F4DCC5] py-14 sm:py-20"
+        className="overflow-hidden bg-store-beige py-14 sm:py-20"
         aria-labelledby="about-values-title"
       >
         <div className="mx-auto w-full max-w-[1460px] px-4 sm:px-6 lg:px-8">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0 text-left">
-              <p className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.18em] text-[#354B3D]">
+              <p className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.18em] text-store-charcoal">
                 A LITTLE MORE TO LOVE
               </p>
               <h2
                 id="about-values-title"
-                className="mt-2 mb-0 font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-[#354B3D] sm:text-4xl lg:text-[42px]"
+                className="mt-2 mb-0 font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-store-charcoal sm:text-4xl lg:text-[42px]"
               >
                 Why Shop With {storeName}?
               </h2>
-              <p className="mt-2.5 mb-0 font-[family-name:var(--font-sans)] text-sm leading-relaxed text-[#4A5E51] sm:text-base">
+              <p className="mt-2.5 mb-0 font-[family-name:var(--font-sans)] text-sm leading-relaxed text-store-grey sm:text-base">
                 Curated home décor and kitchenware for everyday Indian living.
               </p>
             </div>
             <Link
               href="/shop"
-              className="store-about-pill mt-1 inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-[#354B3D] px-5 py-2.5 text-sm font-semibold text-white no-underline transition-colors hover:bg-[#1D1815]"
+              className="store-about-pill mt-1 inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-store-caramel px-5 py-2.5 text-sm font-semibold text-white no-underline transition-colors hover:bg-store-caramel-hover"
             >
               Shop Now <ArrowRight size={16} />
             </Link>
@@ -305,21 +305,21 @@ export function AboutPage() {
             aria-label="Why shop with us"
           >
             <article className="flex w-[74vw] max-w-[280px] shrink-0 snap-start flex-col rounded-2xl border border-black/10 bg-white p-6 shadow-sm lg:w-auto lg:max-w-none">
-              <Truck size={22} strokeWidth={1.7} className="mb-4 text-[#354B3D]" aria-hidden="true" />
-              <h3 className="store-about-card-title mb-2 font-[family-name:var(--font-display)] text-xl font-bold text-[#354B3D]">
+              <Truck size={22} strokeWidth={1.7} className="mb-4 text-store-charcoal" aria-hidden="true" />
+              <h3 className="store-about-card-title mb-2 font-[family-name:var(--font-display)] text-xl font-bold text-store-charcoal">
                 Shipping Included
               </h3>
-              <p className="m-0 font-[family-name:var(--font-sans)] text-sm leading-relaxed text-[#4A5E51]">
+              <p className="m-0 font-[family-name:var(--font-sans)] text-sm leading-relaxed text-store-grey">
                 Pan-India delivery included in product cost with no hidden shipping fees.
               </p>
             </article>
 
             <article className="flex w-[74vw] max-w-[280px] shrink-0 snap-start flex-col rounded-2xl border border-black/10 bg-white p-6 shadow-sm lg:w-auto lg:max-w-none">
-              <Headphones size={22} strokeWidth={1.7} className="mb-4 text-[#354B3D]" aria-hidden="true" />
-              <h3 className="store-about-card-title mb-2 font-[family-name:var(--font-display)] text-xl font-bold text-[#354B3D]">
+              <Headphones size={22} strokeWidth={1.7} className="mb-4 text-store-charcoal" aria-hidden="true" />
+              <h3 className="store-about-card-title mb-2 font-[family-name:var(--font-display)] text-xl font-bold text-store-charcoal">
                 Online Support
               </h3>
-              <p className="m-0 font-[family-name:var(--font-sans)] text-sm leading-relaxed text-[#4A5E51] tabular-nums">
+              <p className="m-0 font-[family-name:var(--font-sans)] text-sm leading-relaxed text-store-grey tabular-nums">
                 {store?.businessHours?.trim()
                   ? compactHours(store.businessHours.trim())
                   : 'Dedicated assistance via email & phone.'}
@@ -327,21 +327,21 @@ export function AboutPage() {
             </article>
 
             <article className="flex w-[74vw] max-w-[280px] shrink-0 snap-start flex-col rounded-2xl border border-black/10 bg-white p-6 shadow-sm lg:w-auto lg:max-w-none">
-              <ShieldCheck size={22} strokeWidth={1.7} className="mb-4 text-[#354B3D]" aria-hidden="true" />
-              <h3 className="store-about-card-title mb-2 font-[family-name:var(--font-display)] text-xl font-bold text-[#354B3D]">
+              <ShieldCheck size={22} strokeWidth={1.7} className="mb-4 text-store-charcoal" aria-hidden="true" />
+              <h3 className="store-about-card-title mb-2 font-[family-name:var(--font-display)] text-xl font-bold text-store-charcoal">
                 Secure Payments
               </h3>
-              <p className="m-0 font-[family-name:var(--font-sans)] text-sm leading-relaxed text-[#4A5E51]">
+              <p className="m-0 font-[family-name:var(--font-sans)] text-sm leading-relaxed text-store-grey">
                 Safe online payments via UPI, cards &amp; netbanking powered by Razorpay.
               </p>
             </article>
 
             <article className="flex w-[74vw] max-w-[280px] shrink-0 snap-start flex-col rounded-2xl border border-black/10 bg-white p-6 shadow-sm lg:w-auto lg:max-w-none">
-              <Gift size={22} strokeWidth={1.7} className="mb-4 text-[#354B3D]" aria-hidden="true" />
-              <h3 className="store-about-card-title mb-2 font-[family-name:var(--font-display)] text-xl font-bold text-[#354B3D]">
+              <Gift size={22} strokeWidth={1.7} className="mb-4 text-store-charcoal" aria-hidden="true" />
+              <h3 className="store-about-card-title mb-2 font-[family-name:var(--font-display)] text-xl font-bold text-store-charcoal">
                 Thoughtful Packaging
               </h3>
-              <p className="m-0 font-[family-name:var(--font-sans)] text-sm leading-relaxed text-[#4A5E51]">
+              <p className="m-0 font-[family-name:var(--font-sans)] text-sm leading-relaxed text-store-grey">
                 Protective packaging for fragile pieces, with optional gift wrapping &amp; custom notes.
               </p>
             </article>
@@ -351,39 +351,39 @@ export function AboutPage() {
 
       {/* 4. Visit & contact us. (3-Part Editorial Band) */}
       <section
-        className="overflow-hidden bg-[#FFF8EF] py-14 sm:py-20"
+        className="overflow-hidden bg-store-ivory py-14 sm:py-20"
         aria-labelledby="about-contact"
       >
         <div className="mx-auto grid w-full max-w-[1460px] grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="min-w-0 text-left lg:col-span-4">
-            <p className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.18em] text-[#354B3D]">
+            <p className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.18em] text-store-charcoal">
               COME SAY HELLO
             </p>
             <h2
               id="about-contact"
-              className="mt-2.5 mb-3 font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-[#354B3D] sm:text-4xl lg:text-[42px]"
+              className="mt-2.5 mb-3 font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-store-charcoal sm:text-4xl lg:text-[42px]"
             >
               Visit &amp; contact us.
             </h2>
-            <p className="m-0 max-w-md font-[family-name:var(--font-sans)] text-sm leading-relaxed text-[#4A5E51] sm:text-base">
+            <p className="m-0 max-w-md font-[family-name:var(--font-sans)] text-sm leading-relaxed text-store-grey sm:text-base">
               Have a question about a piece or your order? We would love to hear from you.
             </p>
             {store?.businessHours?.trim() && (
-              <p className="mt-3 mb-0 font-[family-name:var(--font-sans)] text-sm text-[#354B3D] tabular-nums">
+              <p className="mt-3 mb-0 font-[family-name:var(--font-sans)] text-sm text-store-charcoal tabular-nums">
                 <strong className="font-semibold">Studio hours:</strong>{' '}
                 {compactHours(store.businessHours.trim())}
               </p>
             )}
             <Link
               href="/contact"
-              className="store-about-pill mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#354B3D] px-6 py-2.5 text-sm font-semibold text-white no-underline transition-colors hover:bg-[#1D1815]"
+              className="store-about-pill mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-store-caramel px-6 py-2.5 text-sm font-semibold text-white no-underline transition-colors hover:bg-store-caramel-hover"
             >
               Send a Message <ArrowRight size={16} />
             </Link>
           </div>
 
           <div className="flex justify-center lg:col-span-4">
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-black/10 bg-[#EAE2D6] shadow-sm lg:aspect-[4/4.2]">
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-black/10 bg-store-beige shadow-sm lg:aspect-[4/4.2]">
               <Image
                 src="/images/auth-interior.png"
                 alt="Warm tabletop home decor arrangement"
@@ -396,7 +396,7 @@ export function AboutPage() {
 
           <div className="min-w-0 lg:col-span-4" aria-live="polite">
             {loading ? (
-              <p role="status" className="text-sm text-[#4A5E51]">
+              <p role="status" className="text-sm text-store-grey">
                 Loading store details…
               </p>
             ) : error ? (
@@ -417,14 +417,14 @@ export function AboutPage() {
                     <MapPin
                       size={20}
                       strokeWidth={1.75}
-                      className="mt-0.5 shrink-0 text-[#354B3D]"
+                      className="mt-0.5 shrink-0 text-store-charcoal"
                       aria-hidden="true"
                     />
                     <div className="min-w-0">
-                      <h3 className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.1em] text-[#4A5E51]">
+                      <h3 className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.1em] text-store-grey">
                         OUR ADDRESS
                       </h3>
-                      <address className="mt-1 whitespace-pre-line break-words font-[family-name:var(--font-sans)] text-[15px] not-italic leading-relaxed text-[#354B3D]">
+                      <address className="mt-1 whitespace-pre-line break-words font-[family-name:var(--font-sans)] text-[15px] not-italic leading-relaxed text-store-charcoal">
                         {address}
                       </address>
                     </div>
@@ -435,16 +435,16 @@ export function AboutPage() {
                     <Mail
                       size={20}
                       strokeWidth={1.75}
-                      className="mt-0.5 shrink-0 text-[#354B3D]"
+                      className="mt-0.5 shrink-0 text-store-charcoal"
                       aria-hidden="true"
                     />
                     <div className="min-w-0">
-                      <h3 className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.1em] text-[#4A5E51]">
+                      <h3 className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.1em] text-store-grey">
                         EMAIL US
                       </h3>
                       <a
                         href={`mailto:${email}`}
-                        className="store-about-link mt-1 block break-words font-[family-name:var(--font-sans)] text-[15px] font-medium text-[#354B3D] no-underline hover:text-[#354B3D] hover:underline"
+                        className="store-about-link mt-1 block break-words font-[family-name:var(--font-sans)] text-[15px] font-medium text-store-charcoal no-underline hover:text-store-charcoal hover:underline"
                       >
                         {email}
                       </a>
@@ -456,16 +456,16 @@ export function AboutPage() {
                     <Phone
                       size={20}
                       strokeWidth={1.75}
-                      className="mt-0.5 shrink-0 text-[#354B3D]"
+                      className="mt-0.5 shrink-0 text-store-charcoal"
                       aria-hidden="true"
                     />
                     <div className="min-w-0">
-                      <h3 className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.1em] text-[#4A5E51]">
+                      <h3 className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.1em] text-store-grey">
                         CALL US
                       </h3>
                       <a
                         href={`tel:${phone.replace(/[^+\d]/g, '')}`}
-                        className="store-about-link mt-1 block break-words font-[family-name:var(--font-sans)] text-[15px] font-medium text-[#354B3D] tabular-nums no-underline hover:text-[#354B3D] hover:underline"
+                        className="store-about-link mt-1 block break-words font-[family-name:var(--font-sans)] text-[15px] font-medium text-store-charcoal tabular-nums no-underline hover:text-store-charcoal hover:underline"
                       >
                         {phone}
                       </a>
@@ -474,7 +474,7 @@ export function AboutPage() {
                 )}
               </div>
             ) : (
-              <p className="text-sm text-[#4A5E51]">
+              <p className="text-sm text-store-grey">
                 Our contact details are being updated. Please check back soon.
               </p>
             )}
@@ -484,27 +484,27 @@ export function AboutPage() {
 
       {/* 5. Closing CTA Band */}
       <section
-        className="relative w-full overflow-hidden bg-[#F4DCC5] py-12 sm:py-16"
+        className="relative w-full overflow-hidden bg-store-beige py-12 sm:py-16"
         aria-labelledby="about-next"
       >
         <div className="store-edge-accents pointer-events-none absolute inset-0" aria-hidden="true">
-          <BotanicalShadow className="absolute -left-2 bottom-0 hidden h-56 w-44 text-[#354B3D] opacity-[0.06] sm:block" />
-          <BotanicalShadow className="absolute -right-2 top-0 hidden h-56 w-44 -scale-x-100 text-[#354B3D] opacity-[0.09] sm:block" />
+          <BotanicalShadow className="absolute -left-2 bottom-0 hidden h-56 w-44 text-store-charcoal opacity-[0.06] sm:block" />
+          <BotanicalShadow className="absolute -right-2 top-0 hidden h-56 w-44 -scale-x-100 text-store-charcoal opacity-[0.09] sm:block" />
         </div>
 
         <div className="relative z-10 mx-auto flex max-w-2xl flex-col items-center px-4 text-center sm:px-6">
-          <p className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.18em] text-[#354B3D]">
+          <p className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.18em] text-store-charcoal">
             FIND SOMETHING FOR YOUR SPACE
           </p>
           <h2
             id="about-next"
-            className="mt-2.5 mb-5 font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-[#354B3D] sm:text-4xl lg:text-[44px]"
+            className="mt-2.5 mb-5 font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-store-charcoal sm:text-4xl lg:text-[44px]"
           >
             Make room for something lovely.
           </h2>
           <Link
             href="/shop"
-            className="store-about-pill inline-flex min-h-12 items-center gap-2.5 rounded-full bg-[#354B3D] px-7 py-3 text-sm font-semibold text-white no-underline transition-colors hover:bg-[#1D1815]"
+            className="store-about-pill inline-flex min-h-12 items-center gap-2.5 rounded-full bg-store-caramel px-7 py-3 text-sm font-semibold text-white no-underline transition-colors hover:bg-store-caramel-hover"
           >
             Shop all pieces <ArrowRight size={17} />
           </Link>

@@ -55,7 +55,7 @@ export function AnimatedIconButton({
   };
 
   const highlightColor =
-    surface === 'dark' ? 'rgba(255, 248, 239, 0.14)' : 'rgba(53, 75, 61, 0.08)';
+    surface === 'dark' ? 'rgba(244, 239, 230, 0.14)' : 'rgba(170, 160, 147, 0.08)';
 
   return (
     <Animated.View style={[{ transform: [{ scale }] }, style]}>

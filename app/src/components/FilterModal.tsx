@@ -13,10 +13,10 @@ import { type BrowseFilters, filterGroups, titleCase } from './browseFilters';
 export type FilterModalProps = { visible: boolean; value: BrowseFilters; facets?: ShopPage['filters'];
   lockedCategory?: string; lockedCollection?: string; highestPricePaise?: number; categoryOptions?: { value: string; label: string }[];
   onApply: (filters: BrowseFilters) => void; onClose: () => void };
-const forest = '#354B3D';
-const heading = '#1C1F1D';
-const helper = '#5C645E';
-const border = 'rgba(53, 75, 61, 0.14)';
+const caramel = theme.colors.caramelBrown;
+const heading = theme.colors.charcoal;
+const helper = theme.colors.softGrey;
+const border = theme.colors.borderSubtle;
 const number = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
 
 export function FilterModal({ visible, value, facets = {}, lockedCategory, lockedCollection, highestPricePaise = 0, categoryOptions = [], onApply, onClose }: FilterModalProps) {
@@ -53,9 +53,9 @@ export function FilterModal({ visible, value, facets = {}, lockedCategory, locke
   </Pressable>;
   const checkbox = (label: string, checked: boolean, onPress: () => void) => <Pressable accessibilityRole="checkbox"
     accessibilityState={{ checked }} onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 }}>
-    <View style={{ width: 21, height: 21, borderWidth: 1, borderRadius: 5, borderColor: forest,
-      backgroundColor: checked ? forest : '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}>
-      {checked ? <Check color="#FFFFFF" size={14} weight="regular" /> : null}
+    <View style={{ width: 21, height: 21, borderWidth: 1, borderRadius: 5, borderColor: caramel,
+      backgroundColor: checked ? caramel : theme.colors.white, alignItems: 'center', justifyContent: 'center' }}>
+      {checked ? <Check color={theme.colors.white} size={14} weight="regular" /> : null}
     </View><AppText variant="bodyMedium" style={{ color: heading }}>{label}</AppText>
   </Pressable>;
   useEffect(() => {
@@ -79,13 +79,13 @@ export function FilterModal({ visible, value, facets = {}, lockedCategory, locke
   };
   const clear = () => { setDraft({}); setMinimum(''); setMaximum(''); setPriceError(''); };
   return <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
-    <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(28, 31, 29, 0.28)' }}>
+    <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(37, 34, 31, 0.28)' }}>
       <Pressable accessibilityRole="button" accessibilityLabel="Dismiss filters" onPress={onClose} style={{ flex: 1 }} />
       <SafeAreaView edges={['bottom']} style={{ height: '82%', backgroundColor: 'transparent',
         borderTopLeftRadius: theme.radii.xl, borderTopRightRadius: theme.radii.xl, overflow: 'hidden',
         borderWidth: 1, borderBottomWidth: 0, borderColor: border }}>
         <BlurView intensity={42} tint="light" experimentalBlurMethod="dimezisBlurView"
-          style={{ flex: 1, backgroundColor: 'rgba(255, 248, 239, 0.56)' }}>
+          style={{ flex: 1, backgroundColor: 'rgba(244, 239, 230, 0.58)' }}>
           <AmbientBackdrop variant="quiet" />
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20,
             paddingVertical: 15, borderBottomWidth: 1, borderBottomColor: border }}>
@@ -106,7 +106,7 @@ export function FilterModal({ visible, value, facets = {}, lockedCategory, locke
                 {([['min', minimum, 'Minimum price'], ['max', maximum, 'Maximum price']] as const).map(([key, value, label], index) => <React.Fragment key={key}>
                   {index === 1 ? <AppText style={{ color: helper, fontSize: 17 }}>–</AppText> : null}
                   <View style={{ flex: 1, minWidth: 0, height: 47, borderRadius: 999, borderWidth: 1,
-                    borderColor: 'rgba(53, 75, 61, 0.25)', backgroundColor: '#FFFFFF', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14 }}>
+                    borderColor: theme.colors.borderSubtle, backgroundColor: theme.colors.white, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14 }}>
                     <AppText style={{ color: heading, fontSize: 16 }}>₹</AppText>
                     <TextInput accessibilityLabel={label} keyboardType="number-pad" value={value}
                       onChangeText={text => setPrice(key, text)} placeholder={index === 0 ? '0' : String(highestPrice)}
@@ -123,13 +123,13 @@ export function FilterModal({ visible, value, facets = {}, lockedCategory, locke
                 accessibilityLabel="Price range slider" style={{ width: '100%', height: 44, marginTop: 16,
                   marginBottom: 8, borderWidth: 0, borderRadius: 0, backgroundColor: 'transparent', justifyContent: 'center' }}>
                 <View pointerEvents="none" style={{ position: 'absolute', left: 13, right: 13,
-                  height: 3, borderRadius: 3, backgroundColor: '#D7E5D1' }} />
+                  height: 3, borderRadius: 3, backgroundColor: theme.colors.softBeige }} />
                 <View pointerEvents="none" style={{ position: 'absolute', left: 13 + minValue / priceLimit * trackTravel,
-                  width: (maxValue - minValue) / priceLimit * trackTravel, height: 3, backgroundColor: forest }} />
+                  width: (maxValue - minValue) / priceLimit * trackTravel, height: 3, backgroundColor: caramel }} />
                 {([minValue, maxValue] as const).map((value, index) => <View key={index} pointerEvents="none"
                   style={{ position: 'absolute', left: value / priceLimit * trackTravel, width: 26, height: 26,
-                    borderRadius: 13, borderWidth: 1, borderColor: 'rgba(53, 75, 61, 0.30)', backgroundColor: '#FFFFFF',
-                    alignItems: 'center', justifyContent: 'center', shadowColor: '#1C1F1D', shadowOpacity: 0.14,
+                    borderRadius: 13, borderWidth: 1, borderColor: theme.colors.borderSubtle, backgroundColor: theme.colors.white,
+                    alignItems: 'center', justifyContent: 'center', shadowColor: theme.colors.charcoal, shadowOpacity: 0.14,
                     shadowRadius: 5, shadowOffset: { width: 0, height: 2 }, elevation: 2 }}>
                   <AppText style={{ color: helper, fontSize: 9, letterSpacing: -1 }}>|||</AppText>
                 </View>)}
@@ -155,9 +155,9 @@ export function FilterModal({ visible, value, facets = {}, lockedCategory, locke
                       return { ...previous, [key]: [...values].join(',') || undefined };
                     })}
                     style={{ paddingHorizontal: 13, paddingVertical: 9, borderRadius: theme.radii.pill, borderWidth: 1,
-                      borderColor: active ? forest : 'rgba(53, 75, 61, 0.25)',
-                      backgroundColor: active ? forest : '#FFFFFF' }}>
-                    <AppText variant="navLabel" style={{ color: active ? '#FFFFFF' : heading }}>
+                      borderColor: active ? caramel : theme.colors.borderSubtle,
+                      backgroundColor: active ? caramel : theme.colors.white }}>
+                    <AppText variant="navLabel" style={{ color: active ? theme.colors.white : heading }}>
                       {titleCase(option.label || option.value)}
                     </AppText>
                   </Pressable>;

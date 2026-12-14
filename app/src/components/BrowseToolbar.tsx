@@ -52,25 +52,25 @@ export function BrowseToolbar({ filters, sort, facets = {}, shown, total, showFi
         {total ? `Showing ${number.format(shown)} of ${number.format(total)} products` : 'Showing 0 products'}
       </AppText>
       {active > 0 && onClearAll ? <Pressable accessibilityRole="button" accessibilityLabel="Clear all filters" onPress={onClearAll} hitSlop={8}>
-        <AppText variant="navLabel" style={{ fontSize: 13, fontFamily: theme.fonts.manropeSemiBold, color: '#354B3D' }}>Clear all</AppText>
+        <AppText variant="navLabel" style={{ fontSize: 13, fontFamily: theme.fonts.manropeSemiBold, color: theme.colors.caramelBrown }}>Clear all</AppText>
       </Pressable> : null}
     </View>
     {(scopeLabel || chips.length > 0 && onRemoveFilter) ? <View
       style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingHorizontal: 16, marginTop: 12 }}>
       {scopeLabel ? <View style={{ justifyContent: 'center', borderRadius: theme.radii.pill,
-        backgroundColor: theme.colors.backgroundAlt, paddingHorizontal: 14, paddingVertical: 6, borderWidth: 1,
-        borderColor: 'rgba(53, 75, 61, 0.25)', maxWidth: '100%' }}>
+        backgroundColor: theme.colors.white, paddingHorizontal: 14, paddingVertical: 6, borderWidth: 1,
+        borderColor: theme.colors.borderSubtle, maxWidth: '100%' }}>
         <AppText variant="navLabel" style={{ fontSize: 13, lineHeight: 18, fontFamily: theme.fonts.manropeSemiBold,
-          color: '#1C1F1D', flexShrink: 1 }}>{scopeLabel}</AppText>
+          color: theme.colors.charcoal, flexShrink: 1 }}>{scopeLabel}</AppText>
       </View> : null}
       {onRemoveFilter && chips.map(({ key, value, label }) => <Pressable key={`${key}:${value ?? ''}`} accessibilityRole="button"
         accessibilityLabel={`Remove ${label} filter`} onPress={() => onRemoveFilter(key, value)} hitSlop={6}
         style={{ flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: theme.radii.pill,
-          backgroundColor: '#FFFFFF', paddingVertical: 8, paddingHorizontal: 14,
-          borderWidth: 1, borderColor: 'rgba(53, 75, 61, 0.22)', maxWidth: '100%' }}>
+          backgroundColor: theme.colors.white, paddingVertical: 8, paddingHorizontal: 14,
+          borderWidth: 1, borderColor: theme.colors.borderSubtle, maxWidth: '100%' }}>
         <AppText variant="navLabel" style={{ fontSize: 13, lineHeight: 18, fontFamily: theme.fonts.manropeSemiBold,
-          color: '#1C1F1D', flexShrink: 1 }}>{label}</AppText>
-        <View style={{ flexShrink: 0 }}><X color="#354B3D" size={14} weight="bold" /></View>
+          color: theme.colors.charcoal, flexShrink: 1 }}>{label}</AppText>
+        <View style={{ flexShrink: 0 }}><X color={theme.colors.charcoal} size={14} weight="bold" /></View>
       </Pressable>)}
     </View> : null}
   </View>;

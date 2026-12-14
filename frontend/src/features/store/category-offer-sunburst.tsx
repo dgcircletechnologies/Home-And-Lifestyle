@@ -2,11 +2,11 @@ const SEAL_PATH = 'M30.4 5.6 Q32.0 3.0 33.6 5.6 Q35.1 8.2 37.3 6.1 Q39.5 4.0 40.
 
 export function CategoryOfferSunburst({ label }: { label: string }) {
   const amount = label.replace(/\s+OFF$/i, '');
-  return <span className="category-offer-sunburst relative block h-12 w-12 shrink-0 -rotate-6 drop-shadow-sm md:h-13 md:w-13" aria-label={label}>
+  return <span className="category-offer-sunburst relative inline-flex h-12 w-12 shrink-0 items-center justify-center drop-shadow-sm md:h-14 md:w-14 lg:h-16 lg:w-16" aria-label={label}>
     <svg viewBox="0 0 64 64" className="absolute inset-0 h-full w-full" aria-hidden="true"><path d={SEAL_PATH} fill="#B84A39" /></svg>
-    <span aria-hidden="true" className="absolute inset-0 flex flex-col items-center justify-center text-center font-[family-name:var(--font-sans)] font-bold leading-tight text-[#FFF8EF] tabular-nums">
-      <span className="text-[12px] leading-[1.1]">{amount}</span>
-      <span className="text-[9.5px] leading-[1.1] tracking-wider">OFF</span>
+    <span aria-hidden="true" className="absolute inset-0 flex flex-col items-center justify-center text-center font-[family-name:var(--font-sans)] font-bold leading-[1.05] tracking-tight text-[#FFF8EF] tabular-nums">
+      <span className="text-[11px] leading-[1.05] sm:text-xs lg:text-[13px]">{amount}</span>
+      <span className="text-[9px] leading-[1.05] tracking-wider sm:text-[10px] lg:text-[11px]">OFF</span>
     </span>
   </span>;
 }

@@ -1,3 +1,4 @@
+import { EMAIL_FOOTER_STYLE } from '../email/email-theme';
 export const escapeHtml = (value: string): string =>
   value.replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]!);
 
@@ -165,27 +166,27 @@ export function categoryPromotionEmail(data: CategoryPromotionEmailData): { subj
 
     return `
       <tr>
-        <td style="padding: 12px; background-color: #fdfbf7; border: 1px solid #e7ded4; border-radius: 12px; margin-bottom: 12px;">
+        <td style="padding: 12px; background-color: #FFFFFF; border: 1px solid #E5D6C4; border-radius: 12px; margin-bottom: 12px;">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="table-layout: auto;">
             <tr>
               ${itemImg ? `
               <td width="88" valign="top" style="width: 88px; padding-right: 14px;">
                 <a href="${escapeHtml(itemUrl)}" target="_blank" style="text-decoration: none; display: block;">
-                  <img src="${escapeHtml(itemImg)}" alt="${escapeHtml(item.name)}" width="88" height="88" style="width: 88px; height: 88px; object-fit: cover; border-radius: 8px; border: 1px solid #ebd9c8;" />
+                  <img src="${escapeHtml(itemImg)}" alt="${escapeHtml(item.name)}" width="88" height="88" style="width: 88px; height: 88px; object-fit: cover; border-radius: 8px; border: 1px solid #E5D6C4;" />
                 </a>
               </td>
               ` : ''}
               <td valign="middle" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
-                <a href="${escapeHtml(itemUrl)}" target="_blank" style="text-decoration: none; color: #1c1917; font-size: 13px; font-weight: 600; line-height: 1.4; display: block; margin-bottom: 6px;">
+                <a href="${escapeHtml(itemUrl)}" target="_blank" style="text-decoration: none; color: #25221F; font-size: 13px; font-weight: 600; line-height: 1.4; display: block; margin-bottom: 6px;">
                   ${escapeHtml(item.name)}
                 </a>
                 <div style="font-size: 14px; line-height: 1.4;">
-                  <span style="font-size: 14px; font-weight: 700; color: #28613a; font-variant-numeric: tabular-nums; margin-right: 8px;">${escapeHtml(disc)}</span>
-                  ${orig !== disc ? `<span style="font-size: 13px; font-variant-numeric: tabular-nums; color: #78716c; text-decoration: line-through; margin-right: 8px;">${escapeHtml(orig)}</span>` : ''}
-                  ${savingLabel ? `<span style="display: inline-block; font-size: 11px; font-weight: 700; color: #28613a; background-color: #eaf5ee; border: 1px solid #b8dfc4; padding: 2px 6px; border-radius: 4px;">${escapeHtml(savingLabel)}</span>` : ''}
+                  <span style="font-size: 14px; font-weight: 700; color: #8B5E3C; font-variant-numeric: tabular-nums; margin-right: 8px;">${escapeHtml(disc)}</span>
+                  ${orig !== disc ? `<span style="font-size: 13px; font-variant-numeric: tabular-nums; color: #887D70; text-decoration: line-through; margin-right: 8px;">${escapeHtml(orig)}</span>` : ''}
+                  ${savingLabel ? `<span style="display: inline-block; font-size: 11px; font-weight: 700; color: #25221F; background-color: #D5BCA1; border: 1px solid #AAA093; padding: 2px 6px; border-radius: 4px;">${escapeHtml(savingLabel)}</span>` : ''}
                 </div>
                 <div style="margin-top: 8px;">
-                  <a href="${escapeHtml(itemUrl)}" target="_blank" style="display: inline-block; font-size: 12px; font-weight: 700; color: #2a1215; text-decoration: underline;">
+                  <a href="${escapeHtml(itemUrl)}" target="_blank" style="display: inline-block; font-size: 12px; font-weight: 700; color: #25221F; text-decoration: underline;">
                     Shop Now &rarr;
                   </a>
                 </div>
@@ -201,24 +202,24 @@ export function categoryPromotionEmail(data: CategoryPromotionEmailData): { subj
   const html = `<!DOCTYPE html>
 <html lang="en">
 ${sharedEmailHead(subject)}
-<body style="margin: 0; padding: 0; background-color: #f7f4ee; -webkit-font-smoothing: antialiased;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f7f4ee; width: 100%;">
+<body style="margin: 0; padding: 0; background-color: #F4EFE6; -webkit-font-smoothing: antialiased;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #F4EFE6; width: 100%;">
     <tr>
       <td align="center" class="email-outer-td" style="padding: 24px 12px 48px;">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="email-card" style="width: 100%; max-width: 600px; background-color: #ffffff; border: 1px solid #e7ded4; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(42, 18, 21, 0.05); text-align: left;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="email-card" style="width: 100%; max-width: 600px; background-color: #FFFFFF; border: 1px solid #E5D6C4; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(37, 34, 31, 0.05); text-align: left;">
           
           <!-- Brand Header -->
           <tr>
-            <td class="email-header-td" style="padding: 24px 28px 18px; border-bottom: 1px solid #f0e9df; background-color: #faf7f2;">
+            <td class="email-header-td" style="padding: 24px 28px 18px; border-bottom: 1px solid #E5D6C4; background-color: #F4EFE6;">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                 <tr>
                   <td valign="middle">
-                    <span style="font-family: Georgia, 'Times New Roman', serif; font-size: 17px; font-weight: 700; color: #2a1215; letter-spacing: -0.01em;">
+                    <span style="font-family: Georgia, 'Times New Roman', serif; font-size: 17px; font-weight: 700; color: #25221F; letter-spacing: -0.01em;">
                       ${escapeHtml(storeName)}
                     </span>
                   </td>
                   <td align="right" valign="middle">
-                    <span style="display: inline-block; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #28613a; background-color: #eaf5ee; border: 1px solid #b8dfc4; border-radius: 9999px; padding: 4px 10px;">
+                    <span style="display: inline-block; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #25221F; background-color: #D5BCA1; border: 1px solid #AAA093; border-radius: 9999px; padding: 4px 10px;">
                       ${escapeHtml(data.discountBadge)}
                     </span>
                   </td>
@@ -231,28 +232,28 @@ ${sharedEmailHead(subject)}
           <tr>
             <td class="email-hero-td" style="padding: 28px 28px 20px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; text-align: center;">
               
-              <p style="margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #8c531b;">
+              <p style="margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #8B5E3C;">
                 Special Category Offer
               </p>
               
-              <h1 class="email-headline" style="margin: 0 0 12px; font-family: Georgia, 'Times New Roman', serif; font-size: 21px; line-height: 1.3; font-weight: 700; color: #2a1215;">
+              <h1 class="email-headline" style="margin: 0 0 12px; font-family: Georgia, 'Times New Roman', serif; font-size: 21px; line-height: 1.3; font-weight: 700; color: #25221F;">
                 ${escapeHtml(data.discountBadge)} on ${escapeHtml(data.category.name)}
               </h1>
 
               ${data.category.description ? `
-              <p style="margin: 0 auto 16px; max-width: 480px; font-size: 14px; line-height: 1.5; color: #57534e;">
+              <p style="margin: 0 auto 16px; max-width: 480px; font-size: 14px; line-height: 1.5; color: #887D70;">
                 ${escapeHtml(data.category.description)}
               </p>
               ` : ''}
 
               ${expiryFormatted ? `
-              <p style="margin: 0 0 20px; font-size: 13px; font-weight: 600; color: #8c531b;">
+              <p style="margin: 0 0 20px; font-size: 13px; font-weight: 600; color: #8B5E3C;">
                 ⏰ Offer ends on <span style="text-decoration: underline;">${escapeHtml(expiryFormatted)}</span>
               </p>
               ` : ''}
 
               ${categoryImageUrl ? `
-              <div style="margin: 0 0 20px; border-radius: 12px; overflow: hidden; border: 1px solid #ebd9c8;">
+              <div style="margin: 0 0 20px; border-radius: 12px; overflow: hidden; border: 1px solid #E5D6C4;">
                 <a href="${escapeHtml(categoryUrl)}" target="_blank" style="text-decoration: none; display: block;">
                   <img src="${escapeHtml(categoryImageUrl)}" alt="${escapeHtml(data.category.name)}" width="544" style="width: 100%; max-height: 260px; object-fit: cover; display: block;" />
                 </a>
@@ -261,7 +262,7 @@ ${sharedEmailHead(subject)}
 
               <!-- Primary CTA -->
               <div style="margin: 20px 0 10px;">
-                <a href="${escapeHtml(categoryUrl)}" target="_blank" class="mobile-btn" style="display: inline-block; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; font-weight: 700; color: #ffffff; background-color: #2a1215; text-decoration: none; border-radius: 10px; padding: 10px 20px; letter-spacing: 0.02em; box-shadow: 0 2px 8px rgba(42, 18, 21, 0.2);">
+                <a href="${escapeHtml(categoryUrl)}" target="_blank" class="mobile-btn" style="display: inline-block; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; font-weight: 700; color: #FFFFFF; background-color: #8B5E3C; text-decoration: none; border-radius: 10px; padding: 10px 20px; letter-spacing: 0.02em; box-shadow: 0 2px 8px rgba(139, 94, 60, 0.2);">
                   Shop ${escapeHtml(data.category.name)} &rarr;
                 </a>
               </div>
@@ -272,8 +273,8 @@ ${sharedEmailHead(subject)}
           <!-- Product Showcase -->
           <tr>
             <td class="email-body-td" style="padding: 10px 28px 24px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-              <div style="border-top: 1px solid #f0e9df; padding-top: 24px; margin-bottom: 16px;">
-                <h2 style="margin: 0 0 14px; font-family: Georgia, 'Times New Roman', serif; font-size: 16px; font-weight: 700; color: #2a1215;">
+              <div style="border-top: 1px solid #E5D6C4; padding-top: 24px; margin-bottom: 16px;">
+                <h2 style="margin: 0 0 14px; font-family: Georgia, 'Times New Roman', serif; font-size: 16px; font-weight: 700; color: #25221F;">
                   Featured Pieces in this Collection
                 </h2>
               </div>
@@ -283,7 +284,7 @@ ${sharedEmailHead(subject)}
               </table>
 
               <div style="text-align: center; margin-top: 16px;">
-                <a href="${escapeHtml(categoryUrl)}" target="_blank" class="mobile-btn" style="display: inline-block; font-size: 14px; font-weight: 700; color: #2a1215; background-color: #f7f4ee; border: 1px solid #dfd6c8; text-decoration: none; border-radius: 8px; padding: 10px 20px;">
+                <a href="${escapeHtml(categoryUrl)}" target="_blank" class="mobile-btn" style="display: inline-block; font-size: 14px; font-weight: 700; color: #25221F; background-color: #F4EFE6; border: 1px solid #E5D6C4; text-decoration: none; border-radius: 8px; padding: 10px 20px;">
                   View All Pieces in ${escapeHtml(data.category.name)} &rarr;
                 </a>
               </div>
@@ -293,20 +294,20 @@ ${sharedEmailHead(subject)}
 
           <!-- Footer -->
           <tr>
-            <td class="email-footer-td" style="padding: 24px 28px; background-color: #faf7f2; border-top: 1px solid #f0e9df; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 12px; line-height: 1.6; color: #78716c;">
-              <p style="margin: 0 0 8px; font-weight: 600; color: #44403c;">
+            <td class="email-footer-td" style="${EMAIL_FOOTER_STYLE}">
+              <p style="margin: 0 0 8px; font-weight: 600; color: #25221F;">
                 ${escapeHtml(storeName)}
               </p>
               ${data.supportEmail || data.supportPhone ? `
               <p style="margin: 0 0 10px;">
                 Questions? Reach out to us at 
-                ${data.supportEmail ? `<a href="mailto:${escapeHtml(data.supportEmail)}" style="color: #2a1215; text-decoration: underline;">${escapeHtml(data.supportEmail)}</a>` : ''}
+                ${data.supportEmail ? `<a href="mailto:${escapeHtml(data.supportEmail)}" style="color: #8B5E3C; text-decoration: underline;">${escapeHtml(data.supportEmail)}</a>` : ''}
                 ${data.supportEmail && data.supportPhone ? ' or ' : ''}
-                ${data.supportPhone ? `<span style="color: #2a1215; font-weight: 500;">${escapeHtml(data.supportPhone)}</span>` : ''}
+                ${data.supportPhone ? `<span style="color: #25221F; font-weight: 500;">${escapeHtml(data.supportPhone)}</span>` : ''}
               </p>
               ` : ''}
-              <p style="margin: 0; font-size: 11px; color: #a8a29e;">
-                You received this exclusive update because you are ${data.unsubscribeUrl ? 'subscribed to' : 'an active, verified customer of'} ${escapeHtml(storeName)}. Prices and discounts are in INR and subject to availability.${data.unsubscribeUrl ? ` &middot; <a href="${escapeHtml(data.unsubscribeUrl)}" style="color: #354B3D; text-decoration: underline; font-weight: 600;">Unsubscribe</a>` : ''}
+              <p style="margin: 0; font-size: 11px; color: #887D70;">
+                You received this exclusive update because you are ${data.unsubscribeUrl ? 'subscribed to' : 'an active, verified customer of'} ${escapeHtml(storeName)}. Prices and discounts are in INR and subject to availability.${data.unsubscribeUrl ? ` &middot; <a href="${escapeHtml(data.unsubscribeUrl)}" style="color: #8B5E3C; text-decoration: underline; font-weight: 600;">Unsubscribe</a>` : ''}
               </p>
             </td>
           </tr>
@@ -363,24 +364,24 @@ export function productPromotionEmail(data: ProductPromotionEmailData): { subjec
   const html = `<!DOCTYPE html>
 <html lang="en">
 ${sharedEmailHead(subject)}
-<body style="margin: 0; padding: 0; background-color: #f7f4ee; -webkit-font-smoothing: antialiased;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f7f4ee; width: 100%;">
+<body style="margin: 0; padding: 0; background-color: #F4EFE6; -webkit-font-smoothing: antialiased;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #F4EFE6; width: 100%;">
     <tr>
       <td align="center" class="email-outer-td" style="padding: 24px 12px 48px;">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="email-card" style="width: 100%; max-width: 600px; background-color: #ffffff; border: 1px solid #e7ded4; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(42, 18, 21, 0.05); text-align: left;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="email-card" style="width: 100%; max-width: 600px; background-color: #FFFFFF; border: 1px solid #E5D6C4; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(37, 34, 31, 0.05); text-align: left;">
           
           <!-- Brand Header -->
           <tr>
-            <td class="email-header-td" style="padding: 24px 28px 18px; border-bottom: 1px solid #f0e9df; background-color: #faf7f2;">
+            <td class="email-header-td" style="padding: 24px 28px 18px; border-bottom: 1px solid #E5D6C4; background-color: #F4EFE6;">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                 <tr>
                   <td valign="middle">
-                    <span style="font-family: Georgia, 'Times New Roman', serif; font-size: 17px; font-weight: 700; color: #2a1215; letter-spacing: -0.01em;">
+                    <span style="font-family: Georgia, 'Times New Roman', serif; font-size: 17px; font-weight: 700; color: #25221F; letter-spacing: -0.01em;">
                       ${escapeHtml(storeName)}
                     </span>
                   </td>
                   <td align="right" valign="middle">
-                    <span style="display: inline-block; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #28613a; background-color: #eaf5ee; border: 1px solid #b8dfc4; border-radius: 9999px; padding: 4px 10px;">
+                    <span style="display: inline-block; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #25221F; background-color: #D5BCA1; border: 1px solid #AAA093; border-radius: 9999px; padding: 4px 10px;">
                       ${escapeHtml(data.discountBadge)}
                     </span>
                   </td>
@@ -393,22 +394,22 @@ ${sharedEmailHead(subject)}
           <tr>
             <td class="email-hero-td" style="padding: 28px 28px 24px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; text-align: center;">
               
-              <p style="margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #8c531b;">
+              <p style="margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #8B5E3C;">
                 Spotlight Deal
               </p>
               
-              <h1 class="email-headline" style="margin: 0 0 12px; font-family: Georgia, 'Times New Roman', serif; font-size: 21px; line-height: 1.3; font-weight: 700; color: #2a1215;">
+              <h1 class="email-headline" style="margin: 0 0 12px; font-family: Georgia, 'Times New Roman', serif; font-size: 21px; line-height: 1.3; font-weight: 700; color: #25221F;">
                 ${escapeHtml(data.product.name)}
               </h1>
 
               ${data.product.description ? `
-              <p style="margin: 0 auto 16px; max-width: 480px; font-size: 14px; line-height: 1.5; color: #57534e;">
+              <p style="margin: 0 auto 16px; max-width: 480px; font-size: 14px; line-height: 1.5; color: #887D70;">
                 ${escapeHtml(data.product.description)}
               </p>
               ` : ''}
 
               ${productImageUrl ? `
-              <div style="margin: 0 auto 20px; max-width: 480px; border-radius: 12px; overflow: hidden; border: 1px solid #ebd9c8;">
+              <div style="margin: 0 auto 20px; max-width: 480px; border-radius: 12px; overflow: hidden; border: 1px solid #E5D6C4;">
                 <a href="${escapeHtml(productUrl)}" target="_blank" style="text-decoration: none; display: block;">
                   <img src="${escapeHtml(productImageUrl)}" alt="${escapeHtml(data.product.name)}" width="480" style="width: 100%; max-height: 340px; object-fit: cover; display: block;" />
                 </a>
@@ -416,17 +417,17 @@ ${sharedEmailHead(subject)}
               ` : ''}
 
               <!-- Price Box -->
-              <div style="display: inline-block; background-color: #fdfbf7; border: 1px solid #e7ded4; border-radius: 12px; padding: 14px 20px; margin-bottom: 20px;">
-                <div style="font-size: 13px; font-weight: 600; color: #78716c; margin-bottom: 4px;">
+              <div style="display: inline-block; background-color: #FFFFFF; border: 1px solid #E5D6C4; border-radius: 12px; padding: 14px 20px; margin-bottom: 20px;">
+                <div style="font-size: 13px; font-weight: 600; color: #887D70; margin-bottom: 4px;">
                   ${escapeHtml(prefix)}Current Price
                 </div>
-                <div style="font-size: 18px; font-weight: 700; color: #28613a; font-variant-numeric: tabular-nums; line-height: 1.3;">
+                <div style="font-size: 18px; font-weight: 700; color: #8B5E3C; font-variant-numeric: tabular-nums; line-height: 1.3;">
                   ${escapeHtml(discPrice)}
-                  ${origPrice !== discPrice ? `<span style="font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; color: #78716c; text-decoration: line-through; margin-left: 10px;">${escapeHtml(origPrice)}</span>` : ''}
+                  ${origPrice !== discPrice ? `<span style="font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; color: #887D70; text-decoration: line-through; margin-left: 10px;">${escapeHtml(origPrice)}</span>` : ''}
                 </div>
                 ${savingsLabel ? `
                 <div style="margin-top: 6px;">
-                  <span style="display: inline-block; font-size: 12px; font-weight: 700; color: #28613a; background-color: #eaf5ee; border: 1px solid #b8dfc4; padding: 3px 8px; border-radius: 4px;">
+                  <span style="display: inline-block; font-size: 12px; font-weight: 700; color: #25221F; background-color: #D5BCA1; border: 1px solid #AAA093; padding: 3px 8px; border-radius: 4px;">
                     ${escapeHtml(savingsLabel)} (${escapeHtml(data.discountBadge)})
                   </span>
                 </div>
@@ -434,14 +435,14 @@ ${sharedEmailHead(subject)}
               </div>
 
               ${expiryFormatted ? `
-              <p style="margin: 0 0 20px; font-size: 13px; font-weight: 600; color: #8c531b;">
+              <p style="margin: 0 0 20px; font-size: 13px; font-weight: 600; color: #8B5E3C;">
                 ⏰ Limited time offer: Ends on <span style="text-decoration: underline;">${escapeHtml(expiryFormatted)}</span>
               </p>
               ` : ''}
 
               <!-- CTA Button -->
               <div style="margin: 10px 0 10px;">
-                <a href="${escapeHtml(productUrl)}" target="_blank" class="mobile-btn" style="display: inline-block; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; font-weight: 700; color: #ffffff; background-color: #2a1215; text-decoration: none; border-radius: 10px; padding: 10px 20px; letter-spacing: 0.02em; box-shadow: 0 2px 8px rgba(42, 18, 21, 0.2);">
+                <a href="${escapeHtml(productUrl)}" target="_blank" class="mobile-btn" style="display: inline-block; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; font-weight: 700; color: #FFFFFF; background-color: #8B5E3C; text-decoration: none; border-radius: 10px; padding: 10px 20px; letter-spacing: 0.02em; box-shadow: 0 2px 8px rgba(139, 94, 60, 0.2);">
                   Shop This Deal &rarr;
                 </a>
               </div>
@@ -450,10 +451,10 @@ ${sharedEmailHead(subject)}
 
           <!-- Reassurance Strip -->
           <tr>
-            <td style="padding: 16px 28px; background-color: #faf7f2; border-top: 1px solid #f0e9df; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; text-align: center;">
+            <td style="padding: 16px 28px; background-color: #F4EFE6; border-top: 1px solid #E5D6C4; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; text-align: center;">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                 <tr>
-                  <td align="center" style="font-size: 13px; color: #57534e; line-height: 1.5;">
+                  <td align="center" style="font-size: 13px; color: #887D70; line-height: 1.5;">
                     ✨ <strong>Curated for living</strong> &nbsp;&bull;&nbsp; 📦 <strong>Safe doorstep delivery across India</strong>
                   </td>
                 </tr>
@@ -463,20 +464,20 @@ ${sharedEmailHead(subject)}
 
           <!-- Footer -->
           <tr>
-            <td class="email-footer-td" style="padding: 24px 28px; background-color: #faf7f2; border-top: 1px solid #f0e9df; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 12px; line-height: 1.6; color: #78716c;">
-              <p style="margin: 0 0 8px; font-weight: 600; color: #44403c;">
+            <td class="email-footer-td" style="${EMAIL_FOOTER_STYLE}">
+              <p style="margin: 0 0 8px; font-weight: 600; color: #25221F;">
                 ${escapeHtml(storeName)}
               </p>
               ${data.supportEmail || data.supportPhone ? `
               <p style="margin: 0 0 10px;">
                 Questions? Reach out to us at 
-                ${data.supportEmail ? `<a href="mailto:${escapeHtml(data.supportEmail)}" style="color: #2a1215; text-decoration: underline;">${escapeHtml(data.supportEmail)}</a>` : ''}
+                ${data.supportEmail ? `<a href="mailto:${escapeHtml(data.supportEmail)}" style="color: #8B5E3C; text-decoration: underline;">${escapeHtml(data.supportEmail)}</a>` : ''}
                 ${data.supportEmail && data.supportPhone ? ' or ' : ''}
-                ${data.supportPhone ? `<span style="color: #2a1215; font-weight: 500;">${escapeHtml(data.supportPhone)}</span>` : ''}
+                ${data.supportPhone ? `<span style="color: #25221F; font-weight: 500;">${escapeHtml(data.supportPhone)}</span>` : ''}
               </p>
               ` : ''}
-              <p style="margin: 0; font-size: 11px; color: #a8a29e;">
-                You received this exclusive update because you are ${data.unsubscribeUrl ? 'subscribed to' : 'an active, verified customer of'} ${escapeHtml(storeName)}. Prices and discounts are in INR and subject to availability.${data.unsubscribeUrl ? ` &middot; <a href="${escapeHtml(data.unsubscribeUrl)}" style="color: #354B3D; text-decoration: underline; font-weight: 600;">Unsubscribe</a>` : ''}
+              <p style="margin: 0; font-size: 11px; color: #887D70;">
+                You received this exclusive update because you are ${data.unsubscribeUrl ? 'subscribed to' : 'an active, verified customer of'} ${escapeHtml(storeName)}. Prices and discounts are in INR and subject to availability.${data.unsubscribeUrl ? ` &middot; <a href="${escapeHtml(data.unsubscribeUrl)}" style="color: #8B5E3C; text-decoration: underline; font-weight: 600;">Unsubscribe</a>` : ''}
               </p>
             </td>
           </tr>

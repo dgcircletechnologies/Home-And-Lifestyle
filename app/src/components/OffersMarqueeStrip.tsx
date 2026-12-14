@@ -72,7 +72,7 @@ function OffersBand({ offers }: { offers: Promotion[] }) {
   </View>;
 
   return <View style={{ flexDirection: 'column', marginTop: -StyleSheet.hairlineWidth, paddingVertical: 13, gap: 8, overflow: 'hidden',
-    borderTopWidth: 0, borderBottomWidth: 0, backgroundColor: theme.colors.backgroundAlt }}>
+    borderTopWidth: 0, borderBottomWidth: 0, backgroundColor: theme.colors.sand }}>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14 }}>
       <Animated.View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: theme.colors.ink,
         opacity: reducedMotion ? 1 : dotOpacity,

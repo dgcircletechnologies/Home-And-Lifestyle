@@ -10,9 +10,9 @@ import { getSocialLinks, type PublicSocialLink } from '../services/socialLinksSe
 import { AppText } from './AppText';
 import { SocialLinkIcon, socialLinkAccessibilityLabel } from './SocialLinkIcons';
 
-const creamMuted = 'rgba(255, 248, 239, 0.80)';
-const creamSubtle = 'rgba(255, 248, 239, 0.72)';
-const dividerLine = 'rgba(255, 248, 239, 0.16)';
+const creamMuted = 'rgba(244, 239, 230, 0.75)';
+const creamSubtle = 'rgba(244, 239, 230, 0.75)';
+const dividerLine = 'rgba(244, 239, 230, 0.14)';
 
 const accountLinks = [
   ['My Account', 'Account'],
@@ -131,7 +131,7 @@ export function AppFooter() {
                   <SocialLinkIcon
                     platform={link.platform}
                     size={22}
-                    color="#FFF8EF"
+                    color={theme.colors.white}
                   />
                 </Pressable>
               ))}
@@ -143,11 +143,11 @@ export function AppFooter() {
       {linkGroup('Information', informationLinks)}
       <View style={{ borderTopWidth: 1, borderTopColor: dividerLine, paddingTop: 24, gap: 12, alignItems: 'center' }}>
         <AppText style={{ textAlign: 'center', fontFamily: theme.fonts.manropeMedium, fontSize: 13, lineHeight: 20, color: creamMuted, fontVariant: ['tabular-nums'] }}>
-          © All Rights Reserved | By <AppText style={{ fontFamily: theme.fonts.manropeSemiBold, fontSize: 13, lineHeight: 20, color: theme.colors.butterYellow }}>{brand}.</AppText>
+          © All Rights Reserved | By <AppText style={{ fontFamily: theme.fonts.manropeSemiBold, fontSize: 13, lineHeight: 20, color: theme.colors.sand }}>{brand}.</AppText>
         </AppText>
         <View accessibilityLabel="Payment methods" style={{ flexDirection: 'row', justifyContent: 'center', gap: 8 }}>
           {paymentMethods.map(method => <View key={method.name} style={{ width: 54, height: 34, padding: 6, borderRadius: 4,
-            borderWidth: 1, borderColor: 'rgba(255, 248, 239, 0.22)', backgroundColor: theme.colors.white,
+            borderWidth: 1, borderColor: 'rgba(244, 239, 230, 0.22)', backgroundColor: theme.colors.white,
             alignItems: 'center', justifyContent: 'center' }}>
             <Image source={method.source} accessibilityLabel={method.name} style={{ width: 40, height: 20 }} resizeMode="contain" />
           </View>)}

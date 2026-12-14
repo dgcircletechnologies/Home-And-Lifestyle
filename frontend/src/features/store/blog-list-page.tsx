@@ -9,9 +9,9 @@ import { publicBlogApi, type PublicBlogCard } from './blog-api';
 
 export function BlogListCard({ post }: { post: PublicBlogCard }) {
   return (
-    <article className="store-blog-card flex flex-col overflow-hidden rounded-2xl border border-[rgba(53,75,61,0.12)] bg-white text-left">
+    <article className="store-blog-card flex flex-col overflow-hidden rounded-2xl border border-[rgba(170,160,147,0.12)] bg-white text-left">
       <Link href={`/blog/${post.slug}`} className="store-blog-card-link group flex h-full flex-col text-left">
-      <div className="block aspect-[16/10] w-full overflow-hidden bg-[#F4DCC5]/45">
+      <div className="block aspect-[16/10] w-full overflow-hidden bg-store-beige/45">
         {post.coverImageUrl ? (
           <img
             src={post.coverImageUrl}
@@ -20,21 +20,21 @@ export function BlogListCard({ post }: { post: PublicBlogCard }) {
             loading="lazy"
           />
         ) : (
-          <div className="grid size-full place-items-center p-6 text-center font-[family-name:var(--font-display)] text-2xl font-semibold italic text-[#354B3D]">
+          <div className="grid size-full place-items-center p-6 text-center font-[family-name:var(--font-display)] text-2xl font-semibold italic text-store-charcoal">
             The Journal
           </div>
         )}
       </div>
       <div className="flex flex-1 flex-col items-start gap-2 p-5 text-left">
         {post.category && (
-          <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-[rgba(53,75,61,0.12)] bg-[#FFF8EF] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#354B3D]">
-            <Tag size={14} className="shrink-0 text-[#354B3D]" aria-hidden="true" />
+          <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-[rgba(170,160,147,0.35)] bg-[#FFFFFF] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-store-charcoal">
+            <Tag size={14} className="shrink-0 text-store-charcoal" aria-hidden="true" />
             <span className="min-w-0 truncate">{post.category}</span>
           </span>
         )}
-        <h2 className="m-0 line-clamp-2 font-[family-name:var(--font-display)] text-[22px] font-semibold not-italic leading-[1.25] text-[#1C1F1D]">{post.title}</h2>
-        {post.excerpt && <p className="m-0 line-clamp-2 font-[family-name:var(--font-sans)] text-sm font-normal leading-relaxed text-[#5C645E]">{post.excerpt}</p>}
-        <span className="mt-auto inline-flex items-center gap-1.5 whitespace-nowrap pt-2 font-[family-name:var(--font-sans)] text-[13px] font-medium text-[#5C645E] tabular-nums">
+        <h2 className="m-0 line-clamp-2 font-[family-name:var(--font-display)] text-[22px] font-semibold not-italic leading-[1.25] text-store-charcoal">{post.title}</h2>
+        {post.excerpt && <p className="m-0 line-clamp-2 font-[family-name:var(--font-sans)] text-sm font-normal leading-relaxed text-store-grey">{post.excerpt}</p>}
+        <span className="mt-auto inline-flex items-center gap-1.5 whitespace-nowrap pt-2 font-[family-name:var(--font-sans)] text-[13px] font-medium text-store-grey tabular-nums">
           <Clock size={14} className="shrink-0" aria-hidden="true" /> {post.readTimeMinutes} min read
         </span>
       </div>

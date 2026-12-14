@@ -46,7 +46,7 @@ export function AddedToCartModal({ visible, onClose, onViewCart, productName, sk
         borderWidth: 1, borderColor: theme.colors.border, ...theme.shadows.card,
         opacity, transform: [{ scale }] }}>
         <View style={{ width: 52, height: 52, borderRadius: theme.radii.pill,
-          backgroundColor: '#E3ECE5', alignItems: 'center', justifyContent: 'center' }}>
+          backgroundColor: theme.colors.softBeige, alignItems: 'center', justifyContent: 'center' }}>
           <Check color={theme.colors.price} size={26} weight="regular" />
         </View>
         <AppText variant="sectionHeading" style={{ fontSize: 31, lineHeight: 36,

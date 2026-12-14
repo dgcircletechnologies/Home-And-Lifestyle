@@ -36,7 +36,7 @@ export function CouponBox({ embedded = false }: { embedded?: boolean }) {
     </View>
     {applied ? <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
       gap: 8, borderRadius: theme.radii.pill, paddingHorizontal: 12, paddingVertical: 8,
-      backgroundColor: 'rgba(215, 229, 209, 0.55)' }}>
+      backgroundColor: 'rgba(229, 214, 196, 0.55)' }}>
       <AppText variant="navLabel" style={{ flex: 1, color: theme.colors.ink,
         fontVariant: ['tabular-nums'], fontFamily: theme.fonts.manropeSemiBold }}>
         {applied.code} — {formatInr(applied.savingsPaise)} saved
@@ -47,7 +47,7 @@ export function CouponBox({ embedded = false }: { embedded?: boolean }) {
       </Pressable>
     </View> : <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, padding: 4,
       minHeight: 48, borderRadius: theme.radii.pill, borderWidth: 1,
-      borderColor: theme.colors.borderStrong, backgroundColor: 'rgba(255, 248, 239, 0.6)' }}>
+      borderColor: theme.colors.borderStrong, backgroundColor: 'rgba(244, 239, 230, 0.6)' }}>
       <TextInput accessibilityLabel="Coupon code" value={code}
         onChangeText={value => { setCode(value.toUpperCase()); setMessage(null); }}
         autoCapitalize="characters" autoCorrect={false} maxLength={40}
@@ -59,10 +59,10 @@ export function CouponBox({ embedded = false }: { embedded?: boolean }) {
       <Pressable accessibilityRole="button" disabled={busy || !code.trim()}
         onPress={() => { void apply(); }} style={({ pressed }) => ({ minWidth: 68, height: 40,
           alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14,
-          borderRadius: theme.radii.pill, borderWidth: 1, borderColor: theme.colors.ink,
-          backgroundColor: code.trim() ? theme.colors.ink : 'transparent', opacity: pressed ? 0.85 : 1 })}>
+          borderRadius: theme.radii.pill, borderWidth: 1, borderColor: theme.colors.caramelBrown,
+          backgroundColor: code.trim() ? theme.colors.caramelBrown : 'transparent', opacity: pressed ? 0.85 : 1 })}>
         <AppText variant="button" style={{ fontSize: 13, fontFamily: theme.fonts.manropeSemiBold,
-          color: code.trim() ? theme.colors.creamText : theme.colors.ink }}>{busy ? 'Checking…' : 'Apply'}</AppText>
+          color: code.trim() ? theme.colors.creamText : theme.colors.caramelBrown }}>{busy ? 'Checking…' : 'Apply'}</AppText>
       </Pressable>
     </View>}
     {message || couponError ? <AppText variant="navLabel" accessibilityRole="alert"

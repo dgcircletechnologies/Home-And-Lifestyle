@@ -15,30 +15,25 @@ export function ShopTheEditSection({ collection }: ShopTheEditSectionProps) {
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
   const { width } = useWindowDimensions();
   const image = collection?.products?.[0]?.primaryImage ?? collection?.products?.[0]?.image;
-  return <View style={{ backgroundColor: theme.colors.sectionSage, paddingHorizontal: 14,
+  return <View style={{ backgroundColor: theme.colors.background, paddingHorizontal: 14,
     paddingVertical: Math.round(width * 0.075) }}>
-    <View style={{ overflow: 'hidden', borderRadius: theme.radii.xl, backgroundColor: theme.colors.ink }}>
+    <View style={{ overflow: 'hidden', borderRadius: theme.radii.xl, backgroundColor: theme.colors.softBeige }}>
       {image ? <StorefrontImage image={image} alt={collection?.name ?? 'The current edit'}
         style={{ width: '100%', aspectRatio: 1.7 }} /> : null}
       <View style={{ paddingHorizontal: 22, paddingVertical: 24, alignItems: 'flex-start' }}>
-        <AppText variant="eyebrow" style={{ color: theme.colors.surfaceMuted }}>
+        <AppText variant="eyebrow" style={{ color: theme.colors.softGrey }}>
           {collection?.name ?? 'THE CURRENT EDIT'}
         </AppText>
-        <View style={{ width: '100%', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center',
-          justifyContent: 'space-between', columnGap: 12, rowGap: 8, marginTop: 4 }}>
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <EditorialSectionHeading lead="Shop the" emphasis="Edit" style={{ color: theme.colors.creamText,
-              fontSize: 34, lineHeight: 41 }} />
-          </View>
-          <AppButton variant="accent" size="md" style={{ flexShrink: 0 }} accessibilityLabel="Explore collections"
-            onPress={() => collection ? navigation.navigate('CollectionProducts', { slug: collection.slug })
-              : navigation.navigate('Main', { screen: 'Shop' })}>
-            Explore →
-          </AppButton>
-        </View>
-        <AppText variant="body" style={{ color: 'rgba(250,246,240,0.85)', marginTop: 8, marginBottom: 18 }}>
+        <EditorialSectionHeading lead="Shop the" emphasis="Edit" style={{ color: theme.colors.charcoal,
+          fontSize: 34, lineHeight: 41, marginTop: 4 }} />
+        <AppText variant="body" style={{ color: theme.colors.softGrey, marginTop: 8 }}>
           {collection?.description ?? 'A few pieces that feel right together.'}
         </AppText>
+        <AppButton variant="accent" size="md" style={{ marginTop: 20 }} accessibilityLabel="Explore collections"
+          onPress={() => collection ? navigation.navigate('CollectionProducts', { slug: collection.slug })
+            : navigation.navigate('Main', { screen: 'Shop' })}>
+          Explore →
+        </AppButton>
       </View>
     </View>
   </View>;

@@ -28,7 +28,7 @@ export function OrderSummaryCard({ summary, hasStockIssues, checkingOut = false,
   onCheckout }: OrderSummaryCardProps) {
   const canCheckout = summary.canCheckout && !hasStockIssues && !checkingOut && !disabled;
   return <View style={{ padding: 20, borderRadius: theme.radii.lg,
-    borderWidth: 1, borderColor: 'rgba(53, 75, 61, 0.14)', backgroundColor: theme.colors.white,
+    borderWidth: 1, borderColor: theme.colors.borderSubtle, backgroundColor: theme.colors.white,
     ...theme.shadows.card }}>
     <AppText style={{ fontFamily: theme.fonts.manropeSemiBold, fontSize: 11, lineHeight: 16,
       letterSpacing: 1.5, textTransform: 'uppercase', color: theme.colors.inkSecondary }}>THE DETAILS</AppText>
@@ -37,7 +37,7 @@ export function OrderSummaryCard({ summary, hasStockIssues, checkingOut = false,
       <AppText accessibilityRole="header" style={{ flexShrink: 1, fontFamily: theme.fonts.cormorantSemiBold,
         fontSize: 30, lineHeight: 35, color: theme.colors.ink }}>Order summary</AppText>
       <View style={{ paddingHorizontal: 10, paddingVertical: 5, borderRadius: theme.radii.pill,
-        backgroundColor: 'rgba(215, 229, 209, 0.55)' }}>
+        backgroundColor: 'rgba(229, 214, 196, 0.55)' }}>
         <AppText style={{ fontFamily: theme.fonts.manropeSemiBold, fontSize: 12,
           lineHeight: 16, color: theme.colors.ink }}>{summary.itemCount} {summary.itemCount === 1 ? 'item' : 'items'}</AppText>
       </View>
@@ -51,7 +51,7 @@ export function OrderSummaryCard({ summary, hasStockIssues, checkingOut = false,
     {summary.items.some(item => item.giftWrapSelected) ? <Line label="Gift Wrapping"
       value={formatInr(summary.giftWrapTotalPaise)} /> : null}
     <Line label="Shipping" value="Included" accent />
-    <View style={{ borderTopWidth: 1, borderTopColor: 'rgba(53, 75, 61, 0.14)',
+    <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.borderSubtle,
       marginTop: 11, paddingTop: 14, flexDirection: 'row', alignItems: 'center',
       justifyContent: 'space-between', gap: 10 }}>
       <AppText style={{ flex: 1, fontFamily: theme.fonts.manropeSemiBold,

@@ -116,7 +116,9 @@ function TabItem({
                 height: 17,
                 paddingHorizontal: 4,
                 borderRadius: 999,
-                backgroundColor: theme.colors.butterYellow,
+                borderWidth: 1,
+                borderColor: theme.colors.caramelBrown,
+                backgroundColor: theme.colors.sand,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
@@ -191,7 +193,7 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
               alignItems: 'center',
               gap: 4,
               paddingHorizontal: 6,
-              backgroundColor: 'rgba(28, 31, 29, 0.52)',
+              backgroundColor: 'rgba(37, 34, 31, 0.62)',
             }}
           >
             {state.routes.map((route, index) => {
