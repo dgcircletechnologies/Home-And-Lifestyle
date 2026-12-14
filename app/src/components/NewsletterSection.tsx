@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
-import { CheckCircle, EnvelopeSimple, Sparkle } from 'phosphor-react-native';
+import { CheckCircle } from 'phosphor-react-native';
 import Svg, { Path } from 'react-native-svg';
 import { theme } from '../config/theme';
 import { ApiError } from '../services/apiClient';
@@ -37,16 +37,13 @@ export function NewsletterSection() {
   const [submitting, setSubmitting] = useState(false);
   const [confirmation, setConfirmation] = useState<string | null>(null);
 
-  const kickerAnim = useRef(new Animated.Value(reducedMotion ? 1 : 0)).current;
   const headlineAnim = useRef(new Animated.Value(reducedMotion ? 1 : 0)).current;
   const subtitleAnim = useRef(new Animated.Value(reducedMotion ? 1 : 0)).current;
   const formAnim = useRef(new Animated.Value(reducedMotion ? 1 : 0)).current;
-  const floatAnim = useRef(new Animated.Value(0)).current;
   const confirmAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     if (reducedMotion) {
-      kickerAnim.setValue(1);
       headlineAnim.setValue(1);
       subtitleAnim.setValue(1);
       formAnim.setValue(1);
@@ -62,26 +59,16 @@ export function NewsletterSection() {
       });
 
     const entrance = Animated.stagger(90, [
-      timing(kickerAnim),
       timing(headlineAnim),
       timing(subtitleAnim),
       timing(formAnim),
     ]);
     entrance.start();
 
-    const floatLoop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(floatAnim, { toValue: 1, duration: 1600, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-        Animated.timing(floatAnim, { toValue: 0, duration: 1600, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-      ]),
-    );
-    floatLoop.start();
-
     return () => {
       entrance.stop();
-      floatLoop.stop();
     };
-  }, [floatAnim, formAnim, headlineAnim, kickerAnim, reducedMotion, subtitleAnim]);
+  }, [formAnim, headlineAnim, reducedMotion, subtitleAnim]);
 
   useEffect(() => {
     if (!confirmation) return;
@@ -143,11 +130,6 @@ export function NewsletterSection() {
     ],
   });
 
-  const floatTranslate = floatAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0, -3],
-  });
-
   return (
     <View
       style={{
@@ -182,32 +164,9 @@ export function NewsletterSection() {
           ...theme.shadows.card,
         }}
       >
-        <Animated.View style={[revealStyle(kickerAnim), { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }]}>
-          <Animated.View
-            style={{
-              width: 24,
-              height: 24,
-              borderRadius: 12,
-              backgroundColor: theme.colors.sectionSage,
-              alignItems: 'center',
-              justifyContent: 'center',
-              transform: [{ translateY: reducedMotion ? 0 : floatTranslate }],
-            }}
-          >
-            <EnvelopeSimple size={13} weight="bold" color={theme.colors.ink} />
-          </Animated.View>
-          <AppText
-            variant="eyebrow"
-            style={{ fontFamily: theme.fonts.manropeBold, fontSize: 11, lineHeight: 15, letterSpacing: 1.6, color: theme.colors.ink }}
-          >
-            THE STUDIO NOTE
-          </AppText>
-          <Sparkle size={13} weight="regular" color={theme.colors.ink} />
-        </Animated.View>
-
         <Animated.View style={revealStyle(headlineAnim)}>
-          <EditorialSectionHeading lead="First look at new arrivals & quiet living" emphasis="stories"
-            style={{ fontSize: 28, lineHeight: 34, color: theme.colors.ink }} />
+          <EditorialSectionHeading lead="The Studio" emphasis="Note"
+            style={{ fontSize: 30, lineHeight: 36, color: theme.colors.ink }} />
         </Animated.View>
 
         <Animated.View style={revealStyle(subtitleAnim)}>
@@ -222,7 +181,7 @@ export function NewsletterSection() {
               marginBottom: 18,
             }}
           >
-            Seasonal edits, studio notes, and private previews — delivered thoughtfully.
+            Get new arrivals, seasonal offers, and styling ideas in your inbox.
           </AppText>
         </Animated.View>
 
@@ -274,7 +233,7 @@ export function NewsletterSection() {
                   if (error) setError('');
                 }}
                 editable={!submitting}
-                placeholder="Enter your email address"
+                placeholder="Enter your email"
                 placeholderTextColor="rgba(92, 100, 94, 0.75)"
                 keyboardType="email-address"
                 autoCapitalize="none"
@@ -285,11 +244,12 @@ export function NewsletterSection() {
                 }}
                 accessibilityLabel="Email address"
                 style={{
+                  width: '100%',
                   height: 48,
                   borderRadius: theme.radii.pill,
                   backgroundColor: theme.colors.white,
                   borderWidth: 1,
-                  borderColor: error ? theme.colors.error : 'rgba(53, 75, 61, 0.25)',
+                  borderColor: error ? theme.colors.error : 'rgba(53, 75, 61, 0.24)',
                   paddingHorizontal: 20,
                   fontFamily: theme.fonts.manropeRegular,
                   fontSize: 14,
@@ -305,6 +265,7 @@ export function NewsletterSection() {
                   void handleSubmit();
                 }}
                 style={({ pressed }) => ({
+                  width: '100%',
                   height: 48,
                   borderRadius: theme.radii.pill,
                   backgroundColor: theme.colors.ink,
@@ -312,6 +273,7 @@ export function NewsletterSection() {
                   justifyContent: 'center',
                   flexDirection: 'row',
                   gap: 8,
+                  paddingHorizontal: 28,
                   opacity: submitting ? 0.72 : pressed ? 0.88 : 1,
                 })}
               >
@@ -320,7 +282,7 @@ export function NewsletterSection() {
                     <ActivityIndicator size="small" color={theme.colors.creamText} />
                     <AppText
                       variant="button"
-                      style={{ fontFamily: theme.fonts.manropeBold, fontSize: 14, color: theme.colors.creamText }}
+                      style={{ fontFamily: theme.fonts.manropeSemiBold, fontSize: 14, color: theme.colors.creamText }}
                     >
                       Subscribing…
                     </AppText>
@@ -328,9 +290,9 @@ export function NewsletterSection() {
                 ) : (
                   <AppText
                     variant="button"
-                    style={{ fontFamily: theme.fonts.manropeBold, fontSize: 14, color: theme.colors.creamText }}
+                    style={{ fontFamily: theme.fonts.manropeSemiBold, fontSize: 14, color: theme.colors.creamText }}
                   >
-                    Subscribe →
+                    Subscribe
                   </AppText>
                 )}
               </Pressable>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowRight, CheckCircle2, Loader2, Mail, Sparkles } from 'lucide-react';
+import { CheckCircle2, Loader2 } from 'lucide-react';
 import { BotanicalLeafSvg } from '../../components/storefront-ambient-backdrop';
 import { api, ApiError } from '../../lib/api';
 import { EditorialSectionHeading } from './editorial-section-heading';
@@ -105,40 +105,22 @@ export function NewsletterSection() {
           <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-[1.1fr_1fr] lg:gap-10">
             {/* Left column: editorial copy */}
             <div className="min-w-0">
-              <div
-                style={staggerStyle(0)}
-                className="mb-2.5 flex items-center gap-2 motion-reduce:!opacity-100 motion-reduce:!transform-none"
-              >
-                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#D7E5D1]/70 text-[#354B3D] store-newsletter-float">
-                  <Mail size={13} strokeWidth={2.2} aria-hidden="true" />
-                </span>
-                <span className="font-sans text-[11px] font-bold uppercase tracking-[0.16em] text-[#354B3D]">
-                  THE STUDIO NOTE
-                </span>
-                <Sparkles
-                  size={13}
-                  strokeWidth={2}
-                  className="text-[#354B3D]/75 store-newsletter-float-delayed"
-                  aria-hidden="true"
-                />
-              </div>
-
               <EditorialSectionHeading id="newsletter-heading"
-                lead="First look at new arrivals & quiet living" emphasis="stories"
-                style={staggerStyle(90)}
+                lead="The Studio" emphasis="Note"
+                style={staggerStyle(0)}
                 className="m-0 text-[#354B3D] motion-reduce:!opacity-100 motion-reduce:!transform-none" />
 
               <p
-                style={staggerStyle(180)}
+                style={staggerStyle(90)}
                 className="mt-2.5 mb-0 font-sans text-[14px] leading-relaxed text-[#5C645E] sm:text-[15px] motion-reduce:!opacity-100 motion-reduce:!transform-none"
               >
-                Seasonal edits, studio notes, and private previews — delivered thoughtfully.
+                Get new arrivals, seasonal offers, and styling ideas in your inbox.
               </p>
             </div>
 
             {/* Right column: pill form or celebratory confirmation morph */}
             <div
-              style={staggerStyle(260)}
+              style={staggerStyle(180)}
               className="w-full motion-reduce:!opacity-100 motion-reduce:!transform-none"
             >
               {confirmation ? (
@@ -154,7 +136,7 @@ export function NewsletterSection() {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} noValidate className="w-full">
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                  <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
                     <label htmlFor="newsletter-email" className="sr-only">
                       Email address
                     </label>
@@ -169,15 +151,15 @@ export function NewsletterSection() {
                         setEmail(e.target.value);
                         if (error) setError('');
                       }}
-                      placeholder="Enter your email address"
+                      placeholder="Enter your email"
                       aria-invalid={Boolean(error)}
                       aria-describedby={error ? 'newsletter-error' : undefined}
-                      className="h-12 w-full flex-1 rounded-full border border-[#354B3D]/25 bg-white px-5 font-sans text-[14px] text-[#1C1F1D] placeholder:text-[#5C645E]/75 transition-colors focus:border-[#354B3D] focus:outline-none disabled:opacity-60"
+                      className="h-12 w-full min-w-0 flex-1 rounded-full border border-[rgba(53,75,61,0.24)] bg-white px-5 font-sans text-[14px] text-[#1C1F1D] placeholder:text-[#5C645E]/75 transition-colors focus:border-[#354B3D] focus:outline-none disabled:opacity-60 sm:w-auto"
                     />
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="store-newsletter-submit inline-flex h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#354B3D] px-6 font-sans text-[14px] font-bold text-[#FFF8EF] transition-colors hover:bg-[#26382D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#354B3D] disabled:cursor-not-allowed disabled:opacity-70"
+                      className="store-newsletter-submit inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#354B3D] px-7 font-sans text-[14px] font-semibold text-[#FFF8EF] transition-colors hover:bg-[#26382D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#354B3D] disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
                     >
                       {submitting ? (
                         <>
@@ -185,10 +167,7 @@ export function NewsletterSection() {
                           <span>Subscribing…</span>
                         </>
                       ) : (
-                        <>
-                          <span>Subscribe</span>
-                          <ArrowRight size={16} strokeWidth={2.2} aria-hidden="true" />
-                        </>
+                        <span>Subscribe</span>
                       )}
                     </button>
                   </div>
