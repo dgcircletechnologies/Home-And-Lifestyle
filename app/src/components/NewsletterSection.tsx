@@ -6,7 +6,7 @@ import { theme } from '../config/theme';
 import { ApiError } from '../services/apiClient';
 import { newsletterService } from '../services/newsletterService';
 import { AppText } from './AppText';
-import { EditorialSectionHeading } from './HomeSectionLayout';
+import { EditorialSectionHeading, homeSectionVerticalPadding } from './HomeSectionLayout';
 import { useReducedMotion } from './StorefrontVisuals';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -136,7 +136,7 @@ export function NewsletterSection() {
         position: 'relative',
         overflow: 'hidden',
         backgroundColor: theme.colors.mintSage,
-        paddingVertical: Math.round(width * 0.075),
+        paddingVertical: homeSectionVerticalPadding(width),
         paddingHorizontal: 14,
       }}
     >

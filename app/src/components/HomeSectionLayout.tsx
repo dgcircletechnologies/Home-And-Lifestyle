@@ -7,6 +7,8 @@ import { AppText, FontAvailabilityContext } from './AppText';
 
 export type HomeSectionTone = 'cream' | 'peach' | 'sage';
 
+export const homeSectionVerticalPadding = (width: number) => Math.round(width * 0.0825);
+
 export function HomeSectionFrame({
   children,
   alternate = false,
@@ -25,7 +27,7 @@ export function HomeSectionFrame({
         ? theme.colors.sectionSage
         : theme.colors.background;
 
-  return <View style={{ position: 'relative', paddingVertical: Math.round(width * 0.075), backgroundColor }}>
+  return <View style={{ position: 'relative', paddingVertical: homeSectionVerticalPadding(width), backgroundColor }}>
     <AmbientBackdrop variant="quiet" />
     <View style={{ position: 'relative' }}>{children}</View>
   </View>;

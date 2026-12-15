@@ -67,6 +67,16 @@ Status: discovery baseline, 16 November 2026. Sources: the owner's project brief
 
 ## ENG-01 Schema ownership and repository review
 
+- Desktop category navbar strip, revised 15 December 2026 (CAT-01, UX-01, ENG-01): the web header keeps core links and customer actions in its top row above the eligible navbar categories and More overflow in a second desktop row. Category images appear in circles near the top of the page and collapse to labels after scrolling. The top row and its solid-white account menu stack above the category row; category and More menus stack above page content in both strip states. Distinct root categories with the same name gain a visible slug qualifier, while their IDs, routes, eligibility, and order remain intact. The mobile frosted header and drawer, Home category section, and theme palette are unchanged.
+
+- Home Shop by Category standard row, revised 15 December 2026 (CAT-01, UX-01, ENG-01): the experimental center-focused coverflow, automatic scrolling, repeated cards, and pagination dots are removed. Web uses one uniform horizontal category row with five visible cards on desktop and a 78%-width card with a next-card peek on mobile; its desktop side padding matches Shop in motion. Expo uses one uniform horizontal category list. Existing category destinations, offer labels, card colors, section colors, Explore actions, and section vertical spacing remain unchanged.
+
+- Mobile top navbar glass, 15 December 2026 (UX-01, ENG-01): below 768px, the sticky web header uses 70% Warm Ivory over supported backdrop blur (75% fallback), a 30%-opacity Warm Taupe bottom hairline, and a soft Charcoal shadow. Desktop header styling and the portalized mobile drawer, navigation, authentication, and cart behavior are unchanged.
+
+
+- Branded loader SemiBold typography, 15 December 2026 (UX-01, ENG-01): web and Expo loader brand titles use Cormorant Garamond SemiBold 600, while rotating italic quotes use its SemiBold Italic face. Both runtimes already load the 600 variants; web loader paragraphs are exempt from the generic Manrope 400 rule. Loader palettes, imagery, animation, and cache behavior are unchanged.
+
+
 - Backend transactional and subscriber email palette, 14 December 2026 (UX-01, ORD-01, MKT-01, ENG-01): verification, newsletter welcome and blog notices, promotions, and order lifecycle HTML use Warm Ivory canvas, white cards, Sand badges, Caramel Brown actions and links, and a shared Soft Beige footer style. Coupon eligibility, INR formatting, unsubscribe links, routing, and mail delivery contracts remain unchanged.
 
 
@@ -92,7 +102,7 @@ Status: discovery baseline, 16 November 2026. Sources: the owner's project brief
 
 - Home section header alignment, 12 December 2026 (UX-01, ENG-01): web and Expo place each Home section overline above its heading and CTA row. Shop by Category, Shop in motion, Featured Pieces, Shop the Edit, curated category rows, and A Thoughtful Gesture center their heading and CTA in a wrapping row with 12px horizontal and 8px vertical gaps. Long category offer rows keep the CTA beside the heading when the sunburst wraps. This changes presentation only.
 
-- Home section vertical rhythm, 12 December 2026 (UX-01, ENG-01): web content sections use internal vertical padding of `clamp(2.5rem, 4.5vw, 4.25rem)`; Expo Home content sections use internal vertical padding equal to 7.5% of the current window width, rounded to whole pixels. Hero and live-offers ticker keep their compact spacing. Full-bleed band backgrounds remain contiguous.
+- Home section vertical rhythm, revised 15 December 2026 (UX-01, ENG-01): web content sections use internal vertical padding of `clamp(2.75rem, 4.95vw, 4.675rem)`; Expo Home content sections use internal vertical padding equal to 8.25% of the current window width, rounded to whole pixels. Both are 10% above the previous 12 December spacing. Hero and live-offers ticker keep their compact spacing. Full-bleed band backgrounds remain contiguous.
 
 - Desktop navbar dropdown contrast, 11 December 2026 (CAT-01, UX-01, ENG-01): direct category child menus, More, and the account popover share a pure-white panel, Forest Green Manrope medium options, soft Peach hover/focus tint, a 1px Forest Green translucent border, 12px corners, and a soft shadow. Category menu decoration is removed so links remain crisp. Navigation destinations and eligibility are unchanged.
 

@@ -6,7 +6,7 @@ import type { StoreStackParams } from '../navigation';
 import type { StoreCollection } from '../types';
 import { AppButton } from './AppButton';
 import { AppText } from './AppText';
-import { EditorialSectionHeading } from './HomeSectionLayout';
+import { EditorialSectionHeading, homeSectionVerticalPadding } from './HomeSectionLayout';
 import { StorefrontImage } from './StorefrontVisuals';
 
 export type ShopTheEditSectionProps = { collection?: StoreCollection | null };
@@ -16,7 +16,7 @@ export function ShopTheEditSection({ collection }: ShopTheEditSectionProps) {
   const { width } = useWindowDimensions();
   const image = collection?.products?.[0]?.primaryImage ?? collection?.products?.[0]?.image;
   return <View style={{ backgroundColor: theme.colors.background, paddingHorizontal: 14,
-    paddingVertical: Math.round(width * 0.075) }}>
+    paddingVertical: homeSectionVerticalPadding(width) }}>
     <View style={{ overflow: 'hidden', borderRadius: theme.radii.xl, backgroundColor: theme.colors.softBeige }}>
       {image ? <StorefrontImage image={image} alt={collection?.name ?? 'The current edit'}
         style={{ width: '100%', aspectRatio: 1.7 }} /> : null}

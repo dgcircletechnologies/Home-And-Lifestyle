@@ -187,7 +187,7 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
 
         {/* Brand name, quote & progress below (z-20) */}
         <div className="relative z-20 mt-2 overflow-hidden">
-          <p className="branded-loader-title font-[family-name:var(--font-display)] text-[30px] font-normal leading-tight tracking-wide text-store-charcoal sm:text-[34px]">
+          <p className="branded-loader-title pr-1 font-[family-name:var(--font-display)] text-[30px] font-semibold leading-[1.2] tracking-wide text-store-charcoal sm:text-[34px]">
             {brand}
           </p>
         </div>
@@ -195,7 +195,7 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
         <div className="branded-loader-quote-wrap relative z-20 mt-2.5 flex min-h-[2.75rem] max-w-xs items-center justify-center">
           <p
             key={quoteIndex}
-            className="branded-loader-quote font-[family-name:var(--font-display)] text-[17px] italic leading-relaxed text-store-grey sm:text-[18px]"
+            className="branded-loader-quote pr-1 font-[family-name:var(--font-display)] text-[17px] font-semibold italic leading-[1.2] text-store-grey sm:text-[18px]"
           >
             {QUOTES[quoteIndex]}
           </p>

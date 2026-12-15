@@ -258,8 +258,8 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
 
   const brand = settings?.storeName?.trim() || 'Home & Lifestyle';
   const fallbackSerif = Platform.select({ ios: 'Georgia', android: 'serif', default: 'serif' });
-  const headingFont = fontsAvailable ? theme.fonts.cormorantRegular : fallbackSerif;
-  const italicFont = fontsAvailable ? theme.fonts.cormorantItalic : fallbackSerif;
+  const headingFont = fontsAvailable ? theme.fonts.cormorantSemiBold : fallbackSerif;
+  const italicFont = fontsAvailable ? theme.fonts.cormorantSemiBoldItalic : fallbackSerif;
 
   const pulseScale = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.97, 1.03] });
   const pulseOpacity = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1] });
@@ -525,9 +525,11 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
             <Text
               style={{
                 fontFamily: headingFont,
+                fontWeight: '600',
                 fontSize: 32,
-                lineHeight: 38,
+                lineHeight: 39,
                 letterSpacing: 0.6,
+                paddingRight: 4,
                 color: theme.colors.ink,
                 textAlign: 'center',
               }}
@@ -550,9 +552,11 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
           <Text
             style={{
               fontFamily: italicFont,
+              fontWeight: '600',
               fontStyle: fontsAvailable ? 'normal' : 'italic',
               fontSize: 16,
-              lineHeight: 23,
+              lineHeight: 20,
+              paddingRight: 4,
               color: theme.colors.softGrey,
               textAlign: 'center',
             }}
