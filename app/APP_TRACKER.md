@@ -5,12 +5,18 @@ Home editorial split actions, 14 December 2026: Thoughtful Gesture and Shop the 
 Home category offer seal alignment, 14 December 2026: `CategoryOfferSunburst` uses a 40px phone seal with proportional Manrope labels, and `HomeSectionHeader` centers the heading, seal, and Shop All action without a top offset. Long heading groups can still wrap. Web scales the same seal from 40px on phones to 48px on tablets and 56px on wide screens.
 # Mobile App Progress Tracker
 
+Wishlist layout correction, 16 December 2026: Product card and PDP hearts explicitly use transparent button surfaces with icon shadow and the existing pop motion; the PDP heart remains over the main gallery image. Wishlist uses full-width single-column cards with 16px gutters and a full-width Caramel action showing the bag icon and Move to Cart text together on one row at mobile width. Counts and wishlist persistence are unchanged.
+
+Wishlist, 16 December 2026: Guest product IDs persist in AsyncStorage and merge into a user-owned wishlist after sign-in. Product cards and details show animated red saved hearts. The dedicated nested Wishlist screen retains the TabBar and supports live prices, stock, removal, and Move to Cart or variant selection.
+
+Live search suggestions, 15 December 2026: `SearchScreen` now debounces live public shop queries by 250ms, cancels stale requests, and shows keyword suggestions, up to six product previews, quick links, and a See all products action. Keyboard Search still opens the existing filtered 2×2 results grid with its filters and pagination. The shared search input now says “Search for...”.
+
 Shop by Category standard row, revised 15 December 2026: the coverflow experiment was manually removed. `ShopByCategorySection` again renders one horizontal `FlatList` of uniform 78%-width category cards, with normal swipe and tap navigation. The 3-copy loop, automatic scrolling, active scaling, and pagination dots are gone. Card colors, offer ribbons, destinations, Explore action, and Home section spacing remain unchanged.
 
 Warm Ivory & Caramel Brown theme migration, 14 December 2026: `src/config/theme.ts` now owns the shared `#F4EFE6` Warm Ivory, `#E5D6C4` Soft Beige, `#D5BCA1` Sand, `#8B5E3C` Caramel (`#734D30` pressed), `#AAA093` Warm Taupe, `#25221F` Charcoal, `#887D70` Soft Grey, and white surfaces. Home, browse/filter controls, product detail, cart/checkout, account, editorial screens, loader, frosted TabBar, newsletter, and charcoal footer use these tokens. The terracotta category sunburst and red original-price accents remain. Existing fonts, animations, navigation, data contracts, and commerce flows are unchanged; this supersedes older green, mint, peach, and cream color descriptions below.
 
-Total Screens: 30 | Empty (Pending): 3 | Implemented: 27
-Total Components: 77 | Empty (Pending): 20 | Implemented: 57
+Total Screens: 31 | Empty (Pending): 3 | Implemented: 28
+Total Components: 78 | Empty (Pending): 20 | Implemented: 58
 
 Phase 1, Step 1: storefront theme tokens, Cormorant Garamond and Manrope font loading, branded React Navigation theme, dark status bar, and `AppText` are implemented. Customer screens and their existing placeholders remain at their tracked statuses.
 Phase 1, Step 2: timeout-aware mobile API client, secure Bearer access token storage, and the six core UI primitives below are implemented. Other component placeholders remain empty.
@@ -76,6 +82,7 @@ ProductDetailScreen sticky bottom action bar: `ProductDetailScreen.tsx` pins `Ad
 | Search | `src/screens/SearchScreen.tsx` | `/shop?search=...` (mobile Search tab; web Navbar/drawer) | [x] Implemented |
 | Product Details | `src/screens/ProductDetailScreen.tsx` | `/products/[slug]` | [x] Implemented |
 | Cart | `src/screens/CartScreen.tsx` | `/cart` | [x] Implemented |
+| Wishlist | `src/screens/WishlistScreen.tsx` | `/wishlist` | [x] Implemented |
 | Checkout | `src/screens/CheckoutScreen.tsx` | `/checkout` | [x] Implemented |
 | Payment Result | `src/screens/PaymentResultScreen.tsx` | `/checkout/result` | [x] Implemented |
 | Login | `src/screens/LoginScreen.tsx` | `/login` | [x] Implemented |
@@ -110,6 +117,7 @@ ProductDetailScreen sticky bottom action bar: `ProductDetailScreen.tsx` pins `Ad
 | AppText | `src/components/AppText.tsx` | Shared storefront typography roles | [x] Implemented |
 | AppButton | `src/components/AppButton.tsx` | `StoreCTA` | [x] Implemented |
 | ProductCard | `src/components/ProductCard.tsx` | `ProductCard` | [x] Implemented |
+| WishlistHeart | `src/components/WishlistHeart.tsx` | Product wishlist toggle | [x] Implemented |
 | ReelVideoCard | `src/components/ReelVideoCard.tsx` | Shop in Motion card | [x] Implemented |
 | CategoryCard | `src/components/CategoryCard.tsx` | `CategoryTile` | [x] Implemented |
 | PriceDisplay | `src/components/PriceDisplay.tsx` | Product price presentation | [x] Implemented |

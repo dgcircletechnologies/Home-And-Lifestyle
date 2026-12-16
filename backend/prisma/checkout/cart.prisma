@@ -27,23 +27,14 @@ model CartLine {
   @@index([variantId])
 }
 
-model Wishlist {
-  id             String         @id @default(uuid())
-  customerId     String?
-  guestTokenHash String?        @unique
-  customer       Customer?      @relation(fields: [customerId], references: [id], onDelete: SetNull)
-  items          WishlistItem[]
-
-  @@index([customerId])
-}
-
 model WishlistItem {
-  wishlistId String
-  productId  String
-  createdAt  DateTime @default(now())
-  wishlist   Wishlist @relation(fields: [wishlistId], references: [id], onDelete: Cascade)
-  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  id        String   @id @default(uuid())
+  userId    String
+  productId String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
 
-  @@id([wishlistId, productId])
+  @@unique([userId, productId])
   @@index([productId])
 }

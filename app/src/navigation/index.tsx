@@ -33,6 +33,7 @@ import { BlogListScreen } from '../screens/BlogListScreen';
 import { BlogDetailScreen } from '../screens/BlogDetailScreen';
 import { CategoriesScreen } from '../screens/CategoriesScreen';
 import { CheckEmailScreen } from '../screens/CheckEmailScreen';
+import { WishlistScreen } from '../screens/WishlistScreen';
 import type { AuthReturnTo } from './authReturn';
 
 export type PolicyType = 'shipping' | 'returns' | 'privacy' | 'terms';
@@ -47,6 +48,7 @@ export type StoreStackParams = {
   CollectionProducts: { slug: string };
   ShopAll: { category?: string; collection?: string; featured?: boolean; title?: string } | undefined;
   ProductDetail: { slug: string };
+  Wishlist: undefined;
   Checkout: { mode?: 'CART' | 'DIRECT'; variantId?: string; quantity?: number };
   PaymentResult: {
     orderId?: string;
@@ -96,6 +98,7 @@ function makeTabStack(
         <TabStack.Screen name="CollectionProducts" component={CollectionProductsScreen} />
         <TabStack.Screen name="ShopAll" component={ShopScreen} />
         <TabStack.Screen name="ProductDetail" component={ProductDetailScreen} />
+        <TabStack.Screen name="Wishlist" component={WishlistScreen} />
         <TabStack.Screen name="BlogList" component={BlogListScreen} />
         <TabStack.Screen name="BlogDetail" component={BlogDetailScreen} />
         <TabStack.Screen name="About" component={AboutScreen} />

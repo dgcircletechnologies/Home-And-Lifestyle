@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { FlatList, Pressable, View, useWindowDimensions } from 'react-native';
+import { FlatList, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
+import { ArrowRight, MagnifyingGlass } from 'phosphor-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, type NavigationProp, type RouteProp } from '@react-navigation/native';
 import { theme } from '../config/theme';
@@ -14,6 +15,8 @@ import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
 import { PaginationControls } from '../components/PaginationControls';
 import { ProductCard } from '../components/ProductCard';
+import { StorefrontImage } from '../components/StorefrontVisuals';
+import { formatInr } from '../components/PriceDisplay';
 import { SearchBar } from '../components/SearchBar';
 import { BrowseToolbar } from '../components/BrowseToolbar';
 import { FilterModal } from '../components/FilterModal';
@@ -49,20 +52,27 @@ export function SearchScreen() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [moreError, setMoreError] = useState<string | null>(null);
+  const [suggestions, setSuggestions] = useState<ShopProduct[]>([]);
+  const [suggestionsLoading, setSuggestionsLoading] = useState(false);
+  const [suggestionsError, setSuggestionsError] = useState(false);
   const generation = useRef(0);
   const controller = useRef<AbortController | null>(null);
   const morePending = useRef(false);
+  const suggestionsController = useRef<AbortController | null>(null);
 
   const clearSearch = useCallback(() => {
     generation.current += 1;
     controller.current?.abort();
+    suggestionsController.current?.abort();
+    setSuggestions([]); setSuggestionsLoading(false); setSuggestionsError(false);
     setQuery(''); setSearched(''); setProducts([]); setPage(null); setFilters({}); setSort('newest');
     setError(null); setMoreError(null); setLoading(false); setLoadingMore(false);
   }, []);
   const updateQuery = useCallback((value: string) => {
     if (!value) { clearSearch(); return; }
     setQuery(value);
-  }, [clearSearch]);
+    if (searched) { generation.current += 1; controller.current?.abort(); setSearched(''); setProducts([]); setPage(null); setLoading(false); }
+  }, [clearSearch, searched]);
 
   const search = useCallback(async (term: string, nextFilters: BrowseFilters, nextSort: BrowseSort) => {
     const normalized = term.trim().replace(/\s+/gu, ' ');
@@ -96,11 +106,32 @@ export function SearchScreen() {
   useEffect(() => () => {
     generation.current += 1;
     controller.current?.abort();
+    suggestionsController.current?.abort();
   }, []);
+
+  const liveTerm = query.trim().replace(/\s+/gu, ' ');
+  useEffect(() => {
+    suggestionsController.current?.abort();
+    if (searched || liveTerm.length < 2) return;
+    const nextController = new AbortController();
+    suggestionsController.current = nextController;
+    setSuggestions([]); setSuggestionsLoading(true); setSuggestionsError(false);
+    const timer = setTimeout(() => {
+      void catalogApi.shop({ search: liveTerm, page: 1, pageSize: 6 }, nextController.signal)
+        .then(result => { if (!nextController.signal.aborted) setSuggestions(result.items.slice(0, 6)); })
+        .catch(() => { if (!nextController.signal.aborted) { setSuggestions([]); setSuggestionsError(true); } })
+        .finally(() => { if (!nextController.signal.aborted) setSuggestionsLoading(false); });
+    }, 250);
+    return () => { clearTimeout(timer); nextController.abort(); };
+  }, [liveTerm, searched]);
+
+  const keywords = [...new Set(suggestions.flatMap(product => [product.name, ...product.categories.map(category => category.name)]))]
+    .filter(value => value.toLocaleLowerCase().includes(liveTerm.toLocaleLowerCase())).slice(0, 5);
 
   const submit = () => {
     const term = query.trim().replace(/\s+/gu, ' ');
     if (!term) return;
+    suggestionsController.current?.abort();
     setFilters({}); setSort('newest');
     void search(term, {}, 'newest');
   };
@@ -140,21 +171,26 @@ export function SearchScreen() {
         onOpenSort={() => setSortOpen(true)} onRemoveFilter={(key, value) => {
           const next = removeBrowseFilter(filters, key, value); setFilters(next); void search(searched, next, sort);
         }} onClearAll={() => { setFilters({}); void search(searched, {}, sort); }} /> : null}
-      {!searched ? <View style={{ paddingHorizontal: 16, paddingTop: 24, flex: 1 }}>
-        <AppText variant="eyebrow">FIND YOUR NEXT FAVOURITE</AppText>
-        <AppText variant="sectionHeading" style={{ marginTop: 3, marginBottom: 18 }}>Browse Categories</AppText>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 9 }}>
-          {categories.map(category => <Pressable key={category.id} accessibilityRole="link"
-            onPress={() => navigation.navigate('CategoryProducts', { slug: category.slug })}
-            style={({ pressed }) => ({ paddingHorizontal: 14, paddingVertical: 10,
-              backgroundColor: pressed ? theme.colors.surfaceMuted : theme.colors.surface,
-              borderWidth: 1, borderColor: theme.colors.borderStrong, borderRadius: theme.radii.pill })}>
-            <AppText variant="navLabel" style={{ fontFamily: theme.fonts.manropeSemiBold }}>{category.name}</AppText>
-          </Pressable>)}
-        </View>
-        <AppButton variant="primary" style={{ alignSelf: 'flex-start', marginTop: 25 }}
-          onPress={() => navigation.navigate('Main', { screen: 'Shop' })}>Explore Shop All →</AppButton>
-      </View> : loading && !page ? <LoadingState label="Searching pieces…" />
+      {!searched ? <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 24, paddingBottom: tabBarClearance }}>
+        {liveTerm.length >= 2 ? <>
+          <AppText variant="bodyMedium" style={{ color: theme.colors.ink, marginBottom: 10 }}>Keyword suggestions</AppText>
+          {keywords.map(value => <Pressable key={value} onPress={() => { setQuery(value); void search(value, {}, 'newest'); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 }}><MagnifyingGlass size={16} color={theme.colors.inkSecondary} weight="regular"/><AppText variant="body" style={{ color: theme.colors.inkSecondary }}>{value}</AppText></Pressable>)}
+          <AppText variant="bodyMedium" style={{ color: theme.colors.ink, marginTop: 18, marginBottom: 10 }}>Suggested products</AppText>
+          {suggestionsLoading ? <AppText variant="body" style={{ color: theme.colors.inkSecondary }}>Searching…</AppText> : suggestionsError ? <AppText variant="body" style={{ color: theme.colors.inkSecondary }}>Suggestions are unavailable. Try the full search.</AppText> : suggestions.length ? suggestions.map(product => <Pressable key={product.id} accessibilityRole="link" onPress={() => navigation.navigate('ProductDetail', { slug: product.slug })} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 8, borderRadius: 12, backgroundColor: pressed ? theme.colors.softBeige : theme.colors.surface, marginBottom: 8 })}>
+            <StorefrontImage image={product.primaryImage ?? product.image} alt={product.name} style={{ width: 64, height: 64, borderRadius: 12 }} />
+            <View style={{ flex: 1 }}><AppText variant="bodyMedium" numberOfLines={1} style={{ color: theme.colors.ink }}>{product.name}</AppText><AppText variant="navLabel" numberOfLines={1} style={{ color: theme.colors.inkSecondary }}>{product.categories[0]?.name ?? 'Home & Lifestyle'}</AppText><AppText variant="bodyMedium" style={{ color: theme.colors.accent }}>{product.minPricePaise !== null ? formatInr(product.minPricePaise) : 'View piece'}</AppText></View>
+          </Pressable>) : <AppText variant="body" style={{ color: theme.colors.inkSecondary }}>No products found for “{liveTerm}”.</AppText>}
+          <AppButton variant="primary" style={{ marginTop: 12 }} onPress={submit}>See all products</AppButton>
+        </> : null}
+        <AppText variant="bodyMedium" style={{ color: theme.colors.ink, marginTop: liveTerm.length >= 2 ? 28 : 0, marginBottom: 10 }}>Quick links</AppText>
+        {[
+          { label: 'Browse by category', onPress: () => navigation.navigate('Categories') },
+          { label: 'Shop All', onPress: () => navigation.navigate('ShopAll') },
+          { label: 'New Arrivals', onPress: () => navigation.navigate('ShopAll', { collection: 'new-arrivals', title: 'New Arrivals' }) },
+          { label: 'My Orders', onPress: () => navigation.navigate('OrderList') },
+        ].map(link => <Pressable key={link.label} accessibilityRole="link" onPress={link.onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11 }}><ArrowRight size={16} color={theme.colors.accent} weight="regular"/><AppText variant="body" style={{ color: theme.colors.inkSecondary }}>{link.label}</AppText></Pressable>)}
+        {!liveTerm && categories.length > 0 ? <><AppText variant="sectionHeading" style={{ marginTop: 24, marginBottom: 14 }}>Browse Categories</AppText><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 9 }}>{categories.map(category => <Pressable key={category.id} accessibilityRole="link" onPress={() => navigation.navigate('CategoryProducts', { slug: category.slug })} style={{ paddingHorizontal: 14, paddingVertical: 10, backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.borderStrong, borderRadius: theme.radii.pill }}><AppText variant="navLabel" style={{ fontFamily: theme.fonts.manropeSemiBold }}>{category.name}</AppText></Pressable>)}</View></> : null}
+      </ScrollView> : loading && !page ? <LoadingState label="Searching pieces…" />
         : error && !page ? <ErrorState title="Search is unavailable" message={error} onRetry={() => { void search(searched, filters, sort); }} />
           : <View style={{ flex: 1 }}>
             <FlatList data={products} keyExtractor={product => product.id} numColumns={2}

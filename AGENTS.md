@@ -67,6 +67,8 @@ Status: discovery baseline, 16 November 2026. Sources: the owner's project brief
 
 ## ENG-01 Schema ownership and repository review
 
+- Mobile Wishlist navigation, 16 December 2026 (ORD-01, UX-01, ENG-01): the web header shows the Wishlist heart and live badge on desktop only. Below 768px, the drawer has a plain “Wishlist” text link without icon or badge. The wishlist route, saved state, and desktop control remain unchanged. This refines the earlier Wishlist navigation placement.
+
 - Desktop category navbar strip, revised 15 December 2026 (CAT-01, UX-01, ENG-01): the web header keeps core links and customer actions in its top row above the eligible navbar categories and More overflow in a second desktop row. Category images appear in circles near the top of the page and collapse to labels after scrolling. The top row and its solid-white account menu stack above the category row; category and More menus stack above page content in both strip states. Distinct root categories with the same name gain a visible slug qualifier, while their IDs, routes, eligibility, and order remain intact. The mobile frosted header and drawer, Home category section, and theme palette are unchanged.
 
 - Home Shop by Category standard row, revised 15 December 2026 (CAT-01, UX-01, ENG-01): the experimental center-focused coverflow, automatic scrolling, repeated cards, and pagination dots are removed. Web uses one uniform horizontal category row with five visible cards on desktop and a 78%-width card with a next-card peek on mobile; its desktop side padding matches Shop in motion. Expo uses one uniform horizontal category list. Existing category destinations, offer labels, card colors, section colors, Explore actions, and section vertical spacing remain unchanged.

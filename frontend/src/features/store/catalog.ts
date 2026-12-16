@@ -25,6 +25,7 @@ export const catalog = {
   navigation: () => api<StoreMenu>('storefront/navigation'),
   products: (query: URLSearchParams) => api<ProductPage>(`storefront/products?${query}`),
   product: (slug: string) => api<StoreProduct>(`storefront/products/${slug}`),
+  productById: (id: string) => api<StoreProduct>(`storefront/products/by-id/${encodeURIComponent(id)}`),
   reviews: (slug: string, page = 1) => api<StoreReviews>(`storefront/products/${slug}/reviews?page=${page}`),
   submitReview: (slug: string, body: { rating: number; title?: string; body: string }) => api<{ id: string; moderationStatus: 'PENDING'; message: string }>(`customer/products/${slug}/reviews`, { method: 'POST', body }),
   category: (slug: string) => api<{ name: string; slug: string; description: string | null; imageUrl: string | null; parent: { name: string; slug: string } | null }>(`storefront/categories/${slug}`),

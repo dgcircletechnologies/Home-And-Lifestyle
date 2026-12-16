@@ -158,6 +158,11 @@ export class StorefrontService {
     if (!row) throw new NotFoundException('Product not found.');
     return this.card(row, await this.priceRules());
   }
+  async productById(id: string) {
+    const row = await this.db.product.findUnique({ where: { id }, select: { slug: true } });
+    if (!row) throw new NotFoundException('Product not found.');
+    return this.product(row.slug);
+  }
   async category(slug: string) {
     const tree = await categoryVisibility(this.db);
     const match = tree.categories.find(item => item.slug === slug);

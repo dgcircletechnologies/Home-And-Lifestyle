@@ -18,6 +18,7 @@ export class StorefrontController {
   @Get('home') home() { return this.storefront.home(); }
   @Get('navigation') navigation() { return this.storefront.menu(); }
   @Get('products') products(@Query() raw: unknown) { return this.storefront.products(parse(query, raw)); }
+  @Get('products/by-id/:id') productById(@Param('id') value: string) { return this.storefront.productById(parse(z.string().uuid(), value)); }
   @Get('products/:slug') product(@Param('slug') value: string) { return this.storefront.product(parse(slug, value)); }
   @Get('categories') categories(@Query() raw: unknown) { return this.storefront.categories(parse(categoriesQuery, raw)); }
   @Get('categories/:slug') category(@Param('slug') value: string) { return this.storefront.category(parse(slug, value)); }

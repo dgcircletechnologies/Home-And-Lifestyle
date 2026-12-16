@@ -22,7 +22,7 @@ export function SearchBar({ value, onChangeText, onClear, onSearch, ...props }: 
     </AnimatedIconButton> : <MagnifyingGlass color={theme.colors.inkSecondary} size={19} weight="regular" style={{ marginLeft: 16 }} />}
     <TextInput {...props} value={value} onChangeText={onChangeText}
       onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
-      accessibilityLabel="Search products" placeholder="Search products"
+      accessibilityLabel="Search products" placeholder="Search for..."
       placeholderTextColor={theme.colors.inkMuted} returnKeyType="search" autoCorrect={false}
       maxLength={80} selectionColor={theme.colors.accent}
       style={{ flex: 1, height: 48, minWidth: 0, paddingHorizontal: 11,

@@ -9,6 +9,7 @@ import { BrandedLoader } from './src/components/BrandedLoader';
 import { FontAvailabilityContext } from './src/components/AppText';
 import { AuthProvider } from './src/state/AuthContext';
 import { CartProvider } from './src/state/CartContext';
+import { WishlistProvider } from './src/state/WishlistContext';
 import { InitialLoadProvider, useInitialLoad } from './src/state/InitialLoadContext';
 
 void SplashScreen.preventAutoHideAsync().catch(error => {
@@ -55,7 +56,7 @@ export default function App() {
         <InitialLoadProvider>
           <AuthProvider>
             <CartProvider>
-              <RootShell fontsLoaded={fontsLoaded} />
+              <WishlistProvider><RootShell fontsLoaded={fontsLoaded} /></WishlistProvider>
             </CartProvider>
           </AuthProvider>
         </InitialLoadProvider>

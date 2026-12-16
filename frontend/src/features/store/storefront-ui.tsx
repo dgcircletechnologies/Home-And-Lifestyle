@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
+import { WishlistHeartButton } from '../wishlist/wishlist-heart-button';
 import { SectionAmbientAccents } from '../../components/storefront-ambient-backdrop';
 import { CategoryOfferSunburst } from './category-offer-sunburst';
 import { EditorialSectionHeading } from './editorial-section-heading';
@@ -44,6 +45,7 @@ export function StorePrice({
 export function StorePhoto({url,alt,priority=false}:{url:string|null|undefined;alt:string;priority?:boolean}) { const [failed,setFailed]=useState(false); return url&&!failed?<img src={url} alt={alt} loading={priority?'eager':'lazy'} fetchPriority={priority?'high':undefined} onError={()=>setFailed(true)}/>:<div className="store-image-fallback" role="img" aria-label={`No image for ${alt}`}>Home &amp; Lifestyle</div>; }
 export function ProductImage({product,priority=false}:{product:StoreProduct;priority?:boolean}) { return <StorePhoto url={product.image?.url} alt={product.image?.altText||product.name} priority={priority}/>; }
 export function ProductCard({product,shop=false,video=false}:{product:StoreProduct;shop?:boolean;video?:boolean}) {
+  const heart=<WishlistHeartButton productId={product.id} name={product.name} />;
   const [motionAllowed,setMotionAllowed]=useState(false); const videoRef=useRef<HTMLVideoElement>(null);
   useEffect(()=>{ if(!video)return; const media=window.matchMedia('(prefers-reduced-motion: reduce)'); const sync=()=>setMotionAllowed(!media.matches);sync();media.addEventListener('change',sync);return()=>media.removeEventListener('change',sync); },[video]);
   useEffect(()=>{ if(!videoRef.current)return; if(motionAllowed) void videoRef.current.play().catch(()=>undefined); else videoRef.current.pause(); },[motionAllowed]);
@@ -51,9 +53,9 @@ export function ProductCard({product,shop=false,video=false}:{product:StoreProdu
     ? product.compareAtPricePaise - product.minPricePaise : 0;
   const offerRibbonLabel = product.discountLabel ?? (savingPaise > 0 ? `${rupees(savingPaise)} OFF` : null);
   if (video && product.videoUrl) return <article className="store-product-card store-motion-card flex flex-col shrink-0 rounded-2xl">
-    <Link className="store-motion-media overflow-hidden" href={productHref(product)}>
+    <div className="store-product-media"><Link className="store-motion-media overflow-hidden" href={productHref(product)}>
       <video ref={videoRef} src={product.videoUrl} poster={product.primaryImage?.url ?? product.image?.url ?? undefined} autoPlay={motionAllowed} muted loop playsInline preload="metadata" aria-label={`${product.name} product video`}/>
-    </Link>
+    </Link>{heart}</div>
     <Link className="store-motion-thumb" href={productHref(product)} aria-label={`View ${product.name}`}><StorePhoto url={product.primaryImage?.url ?? product.image?.url} alt=""/></Link>
     <div className="store-motion-copy flex flex-col gap-0.5">
       <Link href={productHref(product)} className="store-product-name truncate block" title={product.name}>{product.name}</Link>
@@ -61,12 +63,12 @@ export function ProductCard({product,shop=false,video=false}:{product:StoreProdu
     </div>
   </article>;
   return <article className="store-product-card flex flex-col h-full rounded-2xl">
-    <Link className="store-product-photo overflow-hidden" href={productHref(product)}>
+    <div className="store-product-media"><Link className="store-product-photo overflow-hidden" href={productHref(product)}>
       {video && product.videoUrl ? <><ProductImage product={product}/><video ref={videoRef} src={product.videoUrl} poster={product.primaryImage?.url ?? product.image?.url ?? undefined} autoPlay={motionAllowed} muted loop playsInline preload="metadata" aria-label={`${product.name} product video`} className="store-motion-video"/></> : <ProductImage product={product}/>}
       {offerRibbonLabel && <span className="store-offer-ribbon"><span className="store-offer-ribbon-surface">{offerRibbonLabel}</span></span>}
       {shop && !product.available && <span className="store-stock-overlay"><strong>Out of stock</strong></span>}
       {!video && (product.secondaryImage ?? product.images?.[1]) && <img className="store-product-alt" src={(product.secondaryImage ?? product.images[1]).url} alt="" loading="lazy"/>}
-    </Link>
+    </Link>{heart}</div>
     <div className="store-product-copy flex flex-col gap-1 p-3.5 sm:p-4">
       <p className="store-product-category">{product.categories[0]?.name??'The collection'}</p>
       <Link href={productHref(product)} className="store-product-name truncate block text-[15px] sm:text-base font-semibold leading-snug" title={product.name}>{product.name}</Link>

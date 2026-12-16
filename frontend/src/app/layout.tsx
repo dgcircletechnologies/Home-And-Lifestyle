@@ -3,6 +3,7 @@ import { Cormorant_Garamond, Manrope } from 'next/font/google';
 import { AuthProvider } from '../features/auth/provider';
 import { AppFrame } from '../components/app-frame';
 import { CartProvider } from '../features/cart/cart-provider';
+import { WishlistProvider } from '../features/wishlist/wishlist-provider';
 import './globals.css';
 
 const cormorantGaramond = Cormorant_Garamond({
@@ -23,5 +24,5 @@ const manrope = Manrope({
 
 export const metadata: Metadata = { title: 'Home & Lifestyle', description: 'A thoughtful home starts here.' };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en-IN" className={`${manrope.variable} ${cormorantGaramond.variable}`}><body><AuthProvider><CartProvider><a className="skip" href="#main">Skip to content</a><AppFrame>{children}</AppFrame></CartProvider></AuthProvider></body></html>;
+  return <html lang="en-IN" className={`${manrope.variable} ${cormorantGaramond.variable}`}><body><AuthProvider><CartProvider><WishlistProvider><a className="skip" href="#main">Skip to content</a><AppFrame>{children}</AppFrame></WishlistProvider></CartProvider></AuthProvider></body></html>;
 }

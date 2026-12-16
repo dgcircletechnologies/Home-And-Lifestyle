@@ -1,7 +1,7 @@
 import React, { useContext } from 'react';
 import { Platform, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { MagnifyingGlass, User } from 'phosphor-react-native';
+import { Heart, MagnifyingGlass, User } from 'phosphor-react-native';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { theme } from '../config/theme';
 import type { StoreStackParams } from '../navigation';
@@ -35,6 +35,7 @@ export function AppHeader() {
         >
           <MagnifyingGlass color={theme.colors.ink} size={21} weight="regular" />
         </AnimatedIconButton>
+        <AnimatedIconButton accessibilityRole="button" accessibilityLabel="My Wishlist" hitSlop={4} size={44} onPress={() => navigation.navigate('Wishlist')}><Heart color={theme.colors.ink} size={21} weight="regular" /></AnimatedIconButton>
         <AnimatedIconButton
           accessibilityRole="button"
           accessibilityLabel={isAuthenticated ? 'My account' : 'Sign in'}

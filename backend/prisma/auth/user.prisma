@@ -20,6 +20,7 @@ model User {
   customerId         String?             @unique
   customer           Customer?           @relation(fields: [customerId], references: [id], onDelete: Restrict)
   sessions           Session[]
+  wishlistItems      WishlistItem[]
   stockReceipts      ProductStockReceipt[]
   orderStatusHistory OrderStatusHistory[]
   createdAt          DateTime            @default(now())

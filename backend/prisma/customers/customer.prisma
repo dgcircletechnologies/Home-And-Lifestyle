@@ -9,7 +9,6 @@ model Customer {
   updatedAt DateTime          @updatedAt
   addresses CustomerAddress[]
   carts     Cart[]
-  wishlists Wishlist[]
   orders    Order[]
   reviews   Review[]
 }

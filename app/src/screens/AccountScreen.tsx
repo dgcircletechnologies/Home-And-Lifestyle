@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
-import { BookOpen, CaretRight, EnvelopeSimple, MapPin, Package, Question, ShieldCheck, Sparkle, User, type Icon as PhosphorIcon } from 'phosphor-react-native';
+import { BookOpen, CaretRight, EnvelopeSimple, Heart, MapPin, Package, Question, ShieldCheck, Sparkle, User, type Icon as PhosphorIcon } from 'phosphor-react-native';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { theme } from '../config/theme';
 import type { StoreStackParams } from '../navigation';
@@ -66,6 +66,7 @@ export function AccountScreen() {
             </View>
             <LinkCard title="Profile Details" description="Update your name and profile details."
               Icon={User} onPress={() => navigation.navigate('ProfileEdit')} />
+            <LinkCard title="My Wishlist" description="Your saved pieces." Icon={Heart} onPress={() => navigation.navigate('Wishlist')} />
             <LinkCard title="My Orders" description="See purchases and delivery progress."
               Icon={Package} onPress={() => navigation.navigate('OrderList')} />
             <LinkCard title="Manage Addresses" description="Keep delivery details ready."
@@ -85,6 +86,7 @@ export function AccountScreen() {
             <AppButton variant="outline" onPress={() => navigation.navigate('Register',
               { returnTo: { screen: 'Account' } })}>Create Account</AppButton>
           </View>}
+          {!customer ? <LinkCard title="My Wishlist" description="Your saved pieces." Icon={Heart} onPress={() => navigation.navigate('Wishlist')} /> : null}
           <AppText variant="sectionHeading" style={{ marginTop: 15, fontSize: 29, lineHeight: 34 }}>
             Store & Help</AppText>
           <LinkCard title="About Us" Icon={Sparkle} onPress={() => navigation.navigate('About')} />

@@ -5,6 +5,7 @@ import { theme } from '../config/theme';
 import type { StoreStackParams } from '../navigation';
 import { AppText } from './AppText';
 import { PriceDisplay } from './PriceDisplay';
+import { WishlistHeart } from './WishlistHeart';
 import { StorefrontImage, productOfferLabel, productPrice, type CardProduct } from './StorefrontVisuals';
 
 export type ProductCardProps = { product: CardProduct; style?: StyleProp<ViewStyle> };
@@ -20,6 +21,7 @@ export function ProductCard({ product, style }: ProductCardProps) {
     <View style={{ aspectRatio: 4 / 5, position: 'relative', borderTopLeftRadius: theme.radii.lg - 1,
       borderTopRightRadius: theme.radii.lg - 1, overflow: 'hidden', backgroundColor: theme.colors.background }}>
       <StorefrontImage image={product.primaryImage ?? product.image} alt={product.name} style={{ flex: 1 }} />
+      <View style={{ position: 'absolute', bottom: 10, right: 10, zIndex: 4 }}><WishlistHeart productId={product.id} name={product.name} /></View>
       {offerLabel ? <View style={{ position: 'absolute', top: 10, right: 10, maxWidth: '80%', paddingHorizontal: 10,
         paddingVertical: 5, borderRadius: theme.radii.pill, backgroundColor: theme.colors.sand }}>
         <AppText variant="navLabel" numberOfLines={1} style={{ color: theme.colors.charcoal, fontSize: 11, lineHeight: 15,

@@ -16,6 +16,7 @@ import { ErrorState } from '../components/ErrorState';
 import { ImageGallery } from '../components/ImageGallery';
 import { LoadingState } from '../components/LoadingState';
 import { PriceDisplay } from '../components/PriceDisplay';
+import { WishlistHeart } from '../components/WishlistHeart';
 import { ProductAboutTab } from '../components/ProductAboutTab';
 import { ProductOfferCallout } from '../components/ProductOfferCallout';
 import { ProductReviewsTab } from '../components/ProductReviewsTab';
@@ -113,7 +114,8 @@ export function ProductDetailScreen() {
           : product ? <ScrollView ref={scroll} showsVerticalScrollIndicator={false}
             contentContainerStyle={{ paddingBottom: tabBarClearance + 80 }}>
             <ImageGallery productName={product.name} primaryImage={product.primaryImage ?? product.image}
-              secondaryImage={product.secondaryImage} videoUrl={product.videoUrl} />
+              secondaryImage={product.secondaryImage} videoUrl={product.videoUrl}
+              overlay={<WishlistHeart productId={product.id} name={product.name} size={22} />} />
             <View onLayout={event => { summaryY.current = event.nativeEvent.layout.y; }}
               style={{ paddingHorizontal: 16, paddingTop: 10 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8,

@@ -7,9 +7,9 @@ import { MutedStoreVideo, StorefrontImage } from './StorefrontVisuals';
 
 type GalleryItem = { key: string; kind: 'image' | 'video'; image: StoreImage | null; url?: string };
 export type ImageGalleryProps = { productName: string; primaryImage?: StoreImage | null;
-  secondaryImage?: StoreImage | null; videoUrl?: string | null };
+  secondaryImage?: StoreImage | null; videoUrl?: string | null; overlay?: React.ReactNode };
 
-export function ImageGallery({ productName, primaryImage, secondaryImage, videoUrl }: ImageGalleryProps) {
+export function ImageGallery({ productName, primaryImage, secondaryImage, videoUrl, overlay }: ImageGalleryProps) {
   const { width } = useWindowDimensions();
   const [active, setActive] = useState(0);
   const list = useRef<FlatList<GalleryItem>>(null);
@@ -27,7 +27,7 @@ export function ImageGallery({ productName, primaryImage, secondaryImage, videoU
   const settled = (event: NativeSyntheticEvent<NativeScrollEvent>) =>
     setActive(Math.max(0, Math.min(items.length - 1, Math.round(event.nativeEvent.contentOffset.x / width))));
   return <View accessibilityLabel={`${productName} gallery`}>
-    <FlatList ref={list} horizontal pagingEnabled data={items} keyExtractor={item => item.key}
+    <View style={{ position: 'relative' }}><FlatList ref={list} horizontal pagingEnabled data={items} keyExtractor={item => item.key}
       directionalLockEnabled={true} nestedScrollEnabled={true} scrollEventThrottle={16}
       showsHorizontalScrollIndicator={false} onMomentumScrollEnd={settled}
       getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
@@ -37,6 +37,7 @@ export function ImageGallery({ productName, primaryImage, secondaryImage, videoU
         {item.kind === 'video' && item.url ? <MutedStoreVideo url={item.url} active={active === index}
           style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }} /> : null}
       </View>} />
+      {overlay && items[active]?.kind === 'image' ? <View style={{ position: 'absolute', bottom: 12, right: 12, zIndex: 10 }}>{overlay}</View> : null}</View>
     {items.length > 1 ? <ScrollView horizontal directionalLockEnabled={true} nestedScrollEnabled={true} scrollEventThrottle={16}
       showsHorizontalScrollIndicator={false}
       accessibilityLabel="Product media thumbnails" contentContainerStyle={{ gap: 9, paddingHorizontal: 16,
