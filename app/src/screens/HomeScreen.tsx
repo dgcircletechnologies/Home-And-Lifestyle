@@ -1,9 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { RefreshControl, ScrollView, View } from 'react-native';
+import { RefreshControl, ScrollView, View, useWindowDimensions } from 'react-native';
+import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { theme } from '../config/theme';
 import { catalogApi } from '../services/catalogApi';
+import { blogApi } from '../services/blogApi';
 import { saveCachedArrivalImages } from '../services/loadingArrivalsCache';
-import type { Category, Product, Promotion, ShopProduct, StoreCollection } from '../types';
+import type { BlogPost, Category, Product, Promotion, ShopProduct, StoreCollection } from '../types';
+import type { StoreStackParams } from '../navigation';
 import { AppHeader } from '../components/AppHeader';
 import { CategoryProductRow } from '../components/CategoryProductRow';
 import { FeaturedPiecesSection } from '../components/FeaturedPiecesSection';
@@ -17,6 +20,8 @@ import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
 import { AppFooter } from '../components/AppFooter';
 import { NewsletterSection } from '../components/NewsletterSection';
+import { BlogCard } from '../components/BlogCard';
+import { HomeSectionFrame, HomeSectionHeader } from '../components/HomeSectionLayout';
 import { useTabBarClearance } from '../components/TabBar';
 import { useInitialLoad } from '../state/InitialLoadContext';
 
@@ -33,6 +38,24 @@ type HomeContent = {
   giftingCollection: StoreCollection | null;
 };
 
+function HomeJournalSection({ posts }: { posts: BlogPost[] }) {
+  const navigation = useNavigation<NavigationProp<StoreStackParams>>();
+  const { width } = useWindowDimensions();
+  if (!posts.length) return null;
+  return <HomeSectionFrame tone="cream">
+    <HomeSectionHeader eyebrow="STORIES & GUIDES" lead="The" emphasis="Journal" action="View all"
+      onAction={() => navigation.navigate('BlogList')} />
+    <ScrollView horizontal directionalLockEnabled nestedScrollEnabled scrollEventThrottle={16}
+      showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 14, paddingVertical: 18, gap: 14, alignItems: 'stretch' }}>
+      {posts.map(post => <View key={post.id} style={{ width: Math.min(width * 0.82, 320), borderRadius: theme.radii.lg,
+        backgroundColor: theme.colors.surface, shadowColor: '#25221F', shadowOpacity: 0.1,
+        shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4 }}>
+        <BlogCard post={post} onPress={item => navigation.navigate('BlogDetail', { slug: item.slug })} />
+      </View>)}
+    </ScrollView>
+  </HomeSectionFrame>;
+}
+
 export function HomeScreen() {
   const tabBarClearance = useTabBarClearance();
   const { markInitialReady } = useInitialLoad();
@@ -40,7 +63,20 @@ export function HomeScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [journalPosts, setJournalPosts] = useState<BlogPost[]>([]);
   const request = useRef(0);
+  const journalRequest = useRef(0);
+
+  const loadJournal = useCallback(async () => {
+    const currentRequest = ++journalRequest.current;
+    try {
+      const result = await blogApi.getBlogs({ page: 1, pageSize: 9 });
+      if (currentRequest === journalRequest.current) setJournalPosts(result.items
+        .filter(post => post.status === 'PUBLISHED')
+        .sort((a, b) => Date.parse(b.publishedAt ?? b.createdAt) - Date.parse(a.publishedAt ?? a.createdAt))
+        .slice(0, 9));
+    } catch { if (currentRequest === journalRequest.current) setJournalPosts([]); }
+  }, []);
 
   const load = useCallback(async (refresh = false) => {
     const currentRequest = ++request.current;
@@ -104,15 +140,16 @@ export function HomeScreen() {
 
   useEffect(() => {
     void load();
-    return () => { request.current += 1; };
-  }, [load]);
+    void loadJournal();
+    return () => { request.current += 1; journalRequest.current += 1; };
+  }, [load, loadJournal]);
 
   return <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
     <AppHeader />
     {loading && !content ? <LoadingState /> : error ? <ErrorState message={error} onRetry={() => { void load(); }} />
       : content ? <ScrollView style={{ flex: 1 }} directionalLockEnabled={true} scrollEventThrottle={16}
         contentContainerStyle={{ paddingBottom: tabBarClearance }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { void load(true); }}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { void load(true); void loadJournal(); }}
           tintColor={theme.colors.accent} colors={[theme.colors.accent]} />}>
         <HomeHeroCarousel heroProducts={content.heroProducts} />
         <OffersMarqueeStrip offers={content.offers} />
@@ -128,6 +165,7 @@ export function HomeScreen() {
         })}
         <ThoughtfulGestureSection products={content.giftProducts} giftingCollection={content.giftingCollection} />
         <NewsletterSection />
+        <HomeJournalSection posts={journalPosts} />
         <AppFooter />
       </ScrollView> : <LoadingState />}
   </View>;

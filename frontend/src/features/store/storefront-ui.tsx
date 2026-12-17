@@ -45,7 +45,7 @@ export function StorePrice({
 export function StorePhoto({url,alt,priority=false}:{url:string|null|undefined;alt:string;priority?:boolean}) { const [failed,setFailed]=useState(false); return url&&!failed?<img src={url} alt={alt} loading={priority?'eager':'lazy'} fetchPriority={priority?'high':undefined} onError={()=>setFailed(true)}/>:<div className="store-image-fallback" role="img" aria-label={`No image for ${alt}`}>Home &amp; Lifestyle</div>; }
 export function ProductImage({product,priority=false}:{product:StoreProduct;priority?:boolean}) { return <StorePhoto url={product.image?.url} alt={product.image?.altText||product.name} priority={priority}/>; }
 export function ProductCard({product,shop=false,video=false}:{product:StoreProduct;shop?:boolean;video?:boolean}) {
-  const heart=<WishlistHeartButton productId={product.id} name={product.name} />;
+  const heart=<WishlistHeartButton productId={product.id} name={product.name} className="store-wishlist-heart-card" />;
   const [motionAllowed,setMotionAllowed]=useState(false); const videoRef=useRef<HTMLVideoElement>(null);
   useEffect(()=>{ if(!video)return; const media=window.matchMedia('(prefers-reduced-motion: reduce)'); const sync=()=>setMotionAllowed(!media.matches);sync();media.addEventListener('change',sync);return()=>media.removeEventListener('change',sync); },[video]);
   useEffect(()=>{ if(!videoRef.current)return; if(motionAllowed) void videoRef.current.play().catch(()=>undefined); else videoRef.current.pause(); },[motionAllowed]);
@@ -55,6 +55,7 @@ export function ProductCard({product,shop=false,video=false}:{product:StoreProdu
   if (video && product.videoUrl) return <article className="store-product-card store-motion-card flex flex-col shrink-0 rounded-2xl">
     <div className="store-product-media"><Link className="store-motion-media overflow-hidden" href={productHref(product)}>
       <video ref={videoRef} src={product.videoUrl} poster={product.primaryImage?.url ?? product.image?.url ?? undefined} autoPlay={motionAllowed} muted loop playsInline preload="metadata" aria-label={`${product.name} product video`}/>
+      {offerRibbonLabel && <span className="store-offer-ribbon"><span className="store-offer-ribbon-surface">{offerRibbonLabel}</span></span>}
     </Link>{heart}</div>
     <Link className="store-motion-thumb" href={productHref(product)} aria-label={`View ${product.name}`}><StorePhoto url={product.primaryImage?.url ?? product.image?.url} alt=""/></Link>
     <div className="store-motion-copy flex flex-col gap-0.5">
