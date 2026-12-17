@@ -5,6 +5,7 @@ model Coupon {
   scope                String             @default("CART")
   code                 String             @unique
   enabled              Boolean            @default(false)
+  showInPopup          Boolean            @default(false)
   kind                 DiscountKind
   amountPaise          Int?
   percentBasisPoints   Int?
@@ -23,6 +24,7 @@ model Coupon {
   redemptions          CouponRedemption[]
 
   @@index([lifecycle, enabled, startsAt, expiresAt])
+  @@index([showInPopup, lifecycle, enabled, startsAt, expiresAt])
 }
 
 enum DiscountKind {

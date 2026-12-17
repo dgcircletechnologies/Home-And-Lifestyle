@@ -99,7 +99,7 @@ export class StorefrontService {
         where: activeAutomaticPromotionWhere(now),
         orderBy: [{ name: 'asc' }, { id: 'asc' }],
         select: {
-          id: true, name: true, kind: true, amountPaise: true, percentBasisPoints: true,
+          id: true, name: true, kind: true, amountPaise: true, percentBasisPoints: true, endsAt: true,
           productId: true, categoryId: true,
           product: { select: { id: true, name: true, slug: true, status: true, categories: { select: { categoryId: true } }, variants: { select: { id: true }, take: 1 } } },
           category: { select: { id: true, name: true, slug: true } },
@@ -116,7 +116,7 @@ export class StorefrontService {
         if (product.status !== 'PUBLISHED' || !product.variants.length || !product.categories.some(link => tree.isActive(link.categoryId))) return [];
       } else if (!tree.hasProducts(rule.categoryId!)) return [];
       return [{
-        id: rule.id, title: rule.name, discountType: rule.kind, discountValue,
+        id: rule.id, title: rule.name, discountType: rule.kind, discountValue, endDate: rule.endsAt,
         targetType: rule.productId ? 'PRODUCT' as const : 'CATEGORY' as const,
         targetId: target.id, targetName: target.name, targetSlug: target.slug,
       }];

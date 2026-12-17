@@ -67,6 +67,9 @@ Status: discovery baseline, 16 November 2026. Sources: the owner's project brief
 
 ## ENG-01 Schema ownership and repository review
 
+- Storefront offer and coupon popup, 17 December 2026 (MKT-01, UX-01, ADM-01, ENG-01): Admin coupon editing controls `showInPopup`, default false. The public popup coupon endpoint lists only published, enabled, in-window, non-exhausted opted-in coupons with display fields. The storefront shows guest coupon sign-up cards before active automatic offers, while signed-in customers see offers only. Session dismissal, delayed sequential display, route and overlay suppression, and real expiry countdowns govern presentation. Existing discount eligibility, newsletter subscription, and offer destinations remain authoritative.
+
+
 - Mobile Wishlist navigation, 16 December 2026 (ORD-01, UX-01, ENG-01): the web header shows the Wishlist heart and live badge on desktop only. Below 768px, the drawer has a plain “Wishlist” text link without icon or badge. The wishlist route, saved state, and desktop control remain unchanged. This refines the earlier Wishlist navigation placement.
 
 - Desktop category navbar strip, revised 15 December 2026 (CAT-01, UX-01, ENG-01): the web header keeps core links and customer actions in its top row above the eligible navbar categories and More overflow in a second desktop row. Category images appear in circles near the top of the page and collapse to labels after scrolling. The top row and its solid-white account menu stack above the category row; category and More menus stack above page content in both strip states. Distinct root categories with the same name gain a visible slug qualifier, while their IDs, routes, eligibility, and order remain intact. The mobile frosted header and drawer, Home category section, and theme palette are unchanged.

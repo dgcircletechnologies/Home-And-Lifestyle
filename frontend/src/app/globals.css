@@ -1772,3 +1772,12 @@ small, [role=alert] { color: #a12f26; }
 }
 .public-shell button.store-wishlist-move svg { flex:none; }
 .public-shell button.store-wishlist-move span { display:inline; white-space:nowrap; }
+
+@keyframes offer-popup-in {
+  from { opacity: 0; transform: scale(.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+.offer-popup-enter { animation: offer-popup-in 260ms ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .offer-popup-enter { animation: none; }
+}
