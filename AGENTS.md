@@ -67,6 +67,10 @@ Status: discovery baseline, 16 November 2026. Sources: the owner's project brief
 
 ## ENG-01 Schema ownership and repository review
 
+- Mobile drawer subcategory nesting, 17 December 2026 (CAT-01, UX-01, ENG-01): expanded parent categories in the web mobile drawer show child links in a Soft Beige tinted rounded group with a thin Caramel left accent and smaller, indented text. Parent labels remain bold Charcoal. The drawer portal, frosted surface, open/close motion, routes, and accordion behavior remain unchanged.
+
+- Product image Wishlist halo, 17 December 2026 (UX-01, ORD-01, ENG-01): web and Expo product cards and PDP main images place an edgeless smoky frosted halo behind the Wishlist heart. The heart remains the same bottom-right control with a transparent, borderless button, existing saved state and toggle behavior. This refines the 16 December transparent-heart presentation.
+
 - Editorial web footer, revised 17 December 2026 (UX-01, ORD-01, SHP-01, ADM-01, ENG-01): the customer web footer uses a four-column desktop navigation grid with Sand italic Information, Explore, Shop and Connect headings and Taupe dividers, a monogram and copyright row, and a low-opacity full-width brand wordmark. The Charcoal and Warm Ivory palette, existing real destinations and contact data, admin-managed social icon hover treatment, and local UPI, Visa, Mastercard and RuPay cards remain. Mobile native footer presentation is governed by its existing native decision.
 
 

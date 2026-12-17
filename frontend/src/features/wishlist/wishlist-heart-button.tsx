@@ -14,8 +14,10 @@ export function WishlistHeartButton({ productId, name, className = '' }: { produ
     window.setTimeout(() => setPop(false), 420);
     void wishlist.toggle(productId).catch(() => undefined);
   };
-  return <button type="button" className={`store-wishlist-heart !bg-transparent bg-transparent border-0 shadow-none p-1 hover:!bg-transparent ${saved ? 'is-saved' : ''} ${pop ? 'is-pop' : ''} ${className}`}
+  return <button type="button" className={`store-wishlist-heart !bg-transparent border-0 shadow-none p-1.5 relative inline-flex items-center justify-center ${saved ? 'is-saved' : ''} ${pop ? 'is-pop' : ''} ${className}`}
     aria-label={saved ? `Remove ${name} from wishlist` : `Save ${name} to wishlist`} aria-pressed={saved} onClick={toggle}>
-    <Heart size={21} strokeWidth={2.2} fill={saved ? 'currentColor' : 'none'} />
+    <span aria-hidden="true" className="store-wishlist-halo pointer-events-none absolute -inset-2.5 rounded-full"
+      style={{ backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' }} />
+    <Heart className="relative" size={21} strokeWidth={2.2} fill={saved ? 'currentColor' : 'none'} />
   </button>;
 }
