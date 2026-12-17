@@ -67,6 +67,9 @@ Status: discovery baseline, 16 November 2026. Sources: the owner's project brief
 
 ## ENG-01 Schema ownership and repository review
 
+- Editorial web footer, revised 17 December 2026 (UX-01, ORD-01, SHP-01, ADM-01, ENG-01): the customer web footer uses a four-column desktop navigation grid with Sand italic Information, Explore, Shop and Connect headings and Taupe dividers, a monogram and copyright row, and a low-opacity full-width brand wordmark. The Charcoal and Warm Ivory palette, existing real destinations and contact data, admin-managed social icon hover treatment, and local UPI, Visa, Mastercard and RuPay cards remain. Mobile native footer presentation is governed by its existing native decision.
+
+
 - Storefront offer and coupon popup, 17 December 2026 (MKT-01, UX-01, ADM-01, ENG-01): Admin coupon editing controls `showInPopup`, default false. The public popup coupon endpoint lists only published, enabled, in-window, non-exhausted opted-in coupons with display fields. The storefront shows guest coupon sign-up cards before active automatic offers, while signed-in customers see offers only. Session dismissal, delayed sequential display, route and overlay suppression, and real expiry countdowns govern presentation. Existing discount eligibility, newsletter subscription, and offer destinations remain authoritative.
 
 
