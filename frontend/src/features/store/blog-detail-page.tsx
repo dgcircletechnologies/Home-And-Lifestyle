@@ -60,7 +60,7 @@ export function BlogDetailPage({ slug }: { slug: string }) {
       <div className="max-w-3xl text-left">
         <StoreBreadcrumb current={post.title} parent={{ label: 'Blog', href: '/blog' }} />
 
-        <header className="mt-4 text-left">
+        <header className="text-left">
           {post.category && (
             <span className="inline-block rounded-full border border-black/10 bg-store-ivory px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-store-charcoal">
               {post.category}

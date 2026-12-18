@@ -153,7 +153,7 @@ export function AboutPage() {
         <span className="pointer-events-none absolute bottom-10 left-[38%] z-0 hidden h-56 w-44 -rotate-[18deg] select-none text-store-taupe opacity-[0.12] lg:block"><BotanicalLeafSvg /></span>
         <span className="pointer-events-none absolute bottom-16 left-[48%] z-0 hidden h-60 w-48 rotate-[14deg] select-none text-store-charcoal opacity-[0.09] lg:block"><BotanicalLeafSvg /></span>
 
-        <div className="relative z-10 mx-auto grid w-full max-w-[1460px] grid-cols-1 items-center gap-8 px-4 pt-5 pb-6 sm:px-6 sm:pt-7 sm:pb-8 lg:grid-cols-12 lg:items-start lg:gap-12 lg:px-8 lg:pt-8 lg:pb-10">
+        <div className="relative z-10 mx-auto grid w-full max-w-[1460px] grid-cols-1 items-center gap-8 px-4 pt-5 pb-6 sm:px-6 sm:pt-7 sm:pb-8 lg:grid-cols-12 lg:items-start lg:gap-12 lg:px-8 lg:pt-7 lg:pb-10">
           <div className="relative z-10 flex flex-col items-start text-left lg:col-span-6">
             <p className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.18em] text-store-charcoal">
               THE STORY SO FAR

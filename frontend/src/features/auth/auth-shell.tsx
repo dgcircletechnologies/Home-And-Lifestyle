@@ -9,7 +9,7 @@ export function AuthShell({ children, eyebrow = 'Home & Lifestyle', title, intro
         <div className="absolute inset-x-0 top-0 flex items-center justify-end p-9 text-white"><span className="rounded-full border border-white/35 px-3 py-1 text-[11px] font-semibold tracking-[0.16em] uppercase">Everyday living</span></div>
         <div className="absolute inset-x-0 bottom-0 p-10 text-white"><p className="mb-3 text-xs font-semibold tracking-[0.18em] uppercase text-white/75">Thoughtful spaces</p><h2 className="max-w-sm font-[family-name:var(--font-display)] text-5xl leading-[1.04] tracking-tight">Pieces for the way you live.</h2><p className="mt-5 max-w-sm text-sm leading-6 text-white/80">A considered collection for rooms that feel distinctly yours.</p></div>
       </aside>
-      <section className="flex min-w-0 items-start justify-center px-5 py-9 sm:px-8 sm:py-12 lg:items-center lg:px-12 xl:px-20" aria-labelledby="auth-title">
+      <section className="flex min-w-0 items-start justify-center px-5 py-5 sm:px-8 sm:py-6 lg:px-12 xl:px-20" aria-labelledby="auth-title">
         <div className="w-full max-w-[28rem]">
           <p className="mb-4 text-[11px] font-bold tracking-[0.16em] uppercase text-[var(--hl-accent)]">{eyebrow}</p>
           <h1 id="auth-title" className="m-0 font-[family-name:var(--font-display)] text-4xl leading-[1.06] tracking-tight text-[var(--hl-ink)] sm:text-5xl">{title}</h1>

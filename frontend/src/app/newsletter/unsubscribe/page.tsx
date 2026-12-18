@@ -44,7 +44,7 @@ function UnsubscribeContent() {
   }, [token]);
 
   return (
-    <section className="mx-auto flex min-h-[60vh] w-full max-w-[640px] items-center justify-center px-4 py-16">
+    <section className="store-unsubscribe-page mx-auto w-full max-w-[640px] px-4 py-5 md:py-6">
       <div className="w-full rounded-2xl border border-store-charcoal/15 bg-white p-8 text-center shadow-[0_14px_40px_-14px_rgba(170,160,147,0.12)] sm:p-10">
         {state.status === 'loading' ? (
           <div className="flex flex-col items-center gap-3 py-4" role="status">
@@ -109,7 +109,7 @@ export default function NewsletterUnsubscribePage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto flex min-h-[60vh] max-w-[640px] items-center justify-center px-4 py-16 text-sm text-store-grey">
+        <div className="store-unsubscribe-page mx-auto max-w-[640px] px-4 py-5 text-sm text-store-grey md:py-6">
           Loading…
         </div>
       }
