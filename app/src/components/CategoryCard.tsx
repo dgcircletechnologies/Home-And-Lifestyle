@@ -32,9 +32,12 @@ export function CategoryCard({ category, offer, offerLabel, showCta = true, titl
   const badge = offerLabel ?? labelFor(offer ?? category.activeOffer);
   if (homeGrid) return <Pressable accessibilityRole="link" accessibilityLabel={`Explore ${category.name}`}
     onPress={() => navigation.navigate('CategoryProducts', { slug: category.slug })}
-    style={[{ borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(170, 160, 147, 0.2)',
-      backgroundColor: theme.colors.white, shadowColor: theme.colors.charcoal,
-      shadowOpacity: 0.07, shadowRadius: 14, shadowOffset: { width: 0, height: 3 }, elevation: 2 }, style]}>
+    style={({ pressed }) => [{ borderRadius: 12, overflow: 'hidden', borderWidth: 1,
+      borderColor: 'rgba(170, 160, 147, 0.25)', borderBottomWidth: 3,
+      borderBottomColor: 'rgba(170, 160, 147, 0.32)', backgroundColor: theme.colors.white,
+      shadowColor: '#25221F', shadowOpacity: pressed ? 0.12 : 0.16, shadowRadius: pressed ? 8 : 12,
+      shadowOffset: { width: 0, height: pressed ? 4 : 8 }, elevation: pressed ? 4 : 8,
+      transform: [{ translateY: pressed ? 2 : 0 }] }, style]}>
     <View style={{ width: '100%', aspectRatio: 4 / 5, overflow: 'hidden', backgroundColor: theme.colors.backgroundAlt }}>
       <StorefrontImage image={category.primaryImage ?? category.image} alt={category.name} style={{ width: '100%', height: '100%' }} />
       {badge ? <View pointerEvents="none" style={{ position: 'absolute', top: 8, right: 8, maxWidth: '90%',

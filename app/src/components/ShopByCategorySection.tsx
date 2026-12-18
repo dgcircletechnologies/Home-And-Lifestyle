@@ -16,8 +16,8 @@ export function ShopByCategorySection({ categories, offers }: ShopByCategorySect
   return <HomeSectionFrame>
     <HomeSectionHeader eyebrow="FIND YOUR CORNER" lead="Shop by" emphasis="Category"
       action="Explore" onAction={() => navigation.navigate('Categories')} />
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'stretch', gap: 12,
-      paddingHorizontal: 16, paddingVertical: 8 }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'stretch',
+      rowGap: 18, columnGap: 12, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 16 }}>
       {categories.map(category => <CategoryCard key={category.id} category={category} homeGrid
         offer={offers.find(offer => offer.targetType === 'CATEGORY' && offer.targetId === category.id)}
         style={{ width: cardWidth }} />)}

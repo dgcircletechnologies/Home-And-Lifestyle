@@ -8,6 +8,8 @@ Home editorial split actions, 14 December 2026: Thoughtful Gesture and Shop the 
 Home category offer seal alignment, 14 December 2026: `CategoryOfferSunburst` uses a 40px phone seal with proportional Manrope labels, and `HomeSectionHeader` centers the heading, seal, and Shop All action without a top offset. Long heading groups can still wrap. Web scales the same seal from 40px on phones to 48px on tablets and 56px on wide screens.
 # Mobile App Progress Tracker
 
+Home Shop by Category 3D shadow, 18 December 2026: `CategoryCard` (`homeGrid`) adds a layered 3D elevation (`shadowColor: '#25221F'`, `shadowOffset: { width: 0, height: 8 }`, `shadowOpacity: 0.16`, `shadowRadius: 12`, `elevation: 8`), a `3px` Warm Taupe bottom lip, and subtle press feedback (`translateY: 2`), with `rowGap: 18` and `paddingBottom: 16` in `ShopByCategorySection` for shadow clearance.
+
 BlogCard full-bleed refinement, 18 December 2026: `BlogCard` now uses a `16px`-radius `#FFFFFF` card with `overflow: 'hidden'` and full-bleed 16:10 cover image (top-left `#FFFFFF` tag pill at `top: 12, left: 12`), `15px` (`lineHeight: 20`) Manrope SemiBold Charcoal title, 2-line Soft Grey excerpt, and bottom `CalendarBlank` date `|` `Clock` read-time row.
 
 PDP Similar Pieces row, 18 December 2026: `ProductDetailScreen` loads up to ten same-category products (excluding the current item) and renders a horizontal `Similar Pieces` `ScrollView` of `ProductCard` tiles below `About` / `Reviews` with a `View all →` pill to `CategoryProducts`, hiding automatically when no sibling items exist.
