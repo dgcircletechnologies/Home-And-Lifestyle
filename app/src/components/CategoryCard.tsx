@@ -14,6 +14,7 @@ export type CategoryCardProps = {
   offerLabel?: string | null;
   showCta?: boolean;
   titleSize?: number;
+  homeGrid?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -26,9 +27,32 @@ function labelFor(offer?: Promotion | null) {
     : `₹${whole.format(Math.round(offer.discountValue))} OFF`;
 }
 
-export function CategoryCard({ category, offer, offerLabel, showCta = true, titleSize = 21, style }: CategoryCardProps) {
+export function CategoryCard({ category, offer, offerLabel, showCta = true, titleSize = 21, homeGrid = false, style }: CategoryCardProps) {
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
   const badge = offerLabel ?? labelFor(offer ?? category.activeOffer);
+  if (homeGrid) return <Pressable accessibilityRole="link" accessibilityLabel={`Explore ${category.name}`}
+    onPress={() => navigation.navigate('CategoryProducts', { slug: category.slug })}
+    style={[{ borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(170, 160, 147, 0.2)',
+      backgroundColor: theme.colors.white, shadowColor: theme.colors.charcoal,
+      shadowOpacity: 0.07, shadowRadius: 14, shadowOffset: { width: 0, height: 3 }, elevation: 2 }, style]}>
+    <View style={{ width: '100%', aspectRatio: 4 / 5, overflow: 'hidden', backgroundColor: theme.colors.backgroundAlt }}>
+      <StorefrontImage image={category.primaryImage ?? category.image} alt={category.name} style={{ width: '100%', height: '100%' }} />
+      {badge ? <View pointerEvents="none" style={{ position: 'absolute', top: 8, right: 8, maxWidth: '90%',
+        paddingHorizontal: 8, paddingVertical: 4, borderRadius: theme.radii.pill,
+        backgroundColor: theme.colors.sand }}>
+        <AppText variant="navLabel" numberOfLines={1} style={{ color: theme.colors.charcoal,
+          fontFamily: theme.fonts.manropeBold, fontSize: 10, lineHeight: 14,
+          fontVariant: ['tabular-nums'], letterSpacing: 0.5 }}>{badge}</AppText>
+      </View> : null}
+    </View>
+    <View style={{ flex: 1, minHeight: 60, paddingHorizontal: 12, paddingVertical: 14,
+      alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.white }}>
+      <AppText variant="navLabel" numberOfLines={3} style={{ color: theme.colors.charcoal,
+        fontFamily: theme.fonts.cormorantSemiBoldItalic, fontStyle: 'italic', fontWeight: '600',
+        fontSize: 18, lineHeight: 22, letterSpacing: 0, textTransform: 'none',
+        textAlign: 'center', paddingRight: 2 }}>{category.name}</AppText>
+    </View>
+  </Pressable>;
   return <Pressable accessibilityRole="link" accessibilityLabel={`Explore ${category.name}`}
     onPress={() => navigation.navigate('CategoryProducts', { slug: category.slug })}
     style={({ pressed }) => [{ aspectRatio: 3 / 4, borderRadius: theme.radii.md, overflow: 'hidden',

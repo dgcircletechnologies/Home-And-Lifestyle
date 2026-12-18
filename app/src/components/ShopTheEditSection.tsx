@@ -24,16 +24,22 @@ export function ShopTheEditSection({ collection }: ShopTheEditSectionProps) {
         <AppText variant="eyebrow" style={{ color: theme.colors.softGrey }}>
           {collection?.name ?? 'THE CURRENT EDIT'}
         </AppText>
-        <EditorialSectionHeading lead="Shop the" emphasis="Edit" style={{ color: theme.colors.charcoal,
-          fontSize: 34, lineHeight: 41, marginTop: 4 }} />
-        <AppText variant="body" style={{ color: theme.colors.softGrey, marginTop: 8 }}>
-          {collection?.description ?? 'A few pieces that feel right together.'}
+        <View style={{ width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 4 }}>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <EditorialSectionHeading lead="Shop the" emphasis="Edit" style={{ color: theme.colors.charcoal,
+              fontSize: width < 360 ? 24 : width < 400 ? 28 : 34,
+              lineHeight: width < 360 ? 30 : width < 400 ? 34 : 41 }} />
+          </View>
+          <AppButton variant="accent" size="sm" style={{ flexShrink: 0 }}
+            textStyle={{ fontSize: width < 360 ? 10 : 11, lineHeight: 15 }} accessibilityLabel="Explore collections"
+            onPress={() => collection ? navigation.navigate('CollectionProducts', { slug: collection.slug })
+              : navigation.navigate('Main', { screen: 'Shop' })}>
+            Explore →
+          </AppButton>
+        </View>
+        <AppText variant="body" style={{ color: theme.colors.softGrey, marginTop: 12 }}>
+          Quiet shapes and vivid accents for a room that feels unmistakably yours.
         </AppText>
-        <AppButton variant="accent" size="md" style={{ marginTop: 20 }} accessibilityLabel="Explore collections"
-          onPress={() => collection ? navigation.navigate('CollectionProducts', { slug: collection.slug })
-            : navigation.navigate('Main', { screen: 'Shop' })}>
-          Explore →
-        </AppButton>
       </View>
     </View>
   </View>;

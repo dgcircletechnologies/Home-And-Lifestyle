@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
 import { CheckCircle } from 'phosphor-react-native';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { theme } from '../config/theme';
 import { ApiError } from '../services/apiClient';
 import { newsletterService } from '../services/newsletterService';
@@ -27,6 +27,39 @@ function LeafSilhouette({ flip = false }: { flip?: boolean }) {
       <Path d="M154 110C132 76 130 40 144 8C172 34 180 72 164 106" fill={theme.colors.warmTaupe} />
     </Svg>
   );
+}
+
+function NewsletterEnvelopeHero() {
+  return <Svg width="100%" height={225} viewBox="0 0 360 225" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <Defs>
+      <RadialGradient id="newsletterGlow" gradientUnits="userSpaceOnUse" cx="180" cy="0" r="290">
+        <Stop offset="0" stopColor="#8B5E3C" />
+        <Stop offset="0.38" stopColor="#C8A986" />
+        <Stop offset="0.65" stopColor="#E5D6C4" />
+        <Stop offset="1" stopColor="#FFFFFF" />
+      </RadialGradient>
+      <LinearGradient id="newsletterFade" x1="0" y1="135" x2="0" y2="225" gradientUnits="userSpaceOnUse">
+        <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0" />
+        <Stop offset="0.65" stopColor="#FFFFFF" stopOpacity="0.85" />
+        <Stop offset="1" stopColor="#FFFFFF" />
+      </LinearGradient>
+    </Defs>
+    <Rect width="360" height="225" fill="url(#newsletterGlow)" />
+    <Path d="M180 53C124 47 65 65 16 112M180 53C236 47 295 65 344 112" stroke="rgba(255,255,255,0.35)" strokeWidth="1.4" fill="none" />
+    <Path d="M180 42C103 34 43 51 -18 95M180 42C257 34 317 51 378 95" stroke="rgba(244,239,230,0.35)" strokeWidth="1.2" fill="none" />
+    <Path d="M180 31C86 18 24 31 -35 69M180 31C274 18 336 31 395 69" stroke="rgba(255,255,255,0.35)" fill="none" />
+    <Circle cx="45" cy="83" r="2" fill="rgba(255,255,255,0.6)" /><Circle cx="315" cy="83" r="2" fill="rgba(255,255,255,0.6)" />
+    <Path d="M95 112L180 53L265 112V185H95V112Z" fill="#FFFFFF" stroke="#E5D6C4" strokeWidth="1.5" />
+    <Rect x="119" y="88" width="112" height="95" rx="5" fill="#E5D6C4" rotation="-6" origin="119,88" />
+    <Rect x="130" y="78" width="112" height="100" rx="5" fill="#F4EFE6" rotation="5" origin="130,78" />
+    <Rect x="122" y="83" width="116" height="101" rx="5" fill="#F4EFE6" stroke="#E5D6C4" />
+    <Circle cx="145" cy="107" r="7" fill="#D5BCA1" opacity="0.7" />
+    <Path d="M161 107H215M138 129H221M138 142H209M138 155H216" stroke="#AAA093" strokeOpacity="0.3" strokeWidth="2" strokeLinecap="round" />
+    <Path d="M95 113L180 166L265 113V186C265 190 262 193 258 193H102C98 193 95 190 95 186V113Z" fill="rgba(37,34,31,0.08)" />
+    <Path d="M95 112L180 165L265 112V185C265 189 262 192 258 192H102C98 192 95 189 95 185V112Z" fill="#FFFFFF" stroke="#E5D6C4" strokeWidth="1.5" />
+    <Path d="M95 187L180 136L265 187" fill="#FFFFFF" stroke="#E5D6C4" strokeWidth="1.5" strokeLinejoin="round" />
+    <Rect x="0" y="135" width="360" height="90" fill="url(#newsletterFade)" />
+  </Svg>;
 }
 
 export function NewsletterSection() {
@@ -134,7 +167,6 @@ export function NewsletterSection() {
     <View
       style={{
         position: 'relative',
-        overflow: 'hidden',
         backgroundColor: theme.colors.mintSage,
         paddingVertical: homeSectionVerticalPadding(width),
         paddingHorizontal: 14,
@@ -156,17 +188,25 @@ export function NewsletterSection() {
 
       <View
         style={{
-          backgroundColor: theme.colors.background,
-          borderRadius: theme.radii.lg,
-          borderWidth: 1,
-          borderColor: theme.colors.border,
-          padding: 22,
-          ...theme.shadows.card,
+          width: '100%',
+          maxWidth: 360,
+          alignSelf: 'center',
+          backgroundColor: theme.colors.white,
+          borderRadius: 24,
+          shadowColor: theme.colors.charcoal,
+          shadowOpacity: 0.1,
+          shadowRadius: 38,
+          shadowOffset: { width: 0, height: 14 },
+          elevation: 5,
         }}
       >
+        <View style={{ overflow: 'hidden', borderRadius: 24, borderWidth: 1,
+          borderColor: 'rgba(170, 160, 147, 0.2)', backgroundColor: theme.colors.white }}>
+        <NewsletterEnvelopeHero />
+        <View style={{ position: 'relative', marginTop: -40, paddingHorizontal: 24, paddingBottom: 28, alignItems: 'center' }}>
         <Animated.View style={revealStyle(headlineAnim)}>
           <EditorialSectionHeading lead="The Studio" emphasis="Note"
-            style={{ fontSize: 30, lineHeight: 36, color: theme.colors.ink }} />
+            style={{ fontSize: 30, lineHeight: 35, color: theme.colors.charcoal, textAlign: 'center' }} />
         </Animated.View>
 
         <Animated.View style={revealStyle(subtitleAnim)}>
@@ -176,16 +216,17 @@ export function NewsletterSection() {
               fontFamily: theme.fonts.manropeRegular,
               fontSize: 14,
               lineHeight: 21,
-              color: theme.colors.inkSecondary,
+              color: theme.colors.softGrey,
+              textAlign: 'center',
               marginTop: 8,
-              marginBottom: 18,
+              maxWidth: 260,
             }}
           >
-            Get new arrivals, seasonal offers, and styling ideas in your inbox.
+            Get new arrivals and styling ideas in your inbox.
           </AppText>
         </Animated.View>
 
-        <Animated.View style={revealStyle(formAnim)}>
+        <Animated.View style={[revealStyle(formAnim), { width: '100%', marginTop: 20 }]}>
           {confirmation ? (
             <Animated.View
               accessibilityRole="text"
@@ -193,8 +234,8 @@ export function NewsletterSection() {
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: 10,
-                backgroundColor: theme.colors.mintSage,
-                borderRadius: theme.radii.pill,
+                backgroundColor: theme.colors.softBeige,
+                borderRadius: 12,
                 borderWidth: 1,
                 borderColor: theme.colors.borderStrong,
                 paddingHorizontal: 18,
@@ -233,8 +274,8 @@ export function NewsletterSection() {
                   if (error) setError('');
                 }}
                 editable={!submitting}
-                placeholder="Enter your email"
-                placeholderTextColor="rgba(92, 100, 94, 0.75)"
+                placeholder="Your email"
+                placeholderTextColor={theme.colors.softGrey}
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
@@ -245,12 +286,12 @@ export function NewsletterSection() {
                 accessibilityLabel="Email address"
                 style={{
                   width: '100%',
-                  height: 48,
-                  borderRadius: theme.radii.pill,
+                  height: 46,
+                  borderRadius: 12,
                   backgroundColor: theme.colors.white,
                   borderWidth: 1,
-                  borderColor: error ? theme.colors.error : theme.colors.borderSubtle,
-                  paddingHorizontal: 20,
+                  borderColor: error ? theme.colors.error : 'rgba(170, 160, 147, 0.5)',
+                  paddingHorizontal: 16,
                   fontFamily: theme.fonts.manropeRegular,
                   fontSize: 14,
                   color: theme.colors.charcoal,
@@ -266,8 +307,8 @@ export function NewsletterSection() {
                 }}
                 style={({ pressed }) => ({
                   width: '100%',
-                  height: 48,
-                  borderRadius: theme.radii.pill,
+                  height: 46,
+                  borderRadius: 12,
                   backgroundColor: pressed ? theme.colors.caramelPressed : theme.colors.caramelBrown,
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -275,14 +316,19 @@ export function NewsletterSection() {
                   gap: 8,
                   paddingHorizontal: 28,
                   opacity: submitting ? 0.72 : pressed ? 0.88 : 1,
+                  shadowColor: theme.colors.caramelBrown,
+                  shadowOpacity: 0.28,
+                  shadowRadius: 20,
+                  shadowOffset: { width: 0, height: 8 },
+                  elevation: 3,
                 })}
               >
                 {submitting ? (
                   <>
-                    <ActivityIndicator size="small" color={theme.colors.creamText} />
+                  <ActivityIndicator size="small" color={theme.colors.white} />
                     <AppText
                       variant="button"
-                      style={{ fontFamily: theme.fonts.manropeSemiBold, fontSize: 14, color: theme.colors.creamText }}
+                      style={{ fontFamily: theme.fonts.manropeSemiBold, fontSize: 14, color: theme.colors.white }}
                     >
                       Subscribing…
                     </AppText>
@@ -290,7 +336,7 @@ export function NewsletterSection() {
                 ) : (
                   <AppText
                     variant="button"
-                    style={{ fontFamily: theme.fonts.manropeSemiBold, fontSize: 14, color: theme.colors.creamText }}
+                    style={{ fontFamily: theme.fonts.manropeSemiBold, fontSize: 14, color: theme.colors.white }}
                   >
                     Subscribe
                   </AppText>
@@ -315,6 +361,10 @@ export function NewsletterSection() {
             </View>
           )}
         </Animated.View>
+        <AppText variant="body" style={{ marginTop: 14, color: theme.colors.softGrey, opacity: 0.85,
+          fontSize: 11, lineHeight: 15, textAlign: 'center' }}>No spam. Unsubscribe anytime.</AppText>
+        </View>
+        </View>
       </View>
     </View>
   );

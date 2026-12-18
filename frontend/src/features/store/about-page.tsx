@@ -276,28 +276,28 @@ export function AboutPage() {
         aria-labelledby="about-values-title"
       >
         <div className="mx-auto w-full max-w-[1460px] px-4 sm:px-6 lg:px-8">
-          <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0 text-left">
-              <p className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.18em] text-store-charcoal">
-                A LITTLE MORE TO LOVE
-              </p>
+          <p className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.18em] text-store-charcoal">
+            A LITTLE MORE TO LOVE
+          </p>
+          <div className="mt-2 flex items-start justify-between gap-3 md:items-center">
+            <div className="min-w-0 flex-1 text-left">
               <h2
                 id="about-values-title"
-                className="mt-2 mb-0 font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-store-charcoal sm:text-4xl lg:text-[42px]"
+                className="m-0 font-[family-name:var(--font-display)] text-3xl font-bold leading-[1.15] text-store-charcoal sm:text-4xl lg:text-[42px]"
               >
                 Why Shop With {storeName}?
               </h2>
-              <p className="mt-2.5 mb-0 font-[family-name:var(--font-sans)] text-sm leading-relaxed text-store-grey sm:text-base">
-                Curated home décor and kitchenware for everyday Indian living.
-              </p>
             </div>
             <Link
               href="/shop"
-              className="store-about-pill mt-1 inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-store-caramel px-5 py-2.5 text-sm font-semibold text-white no-underline transition-colors hover:bg-store-caramel-hover"
+              className="store-about-pill inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-store-caramel px-5 py-2.5 text-sm font-semibold text-white no-underline transition-colors hover:bg-store-caramel-hover"
             >
               Shop Now <ArrowRight size={16} />
             </Link>
           </div>
+          <p className="mt-3 mb-0 font-[family-name:var(--font-sans)] text-sm leading-relaxed text-store-grey sm:text-base">
+            Curated home décor and kitchenware for everyday Indian living.
+          </p>
 
           <div
             className="mt-8 flex snap-x snap-proximity [touch-action:pan-x_pan-y] items-stretch gap-4 overflow-x-auto pb-2 -mx-4 px-4 sm:-mx-6 sm:px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:px-0 lg:pb-0"
@@ -413,63 +413,48 @@ export function AboutPage() {
             ) : hasContact ? (
               <div className="divide-y divide-black/10">
                 {address && (
-                  <div className="flex items-start gap-3.5 py-4 first:pt-0 last:pb-0">
-                    <MapPin
-                      size={20}
-                      strokeWidth={1.75}
-                      className="mt-0.5 shrink-0 text-store-charcoal"
-                      aria-hidden="true"
-                    />
-                    <div className="min-w-0">
-                      <h3 className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.1em] text-store-grey">
+                  <div className="py-4 first:pt-0 last:pb-0">
+                    <div className="flex items-end gap-2">
+                      <MapPin size={16} strokeWidth={1.75} className="shrink-0 text-store-charcoal" aria-hidden="true" />
+                      <h3 className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase leading-none tracking-[0.1em] text-store-grey">
                         OUR ADDRESS
                       </h3>
-                      <address className="mt-1 whitespace-pre-line break-words font-[family-name:var(--font-sans)] text-[15px] not-italic leading-relaxed text-store-charcoal">
-                        {address}
-                      </address>
                     </div>
+                    <address className="mt-1.5 pl-6 whitespace-pre-line break-words font-[family-name:var(--font-sans)] text-[15px] not-italic leading-relaxed text-store-charcoal">
+                      {address}
+                    </address>
                   </div>
                 )}
                 {email && (
-                  <div className="flex items-start gap-3.5 py-4 first:pt-0 last:pb-0">
-                    <Mail
-                      size={20}
-                      strokeWidth={1.75}
-                      className="mt-0.5 shrink-0 text-store-charcoal"
-                      aria-hidden="true"
-                    />
-                    <div className="min-w-0">
-                      <h3 className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.1em] text-store-grey">
+                  <div className="py-4 first:pt-0 last:pb-0">
+                    <div className="flex items-end gap-2">
+                      <Mail size={16} strokeWidth={1.75} className="shrink-0 text-store-charcoal" aria-hidden="true" />
+                      <h3 className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase leading-none tracking-[0.1em] text-store-grey">
                         EMAIL US
                       </h3>
-                      <a
-                        href={`mailto:${email}`}
-                        className="store-about-link mt-1 block break-words font-[family-name:var(--font-sans)] text-[15px] font-medium text-store-charcoal no-underline hover:text-store-charcoal hover:underline"
-                      >
-                        {email}
-                      </a>
                     </div>
+                    <a
+                      href={`mailto:${email}`}
+                      className="store-about-link mt-1.5 block pl-6 break-words font-[family-name:var(--font-sans)] text-[15px] font-medium text-store-charcoal no-underline hover:text-store-charcoal hover:underline"
+                    >
+                      {email}
+                    </a>
                   </div>
                 )}
                 {phone && (
-                  <div className="flex items-start gap-3.5 py-4 first:pt-0 last:pb-0">
-                    <Phone
-                      size={20}
-                      strokeWidth={1.75}
-                      className="mt-0.5 shrink-0 text-store-charcoal"
-                      aria-hidden="true"
-                    />
-                    <div className="min-w-0">
-                      <h3 className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.1em] text-store-grey">
+                  <div className="py-4 first:pt-0 last:pb-0">
+                    <div className="flex items-end gap-2">
+                      <Phone size={16} strokeWidth={1.75} className="shrink-0 text-store-charcoal" aria-hidden="true" />
+                      <h3 className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase leading-none tracking-[0.1em] text-store-grey">
                         CALL US
                       </h3>
-                      <a
-                        href={`tel:${phone.replace(/[^+\d]/g, '')}`}
-                        className="store-about-link mt-1 block break-words font-[family-name:var(--font-sans)] text-[15px] font-medium text-store-charcoal tabular-nums no-underline hover:text-store-charcoal hover:underline"
-                      >
-                        {phone}
-                      </a>
                     </div>
+                    <a
+                      href={`tel:${phone.replace(/[^+\d]/g, '')}`}
+                      className="store-about-link mt-1.5 block pl-6 break-words font-[family-name:var(--font-sans)] text-[15px] font-medium text-store-charcoal tabular-nums no-underline hover:text-store-charcoal hover:underline"
+                    >
+                      {phone}
+                    </a>
                   </div>
                 )}
               </div>

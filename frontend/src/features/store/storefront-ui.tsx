@@ -79,8 +79,15 @@ export function ProductCard({product,shop=false,video=false}:{product:StoreProdu
     </div>
   </article>;
 }
-export function CategoryTile({category,offerLabel,showCta=true}:{category:StoreCategory;offerLabel?:string;showCta?:boolean}) {
-  return <Link className="store-category-tile rounded-xl overflow-hidden" href={categoryHref(category)}>
+export function CategoryTile({category,offerLabel,showCta=true,homeMobileGrid=false}:{category:StoreCategory;offerLabel?:string;showCta?:boolean;homeMobileGrid?:boolean}) {
+  return <Link className={`store-category-tile rounded-xl overflow-hidden${homeMobileGrid?' store-category-home-grid-card':''}`} href={categoryHref(category)}>
+    {homeMobileGrid && <div className="store-category-mobile-card">
+      <div className="store-category-mobile-photo">
+        <StorePhoto url={category.primaryImage?.url ?? category.image?.url} alt=""/>
+        {offerLabel && <span className="store-category-offer-badge">{offerLabel}</span>}
+      </div>
+      <div className="store-category-mobile-label"><span>{category.name}</span></div>
+    </div>}
     <div className="store-category-photo aspect-[3/4]">
       <StorePhoto url={category.primaryImage?.url ?? category.image?.url} alt={category.name}/>
       {category.secondaryImage && <img className="store-category-alt" src={category.secondaryImage.url} alt="" loading="lazy"/>}
@@ -136,7 +143,7 @@ export function HomeProductSection({
               <EditorialSectionHeading id={id} lead={lead} emphasis={emphasis} />
             )}
           </div>
-          <Link href={ctaHref} className="store-text-link store-home-cta shrink-0 whitespace-nowrap">
+          <Link href={ctaHref} className="store-text-link store-home-cta store-home-section-cta shrink-0 whitespace-nowrap">
             {ctaLabel} <ArrowRight size={17} />
           </Link>
         </div>

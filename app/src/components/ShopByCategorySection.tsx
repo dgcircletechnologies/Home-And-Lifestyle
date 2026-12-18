@@ -1,5 +1,5 @@
 import React from 'react';
-import { FlatList, View, useWindowDimensions } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import type { StoreStackParams } from '../navigation';
 import type { Category, Promotion } from '../types';
@@ -12,18 +12,15 @@ export function ShopByCategorySection({ categories, offers }: ShopByCategorySect
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
   const { width } = useWindowDimensions();
   if (!categories.length) return null;
-  const cardWidth = Math.round(width * 0.78);
+  const cardWidth = (width - 32 - 12) / 2;
   return <HomeSectionFrame>
     <HomeSectionHeader eyebrow="FIND YOUR CORNER" lead="Shop by" emphasis="Category"
       action="Explore" onAction={() => navigation.navigate('Categories')} />
-    <FlatList horizontal data={categories} keyExtractor={category => category.id}
-      directionalLockEnabled nestedScrollEnabled scrollEventThrottle={16}
-      snapToAlignment="start" decelerationRate="fast"
-      showsHorizontalScrollIndicator={false}
-      ItemSeparatorComponent={() => <View style={{ width: 12 }} />}
-      contentContainerStyle={{ paddingHorizontal: 14, paddingVertical: 8 }}
-      renderItem={({ item }) => <CategoryCard category={item}
-        offer={offers.find(offer => offer.targetType === 'CATEGORY' && offer.targetId === item.id)}
-        style={{ width: cardWidth }} />} />
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'stretch', gap: 12,
+      paddingHorizontal: 16, paddingVertical: 8 }}>
+      {categories.map(category => <CategoryCard key={category.id} category={category} homeGrid
+        offer={offers.find(offer => offer.targetType === 'CATEGORY' && offer.targetId === category.id)}
+        style={{ width: cardWidth }} />)}
+    </View>
   </HomeSectionFrame>;
 }

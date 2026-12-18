@@ -30,10 +30,14 @@ export function WishlistScreen() {
   };
   return <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
     <BreadcrumbHeader title="My Wishlist" items={[{ label: 'My Wishlist' }]} />
+    <View style={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 16, alignItems: 'flex-start' }}>
+      <AppText variant="pageHeading" accessibilityRole="header" style={{ textAlign: 'left' }}>Your Wishlist</AppText>
+      <AppText variant="body" style={{ textAlign: 'left' }}>{wishlist.count} {wishlist.count === 1 ? 'piece' : 'pieces'} saved</AppText>
+      {(error || wishlist.error) ? <AppText variant="body" style={{ color: theme.colors.error, textAlign: 'left' }}>{error || wishlist.error}</AppText> : null}
+    </View>
     <FlatList data={wishlist.items} keyExtractor={item => item.productId} numColumns={1}
-      contentContainerStyle={{ padding: 16, paddingBottom: clearance, gap: 16 }}
+      contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: clearance, gap: 16 }}
       refreshing={wishlist.loading} onRefresh={() => void wishlist.refresh()}
-      ListHeaderComponent={<View style={{ marginBottom: 10 }}><AppText variant="pageHeading">Your Wishlist</AppText><AppText variant="body">{wishlist.count} {wishlist.count === 1 ? 'piece' : 'pieces'} saved</AppText>{(error || wishlist.error) ? <AppText variant="body" style={{ color: theme.colors.error }}>{error || wishlist.error}</AppText> : null}</View>}
       ListEmptyComponent={wishlist.loading ? undefined : <View style={{ alignItems: 'center', padding: 32, backgroundColor: theme.colors.surface, borderRadius: 18 }}><Heart size={34} color={theme.colors.accent}/><AppText variant="sectionHeading" style={{ marginTop: 12 }}>Your wishlist is waiting</AppText><Pressable onPress={() => navigation.navigate('Main', { screen: 'Shop' })} style={{ marginTop: 16, backgroundColor: theme.colors.accent, padding: 13, borderRadius: 30 }}><AppText variant="navLabel" style={{ color: '#FFFFFF' }}>Explore Collection →</AppText></Pressable></View>}
       renderItem={({ item }) => <View style={{ flex: 1, minWidth: 0, backgroundColor: theme.colors.surface, borderRadius: 16, overflow: 'hidden', ...theme.shadows.card }}>
         <Pressable onPress={() => navigation.navigate('ProductDetail', { slug: item.product.slug })} style={{ aspectRatio: 4 / 3 }}><StorefrontImage image={item.product.image} alt={item.product.name} style={{ flex: 1 }} />
