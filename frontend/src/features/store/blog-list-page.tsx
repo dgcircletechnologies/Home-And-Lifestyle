@@ -1,43 +1,71 @@
 'use client';
 
 import Link from 'next/link';
-import { Clock, Tag } from 'lucide-react';
+import { Calendar, Clock } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { ApiError } from '../../lib/api';
 import { StoreBreadcrumb } from '../../components/store-breadcrumb';
-import { publicBlogApi, type PublicBlogCard } from './blog-api';
+import { formatBlogDate, publicBlogApi, type PublicBlogCard } from './blog-api';
 
-export function BlogListCard({ post }: { post: PublicBlogCard }) {
+export function BlogListCard({ post, className }: { post: PublicBlogCard; className?: string }) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const topic = post.category || post.tags?.find(Boolean);
+  const dateLabel = formatBlogDate(post.publishedAt);
+  const hasReadTime = post.readTimeMinutes > 0;
   return (
-    <article className="store-blog-card flex flex-col overflow-hidden rounded-2xl border border-[rgba(170,160,147,0.12)] bg-white text-left">
-      <Link href={`/blog/${post.slug}`} className="store-blog-card-link group flex h-full flex-col text-left">
-      <div className="block aspect-[16/10] w-full overflow-hidden bg-store-beige/45">
-        {post.coverImageUrl ? (
-          <img
-            src={post.coverImageUrl}
-            alt={post.title}
-            className="size-full object-cover transition-transform duration-300 ease-out group-hover:scale-105 group-focus-visible:scale-105"
-            loading="lazy"
-          />
-        ) : (
-          <div className="grid size-full place-items-center p-6 text-center font-[family-name:var(--font-display)] text-2xl font-semibold italic text-store-charcoal">
-            The Journal
-          </div>
-        )}
-      </div>
-      <div className="flex flex-1 flex-col items-start gap-2 p-5 text-left">
-        {post.category && (
-          <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-[rgba(170,160,147,0.35)] bg-[#FFFFFF] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-store-charcoal">
-            <Tag size={14} className="shrink-0 text-store-charcoal" aria-hidden="true" />
-            <span className="min-w-0 truncate">{post.category}</span>
-          </span>
-        )}
-        <h2 className="m-0 line-clamp-2 font-[family-name:var(--font-display)] text-[22px] font-semibold not-italic leading-[1.25] text-store-charcoal">{post.title}</h2>
-        {post.excerpt && <p className="m-0 line-clamp-2 font-[family-name:var(--font-sans)] text-sm font-normal leading-relaxed text-store-grey">{post.excerpt}</p>}
-        <span className="mt-auto inline-flex items-center gap-1.5 whitespace-nowrap pt-2 font-[family-name:var(--font-sans)] text-[13px] font-medium text-store-grey tabular-nums">
-          <Clock size={14} className="shrink-0" aria-hidden="true" /> {post.readTimeMinutes} min read
-        </span>
-      </div>
+    <article
+      className={`store-blog-card group flex h-full flex-col overflow-hidden rounded-[20px] border border-[#AAA093]/15 bg-[#FFFFFF] p-0 text-left shadow-[0_10px_28px_rgba(37,34,31,0.09)] transform-gpu origin-center transition-all duration-300 ease-out hover:z-10 hover:-translate-y-1 hover:scale-[1.03] hover:shadow-[0_18px_40px_rgba(37,34,31,0.16)] motion-reduce:hover:scale-100 motion-reduce:hover:translate-y-0 ${className ?? ''}`}
+    >
+      <Link href={`/blog/${post.slug}`} className="store-blog-card-link flex h-full flex-col text-left no-underline" aria-label={`Read ${post.title}`}>
+        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-none bg-[#E5D6C4]">
+          {post.coverImageUrl && !imageFailed ? (
+            <img
+              src={post.coverImageUrl}
+              alt={post.title}
+              onError={() => setImageFailed(true)}
+              className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+              loading="lazy"
+            />
+          ) : (
+            <div className="grid h-full w-full place-items-center p-6 text-center font-[family-name:var(--font-display)] text-2xl font-semibold italic text-[#25221F]/70">
+              The Journal
+            </div>
+          )}
+          {topic && (
+            <span className="absolute top-3 left-3 max-w-[calc(100%-1.5rem)] truncate rounded-md bg-[#FFFFFF] px-2.5 py-1 text-[11px] font-semibold text-[#25221F] shadow-sm">
+              {topic}
+            </span>
+          )}
+        </div>
+        <div className="flex flex-1 flex-col px-4 pt-3.5 pb-4 text-left">
+          <h2 className="!m-0 line-clamp-2 !font-[family-name:var(--font-sans)] !text-[14.5px] !font-semibold not-italic !leading-[1.35] text-[#25221F] transition-colors group-hover:text-[#8B5E3C] sm:!text-[15.5px]">
+            {post.title}
+          </h2>
+          {post.excerpt && (
+            <p className="mt-2 mb-0 line-clamp-2 font-[family-name:var(--font-sans)] text-[13px] font-normal leading-relaxed text-[#887D70]">
+              {post.excerpt}
+            </p>
+          )}
+          {(dateLabel || hasReadTime) && (
+            <div className="mt-auto flex flex-wrap items-center gap-2.5 pt-3.5 font-[family-name:var(--font-sans)] text-[12px] text-[#887D70] tabular-nums">
+              {dateLabel && (
+                <span className="inline-flex items-center gap-1.5">
+                  <Calendar className="h-3.5 w-3.5 shrink-0 text-[#AAA093]" aria-hidden="true" />
+                  <time dateTime={post.publishedAt ?? undefined}>{dateLabel}</time>
+                </span>
+              )}
+              {dateLabel && hasReadTime && (
+                <span className="text-[#AAA093]/60" aria-hidden="true">|</span>
+              )}
+              {hasReadTime && (
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock className="h-3.5 w-3.5 shrink-0 text-[#AAA093]" aria-hidden="true" />
+                  <span>{post.readTimeMinutes} {post.readTimeMinutes === 1 ? 'min' : 'mins'} read</span>
+                </span>
+              )}
+            </div>
+          )}
+        </div>
       </Link>
     </article>
   );

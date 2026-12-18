@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, View, type ScrollViewInstance } from 'react-native';
+import { Pressable, ScrollView, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, type NavigationProp, type RouteProp } from '@react-navigation/native';
 import { theme } from '../config/theme';
@@ -16,6 +16,7 @@ import { ErrorState } from '../components/ErrorState';
 import { ImageGallery } from '../components/ImageGallery';
 import { LoadingState } from '../components/LoadingState';
 import { PriceDisplay } from '../components/PriceDisplay';
+import { ProductCard } from '../components/ProductCard';
 import { WishlistHeart } from '../components/WishlistHeart';
 import { ProductAboutTab } from '../components/ProductAboutTab';
 import { ProductOfferCallout } from '../components/ProductOfferCallout';
@@ -27,6 +28,7 @@ import { TAB_BAR_PILL_HEIGHT, useTabBarClearance } from '../components/TabBar';
 type Tab = 'about' | 'reviews';
 export function ProductDetailScreen() {
   const tabBarClearance = useTabBarClearance();
+  const { width: windowWidth } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const bottomBarOffset = Math.max(insets.bottom, 12) + TAB_BAR_PILL_HEIGHT + 8;
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
@@ -45,6 +47,7 @@ export function ProductDetailScreen() {
   const [adding, setAdding] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [addedOpen, setAddedOpen] = useState(false);
+  const [similarProducts, setSimilarProducts] = useState<Product[]>([]);
   const scroll = useRef<ScrollViewInstance>(null);
   const tabsY = useRef(0);
   const summaryY = useRef(0);
@@ -79,10 +82,27 @@ export function ProductDetailScreen() {
     }
   }, [slug]);
   useEffect(() => {
-    setProduct(null); setVariantId(null); setTab('about'); setNotice(null); setAddedOpen(false);
+    setProduct(null); setVariantId(null); setTab('about'); setNotice(null); setAddedOpen(false); setSimilarProducts([]);
     void loadProduct();
     return () => { productRequest.current += 1; };
   }, [loadProduct]);
+  useEffect(() => {
+    let live = true;
+    const categorySlug = product?.categories?.[0]?.slug;
+    if (!product || !categorySlug) {
+      setSimilarProducts([]);
+      return () => { live = false; };
+    }
+    catalogApi.products({ category: categorySlug, page: 1 })
+      .then(res => {
+        if (!live) return;
+        setSimilarProducts(res.items.filter(item => item.id !== product.id).slice(0, 10));
+      })
+      .catch(() => {
+        if (live) setSimilarProducts([]);
+      });
+    return () => { live = false; };
+  }, [product]);
   useEffect(() => {
     setReviews(null); void loadReviews();
     return () => { reviewRequest.current += 1; };
@@ -141,6 +161,36 @@ export function ProductDetailScreen() {
               <ProductOfferCallout offer={selected?.offer ?? (selected ? null : product.offer)} />
               <VariantPriceSelector variants={product.variants} selectedId={variantId}
                 onSelect={id => { setVariantId(id); setNotice(null); }} />
+              {selected ? (() => {
+                const attrs = Array.isArray(selected.attributes)
+                  ? selected.attributes.filter(item => item.title && item.value)
+                  : [];
+                const stock = selected.stockQuantity;
+                const stockColor = stock <= 0 ? '#DC2626' : stock <= 5 ? '#B84A39' : '#3F6A4A';
+                const stockLabel = stock <= 0 ? 'Out of Stock' : stock <= 5 ? 'Low Stock' : 'In Stock';
+                return (
+                  <View style={{ marginTop: 14 }}>
+                    {attrs.length > 0 ? (
+                      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginBottom: 8 }}>
+                        {attrs.map((item, index) => (
+                          <AppText key={`${item.title}-${index}`} variant="navLabel" style={{ fontSize: 13, color: theme.colors.inkSecondary }}>
+                            <AppText variant="navLabel" style={{ fontSize: 13, fontFamily: theme.fonts.manropeBold, color: theme.colors.ink }}>
+                              {item.title}:{' '}
+                            </AppText>
+                            {item.value}
+                          </AppText>
+                        ))}
+                      </View>
+                    ) : null}
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }} accessibilityLiveRegion="polite">
+                      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: stockColor }} />
+                      <AppText variant="navLabel" style={{ fontSize: 13, fontFamily: theme.fonts.manropeMedium, color: stockColor }}>
+                        {stockLabel}
+                      </AppText>
+                    </View>
+                  </View>
+                );
+              })() : null}
               {notice ? <AppText variant="navLabel" style={{ color: theme.colors.error, marginTop: 9 }}>{notice}</AppText> : null}
               <View onLayout={event => { tabsY.current = summaryY.current + event.nativeEvent.layout.y; }} style={{ marginTop: 31 }}>
                 <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: theme.colors.borderStrong }}>
@@ -159,6 +209,48 @@ export function ProductDetailScreen() {
                     onRetry={() => { void loadReviews(); }}
                     onLoadMore={() => { if (reviews) void loadReviews(reviews.page + 1); }} />}
               </View>
+              {similarProducts.length > 0 && product.categories?.[0] ? (
+                <View style={{ marginTop: 32, paddingTop: 24, borderTopWidth: 1, borderTopColor: theme.colors.borderSubtle }}>
+                  <AppText variant="eyebrow" style={{ fontSize: 11, letterSpacing: 2, color: theme.colors.inkMuted, marginBottom: 4 }}>
+                    FROM THIS COLLECTION
+                  </AppText>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 14 }}>
+                    <AppText variant="sectionHeading" style={{ fontFamily: theme.fonts.cormorantRegular, fontStyle: 'normal', fontSize: 26, lineHeight: 30, color: theme.colors.ink }}>
+                      Similar <AppText variant="sectionHeading" style={{ fontFamily: theme.fonts.cormorantItalic, fontSize: 26, lineHeight: 30, color: theme.colors.ink }}>Pieces</AppText>
+                    </AppText>
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => navigation.navigate('CategoryProducts', {
+                        slug: product.categories[0].slug,
+                      })}
+                      style={({ pressed }) => ({
+                        backgroundColor: pressed ? theme.colors.caramelPressed : theme.colors.caramelBrown,
+                        borderRadius: theme.radii.pill,
+                        paddingHorizontal: 14,
+                        paddingVertical: 8,
+                      })}
+                    >
+                      <AppText variant="button" style={{ fontSize: 12, lineHeight: 16 }}>View all →</AppText>
+                    </Pressable>
+                  </View>
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    directionalLockEnabled
+                    nestedScrollEnabled
+                    scrollEventThrottle={16}
+                    contentContainerStyle={{ gap: 12, paddingRight: 4, paddingBottom: 4 }}
+                  >
+                    {similarProducts.map(item => (
+                      <ProductCard
+                        key={item.id}
+                        product={item}
+                        style={{ width: Math.min(Math.round(windowWidth * 0.46), 210) }}
+                      />
+                    ))}
+                  </ScrollView>
+                </View>
+              ) : null}
             </View>
           </ScrollView> : <LoadingState label="Opening the piece…" />}
     </View>

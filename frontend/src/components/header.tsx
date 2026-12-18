@@ -33,13 +33,25 @@ export function Header() {
   const pathname = usePathname(), params = useSearchParams(), router = useRouter(), auth = useAuth(), cart = useCart(), wishlist = useWishlist(), store = useStoreConfig();
   const [categories,setCategories]=useState<StoreCategory[]>([]),[visibleCount,setVisibleCount]=useState(3),[compactCategories,setCompactCategories]=useState(false),[drawer,setDrawer]=useState<'closed'|'mounting'|'open'|'closing'>('closed'),[group,setGroup]=useState<string|null>(null),[desktopGroup,setDesktopGroup]=useState<string|null>(null),[accountOpen,setAccountOpen]=useState(false),[searchOpen,setSearchOpen]=useState(false),[error,setError]=useState(''),[busy,setBusy]=useState(false);
   const isMounted=drawer!=='closed',isVisible=drawer==='open';
-  const headerRef=useRef<HTMLElement>(null),expandedHeaderHeight=useRef(0),compactRef=useRef(false);
+  const headerRef=useRef<HTMLElement>(null),compactRef=useRef(false);
   const trigger=useRef<HTMLButtonElement>(null),panel=useRef<HTMLElement>(null),accountMenu=useRef<HTMLDivElement>(null),desktopNav=useRef<HTMLDivElement>(null),closeTimer=useRef<ReturnType<typeof setTimeout>|null>(null),hoverTimer=useRef<ReturnType<typeof setTimeout>|null>(null),categoryTriggers=useRef(new Map<string,HTMLAnchorElement>()),desktopGroupRef=useRef<string|null>(null);
   const roots=useMemo(()=>uniqueCategoryRows(categories).filter(c=>c.parentId===null&&c.showInStorefrontNav===true),[categories]);
   const children=useCallback((id:string)=>uniqueCategoryRows(categories.find(c=>c.id===id)?.children??categories.filter(c=>c.parentId===id)),[categories]);
   useEffect(()=>{desktopGroupRef.current=desktopGroup},[desktopGroup]);
   useEffect(()=>{const nav=desktopNav.current;if(!nav)return;const measure=()=>{const canvas=document.createElement('canvas');const context=canvas.getContext('2d');if(!context)return;context.font='500 13px "Manrope", sans-serif';const style=getComputedStyle(nav);const gap=parseFloat(style.columnGap)||16;const available=nav.clientWidth-(parseFloat(style.paddingLeft)||0)-(parseFloat(style.paddingRight)||0);const width=(label:string)=>context.measureText(label).width;const circle=window.innerWidth>=1024?56:48;let used=0,count=0;for(const item of roots){const remaining=roots.length-count-1;const reserved=remaining>0?Math.max(circle,width('More')+20)+gap:0;const itemWidth=Math.max(circle,width(categoryNavLabel(item,roots))+22)+gap;if(used+itemWidth+reserved>available)break;used+=itemWidth;count++}setVisibleCount(count)};const observer=new ResizeObserver(measure);observer.observe(nav);measure();return()=>observer.disconnect()},[roots]);
-  useEffect(()=>{const header=headerRef.current;if(!header)return;const update=()=>{const height=header.offsetHeight;if(!compactRef.current)expandedHeaderHeight.current=height;const effectiveY=window.scrollY+Math.max(0,expandedHeaderHeight.current-height);const next=compactRef.current?effectiveY>59:effectiveY>70;if(next!==compactRef.current){compactRef.current=next;setCompactCategories(next)}};const observer=new ResizeObserver(update);observer.observe(header);window.addEventListener('scroll',update,{passive:true});update();return()=>{observer.disconnect();window.removeEventListener('scroll',update)}},[]);
+  useEffect(() => {
+    const update = () => {
+      const y = window.scrollY;
+      const next = compactRef.current ? y >= 24 : y > 80;
+      if (next !== compactRef.current) {
+        compactRef.current = next;
+        setCompactCategories(next);
+      }
+    };
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+    return () => window.removeEventListener('scroll', update);
+  }, []);
   useEffect(()=>{let live=true;catalog.navigation().then(value=>{if(live){setCategories(uniqueCategoryRows(value.categories))}}).catch(()=>{});return()=>{live=false}},[]);
   const isCategoryActive=(item:StoreCategory)=>pathname===categoryHref(item)||children(item.id).some(child=>pathname===categoryHref(child));
   const finishClose=useCallback(()=>{if(closeTimer.current)clearTimeout(closeTimer.current);closeTimer.current=setTimeout(()=>setDrawer('closed'),320)},[]);

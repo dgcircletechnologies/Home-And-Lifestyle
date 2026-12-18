@@ -8,6 +8,12 @@ Home editorial split actions, 14 December 2026: Thoughtful Gesture and Shop the 
 Home category offer seal alignment, 14 December 2026: `CategoryOfferSunburst` uses a 40px phone seal with proportional Manrope labels, and `HomeSectionHeader` centers the heading, seal, and Shop All action without a top offset. Long heading groups can still wrap. Web scales the same seal from 40px on phones to 48px on tablets and 56px on wide screens.
 # Mobile App Progress Tracker
 
+BlogCard full-bleed refinement, 18 December 2026: `BlogCard` now uses a `16px`-radius `#FFFFFF` card with `overflow: 'hidden'` and full-bleed 16:10 cover image (top-left `#FFFFFF` tag pill at `top: 12, left: 12`), `15px` (`lineHeight: 20`) Manrope SemiBold Charcoal title, 2-line Soft Grey excerpt, and bottom `CalendarBlank` date `|` `Clock` read-time row.
+
+PDP Similar Pieces row, 18 December 2026: `ProductDetailScreen` loads up to ten same-category products (excluding the current item) and renders a horizontal `Similar Pieces` `ScrollView` of `ProductCard` tiles below `About` / `Reviews` with a `View all →` pill to `CategoryProducts`, hiding automatically when no sibling items exist.
+
+PDP variant selector and stock row, 18 December 2026: `VariantPriceSelector` removes the stock status label from inside variant price pills, centers the current and strikethrough prices with balanced padding and faded out-of-stock styling, and `ProductDetailScreen` displays the selected variant's attributes (`Size`, `Colour`, etc.) and live stock status row (`In Stock`, `Low Stock`, `Out of Stock` with status dot) directly below.
+
 Wishlist header spacing, 18 December 2026: `WishlistScreen` places its left-aligned heading and saved count above the list at the same compact top spacing as native Shop, so empty and populated states share one header position. Wishlist data and actions are unchanged.
 
 About contact icon alignment, revised 18 December 2026: `StoreContactDetails` bottom-aligns each contact icon with its first-row label and places the value directly beneath the label, keeping existing values, links, and palette.

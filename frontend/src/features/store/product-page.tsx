@@ -4,7 +4,7 @@ import { StoreBreadcrumb } from '../../components/store-breadcrumb';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ShoppingBag, Play } from 'lucide-react';
 import { catalog, rupees, type StoreProduct, type StoreReviews, type StoreVariant } from './catalog';
-import { StorePhoto } from './storefront-ui';
+import { ProductCard, StorePhoto } from './storefront-ui';
 import { ProductAboutSection } from './product-about-section';
 import { ProductReviewsSection } from './product-reviews-section';
 import { AddedToCartModal } from './added-to-cart-modal';
@@ -28,9 +28,11 @@ export function ProductPage({ slug }: { slug: string }) {
   const [reviews, setReviews] = useState<StoreReviews>();
   const [reviewError, setReviewError] = useState('');
   const [reviewsLoading, setReviewsLoading] = useState(true);
+  const [similarProducts, setSimilarProducts] = useState<StoreProduct[]>([]);
   const tabsRef = useRef<HTMLDivElement>(null);
   const aboutRef = useRef<HTMLButtonElement>(null);
   const reviewsRef = useRef<HTMLButtonElement>(null);
+  const similarTrackRef = useRef<HTMLDivElement>(null);
   const swipeStart = useRef<number | null>(null);
 
   useEffect(() => {
@@ -60,6 +62,24 @@ export function ProductPage({ slug }: { slug: string }) {
       .finally(() => { if (live) setReviewsLoading(false); });
     return () => { live = false; };
   }, [slug]);
+
+  useEffect(() => {
+    let live = true;
+    const categorySlug = product?.categories[0]?.slug;
+    if (!product || !categorySlug) {
+      setSimilarProducts([]);
+      return;
+    }
+    catalog.products(new URLSearchParams({ category: categorySlug, page: '1' }))
+      .then(res => {
+        if (!live) return;
+        setSimilarProducts(res.items.filter(item => item.id !== product.id).slice(0, 10));
+      })
+      .catch(() => {
+        if (live) setSimilarProducts([]);
+      });
+    return () => { live = false; };
+  }, [product]);
 
   if (loading) return <div className="store-detail store-pdp" role="status">Opening the piece…</div>;
   if (error || !product) return <div className="store-detail store-empty"><h1>Piece unavailable</h1><p>{error}</p><Link href="/shop">Explore other pieces</Link></div>;
@@ -93,13 +113,133 @@ export function ProductPage({ slug }: { slug: string }) {
         <div className="order-4 md:contents">
           {chosen && <div className="store-pdp-price"><strong>{rupees(chosen.effectivePricePaise)}</strong>{chosen.compareAtPricePaise && <del>{rupees(chosen.compareAtPricePaise)}</del>}</div>}
           {activeOffer && <div className="store-pdp-offer mt-3 rounded-xl border border-store-taupe/40 bg-store-ivory px-3.5 py-2.5"><div className="flex flex-wrap items-center gap-2">{activeOffer.discountLabel && <span className="inline-flex items-center rounded-full bg-store-caramel px-2.5 py-0.5 text-xs font-semibold tracking-wide text-white uppercase tabular-nums">{activeOffer.discountLabel}</span>}<span className="text-sm font-semibold text-store-charcoal">{activeOffer.title}</span></div>{offerEndDate && <p className="mt-1 text-xs text-[#605954]">Valid until {offerEndDate}</p>}</div>}
-          <div className="store-pdp-variants"><div className="store-pdp-label-row"><h2>{product.variants.length > 1 ? 'Select your piece' : 'Your piece'}</h2>{chosen && <span>SKU {chosen.sku}</span>}</div><div className="store-variant-options" role="group" aria-label="Variant prices">{product.variants.map(item => <button type="button" key={item.id} className="relative" aria-label={`${item.sku}, ${rupees(item.effectivePricePaise)}${item.stockQuantity === 0 ? ', out of stock' : ''}`} aria-pressed={item.id === variantId} onClick={() => { setVariantId(item.id); setNotice(''); }}><span className="tabular-nums">{rupees(item.effectivePricePaise)}</span>{item.compareAtPricePaise && <del className="tabular-nums">{rupees(item.compareAtPricePaise)}</del>}<span className="store-variant-stock absolute bottom-1.5 right-2.5 text-[10px] font-medium leading-none" data-stock={item.stockQuantity === 0 ? 'out' : lowStock(item.stockQuantity) ? 'low' : 'in'}>{item.stockQuantity === 0 ? 'Out of Stock' : lowStock(item.stockQuantity) ? 'Low Stock' : 'In Stock'}</span></button>)}</div></div>
+          <div className="store-pdp-variants"><div className="store-pdp-label-row"><h2>{product.variants.length > 1 ? 'Select your piece' : 'Your piece'}</h2>{chosen && <span>SKU {chosen.sku}</span>}</div><div className="store-variant-options" role="group" aria-label="Variant prices">{product.variants.map(item => <button type="button" key={item.id} className="relative flex flex-col items-center justify-center gap-0.5 text-center px-4 py-2.5" data-stock={item.stockQuantity === 0 ? 'out' : lowStock(item.stockQuantity) ? 'low' : 'in'} aria-label={`${item.sku}, ${rupees(item.effectivePricePaise)}${item.stockQuantity === 0 ? ', out of stock' : ''}`} aria-pressed={item.id === variantId} onClick={() => { setVariantId(item.id); setNotice(''); }}><span className="tabular-nums">{rupees(item.effectivePricePaise)}</span>{item.compareAtPricePaise && <del className="tabular-nums">{rupees(item.compareAtPricePaise)}</del>}</button>)}</div></div>
           {chosen && Array.isArray(chosen.attributes) && chosen.attributes.length > 0 && <div className="store-pdp-feature-preview">{chosen.attributes.filter(item => item.title && item.value).map((item, index) => <span key={`${item.title}-${index}`}><strong>{item.title}:</strong> {item.value}</span>)}</div>}
+          {chosen && (() => {
+            const stockStatus = stock <= 0 ? 'out' : lowStock(stock) ? 'low' : 'in';
+            const stockLabel = stock <= 0 ? 'Out of Stock' : lowStock(stock) ? 'Low Stock' : 'In Stock';
+            const stockColor = stockStatus === 'out' ? 'text-[#DC2626]' : stockStatus === 'low' ? 'text-[#B84A39]' : 'text-[#3F6A4A]';
+            const dotColor = stockStatus === 'out' ? 'bg-[#DC2626]' : stockStatus === 'low' ? 'bg-[#B84A39]' : 'bg-[#3F6A4A]';
+            const hasAttrs = Array.isArray(chosen.attributes) && chosen.attributes.some(item => item.title && item.value);
+            return <p className={`${hasAttrs ? 'mt-2' : 'mt-3'} flex items-center gap-2 text-xs sm:text-[13px] font-medium ${stockColor}`} role="status"><span className={`w-2 h-2 rounded-full inline-block shrink-0 ${dotColor}`} aria-hidden="true" /><span>{stockLabel}</span></p>;
+          })()}
           <div className="store-pdp-actions"><button type="button" className="store-pdp-button store-pdp-button-primary" disabled={!chosen || stock <= 0 || adding} onClick={() => { if (chosen) void addToCart(chosen); }}><ShoppingBag size={18}/> {adding ? 'Adding…' : 'Add to Cart'}</button>{chosen && stock > 0 ? <Link className="store-pdp-button store-pdp-button-secondary" href={`/checkout?mode=direct&variantId=${encodeURIComponent(chosen.id)}&quantity=1`}>Order Now <ArrowRight size={17}/></Link> : <button type="button" className="store-pdp-button store-pdp-button-secondary" disabled>Order Now <ArrowRight size={17}/></button>}</div>{notice && <p className="store-pdp-notice" role="status">{notice}</p>}
+          {similarProducts.length > 0 && product.categories[0] && (
+            <section className="hidden lg:block mt-8 pt-6 border-t border-[#AAA093]/30" aria-label="Similar Pieces">
+              <div className="flex items-end justify-between gap-3 mb-3.5">
+                <div>
+                  <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#887D70] mb-1">FROM THIS COLLECTION</p>
+                  <h2 className="font-serif text-[26px] font-normal leading-[1.15] text-[#25221F] pr-0.5">
+                    Similar <em className="italic">Pieces</em>
+                  </h2>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    aria-label="Scroll similar pieces left"
+                    onClick={() => similarTrackRef.current?.scrollBy({ left: -180, behavior: 'smooth' })}
+                    className="relative !inline-flex !items-center !justify-center !w-8 !h-8 !min-w-[32px] !min-h-[32px] !p-0 !m-0 aspect-square rounded-full shrink-0 leading-none border border-[#AAA093]/40 !bg-[#FFFFFF] !text-[#25221F] hover:!border-[#8B5E3C] hover:!text-[#8B5E3C] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    <ArrowLeft className="!m-0 !p-0 !static w-4 h-4 block pointer-events-none shrink-0" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Scroll similar pieces right"
+                    onClick={() => similarTrackRef.current?.scrollBy({ left: 180, behavior: 'smooth' })}
+                    className="relative !inline-flex !items-center !justify-center !w-8 !h-8 !min-w-[32px] !min-h-[32px] !p-0 !m-0 aspect-square rounded-full shrink-0 leading-none border border-[#AAA093]/40 !bg-[#FFFFFF] !text-[#25221F] hover:!border-[#8B5E3C] hover:!text-[#8B5E3C] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    <ArrowRight className="!m-0 !p-0 !static w-4 h-4 block pointer-events-none shrink-0" />
+                  </button>
+                  <Link
+                    href={`/categories/${product.categories[0].slug}`}
+                    className="ml-1 inline-flex items-center gap-1 text-xs font-semibold text-[#8B5E3C] hover:text-[#734D30] whitespace-nowrap transition-colors"
+                  >
+                    View all <ArrowRight size={12} />
+                  </Link>
+                </div>
+              </div>
+              <div
+                ref={similarTrackRef}
+                className="flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-smooth pt-3 pb-6 px-1.5 -mx-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
+                {similarProducts.map(item => {
+                  const thumb = item.primaryImage?.url ?? item.image?.url;
+                  const savingPaise = item.compareAtPricePaise !== null && item.minPricePaise !== null
+                    ? item.compareAtPricePaise - item.minPricePaise : 0;
+                  const badge = item.discountLabel ?? (savingPaise > 0 ? `${rupees(savingPaise)} OFF` : null);
+                  return (
+                    <Link
+                      key={item.id}
+                      href={`/products/${item.slug}`}
+                      className="w-[156px] xl:w-[168px] shrink-0 snap-start group rounded-2xl overflow-hidden bg-[#FFFFFF] p-0 border border-[#AAA093]/20 shadow-[0_6px_18px_rgba(37,34,31,0.09)] transform-gpu origin-center transition-all duration-300 ease-out hover:scale-[1.03] hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(37,34,31,0.16)] motion-reduce:hover:scale-100 motion-reduce:hover:translate-y-0 no-underline"
+                    >
+                      <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#E5D6C4]">
+                        {thumb ? (
+                          <img
+                            src={thumb}
+                            alt={item.primaryImage?.altText || item.image?.altText || item.name}
+                            loading="lazy"
+                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center text-[11px] font-medium text-[#887D70]">Home &amp; Lifestyle</div>
+                        )}
+                        {badge && (
+                          <span className="absolute top-2 left-2 rounded-full bg-[#D5BCA1] px-2 py-0.5 text-[10px] font-bold text-[#25221F] tabular-nums">
+                            {badge}
+                          </span>
+                        )}
+                      </div>
+                      <div className="px-3 pt-2.5 pb-3">
+                        <p className="text-xs font-medium text-[#25221F] leading-snug line-clamp-2 group-hover:text-[#8B5E3C] transition-colors">
+                          {item.name}
+                        </p>
+                        {item.minPricePaise !== null && (
+                          <div className="mt-1 flex items-baseline gap-1.5 tabular-nums">
+                            <span className="text-[13px] font-semibold text-[#8B5E3C]">
+                              {rupees(item.minPricePaise)}
+                            </span>
+                            {savingPaise > 0 && item.compareAtPricePaise !== null && (
+                              <del className="text-[11px] text-[#C2413B]">
+                                {rupees(item.compareAtPricePaise)}
+                              </del>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          )}
         </div>
       </section>
     </div>
     <div className="store-pdp-tabs" ref={tabsRef}><div className="store-pdp-tablist" role="tablist" aria-label="Product details" onKeyDown={event => { if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); switchTab(tab === 'about' ? 'reviews' : 'about'); } }}><button type="button" role="tab" id="product-tab-about" ref={aboutRef} aria-controls="product-panel-about" aria-selected={tab === 'about'} tabIndex={tab === 'about' ? 0 : -1} onClick={() => setTab('about')}>About</button><button type="button" role="tab" id="product-tab-reviews" ref={reviewsRef} aria-controls="product-panel-reviews" aria-selected={tab === 'reviews'} tabIndex={tab === 'reviews' ? 0 : -1} onClick={() => setTab('reviews')}>Reviews ({reviewCount})</button></div><div role="tabpanel" id={`product-panel-${tab}`} aria-labelledby={`product-tab-${tab}`} tabIndex={0}>{tab === 'about' ? <ProductAboutSection product={product} variant={chosen}/> : <ProductReviewsSection slug={slug} reviews={reviews} loading={reviewsLoading} error={reviewError} onRefresh={() => void loadReviews()} onLoadMore={() => void loadReviews((reviews?.page ?? 1) + 1)}/>}</div></div>
+    {similarProducts.length > 0 && product.categories[0] && (
+      <section className="lg:hidden mt-10 pt-6 border-t border-[#AAA093]/30 pb-4" aria-label="Similar Pieces">
+        <p className="text-[11px] uppercase tracking-[0.18em] text-[#887D70] mb-1.5">FROM THIS COLLECTION</p>
+        <div className="flex items-center justify-between gap-3 mb-4">
+          <h2 className="font-serif text-[26px] font-normal leading-[1.15] text-[#25221F]">
+            Similar <em className="italic">Pieces</em>
+          </h2>
+          <Link
+            href={`/categories/${product.categories[0].slug}`}
+            className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#8B5E3C] hover:bg-[#734D30] py-1.5 px-3.5 text-xs font-semibold !text-[#FFFFFF] text-white transition-colors no-underline"
+          >
+            <span className="!text-[#FFFFFF] text-white">View all</span> <ArrowRight className="w-3.5 h-3.5 shrink-0 !text-[#FFFFFF] text-white" />
+          </Link>
+        </div>
+        <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {similarProducts.map(item => (
+            <div key={item.id} className="w-[48vw] max-w-[210px] shrink-0 snap-start">
+              <ProductCard product={item} />
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
     {addedModalOpen && (
       <AddedToCartModal
         onClose={() => setAddedModalOpen(false)}
