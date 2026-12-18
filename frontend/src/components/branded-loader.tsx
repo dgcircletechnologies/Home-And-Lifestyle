@@ -98,6 +98,7 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
       role="status"
       aria-live="polite"
       aria-label={`Loading ${brand}`}
+      data-popup-blocking={visible ? 'true' : 'false'}
       className={`branded-loader fixed inset-0 z-[9999] flex h-[100dvh] w-screen flex-col items-center justify-center overflow-hidden bg-store-ivory px-6 text-center transition-[opacity,transform] duration-[380ms] ease-out ${
         visible ? 'scale-100 opacity-100' : 'pointer-events-none scale-[1.02] opacity-0'
       }`}

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
+import { X } from 'lucide-react';
 import { useAuth } from '../auth/provider';
 import { api, ApiError } from '../../lib/api';
 import { catalog, type StoreOffer } from './catalog';
@@ -16,22 +17,47 @@ const blocked = (path: string) => path === '/admin' || path.startsWith('/admin/'
 const discount = (item: PopupItem) => item.data.discountType === 'FIXED' ? `₹${new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(item.data.discountValue)}` : `${item.data.discountValue}%`;
 const expires = (item: PopupItem) => item.type === 'coupon' ? item.data.expiresAt : item.data.endDate;
 const isValid = (item: PopupItem) => !expires(item) || new Date(expires(item)!).getTime() > Date.now();
-const isClear = () => !document.querySelector('.branded-loader, .store-search-layer, .store-drawer');
+const isClear = () => !document.querySelector('[data-popup-blocking="true"], .store-search-layer, .store-drawer.is-open');
 
 function Countdown({ end }: { end: string | null | undefined }) {
   const [remaining, setRemaining] = useState(() => end ? Math.max(0, new Date(end).getTime() - Date.now()) : 0);
   useEffect(() => { if (!end) return; const update = () => setRemaining(Math.max(0, new Date(end).getTime() - Date.now())); update(); const id = window.setInterval(update, 1000); return () => window.clearInterval(id); }, [end]);
-  if (!end || remaining <= 0) return <p className="text-sm font-medium text-[#887D70]">Limited-time offer</p>;
+  if (!end || remaining <= 0) return null;
   const seconds = Math.ceil(remaining / 1000);
   const hours = Math.floor(seconds / 3600);
-  const value = hours > 99 ? null : hours > 0 ? `${String(hours).padStart(2, '0')}${String(Math.floor(seconds / 60) % 60).padStart(2, '0')}` : `${String(Math.floor(seconds / 60)).padStart(2, '0')}${String(seconds % 60).padStart(2, '0')}`;
-  if (!value) return <p className="text-sm font-medium text-[#887D70]">Ends {new Date(end).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</p>;
-  return <div className="flex items-center justify-center gap-1.5" aria-label={`Offer expires in ${seconds} seconds`}>{value.split('').map((digit, index) => <span key={index} className="flex h-10 w-9 items-center justify-center rounded-lg bg-[#8B5E3C] font-semibold tabular-nums text-white">{digit}</span>)}</div>;
+  const days = Math.floor(hours / 24);
+  const weeks = Math.floor(days / 7);
+  const pair = (value: number) => String(value).padStart(2, '0');
+  const value = days > 99 ? `${pair(Math.min(weeks, 99))}${pair(days % 7)}` : hours > 99 ? `${pair(days)}${pair(hours % 24)}` : hours > 0 ? `${pair(hours)}${pair(Math.floor(seconds / 60) % 60)}` : `${pair(Math.floor(seconds / 60))}${pair(seconds % 60)}`;
+  const unit = days > 99 ? 'Weeks : Days left' : hours > 99 ? 'Days : Hours left' : hours > 0 ? 'Hours : Minutes left' : 'Minutes : Seconds left';
+  return <div className="mt-4" role="timer" aria-label={`${unit}: ${value.slice(0, 2)} and ${value.slice(2)}`}><div className="flex items-center gap-1.5" aria-hidden="true">{value.split('').map((digit, index) => <span key={`${index}-${digit}`} className="offer-popup-digit flex h-11 w-9 items-center justify-center rounded-lg border border-[#AAA093]/25 bg-white text-[20px] font-bold tabular-nums text-[#25221F] shadow-[0_4px_12px_rgba(37,34,31,0.10)] sm:h-12 sm:w-10 sm:text-[22px]">{digit}</span>).reduce<React.ReactNode[]>((tiles, tile, index) => { if (index === 2) tiles.push(<span key="colon" className="px-0.5 text-xl font-bold text-[#8B5E3C]">:</span>); tiles.push(tile); return tiles; }, [])}</div><p className="mt-1.5 text-[11px] text-[#887D70]">{unit}</p></div>;
 }
 
-function Graphic({ label }: { label: string }) {
-  const points = Array.from({ length: 48 }, (_, i) => { const angle = i * Math.PI / 24 - Math.PI / 2; const radius = i % 2 ? 62 : 73; return `${80 + Math.cos(angle) * radius},${80 + Math.sin(angle) * radius}`; }).join(' ');
-  return <div className="pointer-events-none relative mx-auto mb-5 h-44 w-full max-w-[300px] overflow-hidden" aria-hidden="true"><span className="absolute left-1/2 top-7 -translate-x-1/2 -rotate-6 font-[family-name:var(--font-display)] text-[106px] font-bold leading-none text-transparent" style={{ WebkitTextStroke: '1.5px rgba(170,160,147,.45)' }}>SALE</span><svg className="absolute left-0 top-16 h-20 w-20" viewBox="0 0 80 80" fill="none"><path d="M8 9c42-7 55 7 44 23-7 9-27 7-25 20 1 7 10 10 22 9m0 0-9-8m9 8-10 5" stroke="#8B5E3C" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/></svg><svg className="absolute right-0 top-16 h-20 w-20" viewBox="0 0 80 80" fill="none"><path d="M71 7C34 12 23 24 35 38c8 9 21 8 17 21m0 0 9-8m-9 8-8-7" stroke="#D5BCA1" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/></svg><svg className="absolute left-1/2 top-3 h-40 w-40 -translate-x-1/2 drop-shadow-md" viewBox="0 0 160 160"><polygon points={points} fill="#B84A39"/><text x="80" y="81" textAnchor="middle" dominantBaseline="middle" fill="#F4EFE6" fontSize={label.length > 4 ? 29 : 37} fontWeight="800">{label}</text><text x="80" y="108" textAnchor="middle" fill="#F4EFE6" fontSize="15" fontWeight="700">OFF</text></svg></div>;
+function PopupMarquee({ reverse = false }: { reverse?: boolean }) {
+  const phrase = '✦ LIMITED TIME OFFER ✦ HOME & LIFESTYLE ✦ ';
+  return <div className="offer-popup-ribbon col-span-full overflow-hidden bg-[#25221F] py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F4EFE6]" aria-hidden="true"><div className={`offer-popup-marquee-track flex w-max whitespace-nowrap ${reverse ? 'offer-popup-marquee-reverse' : ''}`}>{[0, 1].map(copy => <span key={copy} className="shrink-0">{phrase.repeat(6)}</span>)}</div></div>;
+}
+
+const fallbackPhoto = '/images/home-hero-placeholder.png';
+
+function PopupPhoto({ item }: { item: PopupItem }) {
+  const [photo, setPhoto] = useState<{ url: string; alt: string }>({ url: fallbackPhoto, alt: 'A styled home interior with décor' });
+  useEffect(() => {
+    if (item.type !== 'offer') return;
+    let live = true;
+    if (item.data.targetType === 'PRODUCT') {
+      void catalog.product(item.data.targetSlug).then(product => {
+        const image = product.primaryImage ?? product.image ?? product.images?.[0];
+        if (live && image?.url) setPhoto({ url: image.url, alt: image.altText || product.name || item.data.targetName });
+      }).catch(() => {});
+    } else {
+      void catalog.category(item.data.targetSlug).then(category => {
+        if (live && category.imageUrl) setPhoto({ url: category.imageUrl, alt: category.name || item.data.targetName });
+      }).catch(() => {});
+    }
+    return () => { live = false; };
+  }, [item]);
+  return <div data-popup-panel="photo" className="relative h-[190px] w-full overflow-hidden bg-[#E5D6C4] md:h-full md:min-h-[360px]"><img src={photo.url} alt={photo.alt} onError={() => setPhoto({ url: fallbackPhoto, alt: 'A styled home interior with décor' })} className="offer-popup-photo absolute inset-0 h-full w-full object-cover"/><div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#25221F]/45 via-transparent to-transparent"/><span className="absolute bottom-3 left-4 font-[family-name:var(--font-display)] text-sm tracking-wide text-[#FFFFFF]/95">Home &amp; Lifestyle</span></div>;
 }
 
 function Popup({ item, guest, onDone }: { item: PopupItem; guest: boolean; onDone: () => void }) {
@@ -42,7 +68,44 @@ function Popup({ item, guest, onDone }: { item: PopupItem; guest: boolean; onDon
   useEffect(() => { const previous = document.activeElement as HTMLElement | null; const overflow = document.body.style.overflow; document.body.style.overflow = 'hidden'; close.current?.focus(); const key = (event: KeyboardEvent) => { if (event.key === 'Escape') onDone(); if (event.key !== 'Tab') return; const controls = [...dialog.current?.querySelectorAll<HTMLElement>('button:not([disabled]),input:not([disabled]),a[href]') ?? []]; if (!controls.length) return; if (event.shiftKey && document.activeElement === controls[0]) { event.preventDefault(); controls.at(-1)?.focus(); } else if (!event.shiftKey && document.activeElement === controls.at(-1)) { event.preventDefault(); controls[0].focus(); } }; document.addEventListener('keydown', key); return () => { document.body.style.overflow = overflow; document.removeEventListener('keydown', key); previous?.focus(); }; }, [onDone]);
   async function subscribe(event: FormEvent) { event.preventDefault(); if (item.type !== 'coupon' || busy) return; const normalized = email.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) { setError('Enter a valid email address.'); return; } setBusy(true); setError(''); try { await api('newsletter/subscribe', { method: 'POST', body: { email: normalized, source: 'web' } }); setRevealed(true); } catch (cause) { if (cause instanceof ApiError && (cause.status === 409 || cause.code === 'ALREADY_SUBSCRIBED')) setRevealed(true); else setError(cause instanceof ApiError ? cause.message : 'Could not subscribe. Please try again.'); } finally { setBusy(false); } }
   const title = item.type === 'coupon' ? item.data.title || `Your ${discount(item)} discount is waiting.` : `${discount(item)} off on ${item.data.targetName}`;
-  return createPortal(<div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#25221F]/35 p-4 backdrop-blur-[2px]" onMouseDown={event => { if (event.target === event.currentTarget) onDone(); }}><div ref={dialog} role="dialog" aria-modal="true" aria-label={title} className="offer-popup-enter relative mx-4 w-full max-w-[340px] rounded-3xl border border-[#AAA093]/35 bg-[#F4EFE6] px-6 pb-7 pt-8 text-center shadow-[0_24px_60px_rgba(37,34,31,0.18)] md:max-w-[420px]"><button ref={close} type="button" aria-label="Close offer" onClick={onDone} className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[#E5D6C4] text-xl text-[#25221F] hover:bg-[#D5BCA1]">×</button><Graphic label={discount(item)}/><h2 className="font-[family-name:var(--font-display)] text-2xl font-bold leading-tight text-[#25221F]">{title}</h2><p className="mb-5 mt-2 text-sm text-[#887D70]">{item.type === 'coupon' ? item.data.minOrderAmount ? `On orders above ₹${item.data.minOrderAmount}. Sign up and save.` : 'Sign up and save on your next order.' : 'Find your next favourite piece.'}</p><div className="mb-6"><Countdown end={expires(item)}/></div>{item.type === 'coupon' && guest ? revealed ? <div><div className="mb-4 rounded-xl border-2 border-dashed border-[#8B5E3C] bg-[#D5BCA1]/55 p-4"><p className="mb-1 text-xs font-semibold uppercase tracking-widest text-[#887D70]">Your code</p><strong className="block break-all text-xl text-[#25221F]">{item.data.code}</strong><button type="button" onClick={() => void navigator.clipboard.writeText(item.data.code).then(() => setCopied(true)).catch(() => setError('Copy failed. Select the code above.'))} className="mt-2 rounded-lg bg-white px-4 py-1.5 text-sm font-bold text-[#8B5E3C]">{copied ? 'Copied' : 'Copy'}</button></div><Link href="/shop" onClick={onDone} className="font-semibold text-[#8B5E3C] underline">Shop Now →</Link></div> : <form onSubmit={subscribe} className="space-y-3"><label className="sr-only" htmlFor="offer-popup-email">Email address</label><input id="offer-popup-email" type="email" required autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="Enter your email address" className="w-full rounded-xl border border-[#AAA093]/60 bg-white px-4 py-3 text-[#25221F] placeholder:text-[#887D70]"/><button type="submit" disabled={busy} className="w-full rounded-xl bg-[#8B5E3C] py-3 font-semibold text-white hover:bg-[#734D30] disabled:opacity-60">{busy ? 'One moment…' : 'Get my discount'}</button>{error && <p role="alert" className="text-sm text-red-800">{error}</p>}</form> : <button type="button" className="w-full rounded-xl bg-[#8B5E3C] py-3 font-semibold text-white hover:bg-[#734D30]" onClick={() => { onDone(); router.push(item.type === 'offer' ? offerHref(item.data) : '/shop'); }}>Click here to avail</button>}</div></div>, document.body);
+  const actionClass = 'offer-popup-action w-full rounded-lg bg-[#8B5E3C] py-2.5 text-sm font-semibold text-white hover:bg-[#734D30] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B5E3C] disabled:opacity-60';
+  return createPortal(
+    <div className="offer-popup-backdrop fixed inset-0 z-[9999] flex items-center justify-center bg-[#25221F]/35 p-4 backdrop-blur-[2px]" onMouseDown={event => { if (event.target === event.currentTarget) onDone(); }}>
+      <div ref={dialog} role="dialog" aria-modal="true" aria-label={title} className="offer-popup-enter relative mx-4 grid max-h-[calc(100dvh-2rem)] w-full max-w-[330px] overflow-y-auto rounded-2xl bg-white shadow-[0_24px_60px_rgba(37,34,31,0.22)] md:max-w-[680px] md:grid-cols-[1.05fr_0.95fr]">
+        <button ref={close} type="button" aria-label="Close offer" onClick={onDone} className="absolute right-3.5 top-10 z-30 inline-flex !h-8 !min-h-[32px] !w-8 !min-w-[32px] !items-center !justify-center !rounded-full !bg-[#AAA093]/75 !p-0 !text-white transition-colors hover:!bg-[#25221F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B5E3C]"><X className="pointer-events-none !m-0 block h-4 w-4" aria-hidden="true"/></button>
+        <PopupMarquee />
+        <div data-popup-panel="content" className="flex min-w-0 flex-col justify-center bg-white p-6 sm:p-8">
+          <h2 className="m-0 flex flex-col"><span className="font-[family-name:var(--font-display)] text-[28px] font-normal leading-none text-[#887D70] sm:text-[32px]">Save</span><span className="offer-popup-headline mt-1 flex items-end gap-2 py-1 pr-2"><span className="font-sans text-[56px] font-light leading-[0.95] tracking-[-0.04em] tabular-nums text-[#8B5E3C] sm:text-[68px]">{discount(item)}</span><span className="offer-popup-off mb-1 font-sans text-[16px] font-bold tracking-[0.12em] text-transparent sm:mb-2">OFF</span></span></h2>
+          <p className="mt-3 text-[13.5px] leading-relaxed text-[#887D70]">{item.type === 'coupon' ? revealed ? <>Save on your next order with code <strong className="text-[#25221F]">{item.data.code}</strong>.</> : 'Thank you for visiting. Enter your email to unlock your welcome code.' : `${item.data.title || 'Limited-time savings'} on ${item.data.targetName}. Applied on qualifying pieces.`}</p>
+          {item.type === 'coupon' && item.data.minOrderAmount && <p className="mt-1 text-xs text-[#887D70]">On orders above ₹{item.data.minOrderAmount}.</p>}
+          <Countdown end={expires(item)}/>
+          <div className="mt-5">
+            {item.type === 'coupon' && guest ? revealed ? (
+              <div>
+                <div className="flex items-center justify-between gap-2 rounded-lg border border-dashed border-[#8B5E3C] bg-[#E5D6C4] px-3 py-2">
+                  <strong className="min-w-0 break-all text-sm text-[#25221F]">{item.data.code}</strong>
+                  <button type="button" onClick={() => void navigator.clipboard.writeText(item.data.code).then(() => setCopied(true)).catch(() => setError('Copy failed. Select the code above.'))} className="shrink-0 rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-[#8B5E3C]">{copied ? 'Copied' : 'Copy'}</button>
+                </div>
+                <Link href="/shop" onClick={onDone} className={`mt-2.5 flex items-center justify-center ${actionClass}`}>Shop and save</Link>
+                {error && <p role="alert" className="mt-2 text-sm text-red-800">{error}</p>}
+              </div>
+            ) : (
+              <form onSubmit={subscribe}>
+                <label className="sr-only" htmlFor="offer-popup-email">Email address</label>
+                <input id="offer-popup-email" type="email" required autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="Enter your email address" className="w-full rounded-lg border border-[#AAA093]/60 bg-white px-3.5 py-2.5 text-sm text-[#25221F] placeholder:text-[#887D70] focus:border-[#8B5E3C] focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/20"/>
+                <button type="submit" disabled={busy} className={`mt-2.5 ${actionClass}`}>{busy ? 'One moment…' : 'Get my discount'}</button>
+                {error && <p role="alert" className="mt-2 text-sm text-red-800">{error}</p>}
+              </form>
+            ) : (
+              <button type="button" className={actionClass} onClick={() => { router.push(item.type === 'offer' ? offerHref(item.data) : '/shop'); onDone(); }}>Click here to avail</button>
+            )}
+            <button type="button" onClick={onDone} className="mx-auto mt-3 block border-0 !bg-transparent p-0 text-center text-xs text-[#887D70] underline-offset-4 shadow-none hover:text-[#25221F] hover:underline">No thanks</button>
+          </div>
+        </div>
+        <PopupPhoto item={item}/>
+        <PopupMarquee reverse />
+      </div>
+    </div>, document.body);
 }
 
 export function OfferPopupManager() {
@@ -50,8 +113,30 @@ export function OfferPopupManager() {
   const [queue, setQueue] = useState<PopupItem[]>([]); const [current, setCurrent] = useState<PopupItem | null>(null);
   const [remaining, setRemaining] = useState(10000); const [pulse, setPulse] = useState(0); const tick = useRef(Date.now());
   const suppressed = blocked(path) || auth.status === 'initializing' || auth.status === 'error' || auth.user?.role === 'ADMIN';
-  useEffect(() => { if (suppressed) return; let live = true; Promise.allSettled([guest ? api<PopupCoupon[]>('coupons/popup') : Promise.resolve([]), catalog.offers()]).then(([couponResult, offerResult]) => { if (!live) return; const coupons = couponResult.status === 'fulfilled' ? couponResult.value : []; const offers = offerResult.status === 'fulfilled' ? offerResult.value : []; const ids = new Set<string>(); const items: PopupItem[] = [...coupons.map(data => ({ type: 'coupon' as const, data })), ...offers.map(data => ({ type: 'offer' as const, data }))]; setQueue(items.filter(item => { if (ids.has(item.data.id) || !isValid(item) || sessionStorage.getItem(seenKey(item))) return false; ids.add(item.data.id); return true; })); }); return () => { live = false; }; }, [guest, suppressed]);
-  useEffect(() => { if (!queue.length || current || suppressed) return; tick.current = Date.now(); const id = window.setInterval(() => { const now = Date.now(); const elapsed = now - tick.current; tick.current = now; if (!isClear() || document.hidden) return; setRemaining(value => Math.max(0, value - elapsed)); setPulse(value => value + 1); }, 250); return () => window.clearInterval(id); }, [queue.length, current, suppressed]);
+  useEffect(() => {
+    if (suppressed) return;
+    let live = true;
+    const refresh = async () => {
+      const [couponResult, offerResult] = await Promise.allSettled([guest ? api<PopupCoupon[]>('coupons/popup') : Promise.resolve([]), catalog.offers()]);
+      if (!live) return;
+      if (process.env.NODE_ENV === 'development') {
+        if (couponResult.status === 'rejected' || (couponResult.status === 'fulfilled' && !Array.isArray(couponResult.value))) console.warn('Popup coupons could not be loaded.');
+        if (offerResult.status === 'rejected' || (offerResult.status === 'fulfilled' && !Array.isArray(offerResult.value))) console.warn('Storefront offers could not be loaded.');
+      }
+      setQueue(previous => {
+        const coupons = couponResult.status === 'fulfilled' && Array.isArray(couponResult.value) ? couponResult.value : previous.filter(item => item.type === 'coupon').map(item => item.data);
+        const offers = offerResult.status === 'fulfilled' && Array.isArray(offerResult.value) ? offerResult.value : previous.filter(item => item.type === 'offer').map(item => item.data);
+        const ids = new Set<string>();
+        const items: PopupItem[] = [...coupons.map(data => ({ type: 'coupon' as const, data })), ...offers.map(data => ({ type: 'offer' as const, data }))];
+        return items.filter(item => { if (ids.has(item.data.id) || !isValid(item) || sessionStorage.getItem(seenKey(item))) return false; ids.add(item.data.id); return true; });
+      });
+    };
+    void refresh();
+    const interval = window.setInterval(() => void refresh(), 60000);
+    return () => { live = false; window.clearInterval(interval); };
+  }, [guest, suppressed, path]);
+  const hasQueue = queue.length > 0;
+  useEffect(() => { if (!hasQueue || current || suppressed) return; tick.current = Date.now(); const id = window.setInterval(() => { const now = Date.now(); const elapsed = now - tick.current; tick.current = now; if (!isClear() || document.hidden) return; setRemaining(value => Math.max(0, value - elapsed)); setPulse(value => value + 1); }, 250); return () => window.clearInterval(id); }, [hasQueue, current, suppressed]);
   useEffect(() => { if (remaining > 0 || current || suppressed || !isClear()) return; const next = queue.find(item => isValid(item) && !sessionStorage.getItem(seenKey(item))); if (next) setCurrent(next); }, [remaining, current, suppressed, queue, pulse]);
   const done = useCallback(() => { if (!current) return; sessionStorage.setItem(seenKey(current), '1'); setCurrent(null); setQueue(items => items.filter(item => item.data.id !== current.data.id)); setRemaining(45000); }, [current]);
   if (suppressed || !current) return null;
