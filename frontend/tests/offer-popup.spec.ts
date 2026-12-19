@@ -35,6 +35,7 @@ test('guest reveals coupon and the next offer follows without overlap', async ({
   expect(mobileBounds!.y + mobileBounds!.height).toBeLessThanOrEqual(800);
   expect(mobilePhotoBounds!.y).toBeGreaterThanOrEqual(mobileContentBounds!.y + mobileContentBounds!.height - 1);
   await expect(mobileCard.getByRole('heading', { name: 'Save 20%' })).toBeVisible();
+  expect(await mobileCard.locator('.offer-popup-headline').evaluate(element => getComputedStyle(element).animationDuration)).toBe('1.8s');
   await expect(mobileCard.locator('.offer-popup-ribbon')).toHaveCount(2);
   expect(await mobileCard.locator('.offer-popup-marquee-track').first().evaluate(element => getComputedStyle(element).animationName)).toBe('popupMarquee');
   expect(await mobilePhoto.locator('img').evaluate(element => getComputedStyle(element).animationName)).toBe('popupFloat');
@@ -44,6 +45,7 @@ test('guest reveals coupon and the next offer follows without overlap', async ({
   expect(await mobilePhoto.locator('img').evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
   await page.getByPlaceholder('Enter your email address').fill('guest@example.com'); await page.getByRole('button', { name: 'Get my discount' }).click();
   await expect(page.getByText('SAVE20', { exact: true }).last()).toBeVisible(); await expect(page.getByRole('button', { name: 'Copy', exact: true })).toBeVisible();
+  expect(await mobileCard.locator('.offer-popup-headline').evaluate(element => getComputedStyle(element).animationName)).toBe('offerFadePulse');
   await page.getByRole('button', { name: 'Close offer' }).click(); await expect(page.locator('.offer-popup-enter')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Click here to avail' })).toBeVisible({ timeout: 50000 }); await expect(page.locator('.offer-popup-enter')).toHaveCount(1); await expect(page.getByRole('timer')).toBeVisible();
 });
@@ -58,16 +60,23 @@ test('signed-in customer skips coupon and offer uses marquee route', async ({ pa
   expect(desktopContentBounds && desktopPhotoBounds).toBeTruthy();
   expect(desktopPhotoBounds!.x).toBeGreaterThanOrEqual(desktopContentBounds!.x + desktopContentBounds!.width - 1);
   await expect(desktopCard.getByRole('heading', { name: 'Save 10%' })).toBeVisible();
+  expect(await desktopCard.locator('.offer-popup-headline').evaluate(element => getComputedStyle(element).animationDuration)).toBe('1.8s');
   expect(await desktopCard.evaluate(element => getComputedStyle(element).animationName)).toBe('offer-popup-in');
   expect(await page.locator('.offer-popup-backdrop').evaluate(element => getComputedStyle(element).animationName)).toBe('offer-popup-backdrop-in');
   await expect(desktopCard.getByRole('timer')).toBeVisible();
   await expect(desktopCard.locator('[role=timer] div > span')).toHaveCount(5);
-  await expect(desktopCard.getByRole('button', { name: 'No thanks' })).toBeVisible();
+  await expect(desktopCard.getByRole('button', { name: 'Close offer' })).toBeVisible();
   await page.getByRole('button', { name: 'Click here to avail' }).click(); await expect(page).toHaveURL(/\/products\/lamp$/);
 });
-test('No thanks dismisses the popup', async ({ page }) => {
+test('backdrop and Escape dismiss the popup', async ({ page }) => {
   await mock(page, [coupon], []); await page.setViewportSize({ width: 375, height: 800 }); await page.goto('/about');
-  await page.getByRole('button', { name: 'No thanks' }).click({ timeout: 15000 });
+  await expect(page.locator('.offer-popup-enter')).toBeVisible({ timeout: 15000 });
+  await page.mouse.click(1, 1);
+  await expect(page.locator('.offer-popup-enter')).toHaveCount(0);
+  await page.evaluate(() => sessionStorage.clear());
+  await page.reload();
+  await expect(page.locator('.offer-popup-enter')).toBeVisible({ timeout: 15000 });
+  await page.keyboard.press('Escape');
   await expect(page.locator('.offer-popup-enter')).toHaveCount(0);
 });
 test('revealed coupon shops through the storefront route', async ({ page }) => {
@@ -103,6 +112,7 @@ test('stops decorative motion when reduced motion is requested', async ({ page }
   await expect(page.locator('.offer-popup-enter')).toBeVisible({ timeout: 15000 });
   expect(await page.locator('.offer-popup-marquee-track').first().evaluate(element => getComputedStyle(element).animationName)).toBe('none');
   expect(await page.locator('.offer-popup-photo').evaluate(element => getComputedStyle(element).animationName)).toBe('none');
+  expect(await page.locator('.offer-popup-headline').evaluate(element => getComputedStyle(element).animationName)).toBe('none');
 });
 test('admin coupon toggle saves and list marks popup eligibility', async ({ page }) => {
   const id = '11111111-1111-4111-8111-111111111111';

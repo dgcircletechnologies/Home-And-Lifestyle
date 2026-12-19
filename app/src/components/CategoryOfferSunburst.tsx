@@ -23,8 +23,8 @@ export function CategoryOfferSunburst({ offer }: { offer: Promotion }) {
       return;
     }
     const pulse = Animated.loop(Animated.sequence([
-      Animated.timing(scale, { toValue: 1.12, duration: 1100, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
-      Animated.timing(scale, { toValue: 1, duration: 1100, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+      Animated.timing(scale, { toValue: 1.12, duration: 550, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+      Animated.timing(scale, { toValue: 1, duration: 550, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
     ]));
     pulse.start();
     return () => pulse.stop();

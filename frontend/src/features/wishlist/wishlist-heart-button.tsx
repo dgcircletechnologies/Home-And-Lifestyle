@@ -16,8 +16,8 @@ export function WishlistHeartButton({ productId, name, className = '' }: { produ
   };
   return <button type="button" className={`store-wishlist-heart !bg-transparent border-0 shadow-none p-1.5 relative inline-flex items-center justify-center ${saved ? 'is-saved' : ''} ${pop ? 'is-pop' : ''} ${className}`}
     aria-label={saved ? `Remove ${name} from wishlist` : `Save ${name} to wishlist`} aria-pressed={saved} onClick={toggle}>
-    <span aria-hidden="true" className="store-wishlist-halo pointer-events-none absolute -inset-2.5 rounded-full"
-      style={{ backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' }} />
-    <Heart className="relative" size={21} strokeWidth={2.2} fill={saved ? 'currentColor' : 'none'} />
+    {!saved && <span aria-hidden="true" className="store-wishlist-halo pointer-events-none absolute -inset-2 rounded-full"
+      style={{ backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' }} />}
+    <Heart className={`relative${saved ? ' drop-shadow-none [filter:none]' : ''}`} size={21} strokeWidth={2.2} stroke={saved ? '#DC2626' : '#FFFFFF'} fill={saved ? '#DC2626' : 'none'} />
   </button>;
 }

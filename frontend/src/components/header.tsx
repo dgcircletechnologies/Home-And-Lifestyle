@@ -14,6 +14,10 @@ import { DrawerAmbientAccents, NavbarAmbientAccents } from './storefront-ambient
 import { StoreSearchOverlay } from './store-search-overlay';
 
 const hiddenOn = ['/check-email','/activate'];
+function shouldShowCategoryNavbar(pathname:string):boolean {
+  const path=pathname.replace(/\/+$/,'')||'/';
+  return path==='/'||path==='/shop'||path==='/categories'||path.startsWith('/categories/')||path==='/new-arrivals'||path.startsWith('/products/')||path==='/cart'||path==='/wishlist';
+}
 function categoryNavLabel(category:StoreCategory, roots:StoreCategory[]) {
   const peers=roots.filter(item=>item.name.trim().toLocaleLowerCase()===category.name.trim().toLocaleLowerCase());
   if(peers.length<2)return category.name;
@@ -31,6 +35,7 @@ function CategoryStripVisual({category,more=false}:{category?:StoreCategory;more
 }
 export function Header() {
   const pathname = usePathname(), params = useSearchParams(), router = useRouter(), auth = useAuth(), cart = useCart(), wishlist = useWishlist(), store = useStoreConfig();
+  const showCategoryNavbar=shouldShowCategoryNavbar(pathname);
   const [categories,setCategories]=useState<StoreCategory[]>([]),[visibleCount,setVisibleCount]=useState(3),[compactCategories,setCompactCategories]=useState(false),[drawer,setDrawer]=useState<'closed'|'mounting'|'open'|'closing'>('closed'),[group,setGroup]=useState<string|null>(null),[desktopGroup,setDesktopGroup]=useState<string|null>(null),[accountOpen,setAccountOpen]=useState(false),[searchOpen,setSearchOpen]=useState(false),[error,setError]=useState(''),[busy,setBusy]=useState(false);
   const isMounted=drawer!=='closed',isVisible=drawer==='open';
   const headerRef=useRef<HTMLElement>(null),compactRef=useRef(false);
@@ -72,7 +77,7 @@ export function Header() {
   const loginHref=pathname==='/login'||pathname==='/register'?'/login':`/login?returnTo=${encodeURIComponent(pathname==='/'?'/':pathname)}`;
   const guestHref=pathname==='/login'?'/register':loginHref;
   const guestLabel=pathname==='/login'?'Sign up':'Login';
-  const categoryStrip=roots.length>0&&<nav className={`store-category-strip relative z-20 ${compactCategories?'is-compact':''}`} aria-label="Shop categories">
+  const categoryStrip=showCategoryNavbar&&roots.length>0&&<nav className={`store-category-strip relative z-20 ${compactCategories?'is-compact':''}`} aria-label="Shop categories">
     <div ref={desktopNav} className="store-category-strip-inner">
       {roots.slice(0,visibleCount).map(item=>{const kids=children(item.id);const closeAfterNavigation=()=>window.setTimeout(()=>setDesktopGroup(null),0);return kids.length?<div className="store-nav-category-wrap" key={item.id} onMouseEnter={()=>{if(hoverTimer.current)clearTimeout(hoverTimer.current);setDesktopGroup(item.id)}} onMouseLeave={()=>{if(hoverTimer.current)clearTimeout(hoverTimer.current);hoverTimer.current=setTimeout(()=>setDesktopGroup(null),120)}} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null)){if(hoverTimer.current)clearTimeout(hoverTimer.current);hoverTimer.current=setTimeout(()=>setDesktopGroup(null),120)}}}>
         <Link ref={node=>{if(node)categoryTriggers.current.set(item.id,node);else categoryTriggers.current.delete(item.id)}} data-category-nav={item.id} className="store-nav-category" aria-current={isCategoryActive(item)?'page':undefined} aria-haspopup="true" aria-expanded={desktopGroup===item.id} onFocus={()=>setDesktopGroup(item.id)} onClick={closeAfterNavigation} href={categoryHref(item)}><CategoryStripVisual category={item}/><span className="store-category-strip-label"><span className="leading-none">{categoryNavLabel(item,roots)}</span><ChevronDown className="store-category-strip-chevron block !m-0 !p-0" size={14} strokeWidth={2.2} aria-hidden="true"/></span></Link>

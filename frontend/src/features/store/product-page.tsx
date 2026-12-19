@@ -226,7 +226,7 @@ export function ProductPage({ slug }: { slug: string }) {
           </h2>
           <Link
             href={`/categories/${product.categories[0].slug}`}
-            className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#8B5E3C] hover:bg-[#734D30] py-1.5 px-3.5 text-xs font-semibold !text-[#FFFFFF] text-white transition-colors no-underline"
+            className="btn-primary-gradient inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full py-1.5 px-3.5 text-xs font-semibold !text-[#FFFFFF] text-white no-underline"
           >
             <span className="!text-[#FFFFFF] text-white">View all</span> <ArrowRight className="w-3.5 h-3.5 shrink-0 !text-[#FFFFFF] text-white" />
           </Link>

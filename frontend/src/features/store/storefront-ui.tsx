@@ -52,8 +52,8 @@ export function ProductCard({product,shop=false,video=false}:{product:StoreProdu
   const savingPaise = product.compareAtPricePaise !== null && product.minPricePaise !== null
     ? product.compareAtPricePaise - product.minPricePaise : 0;
   const offerRibbonLabel = product.discountLabel ?? (savingPaise > 0 ? `${rupees(savingPaise)} OFF` : null);
-  if (video && product.videoUrl) return <article className="store-product-card store-motion-card flex flex-col shrink-0 rounded-2xl">
-    <div className="store-product-media"><Link className="store-motion-media overflow-hidden" href={productHref(product)}>
+  if (video && product.videoUrl) return <article className="store-product-card store-motion-card flex flex-col shrink-0 overflow-hidden rounded-2xl bg-[#FFFFFF] p-0">
+    <div className="store-product-media relative w-full overflow-hidden rounded-t-2xl"><Link className="store-motion-media relative w-full overflow-hidden rounded-t-2xl bg-[#E5D6C4]" href={productHref(product)}>
       <video ref={videoRef} src={product.videoUrl} poster={product.primaryImage?.url ?? product.image?.url ?? undefined} autoPlay={motionAllowed} muted loop playsInline preload="metadata" aria-label={`${product.name} product video`}/>
       {offerRibbonLabel && <span className="store-offer-ribbon"><span className="store-offer-ribbon-surface">{offerRibbonLabel}</span></span>}
     </Link>{heart}</div>
@@ -63,8 +63,8 @@ export function ProductCard({product,shop=false,video=false}:{product:StoreProdu
       <div className="store-price tabular-nums"><StorePrice pricePaise={product.minPricePaise} compareAtPricePaise={savingPaise > 0 ? product.compareAtPricePaise : null} startsFrom={product.variantCount > 1} centered/></div>
     </div>
   </article>;
-  return <article className="store-product-card flex flex-col h-full rounded-2xl">
-    <div className="store-product-media"><Link className="store-product-photo overflow-hidden" href={productHref(product)}>
+  return <article className="store-product-card flex flex-col h-full overflow-hidden rounded-2xl bg-[#FFFFFF] p-0">
+    <div className="store-product-media relative w-full overflow-hidden rounded-t-2xl"><Link className="store-product-photo relative w-full overflow-hidden rounded-t-2xl bg-[#E5D6C4]" href={productHref(product)}>
       {video && product.videoUrl ? <><ProductImage product={product}/><video ref={videoRef} src={product.videoUrl} poster={product.primaryImage?.url ?? product.image?.url ?? undefined} autoPlay={motionAllowed} muted loop playsInline preload="metadata" aria-label={`${product.name} product video`} className="store-motion-video"/></> : <ProductImage product={product}/>}
       {offerRibbonLabel && <span className="store-offer-ribbon"><span className="store-offer-ribbon-surface">{offerRibbonLabel}</span></span>}
       {shop && !product.available && <span className="store-stock-overlay"><strong>Out of stock</strong></span>}
