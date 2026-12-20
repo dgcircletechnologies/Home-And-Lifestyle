@@ -67,6 +67,14 @@ Status: discovery baseline, 16 November 2026. Sources: the owner's project brief
 
 ## ENG-01 Schema ownership and repository review
 
+- Filter drawer scrollbar, 20 December 2026 (CAT-01, UX-01, ENG-01): the web catalogue filter drawer body and expanded option containers use a scoped thin Sand scrollbar on transparent tracks, without changing page scrolling or native filter behavior. Expanded option containers do not create independent scroll regions unless their content requires one.
+
+- Filter panel right-edge alignment, 20 December 2026 (CAT-01, UX-01, ENG-01): web and Expo filter headers and accordion heading rows use 20px horizontal padding with matching 32px right-edge slots for the close icon and chevrons. Expanded options keep their inset margins, dark glass palette, controls, and behavior.
+
+- Filter accordion option surfaces, 20 December 2026 (CAT-01, UX-01, ENG-01): expanded Price, facet, Availability, and Offers bodies inside the web and Expo dark-glass filter panels use a subtle 8%-white rounded inset with a Sand left accent. Expanded headings use Sand; filter behavior and controls remain unchanged.
+
+- Filter panel dark glass, 20 December 2026 (CAT-01, UX-01, ENG-01): web and Expo shared catalogue filter panels use translucent black frosted glass with Warm Ivory labels, Sand helper text, white hairline dividers, Caramel selections, high-contrast price controls, and pinned CLEAR / APPLY FILTER actions. The light catalogue toolbar and removable chips, filter state, and data contracts remain unchanged. This supersedes the filter panel surface described in earlier browse decisions.
+
 - Category description wrapping, 20 December 2026 (CAT-01, UX-01, ENG-01): web category detail and category directory header descriptions use the full available header width and normal text wrapping. Their typography, color, and spacing remain unchanged; Expo category descriptions already use their available header width.
 
 - Storefront navigation loading, 20 December 2026 (UX-01, ENG-01): web App Router loading boundaries reuse the existing BrandedLoader. Storefront client link transitions show the same loader only after a 250ms delay, then dismiss it on route commitment, history restoration, or a 12-second safety timeout. Same-page, external, modified, and admin navigation are excluded. The initial Home loader and its cached arrival images remain authoritative.
