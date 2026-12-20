@@ -29,7 +29,7 @@ export function HomeJournalSection() {
       </div>
     </div>
     <div className="relative z-10 mx-auto w-full max-w-[1460px]">
-      <div className="-mt-3 flex snap-x snap-mandatory gap-4 overflow-x-auto px-3 pt-3 pb-7 scroll-pl-3 scroll-pr-3 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-5 sm:px-5 sm:scroll-pl-5 sm:scroll-pr-5 lg:gap-6 lg:px-8 lg:scroll-pl-8 lg:scroll-pr-8" role="region" aria-label="Latest journal stories" tabIndex={0}>
+      <div className="-mt-3 flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto px-3 pt-4 pb-8 scroll-pl-3 scroll-pr-3 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-5 sm:px-5 sm:scroll-pl-5 sm:scroll-pr-5 lg:gap-6 lg:px-8 lg:scroll-pl-8 lg:scroll-pr-8" role="region" aria-label="Latest journal stories" tabIndex={0}>
         {posts.map(post => <BlogListCard key={post.id} post={post} className="w-[82vw] max-w-[320px] shrink-0 snap-start md:w-[320px] lg:w-[360px] lg:max-w-none" />)}
       </div>
     </div>

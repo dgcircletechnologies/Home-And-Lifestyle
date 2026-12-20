@@ -43,8 +43,41 @@ export function Header() {
   const roots=useMemo(()=>uniqueCategoryRows(categories).filter(c=>c.parentId===null&&c.showInStorefrontNav===true),[categories]);
   const children=useCallback((id:string)=>uniqueCategoryRows(categories.find(c=>c.id===id)?.children??categories.filter(c=>c.parentId===id)),[categories]);
   useEffect(()=>{desktopGroupRef.current=desktopGroup},[desktopGroup]);
-  useEffect(()=>{const nav=desktopNav.current;if(!nav)return;const measure=()=>{const canvas=document.createElement('canvas');const context=canvas.getContext('2d');if(!context)return;context.font='500 13px "Manrope", sans-serif';const style=getComputedStyle(nav);const available=nav.clientWidth-(parseFloat(style.paddingLeft)||0)-(parseFloat(style.paddingRight)||0);const width=(label:string)=>context.measureText(label).width+label.length*.39;const circle=window.innerWidth>=1024?56:48;const breathingRoom=16;let used=0,count=0;for(const item of roots){const remaining=roots.length-count-1;const reserved=remaining>0?Math.max(circle,width('More')+18)+breathingRoom:0;const itemWidth=Math.max(circle,width(categoryNavLabel(item,roots))+(children(item.id).length?18:0))+breathingRoom;if(used+itemWidth+reserved>available)break;used+=itemWidth;count++}setVisibleCount(count)};const observer=new ResizeObserver(measure);observer.observe(nav);measure();return()=>observer.disconnect()},[roots,children]);
+  useEffect(()=>{
+    if(!showCategoryNavbar){setVisibleCount(roots.length);return}
+    if(roots.length===0)return;
+    const nav=desktopNav.current;
+    if(!nav)return;
+    setVisibleCount(roots.length);
+    const measure=()=>{
+      if(nav.clientWidth===0)return;
+      const canvas=document.createElement('canvas');
+      const context=canvas.getContext('2d');
+      if(!context)return;
+      context.font='500 13px "Manrope", sans-serif';
+      const style=getComputedStyle(nav);
+      const available=nav.clientWidth-(parseFloat(style.paddingLeft)||0)-(parseFloat(style.paddingRight)||0);
+      const width=(label:string)=>context.measureText(label).width+label.length*.39;
+      const circle=window.innerWidth>=1024?56:48;
+      const breathingRoom=16;
+      let used=0,count=0;
+      for(const item of roots){
+        const remaining=roots.length-count-1;
+        const reserved=remaining>0?Math.max(circle,width('More')+18)+breathingRoom:0;
+        const itemWidth=Math.max(circle,width(categoryNavLabel(item,roots))+(children(item.id).length?18:0))+breathingRoom;
+        if(used+itemWidth+reserved>available)break;
+        used+=itemWidth;
+        count++;
+      }
+      setVisibleCount(count);
+    };
+    const observer=new ResizeObserver(measure);
+    observer.observe(nav);
+    const frame=requestAnimationFrame(measure);
+    return()=>{cancelAnimationFrame(frame);observer.disconnect()};
+  },[showCategoryNavbar,roots,children]);
   useEffect(() => {
+    const sync=()=>{const next=window.scrollY>80;compactRef.current=next;setCompactCategories(next)};
     const update = () => {
       const y = window.scrollY;
       const next = compactRef.current ? y >= 24 : y > 80;
@@ -54,9 +87,9 @@ export function Header() {
       }
     };
     window.addEventListener('scroll', update, { passive: true });
-    update();
+    sync();
     return () => window.removeEventListener('scroll', update);
-  }, []);
+  }, [pathname,showCategoryNavbar]);
   useEffect(()=>{let live=true;catalog.navigation().then(value=>{if(live){setCategories(uniqueCategoryRows(value.categories))}}).catch(()=>{});return()=>{live=false}},[]);
   const isCategoryActive=(item:StoreCategory)=>pathname===categoryHref(item)||children(item.id).some(child=>pathname===categoryHref(child));
   const finishClose=useCallback(()=>{if(closeTimer.current)clearTimeout(closeTimer.current);closeTimer.current=setTimeout(()=>setDrawer('closed'),320)},[]);

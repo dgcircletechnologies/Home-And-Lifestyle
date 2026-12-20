@@ -44,7 +44,7 @@ export function Homepage() {
   const categoriesTone: BandTone = hasCategories ? (currentTone = flipTone(currentTone)) : currentTone;
   const motionTone: BandTone = hasMotion ? (currentTone = flipTone(currentTone)) : currentTone;
   const featuredTone: BandTone = (currentTone = flipTone(currentTone));
-  const editTone: BandTone = hasEdit ? (currentTone = flipTone(currentTone)) : currentTone;
+  if (hasEdit) currentTone = flipTone(currentTone);
   const categoryRowTones: BandTone[] = categoryRows.map(() => (currentTone = flipTone(currentTone)));
   const giftingTone: BandTone = giftProducts.length > 0 ? (currentTone = flipTone(currentTone)) : currentTone;
   return <div className="store-home"><BrandedLoader visible={showBrandedLoader}/><HomeHeroCarousel products={data.heroProducts ?? data.latest.filter(product => product.primaryImage ?? product.image).slice(0,4)}/>
@@ -52,7 +52,7 @@ export function Homepage() {
     {hasCategories&&<section className={`${bandClass(categoriesTone)} relative w-full overflow-hidden`} aria-labelledby="categories-title"><SectionAmbientAccents variant={0}/><div className="store-section mx-auto w-full max-w-[1440px] px-3 sm:px-5 lg:px-8 store-categories relative z-10"><div className="mb-1"><p className="store-kicker">Find your corner</p></div><div className="store-section-heading flex flex-wrap items-center justify-between gap-x-3 gap-y-2"><div className="min-w-0 flex-1"><EditorialSectionHeading id="categories-title" lead="Shop by" emphasis="Category" /></div><Link href="/categories" className="store-text-link store-home-cta store-home-section-cta shrink-0 whitespace-nowrap"><span className="md:hidden">Explore</span><span className="hidden md:inline">Explore all categories</span> <ArrowRight size={17}/></Link></div><div className="store-category-grid" role="region" aria-label="Shop By Category cards" tabIndex={0}>{categories.map(category=><CategoryTile key={category.id} category={category} homeMobileGrid offerLabel={categoryOffers.get(category.id)?offerBadge(categoryOffers.get(category.id)!):undefined}/>)}</div></div></section>}
     {hasMotion&&<section className={`${bandClass(motionTone)} relative w-full overflow-hidden`} aria-labelledby="motion-title"><SectionAmbientAccents variant={1}/><div className="store-section mx-auto w-full max-w-[1440px] px-3 sm:px-5 lg:px-8 store-motion relative z-10"><div className="mb-1"><p className="store-kicker">See it in your space</p></div><div className="store-section-heading flex flex-wrap items-center justify-between gap-x-3 gap-y-2"><div className="min-w-0 flex-1"><EditorialSectionHeading id="motion-title" lead="Shop in" emphasis="Motion" /></div><Link href="/shop" className="store-text-link store-home-cta store-home-section-cta shrink-0 whitespace-nowrap">Shop All <ArrowRight size={17}/></Link></div><div className="store-product-grid" role="region" aria-label="Shop In Motion products" tabIndex={0}>{data.videoProducts!.map(product=><ProductCard key={product.id} product={product} video/>)}</div></div></section>}
     <HomeProductSection id="arrivals-title" className="store-arrivals" kicker="The current edit" lead="Featured" emphasis="Pieces" ctaHref="/shop" ctaLabel="Shop Featured" products={products} accentVariant={2} bandTone={featuredTone} emptyMessage="Pieces are on their way. Browse the categories above for inspiration."/>
-    {edit && editProduct?.image && <section className={`${bandClass(editTone)} relative w-full overflow-hidden`} aria-labelledby="edit-title">
+    {edit && editProduct?.image && <section className="relative w-full overflow-hidden bg-[#FFFFFF]" aria-labelledby="edit-title">
       <div className="store-section mx-auto w-full max-w-[1440px] px-3 sm:px-5 lg:px-8 store-edit relative z-10">
         <div className="store-edit-card">
           <div className="store-edit-art"><ProductImage product={editProduct} /></div>
@@ -60,10 +60,10 @@ export function Homepage() {
             <p className="store-kicker mb-1">{edit.name}</p>
             <div className="store-section-heading store-edit-heading-row flex w-full items-center justify-between gap-3">
               <div className="min-w-0 flex-1"><EditorialSectionHeading id="edit-title" lead="Shop the" emphasis="Edit" /></div>
-              <Link className="store-cta store-home-cta store-home-section-cta store-edit-cta-mobile shrink-0" href={`/collections/${edit.slug}`} aria-label="Explore the collections">Explore <ArrowRight size={18} /></Link>
+              <Link className="btn-primary-gradient store-cta store-home-cta store-home-section-cta store-edit-cta-mobile shrink-0" href={`/collections/${edit.slug}`} aria-label="Explore the collections">Explore <ArrowRight size={18} /></Link>
             </div>
             <p className="mt-3">Quiet shapes and vivid accents for a room that feels unmistakably yours.</p>
-            <Link className="store-cta store-home-cta store-edit-cta-desktop" href={`/collections/${edit.slug}`} aria-label="Explore the collections">Explore <ArrowRight size={18} /></Link>
+            <Link className="btn-primary-gradient store-cta store-home-cta store-edit-cta-desktop" href={`/collections/${edit.slug}`} aria-label="Explore the collections">Explore <ArrowRight size={18} /></Link>
           </div>
         </div>
       </div>

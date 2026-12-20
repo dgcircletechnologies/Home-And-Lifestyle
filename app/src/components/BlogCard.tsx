@@ -1,13 +1,39 @@
-import React from 'react';
-import { Pressable, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Pressable, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { CalendarBlank, Clock } from 'phosphor-react-native';
 import { theme } from '../config/theme';
 import type { BlogPost } from '../types';
 import { AppText } from './AppText';
-import { StorefrontImage } from './StorefrontVisuals';
+import { StorefrontImage, useReducedMotion } from './StorefrontVisuals';
 import { formatIst } from './orderDisplay';
 
 export type BlogCardProps = { post: BlogPost; onPress: (post: BlogPost) => void };
+function BlogTopicBadge({ topic }: { topic: string }) {
+  const reducedMotion = useReducedMotion();
+  const progress = useRef(new Animated.Value(0)).current;
+  const [width, setWidth] = useState(100);
+  useEffect(() => {
+    if (reducedMotion) { progress.stopAnimation(); progress.setValue(0); return; }
+    const sheen = Animated.loop(Animated.timing(progress, { toValue: 1, duration: 1400,
+      easing: Easing.inOut(Easing.ease), useNativeDriver: true }));
+    sheen.start();
+    return () => sheen.stop();
+  }, [progress, reducedMotion]);
+  const sheenX = progress.interpolate({ inputRange: [0, 1], outputRange: [-32, width + 32] });
+  return <LinearGradient pointerEvents="none" colors={['#C85542', '#B84A39', '#8B5E3C']}
+    locations={[0, 0.55, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+    onLayout={event => { const next = event.nativeEvent.layout.width; if (next !== width) setWidth(next); }}
+    style={{ position: 'absolute', top: 12, left: 12, maxWidth: '85%', overflow: 'hidden',
+      borderRadius: 6, borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)',
+      paddingHorizontal: 10, paddingVertical: 4, elevation: 4 }}>
+    {!reducedMotion && <Animated.View style={{ position: 'absolute', top: -10, bottom: -10,
+      width: 20, backgroundColor: 'rgba(255,255,255,0.22)',
+      transform: [{ translateX: sheenX }, { rotate: '20deg' }] }} />}
+    <AppText numberOfLines={1} style={{ fontFamily: theme.fonts.manropeBold, fontSize: 11,
+      lineHeight: 14, color: '#FFFFFF' }}>{topic}</AppText>
+  </LinearGradient>;
+}
 export function BlogCard({ post, onPress }: BlogCardProps) {
   const topic = post.category || post.tags?.find(Boolean);
   const dateLabel = post.publishedAt ? formatIst(post.publishedAt) : '';
@@ -15,20 +41,17 @@ export function BlogCard({ post, onPress }: BlogCardProps) {
   return <Pressable accessibilityRole="link" accessibilityLabel={`Read ${post.title}`}
     onPress={() => onPress(post)} style={({ pressed }) => ({
       backgroundColor: theme.colors.surface,
-      borderWidth: 1,
-      borderColor: 'rgba(170, 160, 147, 0.20)',
       borderRadius: 16,
       overflow: 'hidden',
       opacity: pressed ? 0.94 : 1,
       ...theme.shadows.card,
     })}>
-    <View style={{ position: 'relative', width: '100%', aspectRatio: 1.6, overflow: 'hidden', backgroundColor: theme.colors.softBeige }}>
+    <View style={{ position: 'relative', width: '100%', aspectRatio: 32 / 23, overflow: 'hidden', backgroundColor: theme.colors.softBeige }}>
       <StorefrontImage image={post.coverImageUrl ? { url: post.coverImageUrl, altText: post.title } : null}
         alt={post.title} style={{ width: '100%', height: '100%' }} />
-      {topic ? <View style={{ position: 'absolute', top: 12, left: 12, backgroundColor: '#FFFFFF',
-        paddingHorizontal: 10, paddingVertical: 4, borderRadius: 6, maxWidth: '85%' }}>
-        <AppText numberOfLines={1} style={{ fontFamily: theme.fonts.manropeSemiBold, fontSize: 11, lineHeight: 14, color: theme.colors.charcoal }}>{topic}</AppText>
-      </View> : null}
+      <LinearGradient pointerEvents="none" colors={['rgba(37,34,31,0)', 'rgba(37,34,31,0.20)']}
+        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '25%' }} />
+      {topic ? <BlogTopicBadge topic={topic} /> : null}
     </View>
     <View style={{ paddingHorizontal: 14, paddingTop: 14, paddingBottom: 16 }}>
       <AppText numberOfLines={2} style={{ fontFamily: theme.fonts.manropeSemiBold,

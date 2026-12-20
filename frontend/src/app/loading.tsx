@@ -1,1 +1,3 @@
-export default function Loading() { return <p role="status">Loading…</p>; }
+import { BrandedLoader } from '../components/branded-loader';
+
+export default function Loading() { return <BrandedLoader visible />; }

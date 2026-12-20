@@ -14,16 +14,16 @@ export function BlogListCard({ post, className }: { post: PublicBlogCard; classN
   const hasReadTime = post.readTimeMinutes > 0;
   return (
     <article
-      className={`store-blog-card group flex h-full flex-col overflow-hidden rounded-[20px] border border-[#AAA093]/15 bg-[#FFFFFF] p-0 text-left shadow-[0_10px_28px_rgba(37,34,31,0.09)] transform-gpu origin-center transition-all duration-300 ease-out hover:z-10 hover:-translate-y-1 hover:scale-[1.03] hover:shadow-[0_18px_40px_rgba(37,34,31,0.16)] motion-reduce:hover:scale-100 motion-reduce:hover:translate-y-0 ${className ?? ''}`}
+      className={`store-blog-card group flex flex-col overflow-hidden rounded-[20px] bg-[#FFFFFF] p-0 text-left shadow-[0_10px_28px_rgba(37,34,31,0.09)] transform-gpu origin-center transition-all duration-300 ease-out hover:z-10 hover:-translate-y-1 hover:scale-[1.03] hover:shadow-[0_18px_40px_rgba(37,34,31,0.16)] motion-reduce:hover:scale-100 motion-reduce:hover:translate-y-0 ${className ?? ''}`}
     >
       <Link href={`/blog/${post.slug}`} className="store-blog-card-link flex h-full flex-col text-left no-underline" aria-label={`Read ${post.title}`}>
-        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-none bg-[#E5D6C4]">
+        <div className="relative aspect-[32/23] w-full overflow-hidden bg-[#E5D6C4]">
           {post.coverImageUrl && !imageFailed ? (
             <img
               src={post.coverImageUrl}
               alt={post.title}
               onError={() => setImageFailed(true)}
-              className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+              className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05]"
               loading="lazy"
             />
           ) : (
@@ -31,8 +31,9 @@ export function BlogListCard({ post, className }: { post: PublicBlogCard; classN
               The Journal
             </div>
           )}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-[#25221F]/20 to-transparent" aria-hidden="true" />
           {topic && (
-            <span className="absolute top-3 left-3 max-w-[calc(100%-1.5rem)] truncate rounded-md bg-[#FFFFFF] px-2.5 py-1 text-[13px] font-semibold text-[#25221F] shadow-sm">
+            <span className="store-blog-topic absolute top-3 left-3 max-w-[calc(100%-1.5rem)] truncate rounded-md px-2.5 py-1 text-[13px] font-bold uppercase tracking-[0.04em] leading-none text-[#25221F]">
               {topic}
             </span>
           )}
