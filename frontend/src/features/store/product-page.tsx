@@ -102,7 +102,7 @@ export function ProductPage({ slug }: { slug: string }) {
   return <div className="store-detail store-pdp pb-24 md:pb-0">
     <StoreBreadcrumb current={product.name} parent={product.categories[0] ? { label: product.categories[0].name, href: `/categories/${product.categories[0].slug}` } : undefined}/>
     <div className="store-pdp-grid">
-      <section className="store-pdp-gallery" aria-label={`${product.name} gallery`}><div className="store-pdp-main" onTouchStart={event => { swipeStart.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={event => { if (swipeStart.current === null || mediaCount < 2) return; const distance = event.changedTouches[0]?.clientX - swipeStart.current; if (Math.abs(distance) > 50) moveImage(distance < 0 ? 1 : -1); swipeStart.current = null; }}>{product.videoUrl && image === images.length ? <video key={product.videoUrl} src={product.videoUrl} poster={images[0]?.url} controls playsInline preload="metadata" aria-label={`${product.name} video`}/> : <StorePhoto key={picture?.url ?? 'missing'} url={picture?.url} alt={picture?.altText || product.name} priority/>}{mediaCount > 1 && <><button type="button" className="store-gallery-arrow store-gallery-prev bg-white/90 hover:bg-white text-store-charcoal border border-black/10 shadow-sm" aria-label={product.videoUrl ? 'Previous gallery item' : 'Previous image'} onClick={() => moveImage(-1)}><ArrowLeft size={20}/></button><button type="button" className="store-gallery-arrow store-gallery-next bg-white/90 hover:bg-white text-store-charcoal border border-black/10 shadow-sm" aria-label={product.videoUrl ? 'Next gallery item' : 'Next image'} onClick={() => moveImage(1)}><ArrowRight size={20}/></button><span className="store-gallery-count" aria-live="polite">{image + 1} / {mediaCount}</span></>}{!(product.videoUrl && image === images.length) && <WishlistHeartButton productId={product.id} name={product.name} className="store-wishlist-heart-pdp" />}</div>{mediaCount > 1 && <div className="store-pdp-thumbnails" aria-label="Product media">{images.map((item, index) => <button type="button" key={`${item.url}-${index}`} aria-label={`Show image ${index + 1}`} aria-pressed={image === index} onClick={() => setImage(index)}><img src={item.url} alt=""/></button>)}{product.videoUrl && <button type="button" className="store-pdp-video-thumb" aria-label="Show product video" aria-pressed={image === images.length} onClick={() => setImage(images.length)}>{images[0]?.url && <img src={images[0].url} alt=""/>}<Play size={22} aria-hidden="true"/></button>}</div>}</section>
+      <section className="store-pdp-gallery" aria-label={`${product.name} gallery`}><div className="store-pdp-main" onTouchStart={event => { swipeStart.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={event => { if (swipeStart.current === null || mediaCount < 2) return; const distance = event.changedTouches[0]?.clientX - swipeStart.current; if (Math.abs(distance) > 50) moveImage(distance < 0 ? 1 : -1); swipeStart.current = null; }}>{product.videoUrl && image === images.length ? <video key={product.videoUrl} src={product.videoUrl} poster={images[0]?.url} controls playsInline preload="metadata" aria-label={`${product.name} video`}/> : <StorePhoto key={picture?.url ?? 'missing'} url={picture?.url} alt={picture?.altText || product.name} priority/>}{mediaCount > 1 && <><button type="button" className="store-gallery-arrow store-gallery-prev bg-white/90 hover:bg-white text-store-charcoal border border-black/10 shadow-sm" aria-label={product.videoUrl ? 'Previous gallery item' : 'Previous image'} onClick={() => moveImage(-1)}><ArrowLeft size={20}/></button><button type="button" className="store-gallery-arrow store-gallery-next bg-white/90 hover:bg-white text-store-charcoal border border-black/10 shadow-sm" aria-label={product.videoUrl ? 'Next gallery item' : 'Next image'} onClick={() => moveImage(1)}><ArrowRight size={20}/></button><span className="store-gallery-count" aria-live="polite">{image + 1} / {mediaCount}</span></>}{!(product.videoUrl && image === images.length) && <WishlistHeartButton productId={product.id} name={product.name} className="store-wishlist-heart-pdp" iconSize={28} strokeWidth={1.8} />}</div>{mediaCount > 1 && <div className="store-pdp-thumbnails" aria-label="Product media">{images.map((item, index) => <button type="button" key={`${item.url}-${index}`} aria-label={`Show image ${index + 1}`} aria-pressed={image === index} onClick={() => setImage(index)}><img src={item.url} alt=""/></button>)}{product.videoUrl && <button type="button" className="store-pdp-video-thumb" aria-label="Show product video" aria-pressed={image === images.length} onClick={() => setImage(images.length)}>{images[0]?.url && <img src={images[0].url} alt=""/>}<Play size={22} aria-hidden="true"/></button>}</div>}</section>
       <section className="store-pdp-summary flex flex-col md:block" aria-label="Product information">
         <p className="store-kicker order-1">{product.categories[0]?.name ?? 'Home & Lifestyle'}</p>
         <h1 className="order-3">{product.name}</h1>
@@ -121,15 +121,15 @@ export function ProductPage({ slug }: { slug: string }) {
             const stockColor = stockStatus === 'out' ? 'text-[#DC2626]' : stockStatus === 'low' ? 'text-[#B84A39]' : 'text-[#3F6A4A]';
             const dotColor = stockStatus === 'out' ? 'bg-[#DC2626]' : stockStatus === 'low' ? 'bg-[#B84A39]' : 'bg-[#3F6A4A]';
             const hasAttrs = Array.isArray(chosen.attributes) && chosen.attributes.some(item => item.title && item.value);
-            return <p className={`${hasAttrs ? 'mt-2' : 'mt-3'} flex items-center gap-2 text-xs sm:text-[13px] font-medium ${stockColor}`} role="status"><span className={`w-2 h-2 rounded-full inline-block shrink-0 ${dotColor}`} aria-hidden="true" /><span>{stockLabel}</span></p>;
+            return <p className={`${hasAttrs ? 'mt-2' : 'mt-3'} flex items-center gap-2 text-xs sm:text-[15px] font-medium ${stockColor}`} role="status"><span className={`w-2 h-2 rounded-full inline-block shrink-0 ${dotColor}`} aria-hidden="true" /><span>{stockLabel}</span></p>;
           })()}
           <div className="store-pdp-actions"><button type="button" className="store-pdp-button store-pdp-button-primary" disabled={!chosen || stock <= 0 || adding} onClick={() => { if (chosen) void addToCart(chosen); }}><ShoppingBag size={18}/> {adding ? 'Adding…' : 'Add to Cart'}</button>{chosen && stock > 0 ? <Link className="store-pdp-button store-pdp-button-secondary" href={`/checkout?mode=direct&variantId=${encodeURIComponent(chosen.id)}&quantity=1`}>Order Now <ArrowRight size={17}/></Link> : <button type="button" className="store-pdp-button store-pdp-button-secondary" disabled>Order Now <ArrowRight size={17}/></button>}</div>{notice && <p className="store-pdp-notice" role="status">{notice}</p>}
           {similarProducts.length > 0 && product.categories[0] && (
             <section className="hidden lg:block mt-8 pt-6 border-t border-[#AAA093]/30" aria-label="Similar Pieces">
               <div className="flex items-end justify-between gap-3 mb-3.5">
                 <div>
-                  <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#887D70] mb-1">FROM THIS COLLECTION</p>
-                  <h2 className="font-serif text-[26px] font-normal leading-[1.15] text-[#25221F] pr-0.5">
+                  <p className="text-[12px] font-medium uppercase tracking-[0.18em] text-[#887D70] mb-1">FROM THIS COLLECTION</p>
+                  <h2 className="font-serif text-[28px] font-normal leading-[1.15] text-[#25221F] pr-0.5">
                     Similar <em className="italic">Pieces</em>
                   </h2>
                 </div>
@@ -182,7 +182,7 @@ export function ProductPage({ slug }: { slug: string }) {
                             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                           />
                         ) : (
-                          <div className="flex h-full w-full items-center justify-center text-[11px] font-medium text-[#887D70]">Home &amp; Lifestyle</div>
+                          <div className="flex h-full w-full items-center justify-center text-[13px] font-medium text-[#887D70]">Home &amp; Lifestyle</div>
                         )}
                         {badge && (
                           <span className="absolute top-2 left-2 rounded-full bg-[#D5BCA1] px-2 py-0.5 text-[10px] font-bold text-[#25221F] tabular-nums">
@@ -196,11 +196,11 @@ export function ProductPage({ slug }: { slug: string }) {
                         </p>
                         {item.minPricePaise !== null && (
                           <div className="mt-1 flex items-baseline gap-1.5 tabular-nums">
-                            <span className="text-[13px] font-semibold text-[#8B5E3C]">
+                            <span className="text-[15px] font-semibold text-[#8B5E3C]">
                               {rupees(item.minPricePaise)}
                             </span>
                             {savingPaise > 0 && item.compareAtPricePaise !== null && (
-                              <del className="text-[11px] text-[#C2413B]">
+                              <del className="text-[13px] text-[#C2413B]">
                                 {rupees(item.compareAtPricePaise)}
                               </del>
                             )}
@@ -219,9 +219,9 @@ export function ProductPage({ slug }: { slug: string }) {
     <div className="store-pdp-tabs" ref={tabsRef}><div className="store-pdp-tablist" role="tablist" aria-label="Product details" onKeyDown={event => { if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); switchTab(tab === 'about' ? 'reviews' : 'about'); } }}><button type="button" role="tab" id="product-tab-about" ref={aboutRef} aria-controls="product-panel-about" aria-selected={tab === 'about'} tabIndex={tab === 'about' ? 0 : -1} onClick={() => setTab('about')}>About</button><button type="button" role="tab" id="product-tab-reviews" ref={reviewsRef} aria-controls="product-panel-reviews" aria-selected={tab === 'reviews'} tabIndex={tab === 'reviews' ? 0 : -1} onClick={() => setTab('reviews')}>Reviews ({reviewCount})</button></div><div role="tabpanel" id={`product-panel-${tab}`} aria-labelledby={`product-tab-${tab}`} tabIndex={0}>{tab === 'about' ? <ProductAboutSection product={product} variant={chosen}/> : <ProductReviewsSection slug={slug} reviews={reviews} loading={reviewsLoading} error={reviewError} onRefresh={() => void loadReviews()} onLoadMore={() => void loadReviews((reviews?.page ?? 1) + 1)}/>}</div></div>
     {similarProducts.length > 0 && product.categories[0] && (
       <section className="lg:hidden mt-10 pt-6 border-t border-[#AAA093]/30 pb-4" aria-label="Similar Pieces">
-        <p className="text-[11px] uppercase tracking-[0.18em] text-[#887D70] mb-1.5">FROM THIS COLLECTION</p>
+        <p className="text-[13px] uppercase tracking-[0.18em] text-[#887D70] mb-1.5">FROM THIS COLLECTION</p>
         <div className="flex items-center justify-between gap-3 mb-4">
-          <h2 className="font-serif text-[26px] font-normal leading-[1.15] text-[#25221F]">
+          <h2 className="font-serif text-[28px] font-normal leading-[1.15] text-[#25221F]">
             Similar <em className="italic">Pieces</em>
           </h2>
           <Link

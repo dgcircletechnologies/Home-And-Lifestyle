@@ -160,12 +160,12 @@ export function AboutPage() {
             </p>
             <h1
               id="about-title"
-              className="mt-3 mb-5 font-[family-name:var(--font-display)] text-4xl font-bold leading-[1.06] tracking-normal text-store-charcoal sm:text-5xl lg:text-[60px]"
+              className="mt-3 mb-5 font-[family-name:var(--font-display)] text-4xl font-bold leading-[1.06] tracking-normal text-store-charcoal sm:text-5xl lg:text-[62px]"
             >
               A home that feels a little more{' '}
               <em className="italic text-store-charcoal">you.</em>
             </h1>
-            <p className="mb-7 max-w-xl font-[family-name:var(--font-sans)] text-[15px] leading-relaxed text-store-grey sm:text-base">
+            <p className="mb-7 max-w-xl font-[family-name:var(--font-sans)] text-[17px] leading-relaxed text-store-grey sm:text-base">
               We bring together considered home décor, kitchenware and everyday objects for the
               spaces you call your own. Rooted in India, our edit is about color, texture and
               the small rituals that make a place feel like home.
@@ -232,7 +232,7 @@ export function AboutPage() {
             </p>
             <h2
               id="about-philosophy"
-              className="mt-2.5 mb-0 font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-store-charcoal sm:text-4xl lg:text-[44px]"
+              className="mt-2.5 mb-0 font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-store-charcoal sm:text-4xl lg:text-[46px]"
             >
               Good things, thoughtfully chosen.
             </h2>
@@ -283,7 +283,7 @@ export function AboutPage() {
             <div className="min-w-0 flex-1 text-left">
               <h2
                 id="about-values-title"
-                className="m-0 font-[family-name:var(--font-display)] text-3xl font-bold leading-[1.15] text-store-charcoal sm:text-4xl lg:text-[42px]"
+                className="m-0 font-[family-name:var(--font-display)] text-3xl font-bold leading-[1.15] text-store-charcoal sm:text-4xl lg:text-[44px]"
               >
                 Why Shop With {storeName}?
               </h2>
@@ -361,7 +361,7 @@ export function AboutPage() {
             </p>
             <h2
               id="about-contact"
-              className="mt-2.5 mb-3 font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-store-charcoal sm:text-4xl lg:text-[42px]"
+              className="mt-2.5 mb-3 font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-store-charcoal sm:text-4xl lg:text-[44px]"
             >
               Visit &amp; contact us.
             </h2>
@@ -420,7 +420,7 @@ export function AboutPage() {
                         OUR ADDRESS
                       </h3>
                     </div>
-                    <address className="mt-1.5 pl-6 whitespace-pre-line break-words font-[family-name:var(--font-sans)] text-[15px] not-italic leading-relaxed text-store-charcoal">
+                    <address className="mt-1.5 pl-6 whitespace-pre-line break-words font-[family-name:var(--font-sans)] text-[17px] not-italic leading-relaxed text-store-charcoal">
                       {address}
                     </address>
                   </div>
@@ -435,7 +435,7 @@ export function AboutPage() {
                     </div>
                     <a
                       href={`mailto:${email}`}
-                      className="store-about-link mt-1.5 block pl-6 break-words font-[family-name:var(--font-sans)] text-[15px] font-medium text-store-charcoal no-underline hover:text-store-charcoal hover:underline"
+                      className="store-about-link mt-1.5 block pl-6 break-words font-[family-name:var(--font-sans)] text-[17px] font-medium text-store-charcoal no-underline hover:text-store-charcoal hover:underline"
                     >
                       {email}
                     </a>
@@ -451,7 +451,7 @@ export function AboutPage() {
                     </div>
                     <a
                       href={`tel:${phone.replace(/[^+\d]/g, '')}`}
-                      className="store-about-link mt-1.5 block pl-6 break-words font-[family-name:var(--font-sans)] text-[15px] font-medium text-store-charcoal tabular-nums no-underline hover:text-store-charcoal hover:underline"
+                      className="store-about-link mt-1.5 block pl-6 break-words font-[family-name:var(--font-sans)] text-[17px] font-medium text-store-charcoal tabular-nums no-underline hover:text-store-charcoal hover:underline"
                     >
                       {phone}
                     </a>
@@ -483,7 +483,7 @@ export function AboutPage() {
           </p>
           <h2
             id="about-next"
-            className="mt-2.5 mb-5 font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-store-charcoal sm:text-4xl lg:text-[44px]"
+            className="mt-2.5 mb-5 font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-store-charcoal sm:text-4xl lg:text-[46px]"
           >
             Make room for something lovely.
           </h2>

@@ -3,7 +3,7 @@ import { useState, type MouseEvent } from 'react';
 import { Heart } from 'lucide-react';
 import { useWishlist } from './wishlist-provider';
 
-export function WishlistHeartButton({ productId, name, className = '' }: { productId: string; name: string; className?: string }) {
+export function WishlistHeartButton({ productId, name, className = '', iconSize = 21, strokeWidth = 2.2 }: { productId: string; name: string; className?: string; iconSize?: number; strokeWidth?: number }) {
   const wishlist = useWishlist();
   const saved = wishlist.has(productId);
   const [pop, setPop] = useState(false);
@@ -18,6 +18,6 @@ export function WishlistHeartButton({ productId, name, className = '' }: { produ
     aria-label={saved ? `Remove ${name} from wishlist` : `Save ${name} to wishlist`} aria-pressed={saved} onClick={toggle}>
     {!saved && <span aria-hidden="true" className="store-wishlist-halo pointer-events-none absolute -inset-2 rounded-full"
       style={{ backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' }} />}
-    <Heart className={`relative${saved ? ' drop-shadow-none [filter:none]' : ''}`} size={21} strokeWidth={2.2} stroke={saved ? '#DC2626' : '#FFFFFF'} fill={saved ? '#DC2626' : 'none'} />
+    <Heart className={`relative${saved ? ' drop-shadow-none [filter:none]' : ''}`} size={iconSize} strokeWidth={strokeWidth} stroke={saved ? '#DC2626' : '#FFFFFF'} fill={saved ? '#DC2626' : 'none'} />
   </button>;
 }

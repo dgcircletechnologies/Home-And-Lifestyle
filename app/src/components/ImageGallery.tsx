@@ -37,7 +37,7 @@ export function ImageGallery({ productName, primaryImage, secondaryImage, videoU
         {item.kind === 'video' && item.url ? <MutedStoreVideo url={item.url} active={active === index}
           style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }} /> : null}
       </View>} />
-      {overlay && items[active]?.kind === 'image' ? <View style={{ position: 'absolute', bottom: 12, right: 12, zIndex: 10 }}>{overlay}</View> : null}</View>
+      {overlay && items[active]?.kind === 'image' ? <View style={{ position: 'absolute', top: 14, right: 14, zIndex: 10 }}>{overlay}</View> : null}</View>
     {items.length > 1 ? <ScrollView horizontal directionalLockEnabled={true} nestedScrollEnabled={true} scrollEventThrottle={16}
       showsHorizontalScrollIndicator={false}
       accessibilityLabel="Product media thumbnails" contentContainerStyle={{ gap: 9, paddingHorizontal: 16,

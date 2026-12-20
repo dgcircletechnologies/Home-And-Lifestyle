@@ -54,7 +54,7 @@ export function StoreFooter() {
   const email = store?.supportEmail?.trim();
   const address = store?.publicAddress?.trim();
 
-  return <footer className="store-footer">
+  return <footer className="store-footer mt-8 md:mt-12">
     <div className="store-footer-inner">
       <div className="store-footer-columns">
         <nav aria-label="Information footer links" className="store-footer-links store-footer-primary-links">
@@ -81,7 +81,7 @@ export function StoreFooter() {
           </div>}
           {socialLinks.length > 0 && (
             <div className="store-footer-social" aria-label="Follow us on social media">
-              <span className="mb-3 block text-[11px] font-semibold uppercase tracking-[0.14em] text-store-ivory/75">
+              <span className="mb-3 block text-[13px] font-semibold uppercase tracking-[0.14em] text-store-ivory/75">
                 Follow Us
               </span>
               <div className="flex flex-wrap items-center gap-4">

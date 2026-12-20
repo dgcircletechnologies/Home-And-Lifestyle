@@ -32,22 +32,22 @@ export function BlogListCard({ post, className }: { post: PublicBlogCard; classN
             </div>
           )}
           {topic && (
-            <span className="absolute top-3 left-3 max-w-[calc(100%-1.5rem)] truncate rounded-md bg-[#FFFFFF] px-2.5 py-1 text-[11px] font-semibold text-[#25221F] shadow-sm">
+            <span className="absolute top-3 left-3 max-w-[calc(100%-1.5rem)] truncate rounded-md bg-[#FFFFFF] px-2.5 py-1 text-[13px] font-semibold text-[#25221F] shadow-sm">
               {topic}
             </span>
           )}
         </div>
         <div className="flex flex-1 flex-col px-4 pt-3.5 pb-4 text-left">
-          <h2 className="!m-0 line-clamp-2 !font-[family-name:var(--font-sans)] !text-[14.5px] !font-semibold not-italic !leading-[1.35] text-[#25221F] transition-colors group-hover:text-[#8B5E3C] sm:!text-[15.5px]">
+          <h2 className="!m-0 line-clamp-2 !font-[family-name:var(--font-sans)] !text-[16.5px] !font-semibold not-italic !leading-[1.35] text-[#25221F] transition-colors group-hover:text-[#8B5E3C] sm:!text-[17.5px]">
             {post.title}
           </h2>
           {post.excerpt && (
-            <p className="mt-2 mb-0 line-clamp-2 font-[family-name:var(--font-sans)] text-[13px] font-normal leading-relaxed text-[#887D70]">
+            <p className="mt-2 mb-0 line-clamp-2 font-[family-name:var(--font-sans)] text-[15px] font-normal leading-relaxed text-[#887D70]">
               {post.excerpt}
             </p>
           )}
           {(dateLabel || hasReadTime) && (
-            <div className="mt-auto flex flex-wrap items-center gap-2.5 pt-3.5 font-[family-name:var(--font-sans)] text-[12px] text-[#887D70] tabular-nums">
+            <div className="mt-auto flex flex-wrap items-center gap-2.5 pt-3.5 font-[family-name:var(--font-sans)] text-[14px] text-[#887D70] tabular-nums">
               {dateLabel && (
                 <span className="inline-flex items-center gap-1.5">
                   <Calendar className="h-3.5 w-3.5 shrink-0 text-[#AAA093]" aria-hidden="true" />

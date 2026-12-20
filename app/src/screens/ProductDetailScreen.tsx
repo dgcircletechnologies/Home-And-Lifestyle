@@ -135,7 +135,7 @@ export function ProductDetailScreen() {
             contentContainerStyle={{ paddingBottom: tabBarClearance + 80 }}>
             <ImageGallery productName={product.name} primaryImage={product.primaryImage ?? product.image}
               secondaryImage={product.secondaryImage} videoUrl={product.videoUrl}
-              overlay={<WishlistHeart productId={product.id} name={product.name} size={22} />} />
+              overlay={<WishlistHeart productId={product.id} name={product.name} size={30} />} />
             <View onLayout={event => { summaryY.current = event.nativeEvent.layout.y; }}
               style={{ paddingHorizontal: 16, paddingTop: 10 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8,

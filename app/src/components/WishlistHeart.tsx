@@ -21,7 +21,7 @@ export function WishlistHeart({ productId, name, size = 18 }: { productId: strin
   useEffect(() => () => scale.stopAnimation(), [scale]);
   return <Pressable accessibilityRole="button" accessibilityLabel={`${saved ? 'Remove' : 'Save'} ${name} ${saved ? 'from' : 'to'} wishlist`}
     accessibilityState={{ selected: saved }} onPress={press} hitSlop={5}
-    style={{ width: 36, height: 36, padding: 4, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent', borderWidth: 0, shadowOpacity: 0, elevation: 0 }}>
+    style={{ width: size >= 28 ? 44 : 36, height: size >= 28 ? 44 : 36, padding: 4, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent', borderWidth: 0, shadowOpacity: 0, elevation: 0 }}>
     {!saved && <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
       style={{ position: 'absolute', width: 56, height: 56, alignItems: 'center', justifyContent: 'center' }}>
       <BlurView intensity={20} tint="dark" experimentalBlurMethod="dimezisBlurView"

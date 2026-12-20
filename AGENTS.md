@@ -67,6 +67,12 @@ Status: discovery baseline, 16 November 2026. Sources: the owner's project brief
 
 ## ENG-01 Schema ownership and repository review
 
+- Desktop Studio Note envelope card, 19 December 2026 (UX-01, MKT-01, ENG-01): the web Home newsletter uses a Sand `#D5BCA1` outer band between the Soft Beige gifting section and Warm Ivory Journal. From `md`, a white horizontal card pairs the existing radiating open-envelope illustration with a left-aligned heading, concise copy, inline email form, gradient Subscribe action, and privacy note. The mobile envelope card and the shared subscription behavior remain unchanged. This supersedes the desktop portion of the 18 December mobile Studio Note decision.
+
+- Web storefront typography sizing, 19 December 2026 (UX-01, ENG-01): customer-facing web text tiers increase by 2px on mobile and desktop through scoped Tailwind text tokens, inherited body size, explicit CSS font sizes, and arbitrary text utilities. Root rem spacing, icon dimensions, admin typography, desktop category strip, primary header links, count badges, offer tags and seals, marquee and countdown text, footer watermark, and tight single-row controls keep their former dimensions.
+
+- PDP Wishlist heart placement, 19 December 2026 (UX-01, ORD-01, ENG-01): web and Expo product detail main images place a larger Wishlist heart at the top-right, clear of gallery controls. Product cards retain their heart positions. Wishlist state, halo treatment, and toggle behavior are unchanged.
+
 - Category card offer tags, 19 December 2026 (CAT-01, UX-01, MKT-01, ENG-01): web and Expo category card offer badges use the ProductCard Terracotta-to-Caramel gradient, white bold text, satin edge, lift shadow, and a 1.4-second clipped sheen that pauses for reduced motion. Existing badge positions and card layouts remain unchanged.
 
 - Desktop category navbar route scope, 19 December 2026 (CAT-01, UX-01, ENG-01): the web category strip appears only on Home, Shop All, Categories and its detail routes, New Arrivals, product detail, Cart, and Wishlist. Other storefront pages show only the main header row. The current New Arrivals destination is `/shop?collection=new-arrivals`; `/new-arrivals` is also allowed for the strip if that route is added. Header styling, mobile navigation, and commerce behavior are unchanged.

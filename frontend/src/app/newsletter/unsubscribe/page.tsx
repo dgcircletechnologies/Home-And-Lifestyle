@@ -49,7 +49,7 @@ function UnsubscribeContent() {
         {state.status === 'loading' ? (
           <div className="flex flex-col items-center gap-3 py-4" role="status">
             <Loader2 size={28} className="animate-spin text-store-charcoal" aria-hidden="true" />
-            <p className="font-sans text-[15px] font-medium text-store-grey">
+            <p className="font-sans text-[17px] font-medium text-store-grey">
               Updating your newsletter preferences…
             </p>
           </div>
@@ -58,20 +58,20 @@ function UnsubscribeContent() {
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-store-beige text-store-charcoal">
               <CheckCircle2 size={24} strokeWidth={2.2} aria-hidden="true" />
             </div>
-            <p className="font-sans text-[11px] font-bold uppercase tracking-[0.16em] text-store-charcoal">
+            <p className="font-sans text-[13px] font-bold uppercase tracking-[0.16em] text-store-charcoal">
               THE STUDIO NOTE
             </p>
-            <h1 className="mt-2 font-[family-name:var(--font-display)] text-[30px] font-bold leading-tight text-store-charcoal">
+            <h1 className="mt-2 font-[family-name:var(--font-display)] text-[32px] font-bold leading-tight text-store-charcoal">
               You&apos;ve been unsubscribed.
             </h1>
-            <p className="mt-3 font-sans text-[15px] leading-relaxed text-store-grey">
+            <p className="mt-3 font-sans text-[17px] leading-relaxed text-store-grey">
               <span className="font-semibold text-store-charcoal">{state.email}</span> will no longer
               receive newsletter updates from us. You can re-subscribe anytime from our homepage.
             </p>
             <div className="mt-7">
               <Link
                 href="/"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-store-caramel px-7 py-3 font-sans text-[14px] font-bold text-store-ivory transition-colors hover:bg-store-caramel-hover"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-store-caramel px-7 py-3 font-sans text-[16px] font-bold text-store-ivory transition-colors hover:bg-store-caramel-hover"
               >
                 <span>Back to Store</span>
                 <ArrowRight size={16} aria-hidden="true" />
@@ -83,16 +83,16 @@ function UnsubscribeContent() {
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-store-beige text-store-charcoal">
               <AlertCircle size={24} strokeWidth={2.2} aria-hidden="true" />
             </div>
-            <h1 className="font-[family-name:var(--font-display)] text-[28px] font-bold leading-tight text-store-charcoal">
+            <h1 className="font-[family-name:var(--font-display)] text-[30px] font-bold leading-tight text-store-charcoal">
               Unable to unsubscribe
             </h1>
-            <p className="mt-3 font-sans text-[15px] leading-relaxed text-store-grey">
+            <p className="mt-3 font-sans text-[17px] leading-relaxed text-store-grey">
               {state.message}
             </p>
             <div className="mt-7">
               <Link
                 href="/"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-store-caramel px-7 py-3 font-sans text-[14px] font-bold text-store-ivory transition-colors hover:bg-store-caramel-hover"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-store-caramel px-7 py-3 font-sans text-[16px] font-bold text-store-ivory transition-colors hover:bg-store-caramel-hover"
               >
                 <span>Return Home</span>
                 <ArrowRight size={16} aria-hidden="true" />

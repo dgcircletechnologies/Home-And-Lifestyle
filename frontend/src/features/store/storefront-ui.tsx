@@ -29,7 +29,7 @@ export function StorePrice({
     : 'store-price-prefix text-xs font-normal text-store-grey';
   const amountClass = variant === 'hero'
     ? 'store-price-amount text-xl sm:text-2xl font-semibold tabular-nums text-store-ivory whitespace-nowrap'
-    : 'store-price-amount text-base sm:text-[17px] font-bold tabular-nums text-store-caramel whitespace-nowrap';
+    : 'store-price-amount text-base sm:text-[19px] font-bold tabular-nums text-store-caramel whitespace-nowrap';
 
   return (
     <>
@@ -72,7 +72,7 @@ export function ProductCard({product,shop=false,video=false}:{product:StoreProdu
     </Link>{heart}</div>
     <div className="store-product-copy flex flex-col gap-1 p-3.5 sm:p-4">
       <p className="store-product-category">{product.categories[0]?.name??'The collection'}</p>
-      <Link href={productHref(product)} className="store-product-name truncate block text-[15px] sm:text-base font-semibold leading-snug" title={product.name}>{product.name}</Link>
+      <Link href={productHref(product)} className="store-product-name truncate block text-[17px] sm:text-base font-semibold leading-snug" title={product.name}>{product.name}</Link>
       <div className="store-price tabular-nums"><StorePrice pricePaise={product.minPricePaise} compareAtPricePaise={savingPaise > 0 ? product.compareAtPricePaise : null} startsFrom={product.variantCount > 1}/></div>
       {!product.available && <p className="store-product-unavailable">Sold out</p>}
       <Link className="store-product-view" href={productHref(product)}>View piece <ArrowRight size={15}/></Link>
@@ -94,8 +94,8 @@ export function CategoryTile({category,offerLabel,showCta=true,homeMobileGrid=fa
       {offerLabel && <span className="store-category-offer-badge">{offerLabel}</span>}
       <div className="store-category-scrim" aria-hidden="true"/>
       <div className={`store-category-content ${showCta?'':'store-category-content-no-cta'}`}>
-        <h3 className="store-category-name font-sans font-bold text-[20px] sm:text-[22px] text-white text-center">{category.name}</h3>
-        {showCta && <span className="store-category-shop-btn mt-2.5 mb-5 inline-flex items-center justify-center rounded-full bg-white px-6 py-2.5 font-sans text-[11px] sm:text-[12px] font-bold uppercase tracking-wider text-store-charcoal shadow-sm">SHOP NOW</span>}
+        <h3 className="store-category-name font-sans font-bold text-[22px] sm:text-[24px] text-white text-center">{category.name}</h3>
+        {showCta && <span className="store-category-shop-btn mt-2.5 mb-5 inline-flex items-center justify-center rounded-full bg-white px-6 py-2.5 font-sans text-[13px] sm:text-[14px] font-bold uppercase tracking-wider text-store-charcoal shadow-sm">SHOP NOW</span>}
       </div>
     </div>
   </Link>;
