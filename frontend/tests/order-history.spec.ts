@@ -94,6 +94,35 @@ const detailedOrder = {
   ]
 };
 
+for (const width of [1440, 390]) {
+  test(`five-digit unit price and each share one line at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+    await page.route('**/api/auth/refresh', route => route.fulfill({ json: { user: { id, name: 'Ananya', email: 'ananya@example.test', role: 'CUSTOMER' }, accessToken: 'test-token', expiresIn: 900 } }));
+    await page.route(`**/api/orders/${id}`, route => route.fulfill({ json: {
+      ...simpleOrder,
+      subtotalPaise: 1279900,
+      totalPaise: 1279900,
+      lines: [{ ...detailedOrder.lines[1], quantity: 1, unitPricePaise: 1279900, effectiveUnitPricePaise: 1279900, totalPaise: 1279900 }],
+    } }));
+    await page.goto(`/account/orders/${id}`);
+    const unitPrice = page.locator('.store-order-unit-price');
+    await expect(unitPrice).toBeVisible();
+    await expect(unitPrice).toHaveText('₹12,799 each');
+    const layout = await unitPrice.evaluate(row => {
+      const price = row.querySelector('.tabular-nums')!.getBoundingClientRect();
+      const each = row.querySelector('.store-order-unit-label')!.getBoundingClientRect();
+      return {
+        topDifference: Math.abs(price.top - each.top),
+        clipped: row.scrollWidth > row.clientWidth + 1,
+        pageOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      };
+    });
+    expect(layout.topDifference).toBeLessThan(1);
+    expect(layout.clipped).toBe(false);
+    expect(layout.pageOverflow).toBe(false);
+  });
+}
+
 for (const width of [1280, 390, 375, 360]) {
   test(`customer history is readable and private at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 850 });

@@ -1185,6 +1185,10 @@ small, [role=alert] { color: #a12f26; }
 .store-order-line>div:nth-child(2) { min-width:0; overflow-wrap:anywhere; word-break:break-word; }
 .store-order-line strong { display:block; overflow-wrap:anywhere; word-break:break-word; }
 .store-order-line span { display:block; margin-top:7px; color:#4e4844; font-size:.925rem; overflow-wrap:anywhere; word-break:break-word; }
+.store-order-line .store-order-unit-price { display:inline-flex; align-items:baseline; flex-wrap:nowrap; gap:4px; min-width:max-content; white-space:nowrap; overflow-wrap:normal; word-break:normal; }
+.store-order-line .store-order-unit-price > span { display:inline; margin-top:0; white-space:nowrap; overflow-wrap:normal; word-break:normal; }
+.store-order-line .store-order-unit-price .store-order-unit-label { color:#756b64; }
+.store-order-line .store-order-unit-price del { margin-left:0; }
 .store-order-line b { align-self:start; justify-self:end; text-align:right; white-space:nowrap; font-size:.975rem; font-variant-numeric:lining-nums tabular-nums; }
 .store-order-line del { margin-left:5px; color:#887e76; font-size:.845rem; }
 .store-order-addresses { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:25px; min-width:0; }
@@ -2242,3 +2246,10 @@ small, [role=alert] { color: #a12f26; }
   .store-product-card .store-product-price-row del { font-size:12px; }
 }
 @media (min-width:1024px) { .store-product-card .store-product-price-row .store-price-amount { font-size:20px; } }
+
+/* The FAQ rows are plain controls inside the storefront's global pill-button theme. */
+.public-shell .store-faq-accordion button { display:flex; align-items:center; justify-content:space-between; width:100%; gap:16px; padding:20px 0; border:0; border-radius:0; background:transparent; color:#25221F; font:500 17px/1.35 var(--font-sans); text-align:left; }
+.public-shell .store-faq-accordion button:focus-visible { outline:3px solid #8B5E3C; outline-offset:3px; }
+.public-shell .store-faq-accordion .faq-toggle-icon { width:20px; height:20px; flex:0 0 20px; }
+@media (min-width:640px) { .public-shell .store-faq-accordion button { font-size:18px; } .public-shell .store-faq-accordion .faq-toggle-icon { width:24px; height:24px; flex-basis:24px; } }
+@media (min-width:768px) { .public-shell .store-faq-accordion button { font-size:20px; } }

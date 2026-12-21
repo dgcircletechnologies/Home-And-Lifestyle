@@ -8,6 +8,7 @@ import { HomeOffersStrip, offerBadge } from './home-offers';
 import { HomeHeroCarousel } from './home-hero-carousel';
 import { NewsletterSection } from './newsletter-section';
 import { HomeJournalSection } from './home-journal-section';
+import { HomeFaqSection } from './home-faq-section';
 import { EditorialSectionHeading } from './editorial-section-heading';
 import { SectionAmbientAccents } from '../../components/storefront-ambient-backdrop';
 import { BrandedLoader } from '../../components/branded-loader';
@@ -83,5 +84,6 @@ export function Homepage() {
     </section>}
     <NewsletterSection />
     <HomeJournalSection />
+    <HomeFaqSection />
   </div>;
 }

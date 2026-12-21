@@ -67,6 +67,10 @@ Status: discovery baseline, 16 November 2026. Sources: the owner's project brief
 
 ## ENG-01 Schema ownership and repository review
 
+- Order Details unit-price row, 21 December 2026 (ORD-01, UX-01, ENG-01): under “Pieces in this order,” each item shows its unit price, optional previous price, and “each” on one unwrapped baseline on desktop and mobile. The item image, quantity, line total, order summary, status timeline, and order return actions are unchanged.
+
+- Home FAQ section, revised 21 December 2026 (UX-01, SHP-01, ORD-01, ENG-01): the web Home page adds a white editorial two-column FAQ band after the Journal and before the shared Footer. Six high-intent questions and answers come from the same data source as `/faq`; both surfaces share the accessible one-open-at-a-time accordion. The Home heading and spacing follow existing Home section styling. The Home FAQ band has no View All FAQs action. Its white band meets the Charcoal footer without an outside gap; the FAQ's internal bottom padding supplies the spacing. Other storefront routes retain their footer top margin. FAQ policy content and commerce behavior remain unchanged.
+
 - Storefront product-card price sizing, revised 21 December 2026 (CAT-01, UX-01, MKT-01, ENG-01): the shared web ProductCard selling price increases from 16/19px to 18/21px across mobile/desktop. Its price row stays on one baseline without wrapping, with an 11px mobile, 10px narrow-tablet, and 12px desktop previous price and compact gap. On constrained cards the “Starts from” helper may truncate before either numeric price does. The separate Similar Pieces and Wishlist card selling prices increase by about 2px. Colors, weights, card geometry, and commerce data remain unchanged.
 
 - Manage Addresses page layout, revised 21 December 2026 (ORD-01, UX-01, ENG-01): the web `/account/addresses` page uses a full-width padded storefront container, a heading and primary Add action in one responsive header, and equal-height saved-address cards in a one/two/three-column grid across mobile/tablet/desktop. The heading uses a 36/40/46/50px display scale from mobile through desktop while retaining its existing typeface, italic weight, and Charcoal color. Card actions align at the bottom, the default card gets a subtle Caramel accent, and the empty state remains centered. Address CRUD, validation, authentication, checkout selection, and stored data are unchanged.
@@ -85,7 +89,7 @@ Status: discovery baseline, 16 November 2026. Sources: the owner's project brief
 
 - About contact action sizing, 20 December 2026 (UX-01, ENG-01): the web `/about` "Send a Message" pill uses larger mobile and desktop padding, 15px/16px text tokens, and a 20px arrow while retaining the shared primary gradient, white label, contact destination, and surrounding layout. Expo About keeps its existing AppButton sizing.
 
-- About closing band and footer join, 20 December 2026 (UX-01, ENG-01): the web `/about` closing "Make room for something lovely" band meets the Charcoal footer with no outside gap. The shared footer keeps its existing top breathing room on Home and other storefront routes; the About band's internal padding remains.
+- About closing band and footer join, 20 December 2026 (UX-01, ENG-01): the web `/about` closing "Make room for something lovely" band meets the Charcoal footer with no outside gap. The shared footer keeps its top breathing room on other storefront routes; the About band's internal padding remains. The later Home FAQ decision also removes the outside gap on Home.
 
 - Filter drawer scrollbar, 20 December 2026 (CAT-01, UX-01, ENG-01): the web catalogue filter drawer body and expanded option containers use a scoped thin Sand scrollbar on transparent tracks, without changing page scrolling or native filter behavior. Expanded option containers do not create independent scroll regions unless their content requires one.
 
