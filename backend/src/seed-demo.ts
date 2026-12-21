@@ -229,7 +229,7 @@ const productsData: SeedProduct[] = [
     isFeatured: true,
     giftWrapEligible: false,
     images: [
-      { url: 'https://images.unsplash.com/photo-1533090161767-e6ffed986c88?w=1200&q=80', altText: 'Brutalist Solid Teak Coffee Table front view' },
+      { url: '/images/studio/brutalist-solid-teak-coffee-table.jpg', altText: 'Brutalist Solid Teak Coffee Table front view' },
       { url: 'https://images.unsplash.com/photo-1519974719765-e6559eac2575?w=1200&q=80', altText: 'Brutalist Solid Teak Coffee Table surface detail' },
     ],
     variants: [
@@ -253,7 +253,7 @@ const productsData: SeedProduct[] = [
     isFeatured: false,
     giftWrapEligible: true,
     images: [
-      { url: 'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?w=1200&q=80', altText: 'Komorebi Fluted Brass Wall Sconce illuminated' },
+      { url: '/images/studio/komorebi-fluted-brass-wall-sconce.jpg', altText: 'Komorebi Fluted Brass Wall Sconce illuminated' },
       { url: 'https://images.unsplash.com/photo-1524484485831-a92ffc0de03f?w=1200&q=80', altText: 'Komorebi Fluted Wall Sconce brass profile' },
     ],
     variants: [
@@ -280,7 +280,7 @@ const productsData: SeedProduct[] = [
     isFeatured: true,
     giftWrapEligible: true,
     images: [
-      { url: 'https://images.unsplash.com/photo-1617897903246-719242758050?w=1200&q=80', altText: 'Kyoto Stoneware Dinner Set on linen table' },
+      { url: '/images/studio/kyoto-stoneware-dinner-set.jpg', altText: 'Kyoto Stoneware Dinner Set on linen table' },
       { url: 'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?w=1200&q=80', altText: 'Kyoto Stoneware Dinner Set bowl and plate stack' },
     ],
     variants: [
@@ -427,7 +427,7 @@ const productsData: SeedProduct[] = [
     isFeatured: true,
     giftWrapEligible: true,
     images: [
-      { url: 'https://images.unsplash.com/photo-1615486511484-92e172cc4fe0?w=1200&q=80', altText: 'Terracotta Artisanal Serving Bowl overview' },
+      { url: '/images/studio/terracotta-artisanal-serving-bowl.jpg', altText: 'Terracotta Artisanal Serving Bowl overview' },
       { url: 'https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?w=1200&q=80', altText: 'Terracotta Serving Bowl rim glaze transition' },
     ],
     variants: [
@@ -500,7 +500,7 @@ const productsData: SeedProduct[] = [
     isFeatured: true,
     giftWrapEligible: true,
     images: [
-      { url: 'https://images.unsplash.com/photo-1600121848594-d8644e57abab?w=1200&q=80', altText: 'Sunday Waffle Linen Throw draped on sofa' },
+      { url: '/images/studio/sunday-waffle-linen-throw-blanket.jpg', altText: 'Sunday Waffle Linen Throw draped on sofa' },
       { url: 'https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?w=1200&q=80', altText: 'Sunday Waffle Linen weave texture close-up' },
     ],
     variants: [
@@ -578,7 +578,7 @@ const productsData: SeedProduct[] = [
     videoUrl: 'https://media.w3.org/2010/05/bunny/trailer.mp4',
     showInHomeVideoShowcase: true,
     images: [
-      { url: 'https://images.unsplash.com/photo-1581783342308-f792dbdd27c5?w=1200&q=80', altText: 'Cobalt Sculptural Wave Vase in studio' },
+      { url: '/images/studio/cobalt-sculptural-wave-vase.jpg', altText: 'Cobalt Sculptural Wave Vase in studio' },
       { url: 'https://images.unsplash.com/photo-1612196808214-b8e1d6145a8c?w=1200&q=80', altText: 'Cobalt Sculptural Vase glass curve refraction' },
     ],
     variants: [
@@ -601,7 +601,7 @@ const productsData: SeedProduct[] = [
     isFeatured: false,
     giftWrapEligible: false,
     images: [
-      { url: 'https://images.unsplash.com/photo-1485955900006-10f4d324d411?w=1200&q=80', altText: 'Zen Ribbed Ceramic Planter with monstera plant' },
+      { url: '/images/studio/zen-ribbed-ceramic-planter.jpg', altText: 'Zen Ribbed Ceramic Planter with monstera plant' },
       { url: 'https://images.unsplash.com/photo-1512428813834-c702c7702b78?w=1200&q=80', altText: 'Zen Ribbed Planter texture close-up' },
     ],
     variants: [
@@ -627,7 +627,7 @@ const productsData: SeedProduct[] = [
     isFeatured: false,
     giftWrapEligible: false,
     images: [
-      { url: 'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?w=1200&q=80', altText: 'Monolithic Fluted Pedestal Urn side table' },
+      { url: '/images/studio/monolithic-fluted-pedestal-urn.jpg', altText: 'Monolithic Fluted Pedestal Urn side table' },
       { url: 'https://images.unsplash.com/photo-1581783342308-f792dbdd27c5?w=1200&q=80', altText: 'Monolithic Pedestal Urn matte finish detail' },
     ],
     variants: [

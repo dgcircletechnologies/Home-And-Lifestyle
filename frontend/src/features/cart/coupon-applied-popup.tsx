@@ -65,13 +65,13 @@ export function CouponAppliedPopup({ coupon, onClose }: { coupon: AppliedCoupon;
       <button type="button" aria-label="Close coupon confirmation" onClick={close}
         className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border-0 bg-transparent text-[#25221F] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B5E3C]"><X size={18} aria-hidden="true" /></button>
       <div className="coupon-applied-burst relative mx-auto h-14 w-14" aria-hidden="true">
-        {Array.from({ length: 8 }, (_, index) => <i key={index} className="coupon-applied-fleck" style={{ '--fleck-angle': `${index * 45}deg`, '--fleck-color': ['#D5BCA1', '#8B5E3C', '#D4A853', '#B84A39'][index % 4] } as CSSProperties} />)}
-        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[linear-gradient(135deg,#25221F_0%,#5A3B24_50%,#8B5E3C_100%)] shadow-[0_8px_20px_rgba(90,59,36,0.28)]">
+        {Array.from({ length: 8 }, (_, index) => <i key={index} className="coupon-applied-fleck" style={{ '--fleck-angle': `${index * 45}deg`, '--fleck-color': ['#22C55E', '#D5BCA1', '#D4A853', '#16A34A'][index % 4] } as CSSProperties} />)}
+        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-[#22C55E] to-[#16A34A] shadow-[0_10px_24px_rgba(22,163,74,0.28)]">
           <svg className="coupon-applied-check h-7 w-7" viewBox="0 0 28 28" fill="none"><path d="M6 14.5l5.2 5.2L22 8.5" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </div>
       </div>
       <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#887D70]">Coupon applied</p>
-      <h2 className="mt-1.5 font-serif text-[30px] font-semibold leading-[1.15] text-[#25221F] sm:text-[34px]">You saved <span className="text-[#8B5E3C]">{rupees(coupon.savingsPaise)}</span></h2>
+      <h2 className="mt-1.5 inline-flex flex-wrap items-baseline justify-center gap-x-2 font-serif text-[30px] font-semibold leading-[1.15] text-[#25221F] sm:text-[34px]"><span>You saved</span><span className="font-sans text-[28px] font-semibold tracking-tight text-[#8B5E3C] tabular-nums lining-nums [font-variant-numeric:lining-nums_tabular-nums] sm:text-[32px]">{rupees(coupon.savingsPaise)}</span></h2>
       <div className="mt-3.5 inline-flex max-w-full items-center gap-1.5 break-all rounded-full border border-dashed border-[#8B5E3C] bg-[#E5D6C4] px-4 py-1.5 text-sm font-bold tracking-[0.06em] text-[#25221F]">{coupon.code}</div>
       {coupon.description && <p className="mt-2 text-xs text-[#887D70]">{coupon.description}</p>}
       <button type="button" onClick={close} className="btn-primary-gradient mt-5 w-full rounded-full py-2.5 text-sm font-semibold">Awesome!</button>
