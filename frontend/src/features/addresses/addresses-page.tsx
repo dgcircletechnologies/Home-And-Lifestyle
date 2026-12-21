@@ -1,4 +1,5 @@
 'use client';
+import { StoreItalicLastWord } from '../../components/editorial-heading';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { AddressForm } from './address-form';
@@ -25,7 +26,7 @@ export function AddressesPage() {
   return <div className="store-address-page">
     <nav className="store-breadcrumb" aria-label="Breadcrumb"><Link href="/account">My Account</Link><span aria-hidden="true">/</span><span aria-current="page">Manage addresses</span></nav>
     <div className="store-address-header">
-      <div className="store-flow-heading"><p className="store-kicker">Your details</p><h1>Manage addresses</h1><p>Keep your favourite destinations close at hand.</p></div>
+      <div className="store-flow-heading"><p className="store-kicker">Your details</p><h1 className="store-editorial-title"><StoreItalicLastWord text="Manage Addresses"/></h1><p>Keep your favourite destinations close at hand.</p></div>
       {!loading && !editing && <StoreCTA onClick={() => { setEditing('new'); setNotice(''); }} className="btn-primary-gradient store-add-address">+ Add New Address</StoreCTA>}
     </div>
     {notice && <p role="status" className="store-form-success">{notice}</p>}
@@ -34,7 +35,7 @@ export function AddressesPage() {
       {addresses.length > 0 ? <div className="store-address-list">{addresses.map(address => <article key={address.id} className="store-address-card" data-default={address.isDefault}>
         <div className="store-address-card-content"><div className="store-address-card-top"><span>{address.label ?? 'Address'}</span>{address.isDefault && <strong>Default</strong>}</div><h2>{address.fullName}</h2>{addressLines(address).map(line => <p key={line}>{line}</p>)}<p>+91 {address.phone}</p></div>
         <div className="store-address-card-actions"><button type="button" onClick={() => { setEditing(address); setNotice(''); }}>Edit</button><button type="button" disabled={busyId === address.id} onClick={() => void remove(address)}>Delete</button>{!address.isDefault && <button type="button" disabled={busyId === address.id} onClick={() => void setDefault(address)}>Set as default</button>}</div>
-      </article>)}</div> : <div className="store-address-empty"><h2>No saved addresses yet.</h2><p>Add an address to make checkout easier when you’re ready.</p></div>}
+      </article>)}</div> : <div className="store-address-empty"><h2 className="store-section-emphasis"><StoreItalicLastWord text="No saved addresses yet."/></h2><p>Add an address to make checkout easier when you’re ready.</p></div>}
       {editing && <AddressForm key={editing === 'new' ? 'new' : editing.id} initial={editing === 'new' ? undefined : editing} title={editing === 'new' ? 'Add a new address' : 'Edit address'} onSave={save} onCancel={() => setEditing(null)}/>}
     </>}
   </div>;

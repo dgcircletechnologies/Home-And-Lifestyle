@@ -1,4 +1,5 @@
 'use client';
+import { StoreItalicLastWord } from '../../components/editorial-heading';
 
 import Link from 'next/link';
 import { MapPin, ShoppingBag, UserRound } from 'lucide-react';
@@ -29,7 +30,7 @@ export default function Account() {
   if (!auth.user) return <div className="store-account-page"><p role="status">Loading your account…</p></div>;
   return <div className="store-account-page">
     <nav className="store-breadcrumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span><span aria-current="page">My Account</span></nav>
-    <header className="store-flow-heading"><p className="store-kicker">Your space</p><h1>My Account</h1><p>A place for your details, orders and delivery addresses.</p></header>
+    <header className="store-flow-heading"><p className="store-kicker">Your space</p><h1 className="store-editorial-title"><StoreItalicLastWord text="My Account"/></h1><p>A place for your details, orders and delivery addresses.</p></header>
     <section className="store-account-welcome" aria-label="Signed-in customer">
       <div className="store-account-person"><Avatar name={auth.user.name} url={auth.user.avatarUrl} size="lg"/><div><p className="store-kicker">Welcome home</p><h2>{auth.user.name}</h2><p className="store-account-email">{auth.user.email}</p></div></div>
       <button type="button" className="store-flow-cta store-flow-cta-secondary" disabled={busy} onClick={() => void signOut()}>{busy ? 'Signing out…' : 'Sign Out'}</button>

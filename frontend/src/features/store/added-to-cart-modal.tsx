@@ -1,4 +1,5 @@
 'use client';
+import { StoreItalicLastWord } from '../../components/editorial-heading';
 
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -115,7 +116,7 @@ export function AddedToCartModal({
           id="added-to-cart-title"
           className="mt-4 font-[family-name:var(--font-display)] text-2xl font-semibold tracking-tight text-store-charcoal"
         >
-          Added To Cart
+          <StoreItalicLastWord text="Added To Cart"/>
         </h2>
         <p className="mt-1.5 text-sm font-medium text-store-charcoal">{productName}</p>
         {(variantSummary || sku || priceLabel) && (

@@ -1,4 +1,5 @@
 'use client';
+import { StoreItalicLastWord } from '../../components/editorial-heading';
 
 import Image from 'next/image';
 import Link from 'next/link';
@@ -155,12 +156,12 @@ export function AboutPage() {
 
         <div className="relative z-10 mx-auto grid w-full max-w-[1460px] grid-cols-1 items-center gap-8 px-4 pt-5 pb-6 sm:px-6 sm:pt-7 sm:pb-8 lg:grid-cols-12 lg:items-start lg:gap-12 lg:px-8 lg:pt-7 lg:pb-10">
           <div className="relative z-10 flex flex-col items-start text-left lg:col-span-6">
-            <p className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.18em] text-store-charcoal">
+            <p className="store-eyebrow-type m-0 text-store-charcoal">
               THE STORY SO FAR
             </p>
             <h1
               id="about-title"
-              className="mt-3 mb-5 font-[family-name:var(--font-display)] text-4xl font-bold leading-[1.06] tracking-normal text-store-charcoal sm:text-5xl lg:text-[62px]"
+              className="store-editorial-title mt-3 mb-5 font-[family-name:var(--font-display)] text-4xl font-bold leading-[1.06] tracking-normal text-store-charcoal sm:text-5xl lg:text-[62px]"
             >
               A home that feels a little more{' '}
               <em className="italic text-store-charcoal">you.</em>
@@ -227,14 +228,14 @@ export function AboutPage() {
 
         <div className="relative z-10 mx-auto w-full max-w-[1460px] px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl text-left">
-            <p className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.18em] text-store-charcoal">
+            <p className="store-eyebrow-type m-0 text-store-charcoal">
               WHAT GUIDES US
             </p>
             <h2
               id="about-philosophy"
-              className="mt-2.5 mb-0 font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-store-charcoal sm:text-4xl lg:text-[46px]"
+              className="store-major-heading mt-2.5 mb-0 font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-store-charcoal sm:text-4xl lg:text-[46px]"
             >
-              Good things, thoughtfully chosen.
+              <StoreItalicLastWord text="Good things, thoughtfully chosen."/>
             </h2>
           </div>
 
@@ -276,16 +277,16 @@ export function AboutPage() {
         aria-labelledby="about-values-title"
       >
         <div className="mx-auto w-full max-w-[1460px] px-4 sm:px-6 lg:px-8">
-          <p className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.18em] text-store-charcoal">
+          <p className="store-eyebrow-type m-0 text-store-charcoal">
             A LITTLE MORE TO LOVE
           </p>
           <div className="mt-2 flex items-start justify-between gap-3 md:items-center">
             <div className="min-w-0 flex-1 text-left">
               <h2
                 id="about-values-title"
-                className="m-0 font-[family-name:var(--font-display)] text-3xl font-bold leading-[1.15] text-store-charcoal sm:text-4xl lg:text-[44px]"
+                className="store-major-heading m-0 font-[family-name:var(--font-display)] text-3xl font-bold leading-[1.15] text-store-charcoal sm:text-4xl lg:text-[44px]"
               >
-                Why Shop With {storeName}?
+                <StoreItalicLastWord text={`Why Shop With ${storeName}?`}/>
               </h2>
             </div>
             <Link
@@ -356,14 +357,14 @@ export function AboutPage() {
       >
         <div className="mx-auto grid w-full max-w-[1460px] grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="min-w-0 text-left lg:col-span-4">
-            <p className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.18em] text-store-charcoal">
+            <p className="store-eyebrow-type m-0 text-store-charcoal">
               COME SAY HELLO
             </p>
             <h2
               id="about-contact"
-              className="mt-2.5 mb-3 font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-store-charcoal sm:text-4xl lg:text-[44px]"
+              className="store-major-heading mt-2.5 mb-3 font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-store-charcoal sm:text-4xl lg:text-[44px]"
             >
-              Visit &amp; contact us.
+              <StoreItalicLastWord text="Visit & contact us."/>
             </h2>
             <p className="m-0 max-w-md font-[family-name:var(--font-sans)] text-sm leading-relaxed text-store-grey sm:text-base">
               Have a question about a piece or your order? We would love to hear from you.
@@ -478,14 +479,14 @@ export function AboutPage() {
         </div>
 
         <div className="relative z-10 mx-auto flex max-w-2xl flex-col items-center px-4 text-center sm:px-6">
-          <p className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.18em] text-store-charcoal">
+          <p className="store-eyebrow-type m-0 text-store-charcoal">
             FIND SOMETHING FOR YOUR SPACE
           </p>
           <h2
             id="about-next"
-            className="mt-2.5 mb-5 font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-store-charcoal sm:text-4xl lg:text-[46px]"
+            className="store-major-heading mt-2.5 mb-5 font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-store-charcoal sm:text-4xl lg:text-[46px]"
           >
-            Make room for something lovely.
+            <StoreItalicLastWord text="Make room for something lovely."/>
           </h2>
           <Link
             href="/shop"

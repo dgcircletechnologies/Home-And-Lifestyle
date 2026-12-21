@@ -1,4 +1,5 @@
 'use client';
+import { StoreItalicLastWord } from '../../components/editorial-heading';
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
@@ -52,7 +53,7 @@ export function CategoriesPage() {
     <div className="store-browse store-categories-page">
       <div className="store-browse-intro">
         <StoreBreadcrumb current="Categories" />
-        <h1>Categories</h1>
+        <h1 className="store-editorial-title">Categories</h1>
         <p>Explore curated collections for every room and corner of your home.</p>
       </div>
 
@@ -64,7 +65,7 @@ export function CategoriesPage() {
         </div>
       ) : error ? (
         <div className="store-empty" role="alert">
-          <h2>Unable to load categories</h2>
+          <h2 className="store-section-emphasis"><StoreItalicLastWord text="Unable to load categories"/></h2>
           <p>{error}</p>
           <button type="button" className="store-home-cta" onClick={load}>
             Try again
@@ -83,7 +84,7 @@ export function CategoriesPage() {
         </div>
       ) : (
         <div className="store-empty">
-          <h2>No categories available yet.</h2>
+          <h2 className="store-section-emphasis"><StoreItalicLastWord text="No categories available yet."/></h2>
           <p>Check back soon or browse everything currently in the shop.</p>
           <Link href="/shop" className="store-home-cta">
             Browse Shop All

@@ -1,4 +1,5 @@
 'use client';
+import { StoreItalicLastWord } from '../../components/editorial-heading';
 
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
@@ -46,7 +47,7 @@ export function BlogDetailPage({ slug }: { slug: string }) {
   if (error || !post) {
     return (
       <div className="store-browse store-empty">
-        <h1>Article not found</h1>
+        <h1 className="store-editorial-title"><StoreItalicLastWord text="Article not found"/></h1>
         <p>{error}</p>
         <Link href="/blog" className="mt-4 inline-flex items-center gap-2 font-bold text-[#4d2946]">
           <ArrowLeft size={16} /> Back to Blog
@@ -66,7 +67,7 @@ export function BlogDetailPage({ slug }: { slug: string }) {
               {post.category}
             </span>
           )}
-          <h1 className="mt-3 font-[family-name:var(--font-display)] text-4xl font-bold italic leading-tight text-store-charcoal sm:text-5xl">
+          <h1 className="store-product-title mt-3 font-[family-name:var(--font-display)] text-4xl font-bold not-italic leading-tight text-store-charcoal sm:text-5xl">
             {post.title}
           </h1>
           <p className="mt-3 text-base leading-relaxed text-[#5d5650]">{post.excerpt}</p>
@@ -111,9 +112,9 @@ export function BlogDetailPage({ slug }: { slug: string }) {
         <section className="mt-16 border-t border-black/10 pt-12 text-left" aria-labelledby="more-to-read">
           <h2
             id="more-to-read"
-            className="mb-6 font-[family-name:var(--font-display)] text-3xl font-bold italic text-store-charcoal"
+            className="store-section-emphasis mb-6 font-[family-name:var(--font-display)] text-3xl font-bold not-italic text-store-charcoal"
           >
-            More to Read
+            More to <em>Read</em>
           </h2>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {related.map(item => (

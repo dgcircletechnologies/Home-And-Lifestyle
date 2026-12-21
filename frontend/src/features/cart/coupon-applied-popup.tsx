@@ -71,7 +71,7 @@ export function CouponAppliedPopup({ coupon, onClose }: { coupon: AppliedCoupon;
         </div>
       </div>
       <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#887D70]">Coupon applied</p>
-      <h2 className="mt-1.5 inline-flex flex-wrap items-baseline justify-center gap-x-2 font-serif text-[30px] font-semibold leading-[1.15] text-[#25221F] sm:text-[34px]"><span>You saved</span><span className="font-sans text-[28px] font-semibold tracking-tight text-[#8B5E3C] tabular-nums lining-nums [font-variant-numeric:lining-nums_tabular-nums] sm:text-[32px]">{rupees(coupon.savingsPaise)}</span></h2>
+      <h2 className="mt-1.5 inline-flex flex-wrap items-baseline justify-center gap-x-2 font-serif text-[30px] font-semibold leading-[1.15] text-[#25221F] sm:text-[34px]"><span>You <em className="store-heading-emphasis">saved</em></span><span className="font-sans text-[28px] font-semibold tracking-tight text-[#8B5E3C] tabular-nums lining-nums [font-variant-numeric:lining-nums_tabular-nums] sm:text-[32px]">{rupees(coupon.savingsPaise)}</span></h2>
       <div className="mt-3.5 inline-flex max-w-full items-center gap-1.5 break-all rounded-full border border-dashed border-[#8B5E3C] bg-[#E5D6C4] px-4 py-1.5 text-sm font-bold tracking-[0.06em] text-[#25221F]">{coupon.code}</div>
       {coupon.description && <p className="mt-2 text-xs text-[#887D70]">{coupon.description}</p>}
       <button type="button" onClick={close} className="btn-primary-gradient mt-5 w-full rounded-full py-2.5 text-sm font-semibold">Awesome!</button>

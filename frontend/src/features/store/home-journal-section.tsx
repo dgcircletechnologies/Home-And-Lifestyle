@@ -22,9 +22,9 @@ export function HomeJournalSection() {
   return <section className="store-journal store-band-cream relative w-full overflow-hidden pb-10 md:pb-14" aria-labelledby="home-journal-heading">
     <SectionAmbientAccents variant={0} />
     <div className="store-section relative z-10 mx-auto w-full max-w-[1440px] px-3 sm:px-5 lg:px-8" style={{ paddingBottom: 0 }}>
-      <p className="mb-2 text-[13px] font-medium uppercase tracking-[0.2em] text-[#887D70]">Stories &amp; Guides</p>
+      <p className="store-eyebrow-type mb-2 text-[#887D70]">Stories &amp; Guides</p>
       <div className="mb-6 flex items-center justify-between gap-3 md:mb-8">
-        <h2 id="home-journal-heading" className="min-w-0 pr-1 text-[#25221F]" style={{ fontFamily: 'var(--font-display)', fontWeight: 400, fontSize: 'clamp(2.125rem,calc(3.5vw + 2px),3.125rem)', lineHeight: 1.2, margin: 0 }}>The <em>Journal</em></h2>
+        <h2 id="home-journal-heading" className="store-editorial-section-title !m-0 min-w-0 pr-1 text-[#25221F]">The <em>Journal</em></h2>
         <Link href="/blog" className="store-home-cta store-home-section-cta shrink-0"><span className="md:hidden">View all</span><span className="hidden md:inline">View all stories</span><ArrowRight size={17} aria-hidden="true" /></Link>
       </div>
     </div>

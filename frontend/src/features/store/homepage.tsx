@@ -1,4 +1,5 @@
 'use client';
+import { StoreItalicLastWord } from '../../components/editorial-heading';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
@@ -22,7 +23,7 @@ export function Homepage() {
   const load=useCallback(()=>{setLoading(true);setError('');catalog.home().then(value=>{setData(value);saveCachedArrivalImages(value.latest.length?value.latest:value.featured)}).catch(()=>setError('The shop could not load. Please try again.')).finally(()=>{initialHomeLoaded=true;setLoading(false);setShowBrandedLoader(false)})},[]);
   useEffect(()=>{let live=true;catalog.home().then(value=>{if(live){setData(value);saveCachedArrivalImages(value.latest.length?value.latest:value.featured)}}).catch(()=>{if(live)setError('The shop could not load. Please try again.')}).finally(()=>{initialHomeLoaded=true;if(live){setLoading(false);setShowBrandedLoader(false)}});return()=>{live=false}},[]);
   if(loading)return <div className="store-home store-home-loading" role="status"><BrandedLoader visible={showBrandedLoader}/><div className="store-hero-skeleton"/><div className="store-section"><p>Preparing the shop…</p></div></div>;
-  if(error)return <div className="store-home store-empty"><BrandedLoader visible={false}/><h1>We could not open the shop.</h1><p>{error}</p><button className="store-home-cta" onClick={load}>Try again</button></div>;
+  if(error)return <div className="store-home store-empty"><BrandedLoader visible={false}/><h1 className="store-editorial-title"><StoreItalicLastWord text="We could not open the shop."/></h1><p>{error}</p><button className="store-home-cta" onClick={load}>Try again</button></div>;
   if(!data)return <BrandedLoader visible={false}/>;
   const categories=data.categories.filter(c=>!c.parentId).slice(0,6);
   const products=(data.featured.length?data.featured:data.latest).slice(0,4);

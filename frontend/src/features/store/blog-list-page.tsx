@@ -1,4 +1,5 @@
 'use client';
+import { StoreItalicLastWord } from '../../components/editorial-heading';
 
 import Link from 'next/link';
 import { Calendar, Clock } from 'lucide-react';
@@ -125,7 +126,7 @@ export function BlogListPage() {
     <div className="store-browse store-blog-page text-left">
       <div className="store-browse-intro text-left">
         <StoreBreadcrumb current="Blog" />
-        <h1 className="store-journal-heading">The <em>Journal</em></h1>
+        <h1 className="store-editorial-title store-journal-heading">The <em>Journal</em></h1>
         <p>Notes on warm interiors, everyday rituals, and caring for crafted pieces.</p>
       </div>
 
@@ -175,7 +176,7 @@ export function BlogListPage() {
         </div>
       ) : error ? (
         <div className="store-empty" role="alert">
-          <h2>Could not load articles</h2>
+          <h2 className="store-section-emphasis"><StoreItalicLastWord text="Could not load articles"/></h2>
           <p>{error}</p>
           <button type="button" onClick={() => void load()}>
             Try again
@@ -183,7 +184,7 @@ export function BlogListPage() {
         </div>
       ) : items.length === 0 ? (
         <div className="store-empty">
-          <h2>No articles published yet.</h2>
+          <h2 className="store-section-emphasis"><StoreItalicLastWord text="No articles published yet."/></h2>
           <p>Check back soon for styling notes, care guides, and hosting ideas.</p>
           <Link href="/shop" className="store-home-cta">
             Browse the shop

@@ -1,4 +1,5 @@
 'use client';
+import { StoreItalicLastWord } from '../../../components/editorial-heading';
 
 import Link from 'next/link';
 import { Suspense, useEffect, useState } from 'react';
@@ -61,9 +62,7 @@ function UnsubscribeContent() {
             <p className="font-sans text-[13px] font-bold uppercase tracking-[0.16em] text-store-charcoal">
               THE STUDIO NOTE
             </p>
-            <h1 className="mt-2 font-[family-name:var(--font-display)] text-[32px] font-bold leading-tight text-store-charcoal">
-              You&apos;ve been unsubscribed.
-            </h1>
+            <h1 className="store-editorial-title mt-2 text-store-charcoal"><StoreItalicLastWord text="You’ve been unsubscribed."/></h1>
             <p className="mt-3 font-sans text-[17px] leading-relaxed text-store-grey">
               <span className="font-semibold text-store-charcoal">{state.email}</span> will no longer
               receive newsletter updates from us. You can re-subscribe anytime from our homepage.
@@ -83,9 +82,7 @@ function UnsubscribeContent() {
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-store-beige text-store-charcoal">
               <AlertCircle size={24} strokeWidth={2.2} aria-hidden="true" />
             </div>
-            <h1 className="font-[family-name:var(--font-display)] text-[30px] font-bold leading-tight text-store-charcoal">
-              Unable to unsubscribe
-            </h1>
+            <h1 className="store-editorial-title text-store-charcoal"><StoreItalicLastWord text="Unable to unsubscribe"/></h1>
             <p className="mt-3 font-sans text-[17px] leading-relaxed text-store-grey">
               {state.message}
             </p>

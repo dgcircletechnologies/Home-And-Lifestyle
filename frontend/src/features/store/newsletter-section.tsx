@@ -176,7 +176,7 @@ export function NewsletterSection() {
           <FloatingEnvelope className="store-envelope-float-a -bottom-8 -right-8 h-[100px] w-[144px] -rotate-[12deg]" />
           <div className="relative z-10 mx-auto flex w-full max-w-xl flex-col items-center text-center">
             <span className="rounded-full border border-[#FFFFFF]/30 bg-[#FFFFFF]/20 px-4 py-1 font-sans text-[11px] font-semibold uppercase tracking-[0.16em] text-[#FFFFFF] backdrop-blur-sm">✦&nbsp; The Studio Dispatch</span>
-            <h2 id="newsletter-heading" style={staggerStyle(0)} className="mt-5 mb-0 pr-1 font-[family-name:var(--font-display)] text-[44px] font-normal leading-[1.1] text-[#FFFFFF] [text-shadow:0_2px_12px_rgba(37,34,31,0.18)] motion-reduce:!opacity-100 motion-reduce:!transform-none lg:text-[54px]">The Studio <em>Note</em></h2>
+            <h2 id="newsletter-heading" style={staggerStyle(0)} className="store-editorial-section-title mt-5 mb-0 pr-1 text-[#FFFFFF] [text-shadow:0_2px_12px_rgba(37,34,31,0.18)] motion-reduce:!opacity-100 motion-reduce:!transform-none">The Studio <em>Note</em></h2>
             <p style={staggerStyle(90)} className="mt-3 mb-0 max-w-md font-sans text-[15px] leading-relaxed text-[#F4EFE6]/92 motion-reduce:!opacity-100 motion-reduce:!transform-none lg:text-[17px]">Get new arrivals and styling ideas in your inbox.</p>
             <div style={staggerStyle(180)} className="mt-7 w-full max-w-[460px] motion-reduce:!opacity-100 motion-reduce:!transform-none">
               {confirmation ? <div role="status" aria-live="polite" className="store-newsletter-confirm flex items-center justify-center gap-3 rounded-full border border-[#FFFFFF]/70 bg-[#FFFFFF] px-5 py-3.5 text-[#25221F]">

@@ -1,4 +1,5 @@
 'use client';
+import { StoreItalicLastWord } from '../../components/editorial-heading';
 import Link from 'next/link';
 import { StoreBreadcrumb } from '../../components/store-breadcrumb';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -82,7 +83,7 @@ export function ProductPage({ slug }: { slug: string }) {
   }, [product]);
 
   if (loading) return <div className="store-detail store-pdp" role="status">Opening the piece…</div>;
-  if (error || !product) return <div className="store-detail store-empty"><h1>Piece unavailable</h1><p>{error}</p><Link href="/shop">Explore other pieces</Link></div>;
+  if (error || !product) return <div className="store-detail store-empty"><h1 className="store-editorial-title"><StoreItalicLastWord text="Piece unavailable"/></h1><p>{error}</p><Link href="/shop">Explore other pieces</Link></div>;
   const chosen = product.variants.find(item => item.id === variantId);
   const images = (product.images ?? []).slice(0,2);
   const mediaCount = images.length + (product.videoUrl ? 1 : 0);
@@ -105,7 +106,7 @@ export function ProductPage({ slug }: { slug: string }) {
       <section className="store-pdp-gallery" aria-label={`${product.name} gallery`}><div className="store-pdp-main" onTouchStart={event => { swipeStart.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={event => { if (swipeStart.current === null || mediaCount < 2) return; const distance = event.changedTouches[0]?.clientX - swipeStart.current; if (Math.abs(distance) > 50) moveImage(distance < 0 ? 1 : -1); swipeStart.current = null; }}>{product.videoUrl && image === images.length ? <video key={product.videoUrl} src={product.videoUrl} poster={images[0]?.url} controls playsInline preload="metadata" aria-label={`${product.name} video`}/> : <StorePhoto key={picture?.url ?? 'missing'} url={picture?.url} alt={picture?.altText || product.name} priority/>}{mediaCount > 1 && <><button type="button" className="store-gallery-arrow store-gallery-prev bg-white/90 hover:bg-white text-store-charcoal border border-black/10 shadow-sm" aria-label={product.videoUrl ? 'Previous gallery item' : 'Previous image'} onClick={() => moveImage(-1)}><ArrowLeft size={20}/></button><button type="button" className="store-gallery-arrow store-gallery-next bg-white/90 hover:bg-white text-store-charcoal border border-black/10 shadow-sm" aria-label={product.videoUrl ? 'Next gallery item' : 'Next image'} onClick={() => moveImage(1)}><ArrowRight size={20}/></button><span className="store-gallery-count" aria-live="polite">{image + 1} / {mediaCount}</span></>}{!(product.videoUrl && image === images.length) && <WishlistHeartButton productId={product.id} name={product.name} className="store-wishlist-heart-pdp" iconSize={28} strokeWidth={1.8} />}</div>{mediaCount > 1 && <div className="store-pdp-thumbnails" aria-label="Product media">{images.map((item, index) => <button type="button" key={`${item.url}-${index}`} aria-label={`Show image ${index + 1}`} aria-pressed={image === index} onClick={() => setImage(index)}><img src={item.url} alt=""/></button>)}{product.videoUrl && <button type="button" className="store-pdp-video-thumb" aria-label="Show product video" aria-pressed={image === images.length} onClick={() => setImage(images.length)}>{images[0]?.url && <img src={images[0].url} alt=""/>}<Play size={22} aria-hidden="true"/></button>}</div>}</section>
       <section className="store-pdp-summary flex flex-col md:block" aria-label="Product information">
         <p className="store-kicker order-1">{product.categories[0]?.name ?? 'Home & Lifestyle'}</p>
-        <h1 className="order-3">{product.name}</h1>
+        <h1 className="order-3 store-product-title">{product.name}</h1>
         <div className="order-2 flex flex-wrap items-center justify-between gap-2 md:contents">
           {Boolean(product.tags?.length) && <div className="store-pdp-tags" aria-label="Product tags">{product.tags?.map(tag => <span key={tag}>{tag}</span>)}</div>}
           <button type="button" className="store-pdp-rating" onClick={chooseReviews} aria-label={reviewCount ? `Rated ${reviews?.summary.averageRating?.toFixed(1)} out of 5 from ${reviewCount} reviews. Read reviews.` : 'No reviews yet. Read reviews.'}><span className="store-pdp-stars" aria-hidden="true"><span className="store-pdp-stars-base">★★★★★</span><span className="store-pdp-stars-fill" style={{ width: `${(reviews?.summary.averageRating ?? 0) * 20}%` }}>★★★★★</span></span></button>
@@ -113,7 +114,7 @@ export function ProductPage({ slug }: { slug: string }) {
         <div className="order-4 md:contents">
           {chosen && <div className="store-pdp-price"><strong>{rupees(chosen.effectivePricePaise)}</strong>{chosen.compareAtPricePaise && <del>{rupees(chosen.compareAtPricePaise)}</del>}</div>}
           {activeOffer && <div className="store-pdp-offer mt-3 rounded-xl border border-store-taupe/40 bg-store-ivory px-3.5 py-2.5"><div className="flex flex-wrap items-center gap-2">{activeOffer.discountLabel && <span className="inline-flex items-center rounded-full bg-store-caramel px-2.5 py-0.5 text-xs font-semibold tracking-wide text-white uppercase tabular-nums">{activeOffer.discountLabel}</span>}<span className="text-sm font-semibold text-store-charcoal">{activeOffer.title}</span></div>{offerEndDate && <p className="mt-1 text-xs text-[#605954]">Valid until {offerEndDate}</p>}</div>}
-          <div className="store-pdp-variants"><div className="store-pdp-label-row"><h2>{product.variants.length > 1 ? 'Select your piece' : 'Your piece'}</h2>{chosen && <span>SKU {chosen.sku}</span>}</div><div className="store-variant-options" role="group" aria-label="Variant prices">{product.variants.map(item => <button type="button" key={item.id} className="relative flex flex-col items-center justify-center gap-0.5 text-center px-4 py-2.5" data-stock={item.stockQuantity === 0 ? 'out' : lowStock(item.stockQuantity) ? 'low' : 'in'} aria-label={`${item.sku}, ${rupees(item.effectivePricePaise)}${item.stockQuantity === 0 ? ', out of stock' : ''}`} aria-pressed={item.id === variantId} onClick={() => { setVariantId(item.id); setNotice(''); }}><span className="tabular-nums">{rupees(item.effectivePricePaise)}</span>{item.compareAtPricePaise && <del className="tabular-nums">{rupees(item.compareAtPricePaise)}</del>}</button>)}</div></div>
+          <div className="store-pdp-variants"><div className="store-pdp-label-row"><h2 className="store-section-emphasis"><StoreItalicLastWord text={product.variants.length > 1 ? 'Select your piece' : 'Your piece'}/></h2>{chosen && <span>SKU {chosen.sku}</span>}</div><div className="store-variant-options" role="group" aria-label="Variant prices">{product.variants.map(item => <button type="button" key={item.id} className="relative flex flex-col items-center justify-center gap-0.5 text-center px-4 py-2.5" data-stock={item.stockQuantity === 0 ? 'out' : lowStock(item.stockQuantity) ? 'low' : 'in'} aria-label={`${item.sku}, ${rupees(item.effectivePricePaise)}${item.stockQuantity === 0 ? ', out of stock' : ''}`} aria-pressed={item.id === variantId} onClick={() => { setVariantId(item.id); setNotice(''); }}><span className="tabular-nums">{rupees(item.effectivePricePaise)}</span>{item.compareAtPricePaise && <del className="tabular-nums">{rupees(item.compareAtPricePaise)}</del>}</button>)}</div></div>
           {chosen && Array.isArray(chosen.attributes) && chosen.attributes.length > 0 && <div className="store-pdp-feature-preview">{chosen.attributes.filter(item => item.title && item.value).map((item, index) => <span key={`${item.title}-${index}`}><strong>{item.title}:</strong> {item.value}</span>)}</div>}
           {chosen && (() => {
             const stockStatus = stock <= 0 ? 'out' : lowStock(stock) ? 'low' : 'in';
@@ -128,8 +129,8 @@ export function ProductPage({ slug }: { slug: string }) {
             <section className="hidden lg:block mt-8 pt-6 border-t border-[#AAA093]/30" aria-label="Similar Pieces">
               <div className="flex items-end justify-between gap-3 mb-3.5">
                 <div>
-                  <p className="text-[12px] font-medium uppercase tracking-[0.18em] text-[#887D70] mb-1">FROM THIS COLLECTION</p>
-                  <h2 className="font-serif text-[28px] font-normal leading-[1.15] text-[#25221F] pr-0.5">
+                  <p className="store-eyebrow-type text-[#887D70] mb-1">FROM THIS COLLECTION</p>
+                  <h2 className="store-major-heading pr-0.5 text-[#25221F]">
                     Similar <em className="italic">Pieces</em>
                   </h2>
                 </div>
@@ -224,9 +225,9 @@ export function ProductPage({ slug }: { slug: string }) {
     <div className="store-pdp-tabs" ref={tabsRef}><div className="store-pdp-tablist" role="tablist" aria-label="Product details" onKeyDown={event => { if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); switchTab(tab === 'about' ? 'reviews' : 'about'); } }}><button type="button" role="tab" id="product-tab-about" ref={aboutRef} aria-controls="product-panel-about" aria-selected={tab === 'about'} tabIndex={tab === 'about' ? 0 : -1} onClick={() => setTab('about')}>About</button><button type="button" role="tab" id="product-tab-reviews" ref={reviewsRef} aria-controls="product-panel-reviews" aria-selected={tab === 'reviews'} tabIndex={tab === 'reviews' ? 0 : -1} onClick={() => setTab('reviews')}>Reviews ({reviewCount})</button></div><div role="tabpanel" id={`product-panel-${tab}`} aria-labelledby={`product-tab-${tab}`} tabIndex={0}>{tab === 'about' ? <ProductAboutSection product={product} variant={chosen}/> : <ProductReviewsSection slug={slug} reviews={reviews} loading={reviewsLoading} error={reviewError} onRefresh={() => void loadReviews()} onLoadMore={() => void loadReviews((reviews?.page ?? 1) + 1)}/>}</div></div>
     {similarProducts.length > 0 && product.categories[0] && (
       <section className="lg:hidden mt-10 pt-6 border-t border-[#AAA093]/30 pb-4" aria-label="Similar Pieces">
-        <p className="text-[13px] uppercase tracking-[0.18em] text-[#887D70] mb-1.5">FROM THIS COLLECTION</p>
+        <p className="store-eyebrow-type text-[#887D70] mb-1.5">FROM THIS COLLECTION</p>
         <div className="flex items-center justify-between gap-3 mb-4">
-          <h2 className="font-serif text-[28px] font-normal leading-[1.15] text-[#25221F]">
+          <h2 className="store-major-heading text-[#25221F]">
             Similar <em className="italic">Pieces</em>
           </h2>
           <Link
