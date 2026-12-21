@@ -111,6 +111,52 @@ test('profile addresses create, validate, edit, set default, and delete', async 
   await expect(page.locator('.store-address-card').getByText('Default')).toBeVisible();
 });
 
+test('manage addresses fills the page with aligned responsive cards and a centered empty state', async ({ page }) => {
+  const addresses: Address[] = [
+    firstAddress,
+    { ...firstAddress, id: '77777777-7777-4777-8777-777777777777', label: 'Office', isDefault: false, line1: '405 Long Market Road', line2: 'Near the old city library and community garden', city: 'Mumbai', pinCode: '400001' },
+    { ...firstAddress, id: '88888888-8888-4888-8888-888888888888', label: 'Other', isDefault: false, line1: '8 Palm Street', city: 'Delhi', state: 'Delhi', pinCode: '110001' },
+  ];
+  await routes(page, true, addresses);
+  for (const [width, height, columns] of [[1440, 900, 3], [768, 1024, 2], [390, 844, 1]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/account/addresses');
+    await expect(page.locator('.store-address-card')).toHaveCount(3);
+    const layout = await page.evaluate(() => {
+      const container = document.querySelector('.store-address-page')!.getBoundingClientRect();
+      const header = document.querySelector('.store-address-header')!.getBoundingClientRect();
+      const addButton = document.querySelector('.store-add-address')!.getBoundingClientRect();
+      const cards = Array.from(document.querySelectorAll('.store-address-card'));
+      const rows = cards.map(card => ({ card: card.getBoundingClientRect(), actions: card.querySelector('.store-address-card-actions')!.getBoundingClientRect() }));
+      return { container: { left: container.left, right: container.right, width: container.width }, headerRight: header.right, buttonRight: addButton.right, columns: getComputedStyle(document.querySelector('.store-address-list')!).gridTemplateColumns.split(' ').length, rows: rows.map(row => ({ top: row.card.top, height: row.card.height, actionsTop: row.actions.top, actionsBottom: row.actions.bottom })), overflow: document.documentElement.scrollWidth > innerWidth };
+    });
+    expect(layout.columns).toBe(columns);
+    expect(layout.container.width).toBeGreaterThan(width * .85);
+    expect(layout.container.left).toBeGreaterThanOrEqual(0);
+    expect(layout.container.right).toBeLessThanOrEqual(width);
+    expect(layout.overflow).toBe(false);
+    if (width >= 640) expect(Math.abs(layout.buttonRight - layout.headerRight)).toBeLessThan(1);
+    if (columns > 1) {
+      const sameRow = layout.rows.slice(0, columns);
+      expect(Math.max(...sameRow.map(row => row.height)) - Math.min(...sameRow.map(row => row.height))).toBeLessThan(1);
+      expect(Math.max(...sameRow.map(row => row.actionsTop)) - Math.min(...sameRow.map(row => row.actionsTop))).toBeLessThan(1);
+    }
+    if (width === 390) {
+      await page.getByRole('button', { name: '+ Add New Address' }).click();
+      await expect(page.getByRole('heading', { name: 'Add a new address' })).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      await page.getByRole('button', { name: 'Cancel' }).click();
+      await expect(page.getByRole('button', { name: '+ Add New Address' })).toBeVisible();
+    }
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await routes(page, true);
+  await page.goto('/account/addresses');
+  await expect(page.getByText('No saved addresses yet.')).toBeVisible();
+  await expect(page.locator('.store-address-empty')).toHaveCSS('text-align', 'center');
+  await expect(page.getByRole('button', { name: '+ Add New Address' })).toBeVisible();
+});
+
 test('cart checkout carries coupon; direct checkout excludes it and shares address selection', async ({ page }) => {
   await routes(page, true, [firstAddress]);
   await page.addInitScript(() => sessionStorage.setItem('hl_cart_coupon_v1', 'WELCOME10'));

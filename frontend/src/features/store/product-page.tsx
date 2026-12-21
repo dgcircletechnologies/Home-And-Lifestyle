@@ -195,12 +195,17 @@ export function ProductPage({ slug }: { slug: string }) {
                           {item.name}
                         </p>
                         {item.minPricePaise !== null && (
-                          <div className="mt-1 flex items-baseline gap-1.5 tabular-nums">
-                            <span className="text-[15px] font-semibold text-[#8B5E3C]">
+                          <div className="mt-1 flex min-w-0 flex-nowrap items-baseline gap-1 whitespace-nowrap overflow-hidden tabular-nums sm:gap-1.5">
+                            {item.variantCount > 1 && (
+                              <span className="min-w-0 truncate whitespace-nowrap text-[9.5px] sm:text-[10.5px] md:text-[11px] leading-none tracking-tight font-normal text-[#887D70]">
+                                Starts from
+                              </span>
+                            )}
+                            <span className="shrink-0 whitespace-nowrap text-[16px] sm:text-[17px] font-semibold leading-none tabular-nums text-[#8B5E3C]">
                               {rupees(item.minPricePaise)}
                             </span>
                             {savingPaise > 0 && item.compareAtPricePaise !== null && (
-                              <del className="text-[13px] text-[#C2413B]">
+                              <del className="shrink-0 whitespace-nowrap text-[10px] sm:text-[11px] md:text-[12px] leading-none font-medium tabular-nums text-[#C2413B]">
                                 {rupees(item.compareAtPricePaise)}
                               </del>
                             )}

@@ -61,10 +61,10 @@ export function StoreSearchOverlay({ open, onClose }: { open: boolean; onClose: 
   };
   if (!open || typeof document === 'undefined') return null;
   return createPortal(<div className="store-search-layer" role="presentation">
-    <button className="store-search-backdrop" type="button" aria-label="Close search" onClick={onClose} />
-    <section className="store-search-panel" role="dialog" aria-modal="true" aria-label="Search products">
+    <button className="store-search-backdrop md:bg-black/25 md:backdrop-blur-[2px]" type="button" aria-label="Close search" onClick={onClose} />
+    <section className="store-search-panel md:border-b md:border-white/15 md:bg-[#141414]/40 md:shadow-[0_16px_48px_rgba(0,0,0,0.28)] md:backdrop-blur-2xl md:backdrop-saturate-150 md:supports-[backdrop-filter]:bg-[#141414]/42" role="dialog" aria-modal="true" aria-label="Search products">
       <div className="store-search-content">
-        <form className="store-search-input-row" role="search" onSubmit={event => { event.preventDefault(); navigate(); }}>
+        <form className="store-search-input-row md:border md:border-[#FFFFFF]/20 md:bg-white/10 md:backdrop-blur-md md:focus-within:border-[#D5BCA1]" role="search" onSubmit={event => { event.preventDefault(); navigate(); }}>
           <Search size={20} aria-hidden="true" />
           <label className="sr-only" htmlFor="store-live-search">Search for products</label>
           <input ref={input} id="store-live-search" type="text" value={query} onChange={event => { setQuery(event.target.value); setProducts([]); setLoading(event.target.value.trim().length >= 2); }} placeholder="Search for..." maxLength={80} autoComplete="off" />
@@ -73,11 +73,11 @@ export function StoreSearchOverlay({ open, onClose }: { open: boolean; onClose: 
         <div className="store-search-results">
           <div className="store-search-aside">
             {term.length >= 2 && <div><h2>Keyword suggestions</h2>{suggestions.length ? <div className="store-search-keywords">{suggestions.map(value => <button type="button" key={value} onClick={() => navigate(value)}><Search size={15} />{value}</button>)}</div> : !loading && !failed && <p className="store-search-muted">No matching keywords</p>}</div>}
-            <div><h2>Quick links</h2><div className="store-search-quicklinks">{quickLinks.map(link => <Link key={link.href} href={link.href} onClick={onClose}><ArrowRight size={15}/>{link.label}</Link>)}</div></div>
+            <div><h2 className="store-search-quicklinks-heading md:mb-3 md:text-xs md:font-semibold md:uppercase md:tracking-[0.18em] md:text-[#D5BCA1]">Quick links</h2><div className="store-search-quicklinks">{quickLinks.map(link => <Link className="md:py-2 md:font-medium md:leading-snug md:text-[17px] md:text-[#F4EFE6] md:hover:text-[#D5BCA1] lg:text-[18px]" key={link.href} href={link.href} onClick={onClose}><ArrowRight className="md:h-4 md:w-4" size={15}/>{link.label}</Link>)}</div></div>
           </div>
           {term.length >= 2 && <div className="store-search-products"><h2>Suggested products</h2>
             {loading ? <p className="store-search-muted" role="status">Searching…</p> : failed ? <p className="store-search-muted">Suggestions are unavailable. Try the full search.</p> : products.length ? <div className="store-search-product-grid">{products.map(product => <Link key={product.id} href={productHref(product)} onClick={onClose} className="store-search-product"><span className="store-search-thumb">{(product.primaryImage?.url ?? product.image?.url) && <img src={product.primaryImage?.url ?? product.image?.url} alt="" />}</span><span className="store-search-product-copy"><strong>{product.name}</strong><small>{product.categories[0]?.name ?? 'Home & Lifestyle'}</small><b>{product.minPricePaise !== null ? rupees(product.minPricePaise) : 'View piece'}</b></span></Link>)}</div> : <p className="store-search-muted">No products found for “{term}”.</p>}
-            <button className="store-search-all" type="button" onClick={() => navigate()}>See all products <ArrowRight size={17}/></button>
+            <button className="store-search-all btn-primary-gradient" type="button" onClick={() => navigate()}>See all products <ArrowRight size={17}/></button>
           </div>}
         </div>
       </div>

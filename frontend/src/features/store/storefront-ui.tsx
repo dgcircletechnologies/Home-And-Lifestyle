@@ -26,18 +26,21 @@ export function StorePrice({
   const hasDiscount = compareAtPricePaise !== null && compareAtPricePaise !== undefined && compareAtPricePaise > pricePaise;
   const prefixClass = variant === 'hero'
     ? 'store-price-prefix text-sm sm:text-base font-normal text-store-ivory/80'
-    : 'store-price-prefix text-xs font-normal text-store-grey';
+    : 'store-price-prefix min-w-0 truncate whitespace-nowrap text-[9.5px] sm:text-[10.5px] md:text-[11px] leading-none tracking-tight font-normal text-[#887D70]';
   const amountClass = variant === 'hero'
     ? 'store-price-amount text-xl sm:text-2xl font-semibold tabular-nums text-store-ivory whitespace-nowrap'
-    : 'store-price-amount text-base sm:text-[19px] font-bold tabular-nums text-store-caramel whitespace-nowrap';
+    : 'store-price-amount shrink-0 whitespace-nowrap text-[16px] sm:text-[17px] md:text-[18px] lg:text-[20px] font-bold leading-none tabular-nums text-store-caramel';
+  const delClass = variant === 'hero'
+    ? 'shrink-0 tabular-nums whitespace-nowrap'
+    : 'shrink-0 whitespace-nowrap text-[10px] sm:text-[11px] md:text-[12px] leading-none font-medium tabular-nums';
 
   return (
     <>
-      <span className={`inline-flex items-baseline gap-1.5 flex-wrap${centered ? ' justify-center' : ''}`}>
+      <span className={`inline-flex items-baseline ${variant === 'card' ? 'min-w-0 flex-nowrap gap-1 whitespace-nowrap sm:gap-1.5' : 'flex-wrap gap-1.5'}${centered ? ' justify-center' : ''}`}>
         {startsFrom && <span className={prefixClass}>Starts from</span>}
         <span className={amountClass}>{rupees(pricePaise)}</span>
       </span>
-      {hasDiscount && <del className="tabular-nums whitespace-nowrap">{rupees(compareAtPricePaise)}</del>}
+      {hasDiscount && <del className={delClass}>{rupees(compareAtPricePaise)}</del>}
     </>
   );
 }
@@ -60,7 +63,7 @@ export function ProductCard({product,shop=false,video=false}:{product:StoreProdu
     <Link className="store-motion-thumb" href={productHref(product)} aria-label={`View ${product.name}`}><StorePhoto url={product.primaryImage?.url ?? product.image?.url} alt=""/></Link>
     <div className="store-motion-copy flex flex-col gap-0.5">
       <Link href={productHref(product)} className="store-product-name truncate block" title={product.name}>{product.name}</Link>
-      <div className="store-price tabular-nums"><StorePrice pricePaise={product.minPricePaise} compareAtPricePaise={savingPaise > 0 ? product.compareAtPricePaise : null} startsFrom={product.variantCount > 1} centered/></div>
+      <div className="store-price store-product-price-row flex min-w-0 flex-nowrap items-baseline gap-1 whitespace-nowrap overflow-hidden tabular-nums sm:gap-1.5"><StorePrice pricePaise={product.minPricePaise} compareAtPricePaise={savingPaise > 0 ? product.compareAtPricePaise : null} startsFrom={product.variantCount > 1} centered/></div>
     </div>
   </article>;
   return <article className="store-product-card flex flex-col h-full overflow-hidden rounded-2xl bg-[#FFFFFF] p-0">
@@ -73,7 +76,7 @@ export function ProductCard({product,shop=false,video=false}:{product:StoreProdu
     <div className="store-product-copy flex flex-col gap-1 p-3.5 sm:p-4">
       <p className="store-product-category">{product.categories[0]?.name??'The collection'}</p>
       <Link href={productHref(product)} className="store-product-name truncate block text-[17px] sm:text-base font-semibold leading-snug" title={product.name}>{product.name}</Link>
-      <div className="store-price tabular-nums"><StorePrice pricePaise={product.minPricePaise} compareAtPricePaise={savingPaise > 0 ? product.compareAtPricePaise : null} startsFrom={product.variantCount > 1}/></div>
+      <div className="store-price store-product-price-row flex min-w-0 flex-nowrap items-baseline gap-1 whitespace-nowrap overflow-hidden tabular-nums sm:gap-1.5"><StorePrice pricePaise={product.minPricePaise} compareAtPricePaise={savingPaise > 0 ? product.compareAtPricePaise : null} startsFrom={product.variantCount > 1}/></div>
       {!product.available && <p className="store-product-unavailable">Sold out</p>}
       <Link className="store-product-view" href={productHref(product)}>View piece <ArrowRight size={15}/></Link>
     </div>
