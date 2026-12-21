@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useNavigation, useRoute, type NavigationProp, type RouteProp } from '@react-navigation/native';
 import { theme } from '../config/theme';
 import type { StoreStackParams } from '../navigation';
@@ -58,7 +58,7 @@ export function LoginScreen() {
     } catch (cause) { setResendMessage(cause instanceof Error ? cause.message : 'Could not request an activation email.'); }
     finally { setResending(false); }
   };
-  return <AuthShell title="Welcome Back" intro="Sign in to continue making yourself at home."
+  return <AuthShell title={<><Text style={{ fontFamily: theme.fonts.cormorantRegular, fontStyle: 'normal' }}>Welcome</Text>{' '}<Text style={{ fontFamily: theme.fonts.cormorantItalic, fontStyle: 'italic', paddingRight: 4 }}>back</Text></>} editorialTitle intro="Sign in to continue making yourself at home."
     footer={<View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 5 }}>
       <AppText variant="body" style={{ fontSize: 14 }}>New to Home &amp; Lifestyle?</AppText>
       <Pressable accessibilityRole="link" onPress={() => navigation.navigate('Register',

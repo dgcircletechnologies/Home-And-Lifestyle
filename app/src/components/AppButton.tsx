@@ -11,6 +11,7 @@ export type AppButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   rightIcon?: ReactNode;
   loading?: boolean;
   style?: StyleProp<ViewStyle>;
+  contentStyle?: StyleProp<ViewStyle>;
   textStyle?: StyleProp<TextStyle>;
 };
 
@@ -22,7 +23,7 @@ const sizes = {
 
 export function AppButton({
   children, variant = 'primary', size = 'md', leftIcon, rightIcon, loading = false,
-  disabled, style, textStyle, onPressIn, onPressOut, ...props
+  disabled, style, contentStyle, textStyle, onPressIn, onPressOut, ...props
 }: AppButtonProps) {
   const scale = useRef(new Animated.Value(1)).current;
   const unavailable = Boolean(disabled || loading);
@@ -48,7 +49,7 @@ export function AppButton({
           borderColor: theme.colors.primary,
           flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: theme.spacing.sm,
           opacity: pressed && !unavailable ? 0.88 : 1,
-        }]}
+        }, contentStyle]}
       >
         {leftIcon}
         <AppText variant="button" style={[{ color: foreground, textAlign: 'center' }, variant === 'hero' && { fontFamily: theme.fonts.manropeBold }, textStyle]}>{children}</AppText>

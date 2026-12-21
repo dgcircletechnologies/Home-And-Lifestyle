@@ -58,6 +58,8 @@ test('guest cart survives reload, respects stock, applies coupon, and fits mobil
   await page.getByLabel('Have a coupon?').fill('WELCOME10');
   await page.getByRole('button', { name: 'Apply' }).click();
   await expect(page.getByText(/WELCOME10.*saved/)).toBeVisible();
+  await page.getByRole('dialog', { name: 'Coupon applied' }).getByRole('button', { name: 'Awesome!' }).click();
+  await expect(page.getByRole('dialog', { name: 'Coupon applied' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Remove', exact: true }).last().click();
   await expect(page.getByText('Coupon savings')).toHaveCount(0);
   await page.getByLabel('Have a coupon?').fill('EXPIRED');
@@ -69,7 +71,7 @@ test('guest cart survives reload, respects stock, applies coupon, and fits mobil
   await page.setViewportSize({ width: 360, height: 780 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   await expect(orderSummary).toBeVisible();
-  await expect(orderSummary.locator('.store-cart-coupon form button')).toHaveCSS('background-color', 'rgb(53, 75, 61)');
+  await expect(orderSummary.locator('.store-cart-coupon form button')).toHaveCSS('background-image', /linear-gradient/);
   expect(await orderSummary.locator('.store-cart-note').evaluate(note => {
     const icon = note.querySelector('svg')!.getBoundingClientRect();
     const text = note.querySelector('span')!.getBoundingClientRect();
@@ -79,6 +81,96 @@ test('guest cart survives reload, respects stock, applies coupon, and fits mobil
   await expect(page.getByRole('link', { name: 'Explore Shop All' })).toBeVisible();
   expect(hydrationErrors).toEqual([]);
 });
+
+for (const width of [1280, 375]) {
+  test(`checkout action has one centered, padded line at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 });
+    await routes(page);
+    await page.addInitScript(() => localStorage.setItem('hl_guest_cart_v1', JSON.stringify([{ variantId: 'large', quantity: 1 }])));
+    await page.goto('/cart');
+    const action = page.getByRole('complementary', { name: 'Order summary' }).getByRole('link', { name: 'Proceed to Checkout' });
+    await expect(action).toBeVisible();
+    const measured = await action.evaluate(element => {
+      const style = getComputedStyle(element);
+      const label = element.firstChild as Text;
+      const text = document.createRange();
+      text.selectNodeContents(label);
+      const buttonBox = element.getBoundingClientRect();
+      const textBox = text.getBoundingClientRect();
+      return { fontSize: style.fontSize, fontWeight: style.fontWeight, paddingTop: style.paddingTop,
+        paddingBottom: style.paddingBottom, whiteSpace: style.whiteSpace, backgroundImage: style.backgroundImage,
+        textHeight: textBox.height, buttonHeight: buttonBox.height,
+        centered: Math.abs((textBox.top + textBox.bottom) / 2 - (buttonBox.top + buttonBox.bottom) / 2) < 2 };
+    });
+    expect(measured).toMatchObject({ fontSize: width === 375 ? '16px' : '17px', fontWeight: '600',
+      paddingTop: '14px', paddingBottom: '14px', whiteSpace: 'nowrap', centered: true,
+      backgroundImage: expect.stringContaining('linear-gradient') });
+    expect(measured.buttonHeight).toBeGreaterThan(measured.textHeight + 27);
+  });
+
+  test(`coupon confirmation shows server savings and dismisses cleanly at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 });
+    await routes(page);
+    await page.addInitScript(() => localStorage.setItem('hl_guest_cart_v1', JSON.stringify([{ variantId: 'large', quantity: 1 }])));
+    await page.goto('/cart');
+    const dialog = page.getByRole('dialog', { name: 'Coupon applied' });
+    const summaryCard = page.getByRole('complementary', { name: 'Order summary' });
+    await expect(summaryCard.getByText('Estimated Total')).toBeVisible();
+    await expect(dialog).toHaveCount(0);
+
+    const apply = async () => {
+      await page.getByLabel('Have a coupon?').fill('WELCOME10');
+      await page.getByRole('button', { name: 'Apply' }).click();
+      await expect(dialog).toBeVisible();
+      await expect(dialog.getByText('WELCOME10')).toBeVisible();
+      await expect(dialog.getByRole('heading', { name: 'You saved ₹100' })).toBeVisible();
+      await expect(summaryCard.locator('.store-cart-saving').filter({ hasText: 'Coupon savings' })).toContainText('₹100');
+      await expect(dialog).toHaveCSS('opacity', '1');
+    };
+    const remove = async () => {
+      await summaryCard.locator('.store-cart-coupon-applied button').click();
+      await expect(summaryCard.getByRole('button', { name: 'Apply' })).toBeVisible();
+    };
+
+    await apply();
+    await dialog.getByRole('button', { name: 'Awesome!' }).click();
+    await expect(dialog).toHaveCount(0);
+    await remove();
+
+    await apply();
+    await dialog.getByRole('button', { name: 'Close coupon confirmation' }).click();
+    await expect(dialog).toHaveCount(0);
+    await remove();
+
+    await apply();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await remove();
+
+    await apply();
+    await page.mouse.click(5, 5);
+    await expect(dialog).toHaveCount(0);
+    await page.reload();
+    await expect(summaryCard.getByText('Coupon savings')).toBeVisible();
+    await expect(dialog).toHaveCount(0);
+    await remove();
+
+    await apply();
+    if (width === 1280) {
+      await dialog.hover();
+      await page.waitForTimeout(3700);
+      await expect(dialog).toBeVisible();
+    }
+    await page.mouse.move(0, 0);
+    await expect(dialog).toHaveCount(0, { timeout: 5500 });
+    await remove();
+
+    await page.getByLabel('Have a coupon?').fill('EXPIRED');
+    await page.getByRole('button', { name: 'Apply' }).click();
+    await expect(page.getByText('Coupon code not found.')).toBeVisible();
+    await expect(dialog).toHaveCount(0);
+  });
+}
 
 test('login submits guest items to additive merge and clears local storage only after success', async ({ page }) => {
   await routes(page);

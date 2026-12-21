@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Mail, MapPin } from 'lucide-react';
 import { SocialPlatformIcon, socialPlatformAriaLabel } from './social-icons';
 import { useSocialLinks } from '../features/store/use-social-links';
@@ -47,6 +48,7 @@ function FooterLinks({ links }: { links: readonly FooterLink[] }) {
 }
 
 export function StoreFooter() {
+  const pathname = usePathname();
   const store = useStoreConfig();
   const socialLinks = useSocialLinks();
   const brand = store?.storeName?.trim() || 'Home & Lifestyle';
@@ -54,7 +56,7 @@ export function StoreFooter() {
   const email = store?.supportEmail?.trim();
   const address = store?.publicAddress?.trim();
 
-  return <footer className="store-footer mt-8 md:mt-12">
+  return <footer className={`store-footer ${pathname === '/about' ? 'mt-0' : 'mt-8 md:mt-12'}`}>
     <div className="store-footer-inner">
       <div className="store-footer-columns">
         <nav aria-label="Information footer links" className="store-footer-links store-footer-primary-links">

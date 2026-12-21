@@ -9,8 +9,8 @@ import { AmbientBackdrop } from './AmbientBackdrop';
 import { AnimatedIconButton } from './AnimatedIconButton';
 import { AppText } from './AppText';
 
-export type AuthShellProps = { title: string; intro: string; children: ReactNode; footer?: ReactNode };
-export function AuthShell({ title, intro, children, footer }: AuthShellProps) {
+export type AuthShellProps = { title: ReactNode; intro: string; children: ReactNode; footer?: ReactNode; editorialTitle?: boolean };
+export function AuthShell({ title, intro, children, footer, editorialTitle = false }: AuthShellProps) {
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
   return <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: theme.colors.background }}>
     <View style={{ flex: 1 }}><AmbientBackdrop variant="quiet" />
@@ -26,7 +26,8 @@ export function AuthShell({ title, intro, children, footer }: AuthShellProps) {
             </AnimatedIconButton>
             <AppText variant="eyebrow" style={{ marginTop: 24 }}>HOME &amp; LIFESTYLE</AppText>
             <AppText variant="pageHeading" accessibilityRole="header" style={{ marginTop: 7,
-              fontFamily: theme.fonts.cormorantBoldItalic }}>{title}</AppText>
+              fontFamily: editorialTitle ? theme.fonts.cormorantRegular : theme.fonts.cormorantBoldItalic,
+              ...(editorialTitle && { lineHeight: 46, color: theme.colors.charcoal }) }}>{title}</AppText>
             <AppText variant="body" style={{ marginTop: 5, fontSize: 15, lineHeight: 23 }}>{intro}</AppText>
             <View style={{ marginTop: 24, padding: 20, borderRadius: theme.radii.xl,
               borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface,

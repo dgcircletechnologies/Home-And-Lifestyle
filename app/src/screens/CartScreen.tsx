@@ -7,6 +7,7 @@ import { AmbientBackdrop } from '../components/AmbientBackdrop';
 import { AppText } from '../components/AppText';
 import { BreadcrumbHeader } from '../components/BreadcrumbHeader';
 import { CartItemRow } from '../components/CartItemRow';
+import { CouponAppliedModal, type AppliedCoupon } from '../components/CouponAppliedModal';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
@@ -22,6 +23,8 @@ export function CartScreen() {
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [checkingOut, setCheckingOut] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null);
+  const closeCouponModal = useCallback(() => setAppliedCoupon(null), []);
   const giftFlushers = useRef(new Map<string, () => Promise<void>>());
   const registerGiftFlush = useCallback((key: string, flush: () => Promise<void>) => {
     giftFlushers.current.set(key, flush);
@@ -81,10 +84,14 @@ export function CartScreen() {
                         registerGiftFlush={registerGiftFlush} />;
                     })}
                     {cart.summary ? <OrderSummaryCard summary={cart.summary} hasStockIssues={cart.hasStockIssues}
-                      checkingOut={checkingOut} showCoupon onCheckout={() => { void checkout(); }} /> : null}
+                      checkingOut={checkingOut} showCoupon onCheckout={() => { void checkout(); }}
+                      onCouponApplied={result => {
+                        if (result.coupon?.valid) setAppliedCoupon({ code: result.coupon.code, savingsPaise: result.couponDiscountPaise, description: result.coupon.description });
+                      }} /> : null}
                   </View>}
               </ScrollView>}
       </KeyboardAvoidingView>
     </View>
+    <CouponAppliedModal coupon={appliedCoupon} onClose={closeCouponModal} />
   </View>;
 }

@@ -10,7 +10,7 @@ import { formatInr } from './PriceDisplay';
 
 export type OrderSummaryCardProps = { summary: Cart; hasStockIssues: boolean;
   checkingOut?: boolean; disabled?: boolean; checkoutLabel?: string; showCoupon?: boolean;
-  onCheckout: () => void };
+  onCheckout: () => void; onCouponApplied?: (cart: Cart) => void };
 
 function Line({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
   return <View style={{ flexDirection: 'row', justifyContent: 'space-between',
@@ -25,7 +25,7 @@ function Line({ label, value, accent = false }: { label: string; value: string; 
 
 export function OrderSummaryCard({ summary, hasStockIssues, checkingOut = false,
   disabled = false, checkoutLabel = 'Proceed to Checkout →', showCoupon = false,
-  onCheckout }: OrderSummaryCardProps) {
+  onCheckout, onCouponApplied }: OrderSummaryCardProps) {
   const canCheckout = summary.canCheckout && !hasStockIssues && !checkingOut && !disabled;
   return <View style={{ padding: 20, borderRadius: theme.radii.lg,
     borderWidth: 1, borderColor: theme.colors.borderSubtle, backgroundColor: theme.colors.white,
@@ -60,12 +60,14 @@ export function OrderSummaryCard({ summary, hasStockIssues, checkingOut = false,
         fontSize: 21, lineHeight: 28, fontVariant: ['tabular-nums'],
         color: theme.colors.price }}>{formatInr(summary.estimatedTotalPaise)}</AppText>
     </View>
-    {showCoupon ? <View style={{ marginTop: 21 }}><CouponBox embedded /></View> : null}
+    {showCoupon ? <View style={{ marginTop: 21 }}><CouponBox embedded onApplied={onCouponApplied} /></View> : null}
     {hasStockIssues ? <AppText variant="navLabel" style={{ color: theme.colors.error,
       marginTop: 10 }}>Adjust or remove unavailable items before checkout.</AppText> : null}
     <View style={{ marginTop: 19 }}>
       <AppButton variant="primary" size="lg" disabled={!canCheckout} loading={checkingOut}
+        contentStyle={showCoupon ? { paddingVertical: 14 } : undefined}
         onPress={onCheckout} textStyle={{ fontFamily: theme.fonts.manropeSemiBold,
+          fontSize: showCoupon ? 16 : undefined, fontWeight: showCoupon ? '600' : undefined,
           color: theme.colors.creamText }}>{checkoutLabel}</AppButton>
     </View>
     {showCoupon ? <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'center',

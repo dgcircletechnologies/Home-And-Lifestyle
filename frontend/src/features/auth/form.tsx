@@ -34,7 +34,7 @@ export function AuthForm({ register = false }: { register?: boolean }) {
     finally { lock.current = false; setBusy(false); }
   }
   const fields = error?.fields ?? {}; const passwordGuidance = 'Use 8–128 characters. Spaces, Unicode and password managers are welcome.';
-  return <AuthShell title={register ? 'Make yourself at home.' : 'Welcome back.'} intro={register ? 'Create your account to begin. We’ll email you an activation link before you sign in.' : 'Sign in to continue making yourself at home.'}>
+  return <AuthShell title={register ? 'Make yourself at home.' : <><span className="font-serif font-normal not-italic text-[#25221F]">Welcome</span>{' '}<em className="font-serif font-normal italic pr-1">back</em></>} editorialTitle={!register} intro={register ? 'Create your account to begin. We’ll email you an activation link before you sign in.' : 'Sign in to continue making yourself at home.'}>
     <form className="grid gap-5" noValidate onSubmit={submit}>
       {register && <FormField id="name" name="name" label="Full name" type="text" required maxLength={100} autoComplete="name" error={fields.name?.join(' ')} />}
       <FormField id="email" name="email" label="Email address" type="email" required maxLength={254} autoComplete="email" inputMode="email" error={fields.email?.join(' ')} />

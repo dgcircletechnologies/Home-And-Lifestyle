@@ -376,9 +376,9 @@ export function AboutPage() {
             )}
             <Link
               href="/contact"
-              className="store-about-pill mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-store-caramel px-6 py-2.5 text-sm font-semibold text-white no-underline transition-colors hover:bg-store-caramel-hover"
+              className="store-about-pill btn-primary-gradient mt-6 inline-flex min-h-11 items-center justify-center gap-2.5 whitespace-nowrap rounded-full bg-store-caramel px-7 py-3.5 text-[15px] font-semibold text-white no-underline transition-colors hover:bg-store-caramel-hover md:px-9 md:py-4 md:text-[16px]"
             >
-              Send a Message <ArrowRight size={16} />
+              Send a Message <ArrowRight size={20} className="shrink-0" />
             </Link>
           </div>
 

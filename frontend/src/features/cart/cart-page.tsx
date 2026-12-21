@@ -2,19 +2,22 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Minus, Plus, ShieldCheck, ShoppingBag, Trash2, X } from 'lucide-react';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { rupees } from '../store/catalog';
 import { StorePhoto } from '../store/storefront-ui';
 import { useCart, type CartLine } from './cart-provider';
 import { GiftOptionsControl } from '../store/gift-options-control';
 import { StoreCTA } from '../store/store-cta';
 import { StoreBreadcrumb } from '../../components/store-breadcrumb';
+import { CouponAppliedPopup, type AppliedCoupon } from './coupon-applied-popup';
 
 export function CartPage() {
   const cart = useCart();
   const router = useRouter();
   const [code, setCode] = useState('');
   const [couponMessage, setCouponMessage] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null);
+  const closeCouponPopup = useCallback(() => setAppliedCoupon(null), []);
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState('');
   const summary = cart.summary;
@@ -32,7 +35,11 @@ export function CartPage() {
   };
   const apply = async (event: React.FormEvent) => {
     event.preventDefault(); setBusy('coupon'); setCouponMessage('');
-    try { const result = await cart.applyCoupon(code); setCouponMessage(result.coupon?.message ?? 'Coupon could not be applied.'); }
+    try {
+      const result = await cart.applyCoupon(code);
+      setCouponMessage(result.coupon?.message ?? 'Coupon could not be applied.');
+      if (result.coupon?.valid) setAppliedCoupon({ code: result.coupon.code, savingsPaise: result.couponDiscountPaise, description: result.coupon.description });
+    }
     catch (reason) { setCouponMessage(reason instanceof Error ? reason.message : 'Coupon could not be checked.'); }
     finally { setBusy(''); }
   };
@@ -66,10 +73,11 @@ export function CartPage() {
           </form>}
           {couponMessage && <p className={summary.coupon?.valid ? 'store-cart-success' : 'store-cart-warning'} role="status">{couponMessage}</p>}
         </div>
-        {summary.canCheckout ? <Link href="/checkout" className="store-flow-cta store-flow-cta-primary store-cart-checkout" onClick={event => { event.preventDefault(); void cart.flushGiftWrites().then(() => router.push('/checkout')).catch(reason => setNotice(reason instanceof Error ? reason.message : 'Gift options could not be saved.')); }}>Proceed to Checkout <ArrowRight size={17} aria-hidden="true" /></Link> : <StoreCTA disabled className="store-cart-checkout">Proceed to Checkout <ArrowRight size={17} aria-hidden="true" /></StoreCTA>}
+        {summary.canCheckout ? <Link href="/checkout" className="btn-primary-gradient store-flow-cta store-flow-cta-primary store-cart-checkout whitespace-nowrap py-3.5 text-[16px] font-semibold sm:text-[17px]" onClick={event => { event.preventDefault(); void cart.flushGiftWrites().then(() => router.push('/checkout')).catch(reason => setNotice(reason instanceof Error ? reason.message : 'Gift options could not be saved.')); }}>Proceed to Checkout <ArrowRight size={17} aria-hidden="true" /></Link> : <StoreCTA disabled className="btn-primary-gradient store-cart-checkout whitespace-nowrap py-3.5 text-[16px] font-semibold sm:text-[17px]">Proceed to Checkout <ArrowRight size={17} aria-hidden="true" /></StoreCTA>}
         <p className="store-cart-note"><ShieldCheck size={14} aria-hidden="true" /><span>Prices &amp; stock verified at checkout · Secure Razorpay payment</span></p>
       </aside>
     </div>}
     {(notice || cart.error) && <p className="store-cart-page-notice" role="status">{notice || cart.error}</p>}
+    {appliedCoupon && <CouponAppliedPopup key={appliedCoupon.code} coupon={appliedCoupon} onClose={closeCouponPopup} />}
   </div>;
 }

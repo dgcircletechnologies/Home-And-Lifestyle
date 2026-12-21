@@ -5,8 +5,9 @@ import { theme } from '../config/theme';
 import { useCart } from '../state/CartContext';
 import { AppText } from './AppText';
 import { formatInr } from './PriceDisplay';
+import type { Cart } from '../types';
 
-export function CouponBox({ embedded = false }: { embedded?: boolean }) {
+export function CouponBox({ embedded = false, onApplied }: { embedded?: boolean; onApplied?: (cart: Cart) => void }) {
   const { summary, couponError, applyCoupon, removeCoupon } = useCart();
   const [code, setCode] = useState('');
   const [message, setMessage] = useState<string | null>(null);
@@ -17,7 +18,11 @@ export function CouponBox({ embedded = false }: { embedded?: boolean }) {
     if (pending.current) return;
     if (!code.trim()) { setMessage('Enter a coupon code.'); return; }
     pending.current = true; setBusy(true); setMessage(null);
-    try { await applyCoupon(code.trim().toUpperCase()); setCode(''); }
+    try {
+      const result = await applyCoupon(code.trim().toUpperCase());
+      setCode('');
+      if (result.coupon?.valid) onApplied?.(result);
+    }
     catch (cause) { setMessage(cause instanceof Error ? cause.message : 'Coupon could not be checked.'); }
     finally { pending.current = false; setBusy(false); }
   };

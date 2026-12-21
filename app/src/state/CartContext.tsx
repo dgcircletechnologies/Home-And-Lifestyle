@@ -18,7 +18,7 @@ type CartValue = {
   updateQuantity: (itemIdOrVariantId: string, quantity: number) => Promise<void>;
   removeItem: (itemIdOrVariantId: string) => Promise<void>;
   setGiftWrap: (itemIdOrVariantId: string, enabled: boolean, message?: string | null) => Promise<void>;
-  applyCoupon: (code: string) => Promise<void>;
+  applyCoupon: (code: string) => Promise<Cart>;
   removeCoupon: () => Promise<void>;
   clearLocalCart: () => Promise<void>;
   totalCount: number;
@@ -164,8 +164,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     receive(preview);
   }, [receive]);
 
-  const perform = useCallback((task: () => Promise<void>) => queue(async () => {
-    try { await task(); setError(null); }
+  const perform = useCallback(<T,>(task: () => Promise<T>) => queue(async () => {
+    try { const result = await task(); setError(null); return result; }
     catch (cause) { logCartError('mutation', cause); setError(messageFor(cause)); throw cause; }
   }), [queue]);
 
@@ -226,6 +226,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     if (!cart.coupon?.valid) throw new Error(cart.coupon?.message || 'This coupon cannot be applied.');
     couponRef.current = clean;
     setCouponCode(clean);
+    return cart;
   });
 
   const removeCoupon = () => perform(async () => {

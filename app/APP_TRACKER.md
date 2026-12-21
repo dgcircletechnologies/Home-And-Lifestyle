@@ -1,3 +1,6 @@
+Login editorial heading, 20 December 2026: native `LoginScreen` renders “Welcome” in regular upright Cormorant Garamond and “back” in regular italic, with a 4px right inset. Shared `AuthShell` keeps the existing page heading size and uses the editorial line height only for Login; Register retains its prior title treatment.
+Cart checkout action typography, 21 December 2026: `CartScreen`'s Order summary “Proceed to Checkout” label uses 16px Manrope SemiBold at 600 weight with 14px vertical button padding. The shared `OrderSummaryCard` applies this only to the Cart variant; checkout retains its existing dimensions and behavior.
+Cart coupon confirmation, 21 December 2026: `CouponBox` forwards only a successful Apply response to `CartScreen`, which displays `CouponAppliedModal` with the returned coupon code and the same `couponDiscountPaise` used by `OrderSummaryCard`. The compact Warm Ivory card uses a Caramel check badge, entrance spring, exit fade, outside/close/Awesome dismissal, and a 3.5-second timer. Invalid coupons, cart refreshes, and already attached coupons do not open it. Backend coupon pricing and validation are unchanged.
 Filter modal icon alignment, 20 December 2026: the native filter header and every accordion heading use 20px horizontal padding, with the close icon and chevrons centered in matching 32px right-edge slots. Expanded option insets retain their width through matching 20px side margins.
 Filter modal nested options, 20 December 2026: each expanded Price, facet, Availability, and Offers accordion body in the native `FilterModal` uses an 8%-white translucent rounded inset with a Sand left hairline and 14px horizontal / 12px vertical padding. Expanded headings and chevrons use Sand; options, controls, and pinned actions retain their dark-glass presentation.
 Filter modal dark glass, 20 December 2026: the shared native `FilterModal` now uses a dark `BlurView` at intensity 65 over translucent `#141414`, with Warm Ivory headings and labels, Sand helper text and active slider range, white hairline dividers, Caramel selections, and high-contrast pinned CLEAR / APPLY FILTER pills. Filter state, catalogue data, and toolbar/chip behavior are unchanged. This supersedes the frosted cream filter sheet presentation recorded below.
@@ -51,7 +54,7 @@ Shop by Category standard row, revised 15 December 2026: the coverflow experimen
 Warm Ivory & Caramel Brown theme migration, 14 December 2026: `src/config/theme.ts` now owns the shared `#F4EFE6` Warm Ivory, `#E5D6C4` Soft Beige, `#D5BCA1` Sand, `#8B5E3C` Caramel (`#734D30` pressed), `#AAA093` Warm Taupe, `#25221F` Charcoal, `#887D70` Soft Grey, and white surfaces. Home, browse/filter controls, product detail, cart/checkout, account, editorial screens, loader, frosted TabBar, newsletter, and charcoal footer use these tokens. The terracotta category sunburst and red original-price accents remain. Existing fonts, animations, navigation, data contracts, and commerce flows are unchanged; this supersedes older green, mint, peach, and cream color descriptions below.
 
 Total Screens: 31 | Empty (Pending): 3 | Implemented: 28
-Total Components: 78 | Empty (Pending): 20 | Implemented: 58
+Total Components: 79 | Empty (Pending): 20 | Implemented: 59
 
 Phase 1, Step 1: storefront theme tokens, Cormorant Garamond and Manrope font loading, branded React Navigation theme, dark status bar, and `AppText` are implemented. Customer screens and their existing placeholders remain at their tracked statuses.
 Phase 1, Step 2: timeout-aware mobile API client, secure Bearer access token storage, and the six core UI primitives below are implemented. Other component placeholders remain empty.
@@ -187,6 +190,7 @@ ProductDetailScreen sticky bottom action bar: `ProductDetailScreen.tsx` pins `Ad
 | CartItemRow | `src/components/CartItemRow.tsx` | Cart line | [x] Implemented |
 | GiftWrapOption | `src/components/GiftWrapOption.tsx` | Gift options control | [x] Implemented |
 | CouponBox | `src/components/CouponBox.tsx` | Cart coupon control | [x] Implemented |
+| CouponAppliedModal | `src/components/CouponAppliedModal.tsx` | Cart coupon success confirmation | [x] Implemented |
 | OrderSummaryCard | `src/components/OrderSummaryCard.tsx` | Cart/checkout totals | [x] Implemented |
 | RazorpayCheckoutModal | `src/components/RazorpayCheckoutModal.tsx` | Razorpay Standard Checkout | [x] Implemented |
 | AddressCard | `src/components/AddressCard.tsx` | Saved address card | [x] Implemented |

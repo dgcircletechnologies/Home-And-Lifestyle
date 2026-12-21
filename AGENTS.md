@@ -67,6 +67,20 @@ Status: discovery baseline, 16 November 2026. Sources: the owner's project brief
 
 ## ENG-01 Schema ownership and repository review
 
+- Cart checkout action typography, 21 December 2026 (UX-01, ORD-01, ENG-01): the web `/cart` Order summary “Proceed to Checkout” action uses a 16px label below 640px and 17px from 640px, 600 weight, and 14px vertical padding on one line. The Expo Cart summary uses a 16px, 600 weight label with 14px vertical padding. The shared primary gradient, hover animation, destination, and checkout behavior remain unchanged.
+
+- Cart coupon confirmation, 21 December 2026 (MKT-01, ORD-01, UX-01, ENG-01): web and Expo Cart show a compact, animated confirmation only after the customer submits Apply and the cart API confirms a valid coupon. The code and rounded whole-INR savings come from the returned cart summary, matching Order summary. Invalid coupons and restored coupons do not open it. The popup closes by action, dismissal, or after 3.5 seconds; web additionally supports Escape and pauses the timer while the card is hovered or focused. Coupon eligibility and pricing remain server-owned.
+
+- Customer order return action, revised 21 December 2026 (ORD-01, UX-01, ENG-01): the web order detail summary, missing-order state, and payment result without an order ID use the shared `.btn-primary-gradient` for their “View My Orders” link with white text and no order-only background override. The `/account/orders` target, shared primary button colors, and order data remain unchanged.
+
+- Customer order history layout, 20 December 2026 (ORD-01, UX-01, ENG-01): the web `/account/orders` page uses a 72rem storefront container and two equal columns from `lg` when there are multiple orders; a single order stays within 48rem. White order cards stretch to equal row heights with actions anchored at the bottom, while mobile remains one column. The heading reads upright “My” and italic “Orders”; data, totals, statuses, links, and order detail layout remain unchanged.
+
+- Login editorial heading, 20 December 2026 (UX-01, ORD-01, ENG-01): web and Expo Login render “Welcome” in regular upright Cormorant Garamond and “back” in regular italic with right glyph clearance. Login retains its existing heading size and Charcoal color; Register's shared AuthShell heading remains unchanged.
+
+- About contact action sizing, 20 December 2026 (UX-01, ENG-01): the web `/about` "Send a Message" pill uses larger mobile and desktop padding, 15px/16px text tokens, and a 20px arrow while retaining the shared primary gradient, white label, contact destination, and surrounding layout. Expo About keeps its existing AppButton sizing.
+
+- About closing band and footer join, 20 December 2026 (UX-01, ENG-01): the web `/about` closing "Make room for something lovely" band meets the Charcoal footer with no outside gap. The shared footer keeps its existing top breathing room on Home and other storefront routes; the About band's internal padding remains.
+
 - Filter drawer scrollbar, 20 December 2026 (CAT-01, UX-01, ENG-01): the web catalogue filter drawer body and expanded option containers use a scoped thin Sand scrollbar on transparent tracks, without changing page scrolling or native filter behavior. Expanded option containers do not create independent scroll regions unless their content requires one.
 
 - Filter panel right-edge alignment, 20 December 2026 (CAT-01, UX-01, ENG-01): web and Expo filter headers and accordion heading rows use 20px horizontal padding with matching 32px right-edge slots for the close icon and chevrons. Expanded options keep their inset margins, dark glass palette, controls, and behavior.
