@@ -157,9 +157,14 @@ export class CartService {
       else if (rule.perCustomerLimit != null && await this.db.couponRedemption.count({ where: { couponId: rule.id, customerId: customerId! } }) >= rule.perCustomerLimit) message = 'You have reached this coupon’s usage limit.';
       else if (rule.minimumCartPaise != null && rows.reduce((sum, row) => sum + row.lineTotalPaise, 0) < rule.minimumCartPaise) message = `Add ₹${((rule.minimumCartPaise - rows.reduce((sum, row) => sum + row.lineTotalPaise, 0)) / 100).toFixed(2)} of merchandise to use this coupon.`;
       if (!message && rule) {
-        const eligible = rows.filter(row => row.eligible && (rule.scope === 'CART' || rule.products.some(link => link.productId === row.product?.id) || rule.categories.some(link => matchesCategory(row.categoryIds, link.categoryId)) || rule.collections.some(link => row.collectionIds.includes(link.collectionId))));
+        const eligible = rows.filter(row => {
+          if (!row.eligible) return false;
+          if (rule.appliesTo === 'PRODUCTS') return rule.products.some(link => link.productId === row.product?.id);
+          if (rule.appliesTo === 'CATEGORIES') return rule.categories.some(link => matchesCategory(row.categoryIds, link.categoryId));
+          return rule.scope === 'CART' || rule.appliesTo === 'ALL' || rule.products.some(link => link.productId === row.product?.id) || rule.categories.some(link => matchesCategory(row.categoryIds, link.categoryId)) || rule.collections.some(link => row.collectionIds.includes(link.collectionId));
+        });
         const basis = eligible.reduce((sum, row) => sum + row.lineTotalPaise, 0);
-        if (!basis) message = 'No eligible items for this coupon.';
+        if (!basis) message = rule.appliesTo === 'CATEGORIES' || rule.appliesTo === 'PRODUCTS' ? 'This coupon applies only to selected products/categories.' : 'No eligible items for this coupon.';
         else {
           let amount = saving(rule, basis);
           if (rule.maximumDiscountPaise != null) amount = Math.min(amount, rule.maximumDiscountPaise);

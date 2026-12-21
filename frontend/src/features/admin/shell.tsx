@@ -8,6 +8,7 @@ import { useAuth } from '../auth/provider';
 import { adminNavigation } from './navigation';
 import { Avatar } from '../../components/avatar';
 import { useStoreConfig } from '../store/use-store-config';
+import { api } from '../../lib/api';
 
 const titleFor = (path: string) => {
   if (path === '/admin') return 'Dashboard';
@@ -18,10 +19,18 @@ const titleFor = (path: string) => {
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const auth = useAuth(); const router = useRouter(); const path = usePathname();
   const store = useStoreConfig();
-  const [drawerOpen, setDrawerOpen] = useState(false); const [desktop, setDesktop] = useState(false); const [profileOpen, setProfileOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false); const [desktop, setDesktop] = useState(false); const [profileOpen, setProfileOpen] = useState(false); const [pendingReturns, setPendingReturns] = useState(0);
   const trigger = useRef<HTMLButtonElement>(null); const drawer = useRef<HTMLElement>(null); const profile = useRef<HTMLDivElement>(null);
   const closeDrawer = () => setDrawerOpen(false); const closeProfile = () => setProfileOpen(false);
   const initial = auth.user?.name.trim().slice(0, 1).toUpperCase() ?? 'A'; const pageTitle = titleFor(path);
+
+  useEffect(() => {
+    let active = true;
+    api<{ counts?: { REQUESTED?: number } }>('admin/returns?status=REQUESTED&pageSize=1')
+      .then(res => { if (active) setPendingReturns(res.counts?.REQUESTED ?? 0); })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, [path]);
 
   useEffect(() => {
     const media = window.matchMedia('(min-width: 1024px)');
@@ -61,7 +70,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <p className="mb-3 px-3 text-[10px] font-bold tracking-[0.16em] uppercase text-[var(--hl-muted)]">Administration</p>
       <nav className="min-h-0 flex-1 overflow-y-auto" aria-label="Admin sections"><ul className="m-0 grid list-none gap-1 p-0">{adminNavigation.map(item => {
         const active = item.exact ? path === item.href : path.startsWith(item.href); const Icon = item.icon;
-        return <li key={item.href}><Link href={item.href} onClick={closeDrawer} aria-current={active ? 'page' : undefined} className={`admin-nav-link flex min-h-11 w-full items-center gap-3 rounded-[var(--hl-radius-sm)] px-3 text-sm font-semibold no-underline transition-colors ${active ? 'bg-[var(--hl-primary)] text-white' : 'text-[var(--hl-ink)] hover:bg-[var(--hl-page)]'}`}><Icon className={active ? 'text-white' : 'text-[var(--hl-muted)]'} size={18} aria-hidden="true" /><span>{item.label}</span></Link></li>;
+        return <li key={item.href}><Link href={item.href} onClick={closeDrawer} aria-current={active ? 'page' : undefined} className={`admin-nav-link flex min-h-11 w-full items-center gap-3 rounded-[var(--hl-radius-sm)] px-3 text-sm font-semibold no-underline transition-colors ${active ? 'bg-[var(--hl-primary)] text-white' : 'text-[var(--hl-ink)] hover:bg-[var(--hl-page)]'}`}><Icon className={active ? 'text-white' : 'text-[var(--hl-muted)]'} size={18} aria-hidden="true" /><span className="flex-1">{item.label}</span>{item.href === '/admin/returns' && pendingReturns > 0 && <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${active ? 'bg-white/20 text-white' : 'bg-[#E5D6C4] text-[#25221F]'}`}>{pendingReturns}</span>}</Link></li>;
       })}</ul></nav>
       <div className="mt-5 border-t border-[var(--hl-border)] px-3 pt-4 text-xs leading-5 text-[var(--hl-muted)]">Store operations</div>
     </aside>

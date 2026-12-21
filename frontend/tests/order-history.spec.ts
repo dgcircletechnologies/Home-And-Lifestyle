@@ -123,6 +123,62 @@ for (const width of [1440, 390]) {
   });
 }
 
+for (const width of [1440, 768, 390, 360]) {
+  test(`wide customer order cards use one column at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : width === 360 ? 800 : width === 768 ? 1024 : 900 });
+    await page.route('**/api/auth/refresh', route => route.fulfill({ json: { user: { id, name: 'Ananya', email: 'ananya@example.test', role: 'CUSTOMER' }, accessToken: 'test-token', expiresIn: 900 } }));
+    const order = { ...detailedOrder, status: 'PENDING_PAYMENT', paymentStatus: 'FAILED', lines: Array.from({ length: 5 }, (_, index) => ({ ...detailedOrder.lines[index % 2], id: `wide-line-${index}` })) };
+    let rows = [order, simpleOrder];
+    await page.route('**/api/orders', route => route.fulfill({ json: rows }));
+    await page.goto('/account/orders');
+    const cards = page.locator('.store-orders-card');
+    await expect(cards).toHaveCount(2);
+    await expect(cards.first().locator('.store-orders-more-thumbnails')).toHaveText('+2');
+    await expect(cards.first().getByRole('link', { name: 'View Details' })).toHaveAttribute('href', `/account/orders/${order.id}`);
+    await expect(cards.first().getByRole('button', { name: 'Retry Payment' })).toBeVisible();
+    const measure = async () => page.evaluate(() => {
+      const list = document.querySelector('.store-orders-list')!;
+      const card = list.querySelector('.store-orders-card')!;
+      const body = card.querySelector('.store-orders-card-body')!;
+      const preview = body.querySelector('.store-orders-card-preview')!.getBoundingClientRect();
+      const actions = body.querySelector('.store-orders-card-actions')!.getBoundingClientRect();
+      const cta = body.querySelector('.store-orders-view-details')!.getBoundingClientRect();
+      const buttons = Array.from(body.querySelectorAll('.store-orders-card-actions :is(a,button)')).map(element => {
+        const rect = element.getBoundingClientRect();
+        return { top: rect.top, width: rect.width, height: rect.height, clipped: element.scrollWidth > element.clientWidth + 1, nowrap: getComputedStyle(element).whiteSpace === 'nowrap' };
+      });
+      return { listWidth: list.getBoundingClientRect().width, cardWidth: card.getBoundingClientRect().width, columns: getComputedStyle(list).gridTemplateColumns.split(' ').length, direction: getComputedStyle(body).flexDirection, previewRight: preview.right, actionsLeft: actions.left, ctaWidth: cta.width, ctaHeight: cta.height, buttons, overflow: document.documentElement.scrollWidth > innerWidth };
+    });
+    const multiple = await measure();
+    expect(multiple.columns).toBe(1);
+    expect(Math.abs(multiple.listWidth - multiple.cardWidth)).toBeLessThan(2);
+    expect(multiple.overflow).toBe(false);
+    expect(multiple.ctaHeight).toBeGreaterThanOrEqual(44);
+    if (width >= 768) {
+      expect(multiple.direction).toBe('row');
+      expect(multiple.previewRight).toBeLessThanOrEqual(multiple.actionsLeft);
+    } else {
+      expect(multiple.direction).toBe('column');
+      expect(multiple.buttons).toHaveLength(2);
+      expect(Math.abs(multiple.buttons[0].top - multiple.buttons[1].top)).toBeLessThan(1);
+      expect(Math.abs(multiple.buttons[0].width - multiple.buttons[1].width)).toBeLessThan(1);
+      expect(multiple.buttons.every(button => button.height >= 44 && !button.clipped && button.nowrap)).toBe(true);
+      const singleAction = await cards.nth(1).locator('.store-orders-card-actions').evaluate(element => {
+        const button = element.querySelector('a')!;
+        return { wrapperWidth: element.getBoundingClientRect().width, buttonWidth: button.getBoundingClientRect().width, buttons: element.querySelectorAll('a,button').length };
+      });
+      expect(singleAction.buttons).toBe(1);
+      expect(Math.abs(singleAction.wrapperWidth - singleAction.buttonWidth)).toBeLessThan(1);
+    }
+    rows = [order];
+    await page.reload();
+    await expect(cards).toHaveCount(1);
+    const single = await measure();
+    expect(Math.abs(single.listWidth - single.cardWidth)).toBeLessThan(2);
+    expect(single.overflow).toBe(false);
+  });
+}
+
 for (const width of [1280, 390, 375, 360]) {
   test(`customer history is readable and private at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 850 });

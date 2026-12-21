@@ -23,6 +23,7 @@ model User {
   wishlistItems      WishlistItem[]
   stockReceipts      ProductStockReceipt[]
   orderStatusHistory OrderStatusHistory[]
+  returnRequests     ReturnRequest[]
   createdAt          DateTime            @default(now())
   updatedAt          DateTime            @updatedAt
 }

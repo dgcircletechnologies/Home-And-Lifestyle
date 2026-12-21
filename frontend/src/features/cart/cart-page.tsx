@@ -2,8 +2,9 @@
 import { StoreItalicLastWord } from '../../components/editorial-heading';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Minus, Plus, ShieldCheck, ShoppingBag, Trash2, X } from 'lucide-react';
-import { useCallback, useState } from 'react';
+import { ArrowRight, Minus, Plus, ShieldCheck, ShoppingBag, Trash2 } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { api } from '../../lib/api';
 import { rupees } from '../store/catalog';
 import { StorePhoto } from '../store/storefront-ui';
 import { useCart, type CartLine } from './cart-provider';
@@ -11,17 +12,40 @@ import { GiftOptionsControl } from '../store/gift-options-control';
 import { StoreCTA } from '../store/store-cta';
 import { StoreBreadcrumb } from '../../components/store-breadcrumb';
 import { CouponAppliedPopup, type AppliedCoupon } from './coupon-applied-popup';
+import { CouponsOffersCard } from './coupons-offers-card';
+import { CouponsOffersDrawer } from './coupons-offers-drawer';
+import type { AutoOffer, AvailableCoupon, AvailableCouponsResponse } from './coupons-offers-types';
 
 export function CartPage() {
   const cart = useCart();
   const router = useRouter();
-  const [code, setCode] = useState('');
   const [couponMessage, setCouponMessage] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null);
   const closeCouponPopup = useCallback(() => setAppliedCoupon(null), []);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [availableCoupons, setAvailableCoupons] = useState<AvailableCoupon[]>([]);
+  const [autoOffers, setAutoOffers] = useState<AutoOffer[]>([]);
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState('');
+  const [busyCouponCode, setBusyCouponCode] = useState('');
   const summary = cart.summary;
+
+  const cartTotalRupees = summary ? Math.round((summary.subtotalPaise - summary.automaticDiscountPaise) / 100) : 0;
+
+  useEffect(() => {
+    if (!summary?.items.length) return;
+    let active = true;
+    api<AvailableCouponsResponse>(`coupons/available?cartTotal=${cartTotalRupees}`)
+      .then(res => {
+        if (!active) return;
+        setAvailableCoupons(res.coupons ?? []);
+        setAutoOffers(res.autoOffers ?? []);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [cartTotalRupees, summary?.items.length]);
   const change = async (line: CartLine, quantity: number | null) => {
     setBusy(line.variantId); setNotice('');
     try { if (quantity === null) await cart.remove(line); else await cart.update(line, quantity); }
@@ -34,15 +58,35 @@ export function CartPage() {
     catch (reason) { setNotice(reason instanceof Error ? reason.message : 'Gift options could not be saved.'); }
     finally { setBusy(''); }
   };
-  const apply = async (event: React.FormEvent) => {
-    event.preventDefault(); setBusy('coupon'); setCouponMessage('');
+  const applyCouponCode = async (targetCode: string): Promise<{ ok: boolean; message?: string }> => {
+    const normalized = targetCode.trim().toUpperCase();
+    if (!normalized) return { ok: false, message: 'Enter a coupon code.' };
+    setBusyCouponCode(normalized);
+    setCouponMessage('');
     try {
-      const result = await cart.applyCoupon(code);
-      setCouponMessage(result.coupon?.message ?? 'Coupon could not be applied.');
-      if (result.coupon?.valid) setAppliedCoupon({ code: result.coupon.code, savingsPaise: result.couponDiscountPaise, description: result.coupon.description });
+      const result = await cart.applyCoupon(normalized);
+      const message = result.coupon?.message ?? 'Coupon could not be applied.';
+      setCouponMessage(message);
+      if (result.coupon?.valid) {
+        setAppliedCoupon({
+          code: result.coupon.code,
+          savingsPaise: result.couponDiscountPaise,
+          description: result.coupon.description,
+        });
+        return { ok: true };
+      }
+      return { ok: false, message };
+    } catch (reason) {
+      const message = reason instanceof Error ? reason.message : 'Coupon could not be checked.';
+      setCouponMessage(message);
+      return { ok: false, message };
+    } finally {
+      setBusyCouponCode('');
     }
-    catch (reason) { setCouponMessage(reason instanceof Error ? reason.message : 'Coupon could not be checked.'); }
-    finally { setBusy(''); }
+  };
+  const removeCoupon = () => {
+    setCouponMessage('');
+    void cart.clearCoupon();
   };
   return <div className="store-cart-page">
     <StoreBreadcrumb current="Cart"/>
@@ -63,22 +107,32 @@ export function CartPage() {
           <div className="store-cart-shipping"><span>Shipping</span><strong>Included</strong></div>
           <div className="store-cart-total"><span>Estimated Total</span><strong>{rupees(summary.estimatedTotalPaise)}</strong></div>
         </div>
-        <div className="store-cart-coupon">
-          <label htmlFor="cart-coupon">Have a coupon?</label>
-          {summary.coupon?.valid ? <div className="store-cart-coupon-applied">
-            <span><strong>{summary.coupon.code}</strong> · {rupees(summary.coupon.savingsPaise)} saved</span>
-            <button type="button" aria-label="Remove" onClick={() => { setCouponMessage(''); setCode(''); void cart.clearCoupon(); }}><X size={16} aria-hidden="true" /></button>
-          </div> : <form className={code.trim() ? 'is-ready' : ''} onSubmit={apply}>
-            <input id="cart-coupon" value={code} onChange={event => setCode(event.target.value)} placeholder="Enter promo code" maxLength={40} autoComplete="off" />
-            <button type="submit" disabled={busy === 'coupon' || !code.trim()}>{busy === 'coupon' ? 'Checking…' : 'Apply'}</button>
-          </form>}
-          {couponMessage && <p className={summary.coupon?.valid ? 'store-cart-success' : 'store-cart-warning'} role="status">{couponMessage}</p>}
-        </div>
+        <CouponsOffersCard
+          coupons={availableCoupons}
+          appliedCode={summary.coupon?.valid ? summary.coupon.code : null}
+          appliedSavingsRupees={Math.round(summary.couponDiscountPaise / 100)}
+          busyCode={busyCouponCode}
+          couponMessage={couponMessage}
+          onApplyCode={c => void applyCouponCode(c)}
+          onRemoveCoupon={removeCoupon}
+          onOpenDrawer={() => setDrawerOpen(true)}
+        />
         {summary.canCheckout ? <Link href="/checkout" className="btn-primary-gradient store-flow-cta store-flow-cta-primary store-cart-checkout whitespace-nowrap py-3.5 text-[16px] font-semibold sm:text-[17px]" onClick={event => { event.preventDefault(); void cart.flushGiftWrites().then(() => router.push('/checkout')).catch(reason => setNotice(reason instanceof Error ? reason.message : 'Gift options could not be saved.')); }}>Proceed to Checkout <ArrowRight size={17} aria-hidden="true" /></Link> : <StoreCTA disabled className="btn-primary-gradient store-cart-checkout whitespace-nowrap py-3.5 text-[16px] font-semibold sm:text-[17px]">Proceed to Checkout <ArrowRight size={17} aria-hidden="true" /></StoreCTA>}
         <p className="store-cart-note"><ShieldCheck size={14} aria-hidden="true" /><span>Prices &amp; stock verified at checkout · Secure Razorpay payment</span></p>
       </aside>
     </div>}
     {(notice || cart.error) && <p className="store-cart-page-notice" role="status">{notice || cart.error}</p>}
     {appliedCoupon && <CouponAppliedPopup key={appliedCoupon.code} coupon={appliedCoupon} onClose={closeCouponPopup} />}
+    <CouponsOffersDrawer
+      open={drawerOpen}
+      coupons={availableCoupons}
+      autoOffers={autoOffers}
+      appliedCode={summary?.coupon?.valid ? summary.coupon.code : null}
+      appliedSavingsRupees={Math.round((summary?.couponDiscountPaise ?? 0) / 100)}
+      busyCode={busyCouponCode}
+      onClose={() => setDrawerOpen(false)}
+      onApplyCode={applyCouponCode}
+      onRemoveCoupon={removeCoupon}
+    />
   </div>;
 }

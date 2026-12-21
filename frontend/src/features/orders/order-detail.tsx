@@ -2,17 +2,84 @@
 import { StoreItalicLastWord } from '../../components/editorial-heading';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useCart } from '../cart/cart-provider';
 import { rupees } from '../store/catalog';
 import { StorePhoto } from '../store/storefront-ui';
 import { StoreCTA } from '../store/store-cta';
 import { openPayment } from './razorpay-checkout';
-import { ordersApi, type CustomerOrder } from './orders-api';
+import { ordersApi, type CustomerOrder, type OrderReturnsResponse } from './orders-api';
+import { ReturnModal } from './return-modal';
+import { OrderReturnsSection } from './return-status-card';
 
 const dateTime = (value: string) => new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(value));
 function readable(value: unknown) { if (!value || typeof value !== 'object' || Array.isArray(value)) return null; const row = value as Record<string, unknown>; const text = (key: string) => typeof row[key] === 'string' ? row[key] as string : ''; return <><strong>{text('recipient')}</strong><span>{[text('line1'), text('line2'), text('city'), text('state'), text('pinCode')].filter(Boolean).join(', ')}</span><span className="tabular-nums">+91 {text('phone')}</span></>; }
-export function StatusBadge({ value, payment = false }: { value: string; payment?: boolean }) { const label = payment ? ({ SUCCEEDED: 'Paid', PAID: 'Paid', PENDING: 'Pending', FAILED: 'Failed', EXCEPTION: 'Needs attention' } as Record<string, string>)[value] ?? value : value.replaceAll('_', ' ').toLowerCase(); return <span className="store-order-status" data-status={value}>{label}</span>; }
+const ORDER_STATUS_TONES: Record<string, string> = {
+  DELIVERED: 'text-[#4A6343]',
+  SHIPPED: 'text-[#3A5B78]',
+  OUT_FOR_DELIVERY: 'text-[#3A5B78]',
+  CONFIRMED: 'text-[#8B5E3C]',
+  ACCEPTED: 'text-[#8B5E3C]',
+  PROCESSING: 'text-[#8B5E3C]',
+  READY_TO_SHIP: 'text-[#8B5E3C]',
+  NEW: 'text-[#8B5E3C]',
+  PENDING: 'text-[#9A6324]',
+  PENDING_PAYMENT: 'text-[#9A6324]',
+  AWAITING_PAYMENT: 'text-[#9A6324]',
+  ON_HOLD: 'text-[#9A6324]',
+  CANCELLED: 'text-[#A63D32]',
+  REJECTED: 'text-[#A63D32]',
+  FAILED: 'text-[#A63D32]',
+  EXCEPTION: 'text-[#A63D32]',
+  PAYMENT_EXCEPTION: 'text-[#A63D32]',
+};
+
+const PAYMENT_STATUS_TONES: Record<string, string> = {
+  PAID: 'text-[#4A6343]',
+  SUCCEEDED: 'text-[#4A6343]',
+  CAPTURED: 'text-[#4A6343]',
+  SUCCESS: 'text-[#4A6343]',
+  PENDING: 'text-[#9A6324]',
+  UNPAID: 'text-[#9A6324]',
+  FAILED: 'text-[#A63D32]',
+  EXCEPTION: 'text-[#A63D32]',
+  PAYMENT_EXCEPTION: 'text-[#A63D32]',
+  REFUNDED: 'text-[#3A5B78]',
+  PARTIALLY_REFUNDED: 'text-[#3A5B78]',
+};
+
+const PAYMENT_LABELS: Record<string, string> = {
+  SUCCEEDED: 'Paid',
+  PAID: 'Paid',
+  CAPTURED: 'Paid',
+  SUCCESS: 'Paid',
+  PENDING: 'Pending',
+  UNPAID: 'Pending',
+  FAILED: 'Failed',
+  REFUNDED: 'Refunded',
+  PARTIALLY_REFUNDED: 'Partially Refunded',
+  EXCEPTION: 'Needs attention',
+};
+
+export function effectivePaymentStatus(order: Pick<CustomerOrder, 'paymentStatus' | 'payments'>): string {
+  const latest = order.payments?.[0]?.status;
+  if (latest === 'REFUNDED' || latest === 'PARTIALLY_REFUNDED') return latest;
+  return order.paymentStatus;
+}
+
+export function StatusBadge({ value, payment = false }: { value: string; payment?: boolean }) {
+  const key = value.toUpperCase();
+  const label = payment ? PAYMENT_LABELS[key] ?? value.replaceAll('_', ' ') : value.replaceAll('_', ' ').toLowerCase();
+  const tone = (payment ? PAYMENT_STATUS_TONES[key] : ORDER_STATUS_TONES[key]) ?? 'text-[#25221F]';
+  return (
+    <span
+      data-status={value}
+      className={`inline-flex items-center border-0 bg-transparent p-0 text-[14px] font-semibold leading-none tracking-[0.01em] whitespace-nowrap sm:text-[15px] ${payment ? '' : 'capitalize'} ${tone}`}
+    >
+      {label}
+    </span>
+  );
+}
 export function RetryPayment({ order, onError }: { order: CustomerOrder; onError: (message: string) => void }) {
   const [busy, setBusy] = useState(false); const router = useRouter(); const cart = useCart();
   if (!['PENDING', 'FAILED'].includes(order.paymentStatus) || order.status !== 'PENDING_PAYMENT') return null;
@@ -21,15 +88,48 @@ export function RetryPayment({ order, onError }: { order: CustomerOrder; onError
 }
 
 export function OrderDetails({ id, result = false }: { id: string; result?: boolean }) {
-  const [order, setOrder] = useState<CustomerOrder | null>(null); const [error, setError] = useState(''); const [loading, setLoading] = useState(true);
-  useEffect(() => { let live = true; ordersApi.detail(id).then(row => { if (live) setOrder(row); }).catch(reason => { if (live) setError(reason instanceof Error ? reason.message : 'Order could not be loaded.'); }).finally(() => { if (live) setLoading(false); }); return () => { live = false; }; }, [id]);
+  const [order, setOrder] = useState<CustomerOrder | null>(null);
+  const [returnsData, setReturnsData] = useState<OrderReturnsResponse | null>(null);
+  const [returnModalOpen, setReturnModalOpen] = useState(false);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+
+  const loadReturns = useCallback(async () => {
+    try {
+      const data = await ordersApi.getReturns(id);
+      setReturnsData(data);
+    } catch {
+      // Keep order view resilient if returns endpoint is temporarily unavailable
+    }
+  }, [id]);
+
+  useEffect(() => {
+    let live = true;
+    Promise.all([ordersApi.detail(id), ordersApi.getReturns(id).catch(() => null)])
+      .then(([row, ret]) => {
+        if (!live) return;
+        setOrder(row);
+        if (ret) setReturnsData(ret);
+      })
+      .catch(reason => {
+        if (live) setError(reason instanceof Error ? reason.message : 'Order could not be loaded.');
+      })
+      .finally(() => {
+        if (live) setLoading(false);
+      });
+    return () => {
+      live = false;
+    };
+  }, [id]);
+
   useEffect(() => { if (!result || !['PENDING', 'FAILED'].includes(order?.paymentStatus ?? '')) return; const timer = window.setInterval(() => { void ordersApi.detail(id).then(setOrder).catch(() => undefined); }, 4000); return () => window.clearInterval(timer); }, [id, order?.paymentStatus, result]);
   if (loading) return <div className="store-order-page" role="status">Loading your order…</div>;
   if (!order) return <div className="store-order-page"><h1 className="store-editorial-title"><StoreItalicLastWord text="We couldn’t find this order."/></h1><p role="alert">{error}</p><Link href="/account/orders" className="btn-primary-gradient inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 py-2.5 text-sm font-semibold">View My Orders</Link></div>;
   const paid = order.paymentStatus === 'PAID'; const failed = order.paymentStatus === 'FAILED'; const exception = order.paymentStatus === 'EXCEPTION';
+  const canReturn = Boolean(returnsData?.eligible && returnsData.returnableItems.some(item => item.returnableQuantity > 0));
   return <div className="store-order-page"><nav className="store-breadcrumb" aria-label="Breadcrumb"><Link href="/account/orders">My Orders</Link><span aria-hidden="true">/</span><span aria-current="page" className="tabular-nums">{order.orderNumber}</span></nav>{result && <div className="store-payment-banner" data-result={paid ? 'success' : failed ? 'failed' : exception ? 'exception' : 'pending'}><p className="store-kicker tabular-nums">Order {order.orderNumber}</p><h1>{paid ? 'Payment Successful' : failed ? 'Payment Unsuccessful' : exception ? 'Payment needs attention' : 'Payment pending confirmation'}</h1><p>{paid ? `We received ${rupees(order.totalPaise)} for your order.` : exception ? 'A payment was captured, but this order needs manual resolution. Please contact the store before trying again.' : failed ? order.payments[0]?.failureReason ?? 'Your payment was not completed.' : 'We are waiting for confirmation from the payment gateway. Please check back shortly.'}</p>{paid && order.payments[0]?.providerPaymentId && <small>Payment ID {order.payments[0].providerPaymentId}</small>}</div>}
     {!result && <div className="store-flow-heading"><p className="store-kicker">Your order</p><h1 className="store-editorial-title tabular-nums">{order.orderNumber}</h1><p>Placed {new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</p></div>}
-    <div className="store-order-meta"><div><small>Order status</small><StatusBadge value={order.status}/></div><div><small>Payment status</small><StatusBadge value={order.paymentStatus} payment/></div><div><small>Order total</small><strong className="tabular-nums">{rupees(order.totalPaise)}</strong></div></div>
+    <div className="store-order-meta"><div><small>Order status</small><StatusBadge value={order.status}/></div><div><small>Payment status</small><StatusBadge value={effectivePaymentStatus(order)} payment/></div><div><small>Order total</small><strong className="tabular-nums">{rupees(order.totalPaise)}</strong></div></div>
     <section className="store-order-timeline" aria-label="Order Status History"><div className="store-order-timeline-head"><div><p className="store-kicker">Your journey</p><h2 className="store-section-emphasis"><StoreItalicLastWord text="Order Status History"/></h2></div><StatusBadge value={order.status}/></div><ol>{order.statusHistory.map((event, index) => <li key={event.id} className={index === order.statusHistory.length - 1 ? 'is-current' : ''}><span className="store-order-timeline-dot" aria-hidden="true"/><div><strong>{event.label}</strong><time dateTime={event.createdAt}>{dateTime(event.createdAt)} IST</time>{event.note && <p>{event.note}</p>}</div></li>)}</ol></section>
-    <div className="store-order-layout"><div><section className="store-order-section"><h2 className="store-section-emphasis"><StoreItalicLastWord text="Pieces in this order"/></h2>{order.lines.map(line => <div className="store-order-line" key={line.id}><div className="store-order-photo shrink-0"><StorePhoto url={line.image?.url} alt={line.image?.altText || line.productName}/></div><div><strong>{line.productName}</strong><small>SKU {line.sku} · Qty {line.quantity}</small>{Array.isArray(line.attributes) && line.attributes.length > 0 && <small>{line.attributes.filter(pair => pair.title && pair.value).map(pair => `${pair.title}: ${pair.value}`).join(' · ')}</small>}{line.giftWrapEnabled && <div className="store-gift-callout"><strong>Gift Wrapped</strong><span className="tabular-nums"> · {rupees(line.giftWrapFeePaise)}</span>{line.giftMessage && <p><strong>Custom Gift Message:</strong> {line.giftMessage}</p>}</div>}<span className="store-order-unit-price"><span className="tabular-nums">{rupees(line.effectiveUnitPricePaise)}</span>{line.effectiveUnitPricePaise < line.unitPricePaise && <del className="tabular-nums">{rupees(line.unitPricePaise)}</del>}<span className="store-order-unit-label"> each</span></span></div><b className="tabular-nums">{rupees(line.totalPaise)}</b></div>)}</section><div className="store-order-addresses"><section className="store-order-section"><h2 className="store-section-emphasis"><StoreItalicLastWord text="Shipping address"/></h2><address>{readable(order.shippingAddress)}</address></section><section className="store-order-section"><h2 className="store-section-emphasis"><StoreItalicLastWord text="Billing address"/></h2><address>{readable(order.billingAddress)}</address></section></div></div><aside className="store-order-summary"><h2 className="store-section-emphasis"><StoreItalicLastWord text="Price details"/></h2><div><span>Subtotal</span><strong className="tabular-nums">{rupees(order.subtotalPaise)}</strong></div>{order.automaticDiscountPaise > 0 && <div><span>Product savings</span><strong className="tabular-nums">−{rupees(order.automaticDiscountPaise)}</strong></div>}{order.couponDiscountPaise > 0 && <div><span>Coupon · {order.couponCode}</span><strong className="tabular-nums">−{rupees(order.couponDiscountPaise)}</strong></div>}{order.discountPaise > 0 && order.automaticDiscountPaise + order.couponDiscountPaise === 0 && <div><span>Discounts</span><strong className="tabular-nums">−{rupees(order.discountPaise)}</strong></div>}<div><span>Shipping</span><span>Shipping included in cost</span></div>{order.lines.some(line => line.giftWrapEnabled) && <div><span>Gift Wrapping</span><strong className="tabular-nums">{rupees(order.giftFeePaise)}</strong></div>}<div className="store-order-total"><span>Total</span><strong className="tabular-nums">{rupees(order.totalPaise)}</strong></div><div className="store-order-actions"><RetryPayment order={order} onError={setError}/><Link href="/account/orders" className="btn-primary-gradient inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 py-2.5 text-sm font-semibold">View My Orders</Link><StoreCTA href="/shop" variant="secondary">Continue Shopping</StoreCTA></div>{error && <p className="store-form-error" role="alert">{error}</p>}</aside></div></div>;
+    <div className="store-order-layout"><div><section className="store-order-section"><h2 className="store-section-emphasis"><StoreItalicLastWord text="Pieces in this order"/></h2>{order.lines.map(line => <div className="store-order-line" key={line.id}><div className="store-order-photo shrink-0"><StorePhoto url={line.image?.url} alt={line.image?.altText || line.productName}/></div><div><strong>{line.productName}</strong><small>SKU {line.sku} · Qty {line.quantity}</small>{Array.isArray(line.attributes) && line.attributes.length > 0 && <small>{line.attributes.filter(pair => pair.title && pair.value).map(pair => `${pair.title}: ${pair.value}`).join(' · ')}</small>}{line.giftWrapEnabled && <div className="store-gift-callout"><strong>Gift Wrapped</strong><span className="tabular-nums"> · {rupees(line.giftWrapFeePaise)}</span>{line.giftMessage && <p><strong>Custom Gift Message:</strong> {line.giftMessage}</p>}</div>}<span className="store-order-unit-price"><span className="tabular-nums">{rupees(line.effectiveUnitPricePaise)}</span>{line.effectiveUnitPricePaise < line.unitPricePaise && <del className="tabular-nums">{rupees(line.unitPricePaise)}</del>}<span className="store-order-unit-label"> each</span></span></div><b className="tabular-nums">{rupees(line.totalPaise)}</b></div>)}</section><div className="store-order-addresses"><section className="store-order-section"><h2 className="store-section-emphasis"><StoreItalicLastWord text="Shipping address"/></h2><address>{readable(order.shippingAddress)}</address></section><section className="store-order-section"><h2 className="store-section-emphasis"><StoreItalicLastWord text="Billing address"/></h2><address>{readable(order.billingAddress)}</address></section></div>{returnsData && returnsData.returns.length > 0 && <OrderReturnsSection returns={returnsData.returns} onRefresh={loadReturns} />}</div><aside className="store-order-summary"><h2 className="store-section-emphasis"><StoreItalicLastWord text="Price details"/></h2><div><span>Subtotal</span><strong className="tabular-nums">{rupees(order.subtotalPaise)}</strong></div>{order.automaticDiscountPaise > 0 && <div><span>Product savings</span><strong className="tabular-nums">−{rupees(order.automaticDiscountPaise)}</strong></div>}{order.couponDiscountPaise > 0 && <div><span>Coupon · {order.couponCode}</span><strong className="tabular-nums">−{rupees(order.couponDiscountPaise)}</strong></div>}{order.discountPaise > 0 && order.automaticDiscountPaise + order.couponDiscountPaise === 0 && <div><span>Discounts</span><strong className="tabular-nums">−{rupees(order.discountPaise)}</strong></div>}<div><span>Shipping</span><span>Shipping included in cost</span></div>{order.lines.some(line => line.giftWrapEnabled) && <div><span>Gift Wrapping</span><strong className="tabular-nums">{rupees(order.giftFeePaise)}</strong></div>}<div className="store-order-total"><span>Total</span><strong className="tabular-nums">{rupees(order.totalPaise)}</strong></div><div className="store-order-actions"><RetryPayment order={order} onError={setError}/><Link href="/account/orders" className="btn-primary-gradient inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 py-2.5 text-sm font-semibold">View My Orders</Link>{canReturn && <StoreCTA variant="secondary" onClick={() => setReturnModalOpen(true)}>Return Items</StoreCTA>}<StoreCTA href="/shop" variant="secondary">Continue Shopping</StoreCTA></div>{returnsData && !canReturn && returnsData.reasonIfIneligible && <p className="mt-1 text-xs leading-relaxed text-[#756b64]">{returnsData.reasonIfIneligible}</p>}{error && <p className="store-form-error" role="alert">{error}</p>}</aside></div>{returnModalOpen && returnsData && <ReturnModal orderId={order.id} items={returnsData.returnableItems} uploadsEnabled={returnsData.uploadsEnabled} onClose={() => setReturnModalOpen(false)} onSubmitted={loadReturns} />}</div>;
 }

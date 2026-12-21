@@ -3,9 +3,11 @@ model Coupon {
   name                 String             @default("")
   lifecycle            String             @default("DRAFT")
   scope                String             @default("CART")
+  appliesTo            CouponAppliesTo    @default(ALL)
   code                 String             @unique
   enabled              Boolean            @default(false)
   showInPopup          Boolean            @default(false)
+  showInOffersSection  Boolean            @default(true)
   kind                 DiscountKind
   amountPaise          Int?
   percentBasisPoints   Int?
@@ -25,11 +27,18 @@ model Coupon {
 
   @@index([lifecycle, enabled, startsAt, expiresAt])
   @@index([showInPopup, lifecycle, enabled, startsAt, expiresAt])
+  @@index([showInOffersSection, lifecycle, enabled, startsAt, expiresAt])
 }
 
 enum DiscountKind {
   FIXED
   PERCENTAGE
+}
+
+enum CouponAppliesTo {
+  ALL
+  CATEGORIES
+  PRODUCTS
 }
 
 model CouponProduct {

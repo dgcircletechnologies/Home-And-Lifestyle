@@ -2,9 +2,9 @@ import type { ReactNode } from 'react';
 
 type Tone = 'success' | 'warning' | 'danger' | 'accent' | 'neutral';
 const tones: Record<string, Tone> = {
-  ACTIVE: 'success', PUBLISHED: 'success', APPROVED: 'success', DELIVERED: 'success', SUCCEEDED: 'success', ACCEPTED: 'success', VERIFIED: 'success',
-  NEW: 'accent', SCHEDULED: 'accent', PROCESSING: 'accent', READY_TO_SHIP: 'accent', SHIPPED: 'accent',
-  PENDING: 'warning', ON_HOLD: 'warning', DRAFT: 'warning', UNVERIFIED: 'warning', PARTIALLY_REFUNDED: 'warning',
+  ACTIVE: 'success', PUBLISHED: 'success', APPROVED: 'success', DELIVERED: 'success', SUCCEEDED: 'success', ACCEPTED: 'success', VERIFIED: 'success', COMPLETED: 'success',
+  NEW: 'accent', SCHEDULED: 'accent', PROCESSING: 'accent', READY_TO_SHIP: 'accent', SHIPPED: 'accent', PICKUP_SCHEDULED: 'accent', ITEM_RECEIVED: 'accent',
+  PENDING: 'warning', ON_HOLD: 'warning', DRAFT: 'warning', UNVERIFIED: 'warning', PARTIALLY_REFUNDED: 'warning', REQUESTED: 'warning',
   FAILED: 'danger', CANCELLED: 'danger', REJECTED: 'danger', SPAM: 'danger', BLOCKED: 'danger', DELETED: 'danger',
 };
 export function StatusLabel({ status, label }: { status: string | null | undefined; label?: string }) {
