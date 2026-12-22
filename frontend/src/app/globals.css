@@ -244,11 +244,13 @@ small, [role=alert] { color: #a12f26; }
 .store-drawer-auth { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; flex:none; margin-top:auto; padding:16px 20px max(18px,env(safe-area-inset-bottom)); background:rgba(244,239,230,.78); border-top:1px solid rgba(170,160,147,.35); }
 .store-drawer .store-drawer-auth :is(a,button) { display:flex; align-items:center; justify-content:center; gap:7px; width:100%; height:44px; min-height:44px; padding:0 12px; border:1.5px solid #8B5E3C; border-radius:9999px; font-family:var(--font-sans); font-size:.875rem; font-weight:600; text-decoration:none; transition:background-color 180ms ease,color 180ms ease,transform 180ms ease; }
 .store-drawer .store-drawer-auth .store-drawer-auth-primary { background:#8B5E3C; color:#F4EFE6; }
-.store-drawer .store-drawer-auth .store-drawer-auth-secondary,.store-drawer .store-drawer-auth .store-drawer-auth-logout { background:rgb(255 255 255 / .80); color:#8B5E3C; }
-.store-drawer .store-drawer-auth .store-drawer-auth-logout { grid-column:1/-1; border:1px solid rgb(170 160 147 / .30); }
+.store-drawer .store-drawer-auth .store-drawer-auth-secondary { background:rgb(255 255 255 / .80); color:#8B5E3C; }
+.store-drawer .store-drawer-auth .store-drawer-auth-logout { grid-column:1/-1; border:1px solid #DC2626; background:#DC2626; color:#FFFFFF; white-space:nowrap; box-shadow:0 1px 2px rgba(0,0,0,.08); }
+.store-drawer .store-drawer-auth .store-drawer-auth-logout svg { color:#FFFFFF; stroke:#FFFFFF; }
 .store-drawer .store-drawer-auth :is(.store-drawer-auth-loading,.store-drawer-auth-secondary:only-child) { grid-column:1/-1; }
 .store-drawer .store-drawer-auth :is(a,button):focus-visible { outline:2px solid #25221F; outline-offset:3px; }
-@media (hover:hover) { .store-drawer .store-drawer-auth .store-drawer-auth-primary:hover { background:#734D30; transform:translateY(-1px); }.store-drawer .store-drawer-auth :is(.store-drawer-auth-secondary,.store-drawer-auth-logout):hover { background:rgb(229 214 196 / .55); transform:translateY(-1px); } }
+@media (hover:hover) { .store-drawer .store-drawer-auth .store-drawer-auth-primary:hover { background:#734D30; transform:translateY(-1px); }.store-drawer .store-drawer-auth .store-drawer-auth-secondary:hover { background:rgb(229 214 196 / .55); transform:translateY(-1px); }.store-drawer .store-drawer-auth .store-drawer-auth-logout:hover:not(:disabled) { background:#B91C1C; border-color:#B91C1C; } }
+.store-drawer .store-drawer-auth .store-drawer-auth-logout:active:not(:disabled) { background:#991B1B; border-color:#991B1B; }
 .store-drawer-auth-loading { display:flex; align-items:center; min-height:44px; color:#6B625B; font-family:var(--font-sans); font-size:.85rem; }
 @media (max-width:1049px) { .store-nav-category-wrap { display:none; } }
 .public-shell #main:has(.store-home),.public-shell #main:has(.store-about),.public-shell #main:has(.store-about-v2),.public-shell #main:has(.store-browse),.public-shell #main:has(.store-detail),.public-shell #main:has(.store-bag-page) { display:block; padding:0; width:100%; min-height:60svh; }
@@ -1048,6 +1050,12 @@ small, [role=alert] { color: #a12f26; }
 .store-account-page .store-flow-heading { margin-bottom:30px; }
 .public-shell .store-account-welcome,.public-shell .store-account-section,.public-shell .store-profile-card { width:100%; max-width:none; background:var(--store-paper); box-shadow:0 8px 30px rgb(40 30 30 / .05); }
 .store-account-welcome { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:30px; border-radius:16px; }
+.public-shell .store-account-signout { display:inline-flex; align-items:center; justify-content:center; gap:8px; flex:none; min-height:49px; padding:12px 20px; border:1px solid #DC2626; border-radius:9999px; background:#DC2626; color:#FFFFFF; font:600 .965rem/1.2 var(--font-sans); white-space:nowrap; cursor:pointer; box-shadow:0 1px 2px rgba(0,0,0,.08); transition:background-color 180ms ease,border-color 180ms ease; }
+.public-shell .store-account-signout svg { color:#FFFFFF; stroke:#FFFFFF; }
+.public-shell .store-account-signout:hover:not(:disabled) { background:#B91C1C; border-color:#B91C1C; }
+.public-shell .store-account-signout:active:not(:disabled) { background:#991B1B; border-color:#991B1B; }
+.public-shell .store-account-signout:disabled { opacity:.6; cursor:not-allowed; }
+@media (max-width:639px) { .public-shell .store-account-welcome .store-account-signout { width:100%; align-self:stretch; } }
 .store-account-person,.store-profile-identity { display:flex; align-items:center; gap:20px; min-width:0; }
 .store-account-person>div,.store-profile-identity>div { min-width:0; }
 .store-account-person h2 { margin:7px 0 3px; font:400 clamp(1.775rem,calc(3vw + 2px),2.425rem)/1.12 var(--font-display,Georgia,'Times New Roman',serif); letter-spacing:-.045em; overflow-wrap:anywhere; }

@@ -2,7 +2,7 @@
 import { StoreItalicLastWord } from '../../components/editorial-heading';
 
 import Link from 'next/link';
-import { MapPin, ShoppingBag, UserRound } from 'lucide-react';
+import { LogOut, MapPin, ShoppingBag, UserRound } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Avatar } from '../../components/avatar';
@@ -33,7 +33,7 @@ export default function Account() {
     <header className="store-flow-heading"><p className="store-kicker">Your space</p><h1 className="store-editorial-title"><StoreItalicLastWord text="My Account"/></h1><p>A place for your details, orders and delivery addresses.</p></header>
     <section className="store-account-welcome" aria-label="Signed-in customer">
       <div className="store-account-person"><Avatar name={auth.user.name} url={auth.user.avatarUrl} size="lg"/><div><p className="store-kicker">Welcome home</p><h2>{auth.user.name}</h2><p className="store-account-email">{auth.user.email}</p></div></div>
-      <button type="button" className="store-flow-cta store-flow-cta-secondary" disabled={busy} onClick={() => void signOut()}>{busy ? 'Signing out…' : 'Sign Out'}</button>
+      <button type="button" className="store-account-signout" disabled={busy} onClick={() => void signOut()}><LogOut size={17} strokeWidth={2} className="text-white" aria-hidden="true" /><span>{busy ? 'Signing out…' : 'Sign Out'}</span></button>
     </section>
     {error && <p className="store-form-error" role="alert">{error}</p>}
     <nav className="store-account-sections" aria-label="Account sections">{sections.map(section => <Link className="store-account-section" href={section.href} key={section.href}><span className="flex items-start gap-3.5"><span className="store-account-icon-badge" aria-hidden="true"><section.Icon size={18} strokeWidth={1.75}/></span><span><strong>{section.title}</strong><small>{section.description}</small></span></span><span aria-hidden="true">↗</span></Link>)}</nav>
