@@ -154,7 +154,7 @@ export function NewsletterSection() {
                   placeholder="Your email" aria-invalid={Boolean(error)} aria-describedby={error ? 'newsletter-error-mobile' : undefined}
                   className="store-newsletter-mobile-input w-full rounded-xl border border-store-taupe/50 bg-white px-4 py-3 font-sans text-sm text-store-charcoal placeholder:text-store-grey focus:border-store-caramel focus:outline-none focus:ring-2 focus:ring-store-caramel/20 disabled:opacity-60" />
                 <button type="submit" disabled={submitting}
-                  className="store-newsletter-mobile-submit mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-store-caramel py-3 font-sans text-sm font-semibold text-white shadow-[0_8px_20px_rgba(139,94,60,0.28)] transition-colors hover:bg-store-caramel-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-store-charcoal disabled:opacity-70">
+                  className="btn-primary-gradient store-newsletter-mobile-submit mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl py-3 font-sans text-sm font-semibold text-white shadow-[0_8px_20px_rgba(139,94,60,0.28)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-store-charcoal disabled:opacity-70">
                   {submitting ? <><Loader2 size={16} className="animate-spin" aria-hidden="true" /><span>Subscribing…</span></> : <span>Subscribe</span>}
                 </button>
                 {error && <p id="newsletter-error-mobile" role="alert" className="mt-2.5 mb-0 text-left font-sans text-[15px] font-medium text-[#B91C1C]">{error}</p>}
@@ -189,7 +189,7 @@ export function NewsletterSection() {
                     onChange={(event) => { setEmail(event.target.value); if (error) setError(''); }} placeholder="Enter your email"
                     aria-invalid={Boolean(error)} aria-describedby={error ? 'newsletter-error' : undefined}
                     className="min-w-0 flex-1 border-0 bg-transparent font-sans text-[15px] text-[#25221F] placeholder:text-[#7A7168] outline-none focus:border-0 focus:outline-none focus:ring-0 focus-visible:outline-none disabled:opacity-60" />
-                  <button type="submit" disabled={submitting} className="store-newsletter-desktop-submit inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-7 py-3 font-sans text-[15px] font-medium text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25221F] disabled:cursor-not-allowed disabled:opacity-70">
+                  <button type="submit" disabled={submitting} className="btn-primary-gradient store-newsletter-desktop-submit inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-7 py-3 font-sans text-[15px] font-medium text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25221F] disabled:cursor-not-allowed disabled:opacity-70">
                     {submitting ? <><Loader2 size={16} className="animate-spin" aria-hidden="true" /><span>Subscribing…</span></> : <><span>Subscribe</span><ArrowRight size={16} aria-hidden="true" /></>}
                   </button>
                 </div>
