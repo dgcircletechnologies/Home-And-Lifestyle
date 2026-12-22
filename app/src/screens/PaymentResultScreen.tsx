@@ -93,11 +93,11 @@ export function PaymentResultScreen() {
               <AppText variant="body" style={{ textAlign: 'center', fontSize: 14,
                 marginTop: 6 }}>{message}</AppText>
               {number ? <AppText variant="navLabel" style={{ marginTop: 17,
-                fontVariant: ['tabular-nums'] }}>Order {number}</AppText> : null}
+                fontVariant: ['tabular-nums', 'lining-nums'] }}>Order {number}</AppText> : null}
               {success && paymentId ? <AppText variant="navLabel" selectable style={{ marginTop: 5,
                 color: theme.colors.inkMuted, fontSize: 11 }}>Payment ID {paymentId}</AppText> : null}
               {success && typeof amount === 'number' ? <AppText variant="price" style={{ marginTop: 9,
-                fontSize: 24, lineHeight: 30, fontVariant: ['tabular-nums'] }}>{formatInr(amount)}</AppText> : null}
+                fontSize: 24, lineHeight: 30, fontVariant: ['tabular-nums', 'lining-nums'] }}>{formatInr(amount)}</AppText> : null}
               {error ? <AppText variant="navLabel" accessibilityRole="alert" style={{ color: theme.colors.error,
                 marginTop: 12, textAlign: 'center' }}>{error}</AppText> : null}
               <View style={{ alignSelf: 'stretch', gap: 9, marginTop: 24 }}>

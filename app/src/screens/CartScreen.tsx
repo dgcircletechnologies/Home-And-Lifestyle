@@ -8,6 +8,7 @@ import { AppText } from '../components/AppText';
 import { BreadcrumbHeader } from '../components/BreadcrumbHeader';
 import { CartItemRow } from '../components/CartItemRow';
 import { CouponAppliedModal, type AppliedCoupon } from '../components/CouponAppliedModal';
+import { CouponOffersSheet } from '../components/CouponOffersSheet';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
@@ -24,6 +25,7 @@ export function CartScreen() {
   const [checkingOut, setCheckingOut] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null);
+  const [offersOpen, setOffersOpen] = useState(false);
   const closeCouponModal = useCallback(() => setAppliedCoupon(null), []);
   const giftFlushers = useRef(new Map<string, () => Promise<void>>());
   const registerGiftFlush = useCallback((key: string, flush: () => Promise<void>) => {
@@ -84,7 +86,7 @@ export function CartScreen() {
                         registerGiftFlush={registerGiftFlush} />;
                     })}
                     {cart.summary ? <OrderSummaryCard summary={cart.summary} hasStockIssues={cart.hasStockIssues}
-                      checkingOut={checkingOut} showCoupon onCheckout={() => { void checkout(); }}
+                      checkingOut={checkingOut} showCoupon onViewOffers={() => setOffersOpen(true)} onCheckout={() => { void checkout(); }}
                       onCouponApplied={result => {
                         if (result.coupon?.valid) setAppliedCoupon({ code: result.coupon.code, savingsPaise: result.couponDiscountPaise, description: result.coupon.description });
                       }} /> : null}
@@ -93,5 +95,7 @@ export function CartScreen() {
       </KeyboardAvoidingView>
     </View>
     <CouponAppliedModal coupon={appliedCoupon} onClose={closeCouponModal} />
+    <CouponOffersSheet visible={offersOpen} onClose={() => setOffersOpen(false)}
+      onApplied={(code, savingsPaise) => { setOffersOpen(false); setAppliedCoupon({ code, savingsPaise }); }} />
   </View>;
 }

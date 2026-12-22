@@ -17,10 +17,10 @@ export function AppHeader() {
   const serif = fontsAvailable ? theme.fonts.cormorantBold
     : Platform.select({ ios: 'Georgia', android: 'serif', default: 'serif' });
   const italic = fontsAvailable ? theme.fonts.cormorantBoldItalic : serif;
-  return <SafeAreaView edges={['top']} style={{ backgroundColor: theme.colors.background }}>
+  return <SafeAreaView edges={['top']} style={{ backgroundColor: theme.colors.cream }}>
     <View style={{ minHeight: 60, paddingHorizontal: theme.spacing.md, flexDirection: 'row',
       alignItems: 'center', justifyContent: 'space-between', gap: 8,
-      borderBottomWidth: 1, borderBottomColor: theme.colors.border }}>
+      borderBottomWidth: 1, borderBottomColor: theme.colors.softBeige }}>
       <Text numberOfLines={1} accessibilityRole="header" style={{ flexShrink: 1, color: theme.colors.ink,
         fontFamily: serif, fontSize: width < 350 ? 21 : 25, lineHeight: width < 350 ? 27 : 31 }}>
         Home <Text style={{ fontFamily: italic, fontStyle: fontsAvailable ? 'normal' : 'italic' }}>&amp;</Text> Lifestyle

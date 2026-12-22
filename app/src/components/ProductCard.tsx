@@ -32,21 +32,21 @@ export function ProductOfferRibbon({ label }: { label: string }) {
 
   const sheenX = sheenProgress.interpolate({ inputRange: [0, 1], outputRange: [-40, ribbonWidth + 40] });
   return <View pointerEvents="none" style={{ position: 'absolute', top: 17, left: -37, zIndex: 3,
-    width: ribbonWidth, backgroundColor: '#B84A39', transform: [{ rotate: '-45deg' }],
+    width: ribbonWidth, backgroundColor: '#D5BCA1', transform: [{ rotate: '-45deg' }],
     shadowColor: '#25221F', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.3,
     shadowRadius: 5, elevation: 5 }}>
-    <LinearGradient colors={['#C85542', '#B84A39', '#8B5E3C']} locations={[0, 0.55, 1]}
+    <LinearGradient colors={['#E5D6C4', '#D5BCA1', '#C6A989']} locations={[0, 0.55, 1]}
       start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
       style={{ width: '100%', paddingHorizontal: 2, paddingVertical: 6, overflow: 'hidden',
         borderTopWidth: 1, borderBottomWidth: 1, borderColor: 'rgba(255,255,255,0.25)' }}>
       {!reducedMotion && <Animated.View style={{ position: 'absolute', top: -12, bottom: -12, left: 0,
         width: 20, backgroundColor: 'rgba(255,255,255,0.22)',
         transform: [{ translateX: sheenX }, { rotate: '20deg' }] }} />}
-      <AppText variant="navLabel" numberOfLines={1} adjustsFontSizeToFit style={{ position: 'relative', color: '#FFFFFF',
+      <AppText variant="navLabel" numberOfLines={1} adjustsFontSizeToFit style={{ position: 'relative', color: '#25221F',
         textAlign: 'center', textTransform: 'uppercase', fontSize: 10, lineHeight: 12,
         fontFamily: theme.fonts.manropeBold, fontWeight: '700', letterSpacing: 0.4,
         textShadowColor: 'rgba(37,34,31,0.28)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2,
-        fontVariant: ['tabular-nums'] }}>{label}</AppText>
+        fontVariant: ['tabular-nums', 'lining-nums'] }}>{label}</AppText>
     </LinearGradient>
   </View>;
 }

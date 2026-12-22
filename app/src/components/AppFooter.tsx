@@ -92,7 +92,7 @@ export function AppFooter() {
         {phone ? <View style={{ gap: 4, marginBottom: 2 }}>
           <AppText style={{ fontFamily: theme.fonts.manropeMedium, fontSize: 13, lineHeight: 19, color: creamSubtle }}>Got Questions? Call us</AppText>
           <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(`tel:${phone.replace(/[^+\d]/g, '')}`)}>
-            <AppText selectable style={{ fontFamily: theme.fonts.manropeBold, fontSize: 20, lineHeight: 28, color: theme.colors.creamText, fontVariant: ['tabular-nums'] }}>{phone}</AppText>
+            <AppText selectable style={{ fontFamily: theme.fonts.manropeBold, fontSize: 20, lineHeight: 28, color: theme.colors.creamText, fontVariant: ['tabular-nums', 'lining-nums'] }}>{phone}</AppText>
           </Pressable>
         </View> : null}
         {email ? <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(`mailto:${email}`)}
@@ -142,7 +142,7 @@ export function AppFooter() {
       {linkGroup('My Account', accountLinks)}
       {linkGroup('Information', informationLinks)}
       <View style={{ borderTopWidth: 1, borderTopColor: dividerLine, paddingTop: 24, gap: 12, alignItems: 'center' }}>
-        <AppText style={{ textAlign: 'center', fontFamily: theme.fonts.manropeMedium, fontSize: 13, lineHeight: 20, color: creamMuted, fontVariant: ['tabular-nums'] }}>
+        <AppText style={{ textAlign: 'center', fontFamily: theme.fonts.manropeMedium, fontSize: 13, lineHeight: 20, color: creamMuted, fontVariant: ['tabular-nums', 'lining-nums'] }}>
           © All Rights Reserved | By <AppText style={{ fontFamily: theme.fonts.manropeSemiBold, fontSize: 13, lineHeight: 20, color: theme.colors.sand }}>{brand}.</AppText>
         </AppText>
         <View accessibilityLabel="Payment methods" style={{ flexDirection: 'row', justifyContent: 'center', gap: 8 }}>

@@ -91,7 +91,7 @@ export function MarkdownContent({ content }: MarkdownContentProps) {
         listNumber = block.kind === 'number' ? listNumber + 1 : 0;
         return <View key={block.index} style={{ flexDirection: 'row', gap: 9, paddingLeft: 7 }}>
           <AppText variant="body" style={{ color: theme.colors.accent, minWidth: 17,
-            fontVariant: ['tabular-nums'] }}>{block.kind === 'number' ? `${listNumber}.` : '•'}</AppText>
+            fontVariant: ['tabular-nums', 'lining-nums'] }}>{block.kind === 'number' ? `${listNumber}.` : '•'}</AppText>
           <AppText variant="body" style={{ flex: 1, lineHeight: 25 }}>
             {inline(block.text, `li-${block.index}`)}</AppText>
         </View>;

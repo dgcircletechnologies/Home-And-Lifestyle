@@ -20,6 +20,8 @@ import { addressSnapshot, canRetryPayment, formatIst } from '../components/order
 import { formatInr, PriceDisplay } from '../components/PriceDisplay';
 import { RazorpayCheckoutModal } from '../components/RazorpayCheckoutModal';
 import { StorefrontImage } from '../components/StorefrontVisuals';
+import { OrderReturns } from '../components/OrderReturns';
+import { EditorialHeading } from '../components/EditorialHeading';
 
 const card = { backgroundColor: theme.colors.surface, padding: 16, borderRadius: theme.radii.xl,
   borderWidth: 1, borderColor: theme.colors.border, ...theme.shadows.card };
@@ -29,7 +31,7 @@ function DetailRow({ label, value, saving = false }: { label: string; value: str
     <AppText variant="navLabel" style={{ flex: 1, minWidth: 0, color: theme.colors.inkSecondary }}>{label}</AppText>
     <AppText variant="navLabel" style={{ flexShrink: 1, textAlign: 'right',
       color: saving ? theme.colors.price : theme.colors.ink,
-      fontFamily: theme.fonts.manropeSemiBold, fontVariant: ['tabular-nums'] }}>{value}</AppText>
+      fontFamily: theme.fonts.manropeSemiBold, fontVariant: ['tabular-nums', 'lining-nums'] }}>{value}</AppText>
   </View>;
 }
 function AddressBlock({ title, snapshot }: { title: string; snapshot: unknown }) {
@@ -41,7 +43,7 @@ function AddressBlock({ title, snapshot }: { title: string; snapshot: unknown })
       {address.lines.map((line, index) => <AppText key={`${line}-${index}`} variant="navLabel"
         style={{ color: theme.colors.inkSecondary }}>{line}</AppText>)}
       {address.phone ? <AppText variant="navLabel" style={{ marginTop: 4,
-        color: theme.colors.inkSecondary, fontVariant: ['tabular-nums'] }}>+91 {address.phone}</AppText> : null}
+        color: theme.colors.inkSecondary, fontVariant: ['tabular-nums', 'lining-nums'] }}>+91 {address.phone}</AppText> : null}
     </> : <AppText variant="navLabel">Address details unavailable.</AppText>}
   </View>;
 }
@@ -93,14 +95,18 @@ export function OrderDetailScreen() {
                   contentContainerStyle={{ padding: 16, paddingBottom: tabBarClearance, gap: 15 }}>
                   <View>
                     <AppText variant="eyebrow">YOUR ORDER</AppText>
+                    <EditorialHeading title="Order Details" />
                     <AppText variant="pageHeading" selectable accessibilityRole="header"
-                      style={{ flexShrink: 1, minWidth: 0, fontVariant: ['tabular-nums'] }}>
+                      style={{ flexShrink: 1, minWidth: 0, fontFamily: theme.fonts.manropeBold,
+                        fontSize: 19, lineHeight: 25, fontVariant: ['tabular-nums', 'lining-nums'] }}>
                       {order.orderNumber}</AppText>
                     <AppText variant="navLabel" style={{ color: theme.colors.inkMuted,
-                      fontVariant: ['tabular-nums'] }}>Placed {formatIst(order.createdAt)}</AppText>
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 10 }}>
-                      <OrderStatusBadge status={order.status} />
-                      <OrderStatusBadge status={order.paymentStatus} payment />
+                      fontVariant: ['tabular-nums', 'lining-nums'] }}>Placed {formatIst(order.createdAt)}</AppText>
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 18, marginTop: 10 }}>
+                      <View><AppText variant="navLabel" style={{ color: theme.colors.softGrey }}>Order Status</AppText>
+                        <OrderStatusBadge status={order.status} /></View>
+                      <View><AppText variant="navLabel" style={{ color: theme.colors.softGrey }}>Payment Status</AppText>
+                        <OrderStatusBadge status={order.paymentStatus} payment /></View>
                     </View>
                   </View>
                   {error || retry.error ? <AppText variant="navLabel" accessibilityRole="alert"
@@ -135,17 +141,20 @@ export function OrderDetailScreen() {
                         <View style={{ flex: 1, minWidth: 0 }}>
                           <AppText variant="cardTitle">{line.productName}</AppText>
                           <AppText variant="navLabel" selectable style={{ color: theme.colors.inkMuted,
-                            fontSize: 11, fontVariant: ['tabular-nums'] }}>SKU {line.sku} · Qty {line.quantity}</AppText>
+                            fontSize: 11, fontVariant: ['tabular-nums', 'lining-nums'] }}>SKU {line.sku} · Qty {line.quantity}</AppText>
                           {line.attributes?.length ? <AppText variant="navLabel"
                             style={{ color: theme.colors.inkSecondary, fontSize: 11 }}>
                             {line.attributes.filter(pair => pair.title && pair.value)
                               .map(pair => `${pair.title}: ${pair.value}`).join(' · ')}</AppText> : null}
-                          <PriceDisplay price={line.effectiveUnitPricePaise}
-                            originalPrice={line.unitPricePaise > line.effectiveUnitPricePaise
-                              ? line.unitPricePaise : null} />
+                          <View style={{ flexDirection: 'row', alignItems: 'baseline', flexWrap: 'nowrap' }}>
+                            <PriceDisplay price={line.effectiveUnitPricePaise}
+                              originalPrice={line.unitPricePaise > line.effectiveUnitPricePaise
+                                ? line.unitPricePaise : null} />
+                            <AppText numberOfLines={1} style={{ marginLeft: 4, fontSize: 12, color: theme.colors.softGrey }}>each</AppText>
+                          </View>
                         </View>
                         <AppText variant="price" style={{ flexShrink: 1, textAlign: 'right',
-                          fontVariant: ['tabular-nums'] }}>{formatInr(line.totalPaise)}</AppText>
+                          fontVariant: ['tabular-nums', 'lining-nums'] }}>{formatInr(line.totalPaise)}</AppText>
                       </View>
                       {line.giftWrapEnabled ? <View style={{ marginTop: 9, padding: 10,
                         borderRadius: theme.radii.md, backgroundColor: theme.colors.surfaceMuted }}>
@@ -156,6 +165,7 @@ export function OrderDetailScreen() {
                       </View> : null}
                     </View>)}
                   </View>
+                  <OrderReturns orderId={order.id} orderTotalPaise={order.totalPaise} />
                   <AddressBlock title="Shipping Address" snapshot={order.shippingAddress} />
                   <AddressBlock title="Billing Address" snapshot={order.billingAddress} />
                   <View style={card}>
@@ -181,9 +191,10 @@ export function OrderDetailScreen() {
                     ? <View style={card}>
                         <AppText variant="navLabel" style={{ color: theme.colors.inkMuted }}>Razorpay Payment ID</AppText>
                         <AppText variant="navLabel" selectable style={{ flexShrink: 1,
-                          fontVariant: ['tabular-nums'] }}>
+                          fontVariant: ['tabular-nums', 'lining-nums'] }}>
                           {order.payments.find(payment => payment.providerPaymentId)?.providerPaymentId}</AppText>
                       </View> : null}
+                  <AppButton onPress={() => navigation.navigate('OrderList')}>View My Orders</AppButton>
                 </ScrollView> : null}
     </View>
     <RazorpayCheckoutModal launch={retry.launch} onEvent={event => { void retry.onEvent(event); }} />

@@ -22,6 +22,6 @@ export function StoreContactDetails({ settings, showHours = true }: { settings: 
       <AppText variant="navLabel" style={{ fontFamily: theme.fonts.manropeSemiBold }}>{label}</AppText>
     </View>
     <AppText variant="body" style={{ marginTop: 6, marginLeft: 24, fontSize: 14, lineHeight: 21,
-      color: url ? theme.colors.accent : theme.colors.inkSecondary, fontVariant: ['tabular-nums'] }}>{value}</AppText>
+      color: url ? theme.colors.accent : theme.colors.inkSecondary, fontVariant: ['tabular-nums', 'lining-nums'] }}>{value}</AppText>
   </Pressable>)}</View>;
 }

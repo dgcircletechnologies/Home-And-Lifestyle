@@ -1,3 +1,82 @@
+# Expo storefront parity update — 22 December 2026
+
+Requirement IDs: CAT-01, UX-01, ORD-01, SHP-01, MKT-01, ADM-01, ENG-01. This section supersedes older visual notes below where they conflict.
+
+| Phase | Completed in this update | Still pending |
+| --- | --- | --- |
+| 1 — Theme, buttons, ribbons, typography | Added Cream and semantic tokens; shared primary CTAs use the Espresso → Caramel gradient; product and category ribbons use Sand gradients; AppText uses lining tabular numerals; static editorial headings split the final italic word; dynamic product and blog titles stay upright. | Review every less-used heading on device. |
+| 2 — Cards and Home | ProductCard prices stay in one row; SVG heart has fill and gloss only inside its path with a transparent target; Home category grid, white Edit, opposing gift-photo float, envelope newsletter, taller Journal covers, and shared-copy FAQ accordion with View All route are in place. | Visual review at 360–390px. |
+| 3 — Search | Cream search layout, live keyword suggestions, product previews with cart action or variant selection, promo banner, and working Quick Links. | Device keyboard and layout review. |
+| 4 — Coupons and offers | Cart ticket, public offers sheet, manual entry for personal codes, All/Coupons/Offers filters, locked shortfall cards, live savings footer, and Sage coupon confirmation. Public list is sourced only from `coupons/available`; manual codes use the server cart validation. | Authenticated apply/remove and small-screen visual walkthrough. |
+| 5 — Orders and returns | Cream order metadata bar, derived piece count, equal-width action row, text-only status colors, single-row unit price, return eligibility and status from the server, item/quantity selection, reason, resolution, details, optional proof-photo upload, server-formula refund estimate, submit, refresh, and REQUESTED cancellation. | Authenticated delivery/return lifecycle walkthrough; customer order API does not currently return payment method. |
+| 6 — FAQ, policy, wishlist, addresses, auth | Shared web FAQ copy on Home and FAQ, larger single-divider accordions, Soft Beige help card, padded Contact Support CTA, address and wishlist headings, pinned address actions. Login's Welcome/back heading was already present. | Device visual review. |
+
+Verification: `npx tsc --noEmit` passed; Android `npx expo export --platform android` passed; `git diff --check` passed. Configured live `coupons/available?cartTotal=1000` returned HTTP 200 with two public coupons and three automatic offers; public Home and Shop search endpoints returned HTTP 200; returns endpoint returned HTTP 401 without customer auth as expected. Home briefly returned HTTP 500 on the first request, then recovered to HTTP 200. Authenticated returns/coupon actions could not be exercised without a customer session. No emulator or 360–390px device session was available. EAS production build and push notifications remain pending.
+
+Modified paths in this update:
+
+- `app/APP_TRACKER.md`
+- `app/app.json`
+- `app/package-lock.json`
+- `app/package.json`
+- `app/src/components/AddressCard.tsx`
+- `app/src/components/AppButton.tsx`
+- `app/src/components/AppFooter.tsx`
+- `app/src/components/AppHeader.tsx`
+- `app/src/components/AppText.tsx`
+- `app/src/components/BlogCard.tsx`
+- `app/src/components/BrowseToolbar.tsx`
+- `app/src/components/CartCouponTicket.tsx`
+- `app/src/components/CartItemRow.tsx`
+- `app/src/components/CategoryCard.tsx`
+- `app/src/components/CategoryOfferSunburst.tsx`
+- `app/src/components/CouponAppliedModal.tsx`
+- `app/src/components/CouponBox.tsx`
+- `app/src/components/CouponOffersSheet.tsx`
+- `app/src/components/EditorialHeading.tsx`
+- `app/src/components/FilterModal.tsx`
+- `app/src/components/GiftWrapOption.tsx`
+- `app/src/components/HomeFaqSection.tsx`
+- `app/src/components/MarkdownContent.tsx`
+- `app/src/components/OffersMarqueeStrip.tsx`
+- `app/src/components/OrderCard.tsx`
+- `app/src/components/OrderReturns.tsx`
+- `app/src/components/OrderStatusBadge.tsx`
+- `app/src/components/OrderStatusTimeline.tsx`
+- `app/src/components/OrderSummaryCard.tsx`
+- `app/src/components/PaginationControls.tsx`
+- `app/src/components/PolicyLayout.tsx`
+- `app/src/components/PolicyQuestions.tsx`
+- `app/src/components/PriceDisplay.tsx`
+- `app/src/components/ProductCard.tsx`
+- `app/src/components/ProductOfferCallout.tsx`
+- `app/src/components/ProductReviewsTab.tsx`
+- `app/src/components/SearchBar.tsx`
+- `app/src/components/ShopTheEditSection.tsx`
+- `app/src/components/StarRating.tsx`
+- `app/src/components/StoreContactDetails.tsx`
+- `app/src/components/TabBar.tsx`
+- `app/src/components/ThoughtfulGestureSection.tsx`
+- `app/src/components/VariantPriceSelector.tsx`
+- `app/src/components/WishlistHeart.tsx`
+- `app/src/config/theme.ts`
+- `app/src/screens/AddressListScreen.tsx`
+- `app/src/screens/BlogDetailScreen.tsx`
+- `app/src/screens/CartScreen.tsx`
+- `app/src/screens/CheckoutScreen.tsx`
+- `app/src/screens/FAQScreen.tsx`
+- `app/src/screens/HomeScreen.tsx`
+- `app/src/screens/OrderDetailScreen.tsx`
+- `app/src/screens/OrderListScreen.tsx`
+- `app/src/screens/PaymentResultScreen.tsx`
+- `app/src/screens/ProductDetailScreen.tsx`
+- `app/src/screens/SearchScreen.tsx`
+- `app/src/screens/WishlistScreen.tsx`
+- `app/src/services/offersApi.ts`
+- `app/src/services/returnsApi.ts`
+
+---
+
 Login editorial heading, 20 December 2026: native `LoginScreen` renders “Welcome” in regular upright Cormorant Garamond and “back” in regular italic, with a 4px right inset. Shared `AuthShell` keeps the existing page heading size and uses the editorial line height only for Login; Register retains its prior title treatment.
 Cart checkout action typography, 21 December 2026: `CartScreen`'s Order summary “Proceed to Checkout” label uses 16px Manrope SemiBold at 600 weight with 14px vertical button padding. The shared `OrderSummaryCard` applies this only to the Cart variant; checkout retains its existing dimensions and behavior.
 Cart coupon confirmation, 21 December 2026: `CouponBox` forwards only a successful Apply response to `CartScreen`, which displays `CouponAppliedModal` with the returned coupon code and the same `couponDiscountPaise` used by `OrderSummaryCard`. The compact Warm Ivory card uses a Caramel check badge, entrance spring, exit fade, outside/close/Awesome dismissal, and a 3.5-second timer. Invalid coupons, cart refreshes, and already attached coupons do not open it. Backend coupon pricing and validation are unchanged.

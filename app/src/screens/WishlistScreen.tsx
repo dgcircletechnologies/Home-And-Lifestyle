@@ -13,6 +13,7 @@ import { StorefrontImage } from '../components/StorefrontVisuals';
 import { WishlistHeart } from '../components/WishlistHeart';
 import { ProductOfferRibbon } from '../components/ProductCard';
 import { useTabBarClearance } from '../components/TabBar';
+import { EditorialHeading } from '../components/EditorialHeading';
 
 export function WishlistScreen() {
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
@@ -30,8 +31,8 @@ export function WishlistScreen() {
   };
   return <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
     <BreadcrumbHeader title="My Wishlist" items={[{ label: 'My Wishlist' }]} />
-    <View style={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 16, alignItems: 'flex-start' }}>
-      <AppText variant="pageHeading" accessibilityRole="header" style={{ textAlign: 'left' }}>Your Wishlist</AppText>
+    <View style={{ paddingHorizontal: 16, paddingTop: 20, paddingBottom: 16, alignItems: 'flex-start' }}>
+      <EditorialHeading title="Your Wishlist" />
       <AppText variant="body" style={{ textAlign: 'left' }}>{wishlist.count} {wishlist.count === 1 ? 'piece' : 'pieces'} saved</AppText>
       {(error || wishlist.error) ? <AppText variant="body" style={{ color: theme.colors.error, textAlign: 'left' }}>{error || wishlist.error}</AppText> : null}
     </View>

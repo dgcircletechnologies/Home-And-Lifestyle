@@ -17,6 +17,7 @@ import { LoadingState } from '../components/LoadingState';
 import { OrderCard } from '../components/OrderCard';
 import { RazorpayCheckoutModal } from '../components/RazorpayCheckoutModal';
 import { useTabBarClearance } from '../components/TabBar';
+import { EditorialHeading } from '../components/EditorialHeading';
 
 export function OrderListScreen() {
   const tabBarClearance = useTabBarClearance();
@@ -60,7 +61,7 @@ export function OrderListScreen() {
                   refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { void load(true); }}
                     tintColor={theme.colors.accent} colors={[theme.colors.accent]} />}
                   contentContainerStyle={{ padding: 16, paddingBottom: tabBarClearance, flexGrow: 1 }}>
-                  <AppText variant="pageHeading" accessibilityRole="header">My Orders</AppText>
+                  <EditorialHeading title="My Orders" />
                   <AppText variant="body" style={{ fontSize: 14, marginBottom: 18 }}>
                     See your pieces, payment progress, and delivery status together.</AppText>
                   {error || retry.error ? <AppText variant="navLabel" accessibilityRole="alert"

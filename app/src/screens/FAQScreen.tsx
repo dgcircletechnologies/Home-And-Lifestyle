@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
 import { LayoutAnimation, Pressable, View } from 'react-native';
-import { CaretDown, CaretUp } from 'phosphor-react-native';
 import { theme } from '../config/theme';
 import { AppText } from '../components/AppText';
 import { PolicyLayout } from '../components/PolicyLayout';
 import { PolicyQuestions } from '../components/PolicyQuestions';
 import { PolicySection } from '../components/PolicySection';
-const groups: { title: string; items: [string, string][] }[] = [
+export const faqGroups: { title: string; items: [string, string][] }[] = [
   { title: 'Orders & Payments', items: [
     ['Which currency are prices in?', 'All prices and checkout totals are in Indian rupees (INR).'],
     ['How can I pay?', 'Checkout currently uses Razorpay for secure online payments. Available methods are shown by Razorpay during payment.'],
@@ -34,14 +33,13 @@ const groups: { title: string; items: [string, string][] }[] = [
 export function FAQScreen() {
   const [open, setOpen] = useState<string | null>(null);
   return <PolicyLayout eyebrow="GOOD TO KNOW" title="Frequently Asked Questions" subtitle="A few answers to make shopping feel simpler.">
-    {groups.map(group => <PolicySection key={group.title} title={group.title}><View>{group.items.map(([question, answer]) => {
+    {faqGroups.map(group => <PolicySection key={group.title} title={group.title}><View>{group.items.map(([question, answer], index) => {
       const expanded = open === question;
-      return <View key={question} style={{ borderBottomWidth: 1, borderBottomColor: theme.colors.border }}>
+      return <View key={question} style={{ borderBottomWidth: index === group.items.length - 1 ? 0 : 1, borderBottomColor: theme.colors.softBeige }}>
         <Pressable accessibilityRole="button" accessibilityState={{ expanded }} onPress={() => { LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut); setOpen(expanded ? null : question); }}
           style={{ minHeight: 50, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <AppText variant="bodyMedium" style={{ flex: 1, color: theme.colors.ink }}>{question}</AppText>
-          {expanded ? <CaretUp color={theme.colors.accent} size={18} weight="regular" />
-            : <CaretDown color={theme.colors.accent} size={18} weight="regular" />}
+          <AppText variant="bodyMedium" style={{ flex: 1, color: theme.colors.ink, fontSize: 17 }}>{question}</AppText>
+          <AppText style={{ color: theme.colors.accent, fontSize: 27, lineHeight: 29 }}>{expanded ? '−' : '+'}</AppText>
         </Pressable>
         {expanded ? <AppText variant="body" style={{ paddingBottom: 14, fontSize: 14, lineHeight: 22 }}>{answer}</AppText> : null}
       </View>;

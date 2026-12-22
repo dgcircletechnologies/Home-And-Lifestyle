@@ -1,5 +1,5 @@
-import React from 'react';
-import { Pressable, View, useWindowDimensions } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Easing, Pressable, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { theme } from '../config/theme';
@@ -8,13 +8,24 @@ import type { Product, StoreCollection } from '../types';
 import { AppButton } from './AppButton';
 import { AppText } from './AppText';
 import { EditorialSectionHeading, HomeSectionFrame } from './HomeSectionLayout';
-import { StorefrontImage } from './StorefrontVisuals';
+import { StorefrontImage, useReducedMotion } from './StorefrontVisuals';
 
 export type ThoughtfulGestureSectionProps = { products: Product[]; giftingCollection?: StoreCollection | null };
 
 export function ThoughtfulGestureSection({ products, giftingCollection }: ThoughtfulGestureSectionProps) {
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
   const { width } = useWindowDimensions();
+  const reduced = useReducedMotion();
+  const float = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (reduced) { float.setValue(0); return; }
+    const motion = Animated.loop(Animated.sequence([
+      Animated.timing(float, { toValue: 1, duration: 2300, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      Animated.timing(float, { toValue: 0, duration: 2300, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+    ]));
+    motion.start();
+    return () => motion.stop();
+  }, [float, reduced]);
   if (!products.length) return null;
   const photoWidth = Math.min((width - 40) / 2, 240);
   return <HomeSectionFrame alternate>
@@ -33,10 +44,11 @@ export function ThoughtfulGestureSection({ products, giftingCollection }: Though
         Shop Gifts →
       </AppButton>
       <View style={{ alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'space-between', gap: 12, marginTop: 24 }}>
-        {products.slice(0, 2).map(product => <Pressable key={product.id} accessibilityRole="link"
+        {products.slice(0, 2).map((product, index) => <Animated.View key={product.id} style={{ width: photoWidth,
+          transform: [{ translateY: float.interpolate({ inputRange: [0, 1], outputRange: index === 0 ? [0, -6] : [-6, 0] }) }] }}><Pressable accessibilityRole="link"
           accessibilityLabel={`View ${product.name}`}
           onPress={() => navigation.navigate('ProductDetail', { slug: product.slug })}
-          style={({ pressed }) => ({ width: photoWidth, aspectRatio: 0.9, borderRadius: theme.radii.lg,
+          style={({ pressed }) => ({ width: '100%', aspectRatio: 0.9, borderRadius: theme.radii.lg,
             overflow: 'hidden', opacity: pressed ? 0.9 : 1, backgroundColor: theme.colors.surfaceMuted })}>
           <StorefrontImage image={product.primaryImage ?? product.image} alt={product.name} style={{ flex: 1 }} />
           <LinearGradient pointerEvents="none" colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.62)']}
@@ -45,7 +57,7 @@ export function ThoughtfulGestureSection({ products, giftingCollection }: Though
             left: 12, right: 12, color: theme.colors.white, fontSize: 13 }}>
             {product.name}
           </AppText>
-        </Pressable>)}
+        </Pressable></Animated.View>)}
       </View>
     </View>
   </HomeSectionFrame>;

@@ -1,6 +1,7 @@
 import React, { useRef, type ReactNode } from 'react';
 import { ActivityIndicator, Animated, Pressable, type PressableProps, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { theme } from '../config/theme';
+import { LinearGradient } from 'expo-linear-gradient';
 import { AppText } from './AppText';
 
 export type AppButtonProps = Omit<PressableProps, 'children' | 'style'> & {
@@ -51,6 +52,9 @@ export function AppButton({
           opacity: pressed && !unavailable ? 0.88 : 1,
         }, contentStyle]}
       >
+        {filled ? <LinearGradient pointerEvents="none" colors={['#25221F', '#5A3B24', '#8B5E3C']}
+          start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }}
+          style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: theme.radii.pill }} /> : null}
         {leftIcon}
         <AppText variant="button" style={[{ color: foreground, textAlign: 'center' }, variant === 'hero' && { fontFamily: theme.fonts.manropeBold }, textStyle]}>{children}</AppText>
         {loading ? <ActivityIndicator size="small" color={foreground} /> : rightIcon}

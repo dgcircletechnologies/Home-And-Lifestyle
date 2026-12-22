@@ -154,7 +154,7 @@ export function ProductDetailScreen() {
                   <StarRating rating={reviews?.summary.averageRating ?? 0} count={count} size={15} />
                 </Pressable>
               </View>
-              <AppText variant="pageHeading" accessibilityRole="header" style={{ fontFamily: theme.fonts.cormorantBoldItalic,
+              <AppText variant="pageHeading" accessibilityRole="header" style={{ fontFamily: theme.fonts.cormorantBold,
                 fontSize: 37, lineHeight: 41 }}>{product.name}</AppText>
               <View style={{ marginTop: 10 }}><PriceDisplay price={selected?.effectivePricePaise ?? product.minPricePaise}
                 originalPrice={selected?.compareAtPricePaise ?? null} /></View>
@@ -215,8 +215,8 @@ export function ProductDetailScreen() {
                     FROM THIS COLLECTION
                   </AppText>
                   <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 14 }}>
-                    <AppText variant="sectionHeading" style={{ fontFamily: theme.fonts.cormorantRegular, fontStyle: 'normal', fontSize: 26, lineHeight: 30, color: theme.colors.ink }}>
-                      Similar <AppText variant="sectionHeading" style={{ fontFamily: theme.fonts.cormorantItalic, fontSize: 26, lineHeight: 30, color: theme.colors.ink }}>Pieces</AppText>
+                    <AppText variant="sectionHeading" style={{ fontFamily: theme.fonts.cormorantBold, fontStyle: 'normal', fontSize: 26, lineHeight: 30, color: theme.colors.ink }}>
+                      Similar <AppText variant="sectionHeading" style={{ fontFamily: theme.fonts.cormorantBoldItalic, fontSize: 26, lineHeight: 30, color: theme.colors.ink }}>Pieces</AppText>
                     </AppText>
                     <Pressable
                       accessibilityRole="button"

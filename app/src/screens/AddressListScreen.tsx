@@ -15,6 +15,7 @@ import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
 import { useTabBarClearance } from '../components/TabBar';
+import { EditorialHeading } from '../components/EditorialHeading';
 
 export function AddressListScreen() {
   const tabBarClearance = useTabBarClearance();
@@ -64,8 +65,7 @@ export function AddressListScreen() {
                   refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { void load(true); }}
                     tintColor={theme.colors.accent} colors={[theme.colors.accent]} />}
                   contentContainerStyle={{ padding: 16, paddingBottom: tabBarClearance, flexGrow: 1 }}>
-                  <AppText variant="pageHeading" accessibilityRole="header" style={{ marginBottom: 10 }}>
-                    Manage Addresses</AppText>
+                  <View style={{ marginBottom: 10 }}><EditorialHeading title="Manage Addresses" /></View>
                   <AppButton variant="primary" onPress={add} style={{ alignSelf: 'flex-start', marginBottom: 17 }}>
                     + Add New Address</AppButton>
                   {notice ? <AppText variant="navLabel" accessibilityRole="alert"

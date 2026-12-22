@@ -15,13 +15,13 @@ const payments: Record<string, string> = { PAID: 'Paid', SUCCEEDED: 'Paid', PEND
 export function OrderStatusBadge({ status, payment = false }: OrderStatusBadgeProps) {
   const label = (payment ? payments : orders)[status] ?? status.toLowerCase().replace(/_/g, ' ')
     .replace(/\b\w/g, character => character.toUpperCase());
-  const danger = ['FAILED', 'CANCELLED', 'REJECTED'].includes(status);
-  const good = ['PAID', 'SUCCEEDED', 'NEW', 'ACCEPTED', 'PROCESSING', 'READY_TO_SHIP', 'SHIPPED', 'DELIVERED'].includes(status);
-  const foreground = danger ? theme.colors.error : good ? theme.colors.price : theme.colors.warning;
-  return <View style={{ alignSelf: 'flex-start', borderRadius: theme.radii.pill,
-    paddingHorizontal: 10, paddingVertical: 5, backgroundColor: theme.colors.surfaceMuted,
-    borderWidth: 1, borderColor: theme.colors.border }}>
+  const foreground = ['FAILED', 'CANCELLED', 'REJECTED'].includes(status) ? theme.colors.terracottaRed
+    : ['DELIVERED', 'PAID', 'SUCCEEDED'].includes(status) ? theme.colors.eucalyptus
+      : status === 'SHIPPED' ? theme.colors.slateBlue
+        : ['PENDING', 'PENDING_PAYMENT', 'ON_HOLD', 'EXCEPTION', 'PAYMENT_EXCEPTION'].includes(status) ? theme.colors.warmAmber
+          : theme.colors.caramelBrown;
+  return <View style={{ alignSelf: 'flex-start', paddingVertical: 3 }}>
     <AppText variant="navLabel" style={{ color: foreground, fontFamily: theme.fonts.manropeSemiBold,
-      fontSize: 11, lineHeight: 16 }}>{label}</AppText>
+      fontSize: 14, lineHeight: 19 }}>{label}</AppText>
   </View>;
 }

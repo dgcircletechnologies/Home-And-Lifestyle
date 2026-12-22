@@ -33,10 +33,10 @@ export function VariantPriceSelector({ variants, selectedId, onSelect }: Variant
             backgroundColor: pressed ? theme.colors.surfaceMuted : theme.colors.surface,
             opacity: stock <= 0 ? 0.55 : 1 })}>
           <AppText variant="price" style={{ textAlign: 'center', fontSize: 18,
-            lineHeight: 24, fontVariant: ['tabular-nums'] }}>{formatInr(variant.effectivePricePaise)}</AppText>
+            lineHeight: 24, fontVariant: ['tabular-nums', 'lining-nums'] }}>{formatInr(variant.effectivePricePaise)}</AppText>
           {variant.compareAtPricePaise && variant.compareAtPricePaise > variant.effectivePricePaise ?
             <AppText variant="startsFrom" style={{ textAlign: 'center', color: theme.colors.priceOriginalStrike,
-              textDecorationLine: 'line-through', fontVariant: ['tabular-nums'] }}>
+              textDecorationLine: 'line-through', fontVariant: ['tabular-nums', 'lining-nums'] }}>
               {formatInr(variant.compareAtPricePaise)}
             </AppText> : null}
         </Pressable>;

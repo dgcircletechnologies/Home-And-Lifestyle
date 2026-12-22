@@ -101,7 +101,7 @@ export function FilterModal({ visible, value, facets = {}, lockedCategory, locke
           <View style={{ borderBottomWidth: 1, borderBottomColor: border }}>
             {sectionHeader('price', 'Price')}
             {expanded.has('price') ? <View style={optionsSurface}>
-              <AppText style={{ color: helper, fontSize: 13, marginBottom: 17, fontVariant: ['tabular-nums'] }}>
+              <AppText style={{ color: helper, fontSize: 13, marginBottom: 17, fontVariant: ['tabular-nums', 'lining-nums'] }}>
                 The highest price is ₹{number.format(highestPrice)}
               </AppText>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -113,7 +113,7 @@ export function FilterModal({ visible, value, facets = {}, lockedCategory, locke
                     <TextInput accessibilityLabel={label} keyboardType="number-pad" value={value}
                       onChangeText={text => setPrice(key, text)} placeholder={index === 0 ? '0' : String(highestPrice)}
                       placeholderTextColor={helper} style={{ flex: 1, minWidth: 0, padding: 0, marginLeft: 5, color: heading,
-                        fontFamily: theme.fonts.manropeMedium, fontSize: 16, fontVariant: ['tabular-nums'] }} />
+                        fontFamily: theme.fonts.manropeMedium, fontSize: 16, fontVariant: ['tabular-nums', 'lining-nums'] }} />
                   </View>
                 </React.Fragment>)}
               </View>

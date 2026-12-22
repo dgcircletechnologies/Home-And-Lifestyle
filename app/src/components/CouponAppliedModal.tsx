@@ -56,15 +56,15 @@ export function CouponAppliedModal({ coupon, onClose }: { coupon: AppliedCoupon 
         <Pressable accessibilityRole="button" accessibilityLabel="Close coupon confirmation" onPress={close}
           style={{ position: 'absolute', top: 10, right: 10, width: 36, height: 36,
             alignItems: 'center', justifyContent: 'center', zIndex: 1 }}><X size={18} color="#25221F" /></Pressable>
-        <LinearGradient colors={['#25221F', '#5A3B24', '#8B5E3C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+        <LinearGradient colors={['#7C8F74', '#5E7157']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
           style={{ width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center',
             shadowColor: '#5A3B24', shadowOpacity: 0.28, shadowRadius: 10, shadowOffset: { width: 0, height: 8 }, elevation: 5 }}>
           <Check size={29} weight="bold" color="#FFFFFF" />
         </LinearGradient>
         <AppText style={{ marginTop: 16, fontFamily: theme.fonts.manropeSemiBold, fontSize: 11,
           letterSpacing: 2.2, color: '#887D70', textTransform: 'uppercase' }}>COUPON APPLIED</AppText>
-        <AppText style={{ marginTop: 6, textAlign: 'center', fontFamily: theme.fonts.cormorantSemiBold,
-          fontSize: 34, lineHeight: 39, color: '#25221F' }}>You saved <AppText style={{ color: '#8B5E3C', fontFamily: theme.fonts.cormorantSemiBold, fontSize: 34 }}>{formatInr(coupon?.savingsPaise ?? 0)}</AppText></AppText>
+        <AppText style={{ marginTop: 6, textAlign: 'center', fontFamily: theme.fonts.manropeBold,
+          fontSize: 26, lineHeight: 34, color: '#25221F', fontVariant: ['tabular-nums', 'lining-nums'] }}>You saved {formatInr(coupon?.savingsPaise ?? 0)}</AppText>
         <View style={{ maxWidth: '100%', marginTop: 14, paddingHorizontal: 16, paddingVertical: 7,
           borderWidth: 1, borderStyle: 'dashed', borderColor: '#8B5E3C', borderRadius: 999,
           backgroundColor: '#E5D6C4' }}>

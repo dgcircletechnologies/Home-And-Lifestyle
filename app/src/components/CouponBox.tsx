@@ -43,7 +43,7 @@ export function CouponBox({ embedded = false, onApplied }: { embedded?: boolean;
       gap: 8, borderRadius: theme.radii.pill, paddingHorizontal: 12, paddingVertical: 8,
       backgroundColor: 'rgba(229, 214, 196, 0.55)' }}>
       <AppText variant="navLabel" style={{ flex: 1, color: theme.colors.ink,
-        fontVariant: ['tabular-nums'], fontFamily: theme.fonts.manropeSemiBold }}>
+        fontVariant: ['tabular-nums', 'lining-nums'], fontFamily: theme.fonts.manropeSemiBold }}>
         {applied.code} — {formatInr(applied.savingsPaise)} saved
       </AppText>
       <Pressable accessibilityRole="button" accessibilityLabel="Remove coupon" disabled={busy}

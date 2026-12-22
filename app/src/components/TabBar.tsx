@@ -129,7 +129,7 @@ function TabItem({
                   fontFamily: theme.fonts.manropeBold,
                   fontSize: 10,
                   lineHeight: 12,
-                  fontVariant: ['tabular-nums'],
+                  fontVariant: ['tabular-nums', 'lining-nums'],
                 }}
               >
                 {badgeCount > 99 ? '99+' : badgeCount}

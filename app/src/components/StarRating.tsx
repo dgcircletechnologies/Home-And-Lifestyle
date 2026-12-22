@@ -20,6 +20,6 @@ export function StarRating({ rating, onChange, size = 20, count }: StarRatingPro
       </Pressable> : <View key={value}>{icon}</View>;
     })}
     {count !== undefined ? <AppText variant="navLabel" style={{ color: theme.colors.inkSecondary,
-      marginLeft: 4, fontVariant: ['tabular-nums'] }}>({count})</AppText> : null}
+      marginLeft: 4, fontVariant: ['tabular-nums', 'lining-nums'] }}>({count})</AppText> : null}
   </View>;
 }

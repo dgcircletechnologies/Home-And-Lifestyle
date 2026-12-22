@@ -1,43 +1,43 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Pressable, View, type GestureResponderEvent } from 'react-native';
-import { BlurView } from 'expo-blur';
-import { Heart } from 'phosphor-react-native';
-import Svg, { Defs, RadialGradient, Stop, Circle } from 'react-native-svg';
+import { Animated, Pressable, type GestureResponderEvent } from 'react-native';
+import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { useWishlist } from '../state/WishlistContext';
 import { useReducedMotion } from './StorefrontVisuals';
 
+const heartPath = 'M12 21.35 10.55 20.03C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35Z';
+
 export function WishlistHeart({ productId, name, size = 18 }: { productId: string; name: string; size?: number }) {
-  const wishlist = useWishlist(); const saved = wishlist.has(productId);
-  const scale = useRef(new Animated.Value(1)).current; const reduced = useReducedMotion();
+  const wishlist = useWishlist();
+  const saved = wishlist.has(productId);
+  const scale = useRef(new Animated.Value(1)).current;
+  const reduced = useReducedMotion();
   const press = (event: GestureResponderEvent) => {
     event.stopPropagation();
-    if (!reduced && !saved) Animated.sequence([
-      Animated.timing(scale, { toValue: 1.35, duration: 110, useNativeDriver: true }),
-      Animated.timing(scale, { toValue: 0.92, duration: 100, useNativeDriver: true }),
-      Animated.spring(scale, { toValue: 1, useNativeDriver: true, friction: 4 }),
+    if (!reduced) Animated.sequence([
+      Animated.timing(scale, { toValue: 1.3, duration: 100, useNativeDriver: true }),
+      Animated.spring(scale, { toValue: 1, friction: 4, useNativeDriver: true }),
     ]).start();
     void wishlist.toggle(productId).catch(() => undefined);
   };
   useEffect(() => () => scale.stopAnimation(), [scale]);
   return <Pressable accessibilityRole="button" accessibilityLabel={`${saved ? 'Remove' : 'Save'} ${name} ${saved ? 'from' : 'to'} wishlist`}
-    accessibilityState={{ selected: saved }} onPress={press} hitSlop={5}
-    style={{ width: size >= 28 ? 44 : 36, height: size >= 28 ? 44 : 36, padding: 4, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent', borderWidth: 0, shadowOpacity: 0, elevation: 0 }}>
-    {!saved && <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
-      style={{ position: 'absolute', width: 56, height: 56, alignItems: 'center', justifyContent: 'center' }}>
-      <BlurView intensity={20} tint="dark" experimentalBlurMethod="dimezisBlurView"
-        style={{ position: 'absolute', width: 38, height: 38, borderRadius: 19, overflow: 'hidden', opacity: 0.12 }} />
-      <Svg width={56} height={56} viewBox="0 0 56 56">
-        <Defs><RadialGradient id="wishlistSmoke" cx="50%" cy="50%" rx="50%" ry="50%">
-          <Stop offset="0%" stopColor="#141210" stopOpacity={0.42} />
-          <Stop offset="40%" stopColor="#141210" stopOpacity={0.22} />
-          <Stop offset="72%" stopColor="#141210" stopOpacity={0} />
-        </RadialGradient></Defs>
-        <Circle cx={28} cy={28} r={28} fill="url(#wishlistSmoke)" />
+    accessibilityState={{ selected: saved }} onPress={press} hitSlop={6}
+    style={{ width: size >= 28 ? 44 : 36, height: size >= 28 ? 44 : 36, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' }}>
+    <Animated.View style={{ transform: [{ scale }], shadowColor: '#141414', shadowOpacity: 0.5,
+      shadowOffset: { width: 0, height: 3 }, shadowRadius: 3, elevation: 3 }}>
+      <Svg width={size + 4} height={size + 4} viewBox="0 0 24 24">
+        <Defs>
+          <LinearGradient id="heartSmoke" x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor="#505050" stopOpacity="0.65" />
+            <Stop offset="1" stopColor="#141414" stopOpacity="0.86" />
+          </LinearGradient>
+          <LinearGradient id="heartRed" x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor="#FF7777" /><Stop offset="0.42" stopColor="#DC2626" /><Stop offset="1" stopColor="#A8131B" />
+          </LinearGradient>
+        </Defs>
+        <Path d={heartPath} fill={saved ? 'url(#heartRed)' : 'url(#heartSmoke)'} stroke="#FFFFFF" strokeWidth="1.5" strokeLinejoin="round" />
+        <Path d="M5.6 6.2c1.2-1.7 3.2-1.5 4.3-.4" fill="none" stroke="#FFFFFF" strokeOpacity="0.6" strokeWidth="0.8" strokeLinecap="round" />
       </Svg>
-    </View>}
-    <Animated.View style={{ width: 30, height: 30, alignItems: 'center', justifyContent: 'center', transform: [{ scale }] }}>
-      {!saved && <Heart size={size} weight="regular" color="rgba(0,0,0,0.45)" style={{ position: 'absolute', top: 6, left: 6 }} />}
-      <Heart size={size} weight={saved ? 'fill' : 'regular'} color={saved ? '#DC2626' : '#FFFFFF'} />
     </Animated.View>
   </Pressable>;
 }

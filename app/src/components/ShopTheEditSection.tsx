@@ -15,9 +15,9 @@ export function ShopTheEditSection({ collection }: ShopTheEditSectionProps) {
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
   const { width } = useWindowDimensions();
   const image = collection?.products?.[0]?.primaryImage ?? collection?.products?.[0]?.image;
-  return <View style={{ backgroundColor: theme.colors.background, paddingHorizontal: 14,
+  return <View style={{ backgroundColor: theme.colors.white, paddingHorizontal: 14,
     paddingVertical: homeSectionVerticalPadding(width) }}>
-    <View style={{ overflow: 'hidden', borderRadius: theme.radii.xl, backgroundColor: theme.colors.softBeige }}>
+    <View style={{ overflow: 'hidden', borderRadius: theme.radii.xl, backgroundColor: theme.colors.white }}>
       {image ? <StorefrontImage image={image} alt={collection?.name ?? 'The current edit'}
         style={{ width: '100%', aspectRatio: 1.7 }} /> : null}
       <View style={{ paddingHorizontal: 22, paddingVertical: 24, alignItems: 'flex-start' }}>

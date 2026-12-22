@@ -42,7 +42,7 @@ export function CategoryOfferSunburst({ offer }: { offer: Promotion }) {
       </Svg>
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
         <AppText style={{ fontFamily: theme.fonts.manropeBold, fontSize: size === 64 ? 13 : size === 56 ? 12 : 11, lineHeight: size === 64 ? 14 : size === 56 ? 13 : 12,
-          color: theme.colors.promoCream, textAlign: 'center', fontVariant: ['tabular-nums'], includeFontPadding: false }}>{amount}</AppText>
+          color: theme.colors.promoCream, textAlign: 'center', fontVariant: ['tabular-nums', 'lining-nums'], includeFontPadding: false }}>{amount}</AppText>
         <AppText style={{ fontFamily: theme.fonts.manropeBold, fontSize: size === 64 ? 11 : size === 56 ? 10 : 9, lineHeight: size === 64 ? 12 : size === 56 ? 11 : 10,
           letterSpacing: 0.5, color: theme.colors.promoCream, textAlign: 'center', includeFontPadding: false }}>OFF</AppText>
       </View>

@@ -11,7 +11,7 @@ export function PaginationControls({ page, totalPages, loading = false, error, o
   return <View style={{ alignItems: 'center', gap: 9, paddingVertical: 20 }}>
     {error ? <AppText variant="navLabel" style={{ color: theme.colors.error, textAlign: 'center' }}>{error}</AppText> : null}
     <AppButton variant="outline" loading={loading} onPress={onLoadMore}>Load More</AppButton>
-    <AppText variant="navLabel" style={{ color: theme.colors.inkMuted, fontVariant: ['tabular-nums'] }}>
+    <AppText variant="navLabel" style={{ color: theme.colors.inkMuted, fontVariant: ['tabular-nums', 'lining-nums'] }}>
       Page {page} of {totalPages}
     </AppText>
   </View>;

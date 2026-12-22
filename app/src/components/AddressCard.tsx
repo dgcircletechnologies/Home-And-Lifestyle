@@ -42,16 +42,16 @@ export function AddressCard({ address, mode = 'management', selected = false, bu
     </View>
     <AppText variant="navLabel" style={{ color: theme.colors.inkSecondary }}>{address.line1}</AppText>
     {address.line2 ? <AppText variant="navLabel" style={{ color: theme.colors.inkSecondary }}>{address.line2}</AppText> : null}
-    <AppText variant="navLabel" style={{ color: theme.colors.inkSecondary, fontVariant: ['tabular-nums'] }}>
+    <AppText variant="navLabel" style={{ color: theme.colors.inkSecondary, fontVariant: ['tabular-nums', 'lining-nums'] }}>
       {address.city}, {address.state} {address.pinCode}
     </AppText>
-    <AppText variant="navLabel" style={{ color: theme.colors.inkSecondary, fontVariant: ['tabular-nums'], marginTop: 4 }}>
+    <AppText variant="navLabel" style={{ color: theme.colors.inkSecondary, fontVariant: ['tabular-nums', 'lining-nums'], marginTop: 4 }}>
       +91 {address.phone}
     </AppText>
   </>;
-  const cardStyle = { padding: 16, backgroundColor: theme.colors.surface,
+  const cardStyle = { padding: 16, minHeight: 190, backgroundColor: theme.colors.surface,
     borderRadius: theme.radii.xl, borderWidth: selected ? 2 : 1,
-    borderColor: selected ? theme.colors.accent : theme.colors.border, ...theme.shadows.card };
+    borderColor: selected || address.isDefault ? theme.colors.caramelBrown : theme.colors.border, ...theme.shadows.card };
   if (mode === 'selection') return <Pressable accessibilityRole="radio" accessibilityState={{ checked: selected, disabled: busy }}
     accessibilityLabel={`${address.fullName}, ${address.line1}, ${address.city}, ${address.pinCode}`}
     disabled={busy} onPress={() => onSelect?.(address)} style={cardStyle}>{content}</Pressable>;
@@ -62,7 +62,7 @@ export function AddressCard({ address, mode = 'management', selected = false, bu
       color: destructive ? theme.colors.error : theme.colors.accent }}>{label}</AppText>
   </Pressable>;
   return <View style={cardStyle}>{content}
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 10, paddingTop: 6,
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 'auto', paddingTop: 6,
       borderTopWidth: 1, borderTopColor: theme.colors.border }}>
       {onEdit ? action('Edit', () => onEdit(address)) : null}
       {!address.isDefault && onSetDefault ? action('Set as Default', () => onSetDefault(address)) : null}

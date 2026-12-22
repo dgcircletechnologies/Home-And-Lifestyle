@@ -55,7 +55,7 @@ export function CartItemRow({ item, busy = false, onQuantity, onRemove,
       </View>
       <View style={{ alignItems: 'flex-end', flexShrink: 0 }}>
         <AppText variant="navLabel" style={{ color: theme.colors.inkMuted, fontSize: 11 }}>Line total</AppText>
-        <AppText variant="price" style={{ fontVariant: ['tabular-nums'] }}>
+        <AppText variant="price" style={{ fontVariant: ['tabular-nums', 'lining-nums'] }}>
           {formatInr(item.effectiveUnitPricePaise * item.quantity)}
         </AppText>
       </View>
@@ -71,7 +71,7 @@ export function CartItemRow({ item, busy = false, onQuantity, onRemove,
           <Minus color={theme.colors.ink} size={16} weight="regular" />
         </AnimatedIconButton>
         <AppText variant="navLabel" style={{ minWidth: 24, textAlign: 'center',
-          fontFamily: theme.fonts.manropeBold, fontVariant: ['tabular-nums'] }}>{item.quantity}</AppText>
+          fontFamily: theme.fonts.manropeBold, fontVariant: ['tabular-nums', 'lining-nums'] }}>{item.quantity}</AppText>
         <AnimatedIconButton accessibilityRole="button" accessibilityLabel="Increase quantity"
           accessibilityState={{ disabled: busy || stock <= 0 || item.quantity >= stock }}
           disabled={busy || stock <= 0 || item.quantity >= stock}

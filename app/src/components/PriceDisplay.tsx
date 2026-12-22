@@ -21,10 +21,10 @@ export function PriceDisplay({ price, originalPrice, hasMultipleVariants = false
   if (price === null) return <AppText variant="bodyMedium" style={{ color: hero ? theme.colors.creamText : theme.colors.inkSecondary }}>Price on request</AppText>;
   const discounted = originalPrice !== null && originalPrice !== undefined && originalPrice > price;
   return (
-    <View style={[{ flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', columnGap: theme.spacing.sm, rowGap: theme.spacing.xs }, style]}>
-      {(startsFrom || hasMultipleVariants) && <AppText variant="startsFrom" style={{ color: hero ? theme.colors.creamText : theme.colors.inkMuted, opacity: hero ? 0.8 : 1 }}>Starts from</AppText>}
-      <AppText variant="price" style={{ color: hero ? theme.colors.creamText : theme.colors.price }}>{formatInr(price)}</AppText>
-      {discounted && <AppText variant="startsFrom" style={{ color: hero ? theme.colors.creamText : theme.colors.priceOriginalStrike, textDecorationLine: 'line-through', textDecorationColor: hero ? theme.colors.creamText : theme.colors.priceOriginalStrike, opacity: hero ? 0.75 : 1 }}>{formatInr(originalPrice)}</AppText>}
+    <View style={[{ flexDirection: 'row', alignItems: 'baseline', flexWrap: 'nowrap', columnGap: 2, minWidth: 0 }, style]}>
+      {(startsFrom || hasMultipleVariants) && <AppText variant="startsFrom" numberOfLines={1} style={{ flexShrink: 1, minWidth: 0, fontSize: 10, color: hero ? theme.colors.creamText : theme.colors.inkMuted, opacity: hero ? 0.8 : 1 }}>Starts from</AppText>}
+      <AppText variant="price" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.9} style={{ flexShrink: 0, color: hero ? theme.colors.creamText : theme.colors.price }}>{formatInr(price)}</AppText>
+      {discounted && <AppText variant="startsFrom" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.9} style={{ flexShrink: 0, fontSize: 10, color: hero ? theme.colors.creamText : theme.colors.priceOriginalStrike, textDecorationLine: 'line-through', textDecorationColor: hero ? theme.colors.creamText : theme.colors.priceOriginalStrike, opacity: hero ? 0.75 : 1 }}>{formatInr(originalPrice)}</AppText>}
     </View>
   );
 }

@@ -16,7 +16,8 @@
       "expo-font",
       "expo-splash-screen",
       "expo-status-bar",
-      "expo-video"
+      "expo-video",
+      ["expo-image-picker", { "photosPermission": "Choose photos to support your return request.", "cameraPermission": false, "microphonePermission": false }]
     ]
   }
 }

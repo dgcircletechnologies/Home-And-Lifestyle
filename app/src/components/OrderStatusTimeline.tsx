@@ -30,7 +30,7 @@ export function OrderStatusTimeline({ order }: OrderStatusTimelineProps) {
           <AppText variant="cardTitle" style={{ color: current ? theme.colors.accent : theme.colors.ink }}>
             {event.label}</AppText>
           <AppText variant="navLabel" style={{ color: theme.colors.inkMuted, fontSize: 11,
-            fontVariant: ['tabular-nums'] }}>{formatIst(event.createdAt, true)}</AppText>
+            fontVariant: ['tabular-nums', 'lining-nums'] }}>{formatIst(event.createdAt, true)}</AppText>
           {event.note ? <AppText variant="navLabel" style={{ color: theme.colors.inkSecondary,
             marginTop: 3 }}>{event.note}</AppText> : null}
         </View>

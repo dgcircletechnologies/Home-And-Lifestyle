@@ -3,6 +3,14 @@ import type { TextStyle, ViewStyle } from 'react-native';
 /** Customer storefront palette. Existing aliases keep component interfaces stable. */
 export const colors = {
   warmIvory: '#F4EFE6',
+  cream: '#FAF6F1',
+  deepBlack: '#141414',
+  eucalyptus: '#4A6343',
+  sage: '#5E7157',
+  sageLight: '#7C8F74',
+  slateBlue: '#3A5B78',
+  warmAmber: '#9A6324',
+  terracottaRed: '#A63D32',
   softBeige: '#E5D6C4',
   sand: '#D5BCA1',
   caramelBrown: '#8B5E3C',
@@ -35,9 +43,9 @@ export const colors = {
   borderStrong: 'rgba(170, 160, 147, 0.6)',
   white: '#FFFFFF',
   creamText: '#F4EFE6',
-  success: '#8B5E3C',
-  warning: '#B45309',
-  error: '#B91C1C',
+  success: '#4A6343',
+  warning: '#9A6324',
+  error: '#A63D32',
   elevated: '#FFFFFF',
   primary: '#8B5E3C',
   primaryHover: '#734D30',
@@ -58,16 +66,16 @@ export const fonts = {
   manropeBold: 'Manrope_700Bold',
 } as const;
 
-const numeric: TextStyle['fontVariant'] = ['tabular-nums'];
+const numeric: TextStyle['fontVariant'] = ['tabular-nums', 'lining-nums'];
 export const typography = {
-  heroHeading: { fontFamily: fonts.cormorantBoldItalic, fontSize: 44, lineHeight: 48, color: colors.ink },
-  sectionHeading: { fontFamily: fonts.cormorantBoldItalic, fontSize: 34, lineHeight: 39, color: colors.ink },
-  pageHeading: { fontFamily: fonts.cormorantBoldItalic, fontSize: 38, lineHeight: 42, color: colors.ink },
+  heroHeading: { fontFamily: fonts.cormorantBold, fontSize: 44, lineHeight: 48, color: colors.ink },
+  sectionHeading: { fontFamily: fonts.cormorantBold, fontSize: 34, lineHeight: 39, color: colors.ink },
+  pageHeading: { fontFamily: fonts.cormorantBold, fontSize: 38, lineHeight: 42, color: colors.ink },
   eyebrow: { fontFamily: fonts.manropeBold, fontSize: 12, lineHeight: 18, letterSpacing: 1.7, textTransform: 'uppercase', color: colors.accent },
   body: { fontFamily: fonts.manropeRegular, fontSize: 16, lineHeight: 26, color: colors.inkSecondary },
   bodyMedium: { fontFamily: fonts.manropeMedium, fontSize: 16, lineHeight: 25, color: colors.inkSecondary },
   cardTitle: { fontFamily: fonts.manropeSemiBold, fontSize: 15, lineHeight: 21, color: colors.charcoal },
-  price: { fontFamily: fonts.manropeBold, fontSize: 16, lineHeight: 22, color: colors.price, fontVariant: numeric },
+  price: { fontFamily: fonts.manropeBold, fontSize: 18, lineHeight: 23, color: colors.price, fontVariant: numeric },
   startsFrom: { fontFamily: fonts.manropeMedium, fontSize: 12, lineHeight: 17, color: colors.inkMuted, fontVariant: numeric },
   button: { fontFamily: fonts.manropeSemiBold, fontSize: 14, lineHeight: 20, color: colors.creamText },
   navLabel: { fontFamily: fonts.manropeMedium, fontSize: 13, lineHeight: 19, color: colors.ink },

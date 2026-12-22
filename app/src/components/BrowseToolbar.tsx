@@ -32,7 +32,7 @@ export function BrowseToolbar({ filters, sort, facets = {}, shown, total, showFi
           {active ? <View style={{ minWidth: 26, height: 19, borderRadius: theme.radii.pill,
             backgroundColor: theme.colors.accent, alignItems: 'center', justifyContent: 'center' }}>
             <AppText variant="navLabel" style={{ color: theme.colors.white, fontSize: 10,
-              lineHeight: 15, fontVariant: ['tabular-nums'] }}>({active})</AppText>
+              lineHeight: 15, fontVariant: ['tabular-nums', 'lining-nums'] }}>({active})</AppText>
           </View> : null}
         </View>
       </AnimatedIconButton> : null}
@@ -48,7 +48,7 @@ export function BrowseToolbar({ filters, sort, facets = {}, shown, total, showFi
     </View>
     <View style={{ marginTop: 10, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
       <AppText variant="navLabel" numberOfLines={1} style={{ flexShrink: 1, fontSize: 12,
-        color: theme.colors.inkSecondary, fontVariant: ['tabular-nums'] }}>
+        color: theme.colors.inkSecondary, fontVariant: ['tabular-nums', 'lining-nums'] }}>
         {total ? `Showing ${number.format(shown)} of ${number.format(total)} products` : 'Showing 0 products'}
       </AppText>
       {active > 0 && onClearAll ? <Pressable accessibilityRole="button" accessibilityLabel="Clear all filters" onPress={onClearAll} hitSlop={8}>

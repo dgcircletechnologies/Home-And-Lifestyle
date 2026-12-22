@@ -14,8 +14,8 @@ export type SearchBarProps = Pick<TextInputProps, 'autoFocus' | 'onSubmitEditing
 export function SearchBar({ value, onChangeText, onClear, onSearch, ...props }: SearchBarProps) {
   const [focused, setFocused] = useState(false);
   return <View style={{ height: 50, flexDirection: 'row', alignItems: 'center',
-    backgroundColor: theme.colors.surface, borderRadius: theme.radii.pill,
-    borderWidth: 1, borderColor: focused ? theme.colors.accent : theme.colors.borderStrong }}>
+    backgroundColor: '#FFFCF7', borderRadius: theme.radii.pill,
+    borderWidth: 1, borderColor: theme.colors.caramelBrown }}>
     {onSearch ? <AnimatedIconButton accessibilityRole="button" accessibilityLabel="Search products"
       onPress={onSearch} hitSlop={4} size={42} style={{ marginLeft: 4 }}>
       <MagnifyingGlass color={theme.colors.inkSecondary} size={19} weight="regular" />

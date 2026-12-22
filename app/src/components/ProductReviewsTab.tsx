@@ -25,7 +25,7 @@ export function ProductReviewsTab({ slug, reviews, loading, loadingMore, error, 
         {count ? reviews.summary.averageRating?.toFixed(1) ?? '—' : '—'}
       </AppText>
       <StarRating rating={reviews.summary.averageRating ?? 0} size={17} />
-      <AppText variant="navLabel" style={{ color: theme.colors.inkMuted, fontVariant: ['tabular-nums'] }}>
+      <AppText variant="navLabel" style={{ color: theme.colors.inkMuted, fontVariant: ['tabular-nums', 'lining-nums'] }}>
         {count} {count === 1 ? 'review' : 'reviews'}
       </AppText>
     </View> : null}

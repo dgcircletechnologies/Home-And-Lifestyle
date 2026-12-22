@@ -47,7 +47,7 @@ export function BlogDetailScreen() {
         <View style={{ padding: 16, paddingBottom: 48, alignItems: 'flex-start' }}>
         {post.category ? <AppText variant="eyebrow" style={{ marginBottom: 10 }}>{post.category}</AppText> : null}
         <AppText variant="pageHeading" style={{ marginBottom: 10 }}>{post.title}</AppText>
-        <AppText variant="navLabel" style={{ color: theme.colors.inkMuted, fontVariant: ['tabular-nums'], marginBottom: 17 }}>
+        <AppText variant="navLabel" style={{ color: theme.colors.inkMuted, fontVariant: ['tabular-nums', 'lining-nums'], marginBottom: 17 }}>
           {post.authorName} · {post.publishedAt ? formatIst(post.publishedAt) : 'Recently published'} · {post.readTimeMinutes} min read
         </AppText>
         {post.coverImageUrl ? <StorefrontImage image={{ url: post.coverImageUrl, altText: post.title }} alt={post.title}

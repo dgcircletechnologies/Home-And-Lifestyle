@@ -48,7 +48,7 @@ function CategoryOfferBadge({ label, homeGrid }: { label: string; homeGrid: bool
     maxWidth: homeGrid ? '90%' : '82%', borderRadius: theme.radii.pill,
     shadowColor: '#25221F', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.3,
     shadowRadius: 5, elevation: 5 }}>
-    <LinearGradient colors={['#C85542', '#B84A39', '#8B5E3C']} locations={[0, 0.55, 1]}
+    <LinearGradient colors={['#E5D6C4', '#D5BCA1', '#C6A989']} locations={[0, 0.55, 1]}
       start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
       onLayout={event => { const next = event.nativeEvent.layout.width; if (next !== width) setWidth(next); }}
       style={{ overflow: 'hidden', borderRadius: theme.radii.pill, borderWidth: 1,
@@ -57,11 +57,11 @@ function CategoryOfferBadge({ label, homeGrid }: { label: string; homeGrid: bool
       {!reducedMotion && <Animated.View style={{ position: 'absolute', top: -10, bottom: -10, left: 0,
         width: 20, backgroundColor: 'rgba(255,255,255,0.22)',
         transform: [{ translateX: sheenX }, { rotate: '20deg' }] }} />}
-      <AppText variant="navLabel" numberOfLines={1} style={{ position: 'relative', color: '#FFFFFF',
+      <AppText variant="navLabel" numberOfLines={1} style={{ position: 'relative', color: '#25221F',
         fontFamily: theme.fonts.manropeBold, fontWeight: '700', fontSize: homeGrid ? 10 : 11,
         lineHeight: homeGrid ? 14 : 15, textTransform: 'uppercase', letterSpacing: 0.4,
         textShadowColor: 'rgba(37,34,31,0.28)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2,
-        fontVariant: ['tabular-nums'] }}>{label}</AppText>
+        fontVariant: ['tabular-nums', 'lining-nums'] }}>{label}</AppText>
     </LinearGradient>
   </View>;
 }

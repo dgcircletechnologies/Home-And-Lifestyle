@@ -1,10 +1,13 @@
 import React from 'react';
-import { Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { theme } from '../config/theme';
+import { AppText } from './AppText';
 
-export type EditorialHeadingProps = { name?: string };
-
-export function EditorialHeading({ name = 'EditorialHeading' }: EditorialHeadingProps) {
-  return <SafeAreaView style={{ backgroundColor: theme.colors.background }}><View style={{ padding: theme.spacing.md, borderColor: theme.colors.border, borderWidth: 1, borderRadius: theme.spacing.sm, backgroundColor: theme.colors.surface }}><Text style={{ color: theme.colors.ink, fontFamily: theme.typography.display, fontSize: 18 }}>{name}</Text><Text style={{ marginTop: theme.spacing.xs, color: theme.colors.muted }}>Placeholder — Pending implementation</Text></View></SafeAreaView>;
+export function EditorialHeading({ title, size = 38 }: { title: string; size?: number }) {
+  const words = title.trim().split(/\s+/);
+  const last = words.pop() ?? '';
+  return <AppText accessibilityRole="header" style={{ fontFamily: theme.fonts.cormorantBold,
+    fontSize: size, lineHeight: size + 5, color: theme.colors.charcoal }}>
+    {words.length ? `${words.join(' ')} ` : ''}<AppText style={{ fontFamily: theme.fonts.cormorantBoldItalic,
+      fontSize: size, lineHeight: size + 5, color: theme.colors.charcoal }}>{last}</AppText>
+  </AppText>;
 }

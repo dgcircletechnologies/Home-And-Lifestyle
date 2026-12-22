@@ -22,6 +22,7 @@ import { AppFooter } from '../components/AppFooter';
 import { NewsletterSection } from '../components/NewsletterSection';
 import { BlogCard } from '../components/BlogCard';
 import { HomeSectionFrame, HomeSectionHeader } from '../components/HomeSectionLayout';
+import { HomeFaqSection } from '../components/HomeFaqSection';
 import { useTabBarClearance } from '../components/TabBar';
 import { useInitialLoad } from '../state/InitialLoadContext';
 
@@ -166,6 +167,7 @@ export function HomeScreen() {
         <ThoughtfulGestureSection products={content.giftProducts} giftingCollection={content.giftingCollection} />
         <NewsletterSection />
         <HomeJournalSection posts={journalPosts} />
+        <HomeFaqSection />
         <AppFooter />
       </ScrollView> : <LoadingState />}
   </View>;

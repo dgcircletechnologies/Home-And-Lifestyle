@@ -21,7 +21,7 @@ function BlogTopicBadge({ topic }: { topic: string }) {
     return () => sheen.stop();
   }, [progress, reducedMotion]);
   const sheenX = progress.interpolate({ inputRange: [0, 1], outputRange: [-32, width + 32] });
-  return <LinearGradient pointerEvents="none" colors={['#C85542', '#B84A39', '#8B5E3C']}
+  return <LinearGradient pointerEvents="none" colors={['#E5D6C4', '#D5BCA1', '#C6A989']}
     locations={[0, 0.55, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
     onLayout={event => { const next = event.nativeEvent.layout.width; if (next !== width) setWidth(next); }}
     style={{ position: 'absolute', top: 12, left: 12, maxWidth: '85%', overflow: 'hidden',
@@ -31,7 +31,7 @@ function BlogTopicBadge({ topic }: { topic: string }) {
       width: 20, backgroundColor: 'rgba(255,255,255,0.22)',
       transform: [{ translateX: sheenX }, { rotate: '20deg' }] }} />}
     <AppText numberOfLines={1} style={{ fontFamily: theme.fonts.manropeBold, fontSize: 11,
-      lineHeight: 14, color: '#FFFFFF' }}>{topic}</AppText>
+      lineHeight: 14, color: '#25221F' }}>{topic}</AppText>
   </LinearGradient>;
 }
 export function BlogCard({ post, onPress }: BlogCardProps) {
@@ -46,7 +46,7 @@ export function BlogCard({ post, onPress }: BlogCardProps) {
       opacity: pressed ? 0.94 : 1,
       ...theme.shadows.card,
     })}>
-    <View style={{ position: 'relative', width: '100%', aspectRatio: 32 / 23, overflow: 'hidden', backgroundColor: theme.colors.softBeige }}>
+    <View style={{ position: 'relative', width: '100%', aspectRatio: 7 / 6, overflow: 'hidden', backgroundColor: theme.colors.softBeige }}>
       <StorefrontImage image={post.coverImageUrl ? { url: post.coverImageUrl, altText: post.title } : null}
         alt={post.title} style={{ width: '100%', height: '100%' }} />
       <LinearGradient pointerEvents="none" colors={['rgba(37,34,31,0)', 'rgba(37,34,31,0.20)']}
@@ -58,7 +58,7 @@ export function BlogCard({ post, onPress }: BlogCardProps) {
         fontSize: 15, lineHeight: 20, color: theme.colors.charcoal }}>{post.title}</AppText>
       {post.excerpt ? <AppText numberOfLines={2} style={{ marginTop: 8, fontFamily: theme.fonts.manropeRegular,
         fontSize: 13, lineHeight: 20, color: theme.colors.inkSecondary }}>{post.excerpt}</AppText> : null}
-      {(dateLabel || hasReadTime) ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginTop: 14 }}>
+      {(dateLabel || hasReadTime) ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginTop: 14, borderTopWidth: 1, borderColor: theme.colors.softBeige, paddingTop: 10 }}>
         {dateLabel ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
           <CalendarBlank size={14} color={theme.colors.warmTaupe} weight="regular" />
           <AppText style={{ fontFamily: theme.fonts.manropeRegular, color: theme.colors.inkSecondary,
@@ -68,7 +68,7 @@ export function BlogCard({ post, onPress }: BlogCardProps) {
         {hasReadTime ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
           <Clock size={14} color={theme.colors.warmTaupe} weight="regular" />
           <AppText style={{ fontFamily: theme.fonts.manropeRegular, color: theme.colors.inkSecondary,
-            fontSize: 12, lineHeight: 16, fontVariant: ['tabular-nums'] }}>{post.readTimeMinutes} {post.readTimeMinutes === 1 ? 'min' : 'mins'} read</AppText>
+            fontSize: 12, lineHeight: 16, fontVariant: ['tabular-nums', 'lining-nums'] }}>{post.readTimeMinutes} {post.readTimeMinutes === 1 ? 'min' : 'mins'} read</AppText>
         </View> : null}
       </View> : null}
     </View>

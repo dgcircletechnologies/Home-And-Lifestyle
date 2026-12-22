@@ -81,7 +81,7 @@ export function GiftWrapOption({ item, disabled = false, onChange, registerFlush
           color: theme.colors.ink, fontFamily: theme.fonts.manropeRegular, fontSize: 13,
           textAlignVertical: 'top' }} />
       <AppText variant="navLabel" style={{ textAlign: 'right', color: theme.colors.inkMuted,
-        fontSize: 11, fontVariant: ['tabular-nums'], marginTop: 4 }}>{draft.length}/250</AppText>
+        fontSize: 11, fontVariant: ['tabular-nums', 'lining-nums'], marginTop: 4 }}>{draft.length}/250</AppText>
     </View> : null}
     {saving ? <AppText variant="navLabel" style={{ color: theme.colors.inkMuted }}>Saving gift options…</AppText> : null}
     {error ? <AppText variant="navLabel" style={{ color: theme.colors.error }}>{error}</AppText> : null}

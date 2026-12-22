@@ -39,13 +39,13 @@ function CheckoutLine({ item, onGiftChange, registerFlush }: { item: CartLine;
       <View style={{ flex: 1, minWidth: 0 }}>
         <AppText variant="cardTitle" numberOfLines={2}>{item.product?.name ?? 'Unavailable piece'}</AppText>
         <AppText variant="navLabel" style={{ color: theme.colors.inkMuted, fontSize: 11,
-          fontVariant: ['tabular-nums'] }}>SKU {item.variant?.sku ?? '—'} · Qty {item.quantity}</AppText>
+          fontVariant: ['tabular-nums', 'lining-nums'] }}>SKU {item.variant?.sku ?? '—'} · Qty {item.quantity}</AppText>
         {attributes ? <AppText variant="navLabel" style={{ color: theme.colors.inkSecondary,
           fontSize: 11 }}>{attributes}</AppText> : null}
         <PriceDisplay price={item.effectiveUnitPricePaise}
           originalPrice={item.effectiveUnitPricePaise < item.unitPricePaise ? item.unitPricePaise : null} />
       </View>
-      <AppText variant="price" style={{ fontVariant: ['tabular-nums'] }}>
+      <AppText variant="price" style={{ fontVariant: ['tabular-nums', 'lining-nums'] }}>
         {formatInr(item.effectiveUnitPricePaise * item.quantity)}</AppText>
     </View>
     {item.warning ? <AppText variant="navLabel" style={{ color: theme.colors.error,

@@ -65,7 +65,7 @@ function OffersBand({ offers }: { offers: Promotion[] }) {
         opacity: pressed ? 0.72 : 1 })}>
       <OfferIcon offer={offer} />
       <AppText variant="navLabel" numberOfLines={1} style={{ color: theme.colors.charcoal,
-        fontFamily: theme.fonts.manropeMedium, fontVariant: ['tabular-nums'], fontSize: 15, lineHeight: 20 }}>
+        fontFamily: theme.fonts.manropeMedium, fontVariant: ['tabular-nums', 'lining-nums'], fontSize: 15, lineHeight: 20 }}>
         {offerText(offer)}
       </AppText>
     </Pressable>)}

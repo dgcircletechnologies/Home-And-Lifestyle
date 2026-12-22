@@ -21,7 +21,7 @@ export function ProductOfferCallout({ offer }: ProductOfferCalloutProps) {
         backgroundColor: theme.colors.caramelBrown }}>
         <Tag color={theme.colors.white} size={12} weight="regular" />
         <AppText variant="navLabel" style={{ color: theme.colors.white, fontSize: 11,
-          fontFamily: theme.fonts.manropeSemiBold, fontVariant: ['tabular-nums'] }}>{label}</AppText>
+          fontFamily: theme.fonts.manropeSemiBold, fontVariant: ['tabular-nums', 'lining-nums'] }}>{label}</AppText>
       </View>
       <AppText variant="cardTitle" style={{ flexShrink: 1, fontSize: 14 }}>{offer.title}</AppText>
     </View>

@@ -5,12 +5,13 @@ import { theme } from '../config/theme';
 import type { Cart } from '../types';
 import { AppButton } from './AppButton';
 import { AppText } from './AppText';
-import { CouponBox } from './CouponBox';
+import { CartCouponTicket } from './CartCouponTicket';
+import { Pressable } from 'react-native';
 import { formatInr } from './PriceDisplay';
 
 export type OrderSummaryCardProps = { summary: Cart; hasStockIssues: boolean;
   checkingOut?: boolean; disabled?: boolean; checkoutLabel?: string; showCoupon?: boolean;
-  onCheckout: () => void; onCouponApplied?: (cart: Cart) => void };
+  onCheckout: () => void; onCouponApplied?: (cart: Cart) => void; onViewOffers?: () => void };
 
 function Line({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
   return <View style={{ flexDirection: 'row', justifyContent: 'space-between',
@@ -19,13 +20,13 @@ function Line({ label, value, accent = false }: { label: string; value: string; 
       fontSize: 13, lineHeight: 19, color: accent ? theme.colors.price : theme.colors.inkSecondary }}>{label}</AppText>
     <AppText style={{ flexShrink: 0, textAlign: 'right', fontFamily: theme.fonts.manropeSemiBold,
       fontSize: 13, lineHeight: 19, color: accent ? theme.colors.price : theme.colors.charcoal,
-      fontVariant: ['tabular-nums'] }}>{value}</AppText>
+      fontVariant: ['tabular-nums', 'lining-nums'] }}>{value}</AppText>
   </View>;
 }
 
 export function OrderSummaryCard({ summary, hasStockIssues, checkingOut = false,
   disabled = false, checkoutLabel = 'Proceed to Checkout →', showCoupon = false,
-  onCheckout, onCouponApplied }: OrderSummaryCardProps) {
+  onCheckout, onCouponApplied, onViewOffers }: OrderSummaryCardProps) {
   const canCheckout = summary.canCheckout && !hasStockIssues && !checkingOut && !disabled;
   return <View style={{ padding: 20, borderRadius: theme.radii.lg,
     borderWidth: 1, borderColor: theme.colors.borderSubtle, backgroundColor: theme.colors.white,
@@ -57,13 +58,16 @@ export function OrderSummaryCard({ summary, hasStockIssues, checkingOut = false,
       <AppText style={{ flex: 1, fontFamily: theme.fonts.manropeSemiBold,
         fontSize: 17, lineHeight: 23, color: theme.colors.charcoal }}>Estimated Total</AppText>
       <AppText style={{ flexShrink: 0, fontFamily: theme.fonts.manropeBold,
-        fontSize: 21, lineHeight: 28, fontVariant: ['tabular-nums'],
+        fontSize: 21, lineHeight: 28, fontVariant: ['tabular-nums', 'lining-nums'],
         color: theme.colors.price }}>{formatInr(summary.estimatedTotalPaise)}</AppText>
     </View>
-    {showCoupon ? <View style={{ marginTop: 21 }}><CouponBox embedded onApplied={onCouponApplied} /></View> : null}
+    {showCoupon ? <View style={{ marginTop: 21 }}><CartCouponTicket summary={summary} onApplied={onCouponApplied} /></View> : null}
     {hasStockIssues ? <AppText variant="navLabel" style={{ color: theme.colors.error,
       marginTop: 10 }}>Adjust or remove unavailable items before checkout.</AppText> : null}
-    <View style={{ marginTop: 19 }}>
+    {showCoupon && onViewOffers ? <Pressable accessibilityRole="button" onPress={onViewOffers}
+      style={{ alignItems: 'center', paddingVertical: 12, marginTop: 4 }}><AppText numberOfLines={1}
+      style={{ color: theme.colors.caramelBrown, fontFamily: theme.fonts.manropeBold }}>View all ›</AppText></Pressable> : null}
+    <View style={{ marginTop: showCoupon ? 0 : 19 }}>
       <AppButton variant="primary" size="lg" disabled={!canCheckout} loading={checkingOut}
         contentStyle={showCoupon ? { paddingVertical: 14 } : undefined}
         onPress={onCheckout} textStyle={{ fontFamily: theme.fonts.manropeSemiBold,

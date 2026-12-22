@@ -10,6 +10,7 @@ export function PolicyQuestions() {
   return <View style={{ marginTop: 22, padding: 20, borderRadius: theme.radii.xl, backgroundColor: theme.colors.surfaceMuted, alignItems: 'flex-start', gap: 8 }}>
     <AppText variant="eyebrow">NEED A HAND?</AppText><AppText variant="sectionHeading">We’d love to help.</AppText>
     <AppText variant="body">Reach out and we’ll help you find the answer.</AppText>
-    <AppButton onPress={() => navigation.navigate('Contact')} style={{ marginTop: 6 }}>Contact Support →</AppButton>
+    <AppButton size="lg" onPress={() => navigation.navigate('Contact')} style={{ marginTop: 6 }}
+      contentStyle={{ paddingHorizontal: 26, paddingVertical: 14 }} textStyle={{ fontSize: 16 }}>Contact Support →</AppButton>
   </View>;
 }
