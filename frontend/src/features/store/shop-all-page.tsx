@@ -30,6 +30,27 @@ const count = (draft: Draft) => groups.reduce((sum, key) => sum + (draft[key] ? 
 const pageNumbers = (page: number, total: number) => Array.from(new Set([1, total, page - 1, page, page + 1].filter(n => n >= 1 && n <= total))).sort((a, b) => a - b);
 const formatSlugTitle = (slug: string) => slug.trim().replace(/[-_]+/g, ' ').replace(/\b\w/g, char => char.toUpperCase());
 
+function FilterCheckbox({ checked, onChange, label }: { checked: boolean; onChange: (checked: boolean) => void; label: string }) {
+  return (
+    <label>
+      <span
+        className={`shop-filter-checkbox relative inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border transition-colors ${
+          checked ? 'border-[#8B5E3C] bg-[#8B5E3C]' : 'border-[#887D70] bg-transparent'
+        }`}
+      >
+        <input
+          type="checkbox"
+          className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+          checked={checked}
+          onChange={event => onChange(event.target.checked)}
+        />
+        {checked && <Check className="pointer-events-none h-3.5 w-3.5 text-white" strokeWidth={2.6} aria-hidden="true" />}
+      </span>
+      <span>{label}</span>
+    </label>
+  );
+}
+
 export function ShopAllPage({ categorySlug, collectionSlug }: { categorySlug?: string; collectionSlug?: string } = {}) {
   const router = useRouter(), pathname = usePathname(), params = useSearchParams(), query = params.toString();
   const [categoryDetail, setCategoryDetail] = useState<Awaited<ReturnType<typeof catalog.category>> | null>(null);
@@ -50,7 +71,7 @@ export function ShopAllPage({ categorySlug, collectionSlug }: { categorySlug?: s
   const filterTrigger = useRef<HTMLButtonElement>(null), filterPanel = useRef<HTMLDivElement>(null);
   const drawerReturnFocus = useRef<HTMLElement | null>(null), pendingGroup = useRef<string | null>(null);
   const sortTrigger = useRef<HTMLButtonElement>(null), sortBox = useRef<HTMLDivElement>(null);
-  const heading = useRef<HTMLHeadingElement>(null), firstLoad = useRef(true), request = useRef(0), closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const heading = useRef<HTMLHeadingElement>(null), scrollOnLoad = useRef(false), request = useRef(0), closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (!categorySlug) return;
@@ -116,8 +137,10 @@ export function ShopAllPage({ categorySlug, collectionSlug }: { categorySlug?: s
         const next = new URLSearchParams(query); next.set('page', String(value.page));
         router.replace(`${pathname}?${next}`, { scroll: false });
       }
-      if (!firstLoad.current) heading.current?.scrollIntoView({ behavior: 'instant', block: 'start' });
-      firstLoad.current = false;
+      if (scrollOnLoad.current) {
+        scrollOnLoad.current = false;
+        heading.current?.scrollIntoView({ behavior: 'instant', block: 'start' });
+      }
     }).catch(() => { if (id === request.current && !controller.signal.aborted) { setLoadedQuery(query); setError(true); setLoading(false); } });
     return () => controller.abort();
   }, [query, retry, router, pathname, categorySlug, collectionSlug, categoryReady, categoryError, applied.category]);
@@ -211,33 +234,65 @@ export function ShopAllPage({ categorySlug, collectionSlug }: { categorySlug?: s
     if (!visible.length) return null;
     return <section className="shop-filter-group" key={group}>
       <h3><button type="button" data-filter-group={group} aria-expanded={expanded.has(group)} aria-controls={`shop-options-${group}`} onClick={() => toggleGroup(group)}>{names[group]}{filterChevron(17)}</button></h3>
-      {expanded.has(group) && <div id={`shop-options-${group}`} className="shop-filter-options filter-scrollbar">{visible.map(option => <label key={option.value}>
-        <input type="checkbox" checked={chosen.includes(option.value)} onChange={() => setDraft(previous => {
-          const values = new Set((previous[group] ?? '').split(',').filter(Boolean));
-          if (values.has(option.value)) values.delete(option.value); else values.add(option.value);
-          return { ...previous, [group]: [...values].join(',') };
-        })}/><span>{option.label}</span>
-      </label>)}</div>}
+      {expanded.has(group) && <div id={`shop-options-${group}`} className="shop-filter-options filter-scrollbar">{visible.map(option => (
+        <FilterCheckbox
+          key={option.value}
+          checked={chosen.includes(option.value)}
+          label={option.label}
+          onChange={() => setDraft(previous => {
+            const values = new Set((previous[group] ?? '').split(',').filter(Boolean));
+            if (values.has(option.value)) values.delete(option.value); else values.add(option.value);
+            return { ...previous, [group]: [...values].join(',') };
+          })}
+        />
+      ))}</div>}
     </section>;
   };
   return <div className="store-browse store-shop">
     <div className="store-browse-intro"><StoreBreadcrumb current={pageTitle} parent={categoryDetail?.parent ? { label: categoryDetail.parent.name, href: `/categories/${categoryDetail.parent.slug}` } : undefined}/><h1 ref={heading} tabIndex={-1} className="store-editorial-title"><StoreItalicLastWord text={pageTitle}/></h1>{(categoryDetail?.description || collectionDetail?.description) && <p>{categoryDetail?.description ?? collectionDetail?.description}</p>}</div>
-    <div className="shop-toolbar-shell">
+    <div className="shop-toolbar-shell relative z-30">
       <div className="shop-toolbar">
         <div className="shop-toolbar-left">
           <button ref={filterTrigger} type="button" onClick={() => openDrawer()}><SlidersHorizontal size={18}/><span>Filters</span>{active > 0 && <span className="shop-filter-count tabular-nums">({active})</span>}</button>
         </div>
         <div ref={sortBox} className="shop-sort" onKeyDown={sortKey}>
           <button ref={sortTrigger} type="button" aria-label={`Sort by, ${sorts.find(option => option.value === sort)?.label ?? 'Newest first'} selected`} aria-expanded={sortOpen} aria-haspopup="listbox" onClick={() => setSortOpen(value => !value)}><ArrowDownUp size={17}/><span>Sort by</span><ChevronDown className="shop-sort-chevron" size={15}/></button>
-          {sortOpen && <div role="listbox" aria-label="Sort products" className="shop-sort-menu">{sorts.map(option => <button key={option.value} type="button" role="option" aria-selected={sort === option.value} onClick={() => { navigate(next => { next.set('sort', option.value); next.delete('page'); }); setSortOpen(false); }}><span>{option.label}</span>{sort === option.value && <Check size={17}/>}</button>)}</div>}
+          {sortOpen && <div role="listbox" aria-label="Sort products" className="shop-sort-menu z-40">{sorts.map(option => <button key={option.value} type="button" role="option" aria-selected={sort === option.value} onClick={() => { navigate(next => { next.set('sort', option.value); next.delete('page'); }); setSortOpen(false); }}><span>{option.label}</span>{sort === option.value && <Check size={17}/>}</button>)}</div>}
         </div>
       </div>
-      <div className="shop-count-row"><p className="store-result-count tabular-nums" role="status" aria-live="polite">{loadingResults && data ? 'Updating results… ' : ''}{data ? total ? `Showing ${(displayPage - 1) * pageSize + 1}–${Math.min(displayPage * pageSize, total)} of ${total} products` : 'Showing 0 products' : 'Finding pieces…'}</p>{active > 0 && <button type="button" className="shop-clear" onClick={clear}>Clear all</button>}</div>
+      <div className="shop-count-row"><p className="store-result-count tabular-nums" role="status" aria-live="polite">{loadingResults && data ? 'Updating results… ' : ''}{data ? total ? `Showing ${(displayPage - 1) * pageSize + 1}–${Math.min(displayPage * pageSize, total)} of ${total} products` : 'Showing 0 products' : 'Finding pieces…'}</p></div>
     </div>
-    {(active > 0 || collectionSlug) && <div className="shop-chips flex flex-wrap items-center gap-2" aria-label="Applied filters">{collectionSlug && <span className="shop-scope-chip rounded-full px-3.5 py-1.5 text-[15px] sm:text-sm font-semibold text-store-charcoal max-w-full">Collection: {pageTitle}</span>}{filterSummaries.map(filter => <button key={`${filter.key}:${filter.value ?? ''}`} type="button" onClick={() => removeFilter(filter.key, filter.value)} aria-label={`Remove ${filter.label} filter`} className="rounded-full px-3.5 py-1.5 bg-white border border-store-taupe/40 text-[15px] sm:text-sm font-semibold text-store-charcoal max-w-full"><span className="min-w-0 break-words">{filter.label}</span><X size={14} className="shrink-0 text-store-charcoal" aria-hidden="true"/></button>)}</div>}
+    {(active > 0 || collectionSlug) && (
+      <div className="shop-chips-row mt-3 mb-6 flex flex-wrap items-center justify-between gap-3 md:mb-8" aria-label="Applied filters">
+        <div className="shop-chips flex flex-wrap items-center gap-2">
+          {collectionSlug && <span className="shop-scope-chip rounded-full px-3.5 py-1.5 text-[15px] sm:text-sm font-semibold text-store-charcoal max-w-full">Collection: {pageTitle}</span>}
+          {filterSummaries.map(filter => (
+            <button
+              key={`${filter.key}:${filter.value ?? ''}`}
+              type="button"
+              onClick={() => removeFilter(filter.key, filter.value)}
+              aria-label={`Remove ${filter.label} filter`}
+              className="shop-filter-chip group inline-flex items-center gap-1.5 rounded-full border border-[#C6A989] bg-[#E5D6C4] px-3.5 py-1.5 text-[13px] font-medium text-[#25221F] whitespace-nowrap transition-colors hover:bg-[#D5BCA1]"
+            >
+              <span className="min-w-0 break-words">{filter.label}</span>
+              <X size={14} className="h-3.5 w-3.5 shrink-0 text-[#5A3B24] transition-colors group-hover:text-[#25221F]" aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+        {active > 0 && (
+          <button
+            type="button"
+            className="shop-clear shrink-0 whitespace-nowrap text-[13.5px] font-medium text-[#734D30] underline underline-offset-4 transition-colors hover:text-[#25221F]"
+            onClick={clear}
+          >
+            Clear all
+          </button>
+        )}
+      </div>
+    )}
     {categoryError || (error && loadedQuery === query) ? <div className="store-empty" role="alert"><h2 className="store-section-emphasis"><StoreItalicLastWord text={`Couldn’t load ${categorySlug ? 'this category' : 'the catalogue'}`}/></h2><button onClick={() => { setCategoryError(false); setRetry(n => n + 1); }}>Try again</button><button onClick={() => router.push('/shop')}>Reset view</button></div>
-      : loadingResults && !data ? <div className="store-product-grid" aria-label="Loading products">{Array.from({ length: 8 }, (_, i) => <div className="shop-skeleton" key={i}><div/><span/><span/></div>)}</div>
-      : data?.items.length ? <><div className="store-product-grid" aria-busy={loadingResults}>{data.items.map(product => <ProductCard key={product.id} product={product} shop/>)}</div>{data.totalPages > 1 && <nav className="shop-pagination" aria-label="Product pages"><button disabled={displayPage === 1} onClick={() => navigate(next => next.set('page', String(displayPage - 1)))}>Previous</button>{pageNumbers(displayPage, data.totalPages).map((number, index, list) => <span key={number}>{index > 0 && number - list[index - 1] > 1 && <span aria-hidden="true">…</span>}<button aria-current={number === displayPage ? 'page' : undefined} aria-label={`Page ${number}`} onClick={() => navigate(next => next.set('page', String(number)))}>{number}</button></span>)}<button disabled={displayPage === data.totalPages} onClick={() => navigate(next => next.set('page', String(displayPage + 1)))}>Next</button></nav>}</>
+      : loadingResults && !data ? <div className="store-product-grid relative z-0" aria-label="Loading products">{Array.from({ length: 8 }, (_, i) => <div className="shop-skeleton" key={i}><div/><span/><span/></div>)}</div>
+      : data?.items.length ? <><div className="store-product-grid relative z-0" aria-busy={loadingResults}>{data.items.map(product => <ProductCard key={product.id} product={product} shop/>)}</div>{data.totalPages > 1 && <nav className="shop-pagination" aria-label="Product pages"><button disabled={displayPage === 1} onClick={() => { scrollOnLoad.current = true; navigate(next => next.set('page', String(displayPage - 1))); }}>Previous</button>{pageNumbers(displayPage, data.totalPages).map((number, index, list) => <span key={number}>{index > 0 && number - list[index - 1] > 1 && <span aria-hidden="true">…</span>}<button aria-current={number === displayPage ? 'page' : undefined} aria-label={`Page ${number}`} onClick={() => { scrollOnLoad.current = true; navigate(next => next.set('page', String(number))); }}>{number}</button></span>)}<button disabled={displayPage === data.totalPages} onClick={() => { scrollOnLoad.current = true; navigate(next => next.set('page', String(displayPage + 1))); }}>Next</button></nav>}</>
         : <div className="store-empty"><h2 className="store-section-emphasis"><StoreItalicLastWord text={submittedSearch ? `No products found for “${submittedSearch}”` : active ? 'No products match these filters' : 'No products yet'}/></h2><p>{submittedSearch ? 'Try another product name, category, tag, or SKU.' : active ? 'Try clearing a filter to see more pieces.' : 'The public catalogue is empty right now.'}</p>{active && <button onClick={clear}>Clear filters</button>}{submittedSearch && <button type="button" onClick={() => router.push('/shop')}>Browse all products</button>}</div>}
     {drawer !== 'closed' && <div className={`shop-filter-layer ${drawer === 'open' ? 'is-open' : 'is-closing'}`} onTransitionEnd={event => { if (drawer === 'closing' && event.target === event.currentTarget) setDrawer('closed'); }}>
       <button className="shop-filter-backdrop" aria-label="Dismiss filter panel" onClick={closeDrawer}/>
@@ -247,8 +302,8 @@ export function ShopAllPage({ categorySlug, collectionSlug }: { categorySlug?: s
         <div className="shop-filter-scroll filter-scrollbar relative z-10">
           <section className="shop-filter-group"><h3><button type="button" data-filter-group="price" aria-expanded={expanded.has('price')} aria-controls="shop-options-price" onClick={() => toggleGroup('price')}>Price{filterChevron()}</button></h3>{expanded.has('price') && <div id="shop-options-price" className="shop-filter-options filter-scrollbar"><p className="shop-price-helper">The highest price is ₹{highestPrice.toLocaleString('en-IN')}</p><div className="shop-price"><label aria-label="Minimum price"><span>₹</span><input type="number" min="0" max={priceLimit} step="1" inputMode="numeric" value={draft.min} onChange={event => setPrice('min', event.target.value)} placeholder="0"/></label><span aria-hidden="true">–</span><label aria-label="Maximum price"><span>₹</span><input type="number" min="0" max={priceLimit} step="1" inputMode="numeric" value={draft.max} onChange={event => setPrice('max', event.target.value)} placeholder={String(highestPrice)}/></label></div><div className="shop-price-slider" style={{'--range-start': `${minimumPrice / priceLimit * 100}%`, '--range-end': `${maximumPrice / priceLimit * 100}%`} as React.CSSProperties}><div className="shop-price-track"/><input aria-label="Minimum price slider" type="range" min="0" max={priceLimit} value={minimumPrice} onChange={event => setPrice('min', event.target.value)}/><input aria-label="Maximum price slider" type="range" min="0" max={priceLimit} value={maximumPrice} onChange={event => setPrice('max', event.target.value)}/></div>{priceError && <p role="alert" className="shop-price-error">{priceError}</p>}</div>}</section>
           {optionGroup('category')}{groups.filter(group => group !== 'category').map(optionGroup)}
-          <section className="shop-filter-group"><h3><button type="button" data-filter-group="availability" aria-expanded={expanded.has('availability')} aria-controls="shop-options-availability" onClick={() => toggleGroup('availability')}>Availability{filterChevron()}</button></h3>{expanded.has('availability') && <div id="shop-options-availability" className="shop-filter-options filter-scrollbar"><label><input type="checkbox" checked={draft.stock === 'true'} onChange={event => setDraft({ ...draft, stock: event.target.checked ? 'true' : '' })}/><span>In Stock Only</span></label></div>}</section>
-          <section className="shop-filter-group"><h3><button type="button" data-filter-group="offers" aria-expanded={expanded.has('offers')} aria-controls="shop-options-offers" onClick={() => toggleGroup('offers')}>Offers &amp; Discounts{filterChevron()}</button></h3>{expanded.has('offers') && <div id="shop-options-offers" className="shop-filter-options filter-scrollbar"><label><input type="checkbox" checked={draft.sale === 'true'} onChange={event => setDraft({ ...draft, sale: event.target.checked ? 'true' : '' })}/><span>On Sale / Active Offer</span></label></div>}</section>
+          <section className="shop-filter-group"><h3><button type="button" data-filter-group="availability" aria-expanded={expanded.has('availability')} aria-controls="shop-options-availability" onClick={() => toggleGroup('availability')}>Availability{filterChevron()}</button></h3>{expanded.has('availability') && <div id="shop-options-availability" className="shop-filter-options filter-scrollbar"><FilterCheckbox checked={draft.stock === 'true'} label="In Stock Only" onChange={checked => setDraft({ ...draft, stock: checked ? 'true' : '' })}/></div>}</section>
+          <section className="shop-filter-group"><h3><button type="button" data-filter-group="offers" aria-expanded={expanded.has('offers')} aria-controls="shop-options-offers" onClick={() => toggleGroup('offers')}>Offers &amp; Discounts{filterChevron()}</button></h3>{expanded.has('offers') && <div id="shop-options-offers" className="shop-filter-options filter-scrollbar"><FilterCheckbox checked={draft.sale === 'true'} label="On Sale / Active Offer" onChange={checked => setDraft({ ...draft, sale: checked ? 'true' : '' })}/></div>}</section>
         </div>
         <footer className="relative z-10"><button type="button" onClick={() => { setDraft(read(new URLSearchParams())); setPriceError(''); }}>CLEAR</button><button type="button" className="btn-primary-gradient" onClick={apply}>APPLY FILTER</button></footer>
       </div>

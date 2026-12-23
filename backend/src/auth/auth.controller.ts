@@ -53,10 +53,15 @@ export class AuthController {
 export class AccountController {
   constructor(private readonly photos: ProfilePhotoService, private readonly images: CategoryImageService, private readonly db: PrismaService) {}
   @Roles('CUSTOMER') @Get() account(@Req() req: AuthRequest) { return req.user; }
+  @Roles('CUSTOMER') @Get('profile') getProfile(@Req() req: AuthRequest) { return req.user; }
   @Roles('CUSTOMER') @Patch('profile')
   async updateProfile(@Req() req: AuthRequest, @Body() body: unknown) {
-    const { name } = parse(profileSchema, body);
-    return safeUser(await this.db.user.update({ where: { id: req.user.id }, data: { name } }));
+    const { name, phone, gender, dateOfBirth } = parse(profileSchema, body);
+    const data: { name: string; phone?: string | null; gender?: 'MALE' | 'FEMALE' | 'OTHER' | 'PREFER_NOT_TO_SAY' | null; dateOfBirth?: Date | null } = { name };
+    if (phone !== undefined) data.phone = phone ? phone.replace(/^\+91[\s-]?/, '') : null;
+    if (gender !== undefined) data.gender = gender || null;
+    if (dateOfBirth !== undefined) data.dateOfBirth = dateOfBirth ? new Date(`${dateOfBirth}T00:00:00.000Z`) : null;
+    return safeUser(await this.db.user.update({ where: { id: req.user.id }, data }));
   }
   @Roles('CUSTOMER', 'ADMIN') @Get('photo/config') photoConfig() { return { maxBytes: this.images.maxBytes(), formats: ['JPEG', 'PNG', 'WebP'], minDimension: 32, maxDimension: 8192, maxPixels: 16000000 }; }
   @Roles('CUSTOMER', 'ADMIN') @Post('photo') @UseInterceptors(FileInterceptor('image', { limits: { files: 1, fileSize: Number(process.env.CATEGORY_IMAGE_MAX_BYTES ?? 5242880) } }))

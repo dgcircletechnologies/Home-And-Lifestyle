@@ -26,13 +26,13 @@ export function StorePrice({
   const hasDiscount = compareAtPricePaise !== null && compareAtPricePaise !== undefined && compareAtPricePaise > pricePaise;
   const prefixClass = variant === 'hero'
     ? 'store-price-prefix text-sm sm:text-base font-normal text-store-ivory/80'
-    : 'store-price-prefix min-w-0 truncate whitespace-nowrap text-[9.5px] sm:text-[10.5px] md:text-[11px] leading-none tracking-tight font-normal text-[#887D70]';
+    : 'store-price-prefix min-w-0 truncate whitespace-nowrap text-[11.5px] sm:text-[12px] md:text-[12.5px] leading-none tracking-tight font-normal text-[#887D70]';
   const amountClass = variant === 'hero'
     ? 'store-price-amount text-xl sm:text-2xl font-semibold tabular-nums text-store-ivory whitespace-nowrap'
     : 'store-price-amount shrink-0 whitespace-nowrap text-[16px] sm:text-[17px] md:text-[18px] lg:text-[20px] font-bold leading-none tabular-nums text-store-caramel';
   const delClass = variant === 'hero'
     ? 'shrink-0 tabular-nums whitespace-nowrap'
-    : 'shrink-0 whitespace-nowrap text-[10px] sm:text-[11px] md:text-[12px] leading-none font-medium tabular-nums';
+    : 'shrink-0 whitespace-nowrap text-[12px] sm:text-[12.5px] md:text-[13px] leading-none font-medium tabular-nums';
 
   return (
     <>
@@ -139,9 +139,12 @@ export function HomeProductSection({
       <div className={`store-section relative z-10 mx-auto w-full max-w-[1440px] px-3 sm:px-5 lg:px-8 ${className}`}>
         <div className="mb-1"><p className="store-kicker">{kicker}</p></div>
         <div className={`store-section-heading flex flex-wrap items-center justify-between gap-x-3 gap-y-2${badge ? ' overflow-visible py-2' : ''}`}>
-          <div className="min-w-0 flex-1 overflow-visible pr-2">
+          <div className={`min-w-0 flex-1 overflow-visible pr-2${badge ? ' flex items-center gap-2.5 sm:gap-3' : ''}`}>
             {badge ? (
-              <EditorialSectionHeading id={id} lead={lead} emphasis={emphasis} trailing={<CategoryOfferSunburst label={badge} />} className="max-w-full" style={{ lineHeight: 1.15, margin: 0, paddingTop: 0, paddingBottom: 0 }} />
+              <>
+                <EditorialSectionHeading id={id} lead={lead} emphasis={emphasis} className="min-w-0" style={{ lineHeight: 1.15, margin: 0, paddingTop: 0, paddingBottom: 0 }} />
+                <CategoryOfferSunburst label={badge} />
+              </>
             ) : (
               <EditorialSectionHeading id={id} lead={lead} emphasis={emphasis} />
             )}

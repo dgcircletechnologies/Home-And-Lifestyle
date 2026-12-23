@@ -154,7 +154,7 @@ export function AboutPage() {
         <span className="pointer-events-none absolute bottom-10 left-[38%] z-0 hidden h-56 w-44 -rotate-[18deg] select-none text-store-taupe opacity-[0.12] lg:block"><BotanicalLeafSvg /></span>
         <span className="pointer-events-none absolute bottom-16 left-[48%] z-0 hidden h-60 w-48 rotate-[14deg] select-none text-store-charcoal opacity-[0.09] lg:block"><BotanicalLeafSvg /></span>
 
-        <div className="relative z-10 mx-auto grid w-full max-w-[1460px] grid-cols-1 items-center gap-8 px-4 pt-5 pb-6 sm:px-6 sm:pt-7 sm:pb-8 lg:grid-cols-12 lg:items-start lg:gap-12 lg:px-8 lg:pt-7 lg:pb-10">
+        <div className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-8 px-6 pt-5 pb-6 sm:px-10 sm:pt-7 sm:pb-8 md:px-16 lg:grid-cols-12 lg:items-start lg:gap-12 lg:px-20 lg:pt-7 lg:pb-10">
           <div className="relative z-10 flex flex-col items-start text-left lg:col-span-6">
             <p className="store-eyebrow-type m-0 text-store-charcoal">
               THE STORY SO FAR
@@ -208,7 +208,7 @@ export function AboutPage() {
           viewBox="0 0 1440 72"
           preserveAspectRatio="none"
           aria-hidden="true"
-          className="pointer-events-none block h-8 w-full text-store-ivory sm:h-10 lg:h-12"
+          className="pointer-events-none block h-8 w-full text-white sm:h-10 lg:h-12"
         >
           <path
             d="M0 32C280 72 560 0 880 34C1120 58 1310 44 1440 18V72H0V32Z"
@@ -219,14 +219,14 @@ export function AboutPage() {
 
       {/* 2. WHAT GUIDES US (Pillars 01–04) */}
       <section
-        className="relative w-full overflow-hidden bg-store-ivory pt-6 pb-14 sm:pt-8 sm:pb-20"
+        className="relative w-full overflow-hidden border-b border-[#E5D6C4]/60 bg-white py-14 md:py-20"
         aria-labelledby="about-philosophy"
       >
         <div className="store-edge-accents pointer-events-none absolute inset-0" aria-hidden="true">
           <BotanicalShadow className="absolute -right-2 top-6 h-40 w-32 -scale-x-100 text-store-charcoal opacity-[0.045] sm:h-80 sm:w-60 sm:opacity-[0.05]" />
         </div>
 
-        <div className="relative z-10 mx-auto w-full max-w-[1460px] px-4 sm:px-6 lg:px-8">
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-6 sm:px-10 md:px-16 lg:px-20">
           <div className="max-w-2xl text-left">
             <p className="store-eyebrow-type m-0 text-store-charcoal">
               WHAT GUIDES US
@@ -276,7 +276,7 @@ export function AboutPage() {
         className="overflow-hidden bg-store-beige py-14 sm:py-20"
         aria-labelledby="about-values-title"
       >
-        <div className="mx-auto w-full max-w-[1460px] px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-6xl px-6 sm:px-10 md:px-16 lg:px-20">
           <p className="store-eyebrow-type m-0 text-store-charcoal">
             A LITTLE MORE TO LOVE
           </p>
@@ -355,7 +355,7 @@ export function AboutPage() {
         className="overflow-hidden bg-store-ivory py-14 sm:py-20"
         aria-labelledby="about-contact"
       >
-        <div className="mx-auto grid w-full max-w-[1460px] grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+        <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-8 px-6 sm:px-10 md:px-16 lg:grid-cols-12 lg:px-20">
           <div className="min-w-0 text-left lg:col-span-4">
             <p className="store-eyebrow-type m-0 text-store-charcoal">
               COME SAY HELLO
@@ -364,7 +364,7 @@ export function AboutPage() {
               id="about-contact"
               className="store-major-heading mt-2.5 mb-3 font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-store-charcoal sm:text-4xl lg:text-[44px]"
             >
-              <StoreItalicLastWord text="Visit & contact us."/>
+              <StoreItalicLastWord text="Visit & Contact Us."/>
             </h2>
             <p className="m-0 max-w-md font-[family-name:var(--font-sans)] text-sm leading-relaxed text-store-grey sm:text-base">
               Have a question about a piece or your order? We would love to hear from you.
@@ -486,7 +486,7 @@ export function AboutPage() {
             id="about-next"
             className="store-major-heading mt-2.5 mb-5 font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-store-charcoal sm:text-4xl lg:text-[46px]"
           >
-            <StoreItalicLastWord text="Make room for something lovely."/>
+            <StoreItalicLastWord text="Make Room For Something Lovely."/>
           </h2>
           <Link
             href="/shop"

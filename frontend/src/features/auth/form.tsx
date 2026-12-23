@@ -1,5 +1,6 @@
 "use client";
 
+import { Check, X } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -15,6 +16,10 @@ export function AuthForm({ register = false }: { register?: boolean }) {
   const [busy, setBusy] = useState(false); const lock = useRef(false); const errorSummary = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [returnQuery, setReturnQuery] = useState('');
+  const [passwordValue, setPasswordValue] = useState('');
+  const [confirmValue, setConfirmValue] = useState('');
+  const [isPasswordFocused, setIsPasswordFocused] = useState(false);
+  const [isConfirmFocused, setIsConfirmFocused] = useState(false);
   const auth = useAuth(); const cart = useCart(); const router = useRouter();
   useEffect(() => { if (error) errorSummary.current?.focus(); }, [error]);
   useEffect(() => { queueMicrotask(() => setReturnQuery(window.location.search)); }, []);
@@ -33,18 +38,94 @@ export function AuthForm({ register = false }: { register?: boolean }) {
     }
     finally { lock.current = false; setBusy(false); }
   }
-  const fields = error?.fields ?? {}; const passwordGuidance = 'Use 8–128 characters. Spaces, Unicode and password managers are welcome.';
-  return <AuthShell title={register ? 'Make yourself at home.' : 'Welcome back'} editorialTitle={!register} intro={register ? 'Create your account to begin. We’ll email you an activation link before you sign in.' : 'Sign in to continue making yourself at home.'}>
-    <form className="grid gap-5" noValidate onSubmit={submit}>
+  const fields = error?.fields ?? {};
+  const passwordRules = [
+    { label: 'At least 8 characters', met: Array.from(passwordValue).length >= 8 },
+    { label: 'One lowercase letter (a-z)', met: /[a-z]/.test(passwordValue) },
+    { label: 'One uppercase letter (A-Z)', met: /[A-Z]/.test(passwordValue) },
+    { label: 'One number (0-9)', met: /\d/.test(passwordValue) },
+    { label: 'One special character (!@#$...)', met: /[^A-Za-z0-9]/.test(passwordValue) },
+  ];
+  const allPasswordRulesMet = passwordRules.every((rule) => rule.met);
+  const showPasswordSuggestions = register && isPasswordFocused && passwordValue.length > 0 && !allPasswordRulesMet;
+  const passwordsMatch = confirmValue === passwordValue;
+  const showConfirmMatch = register && confirmValue.length > 0 && (isConfirmFocused || confirmValue !== passwordValue);
+  return <AuthShell title={register ? 'Make Yourself At Home.' : 'Welcome Back'} editorialTitle={!register} intro={register ? 'Create your account to begin. We’ll email you an activation link before you sign in.' : 'Sign in to continue making yourself at home.'}>
+    <form className={register ? 'grid gap-3.5' : 'grid gap-5'} noValidate onSubmit={submit}>
       {register && <FormField id="name" name="name" label="Full name" type="text" required maxLength={100} autoComplete="name" error={fields.name?.join(' ')} />}
       <FormField id="email" name="email" label="Email address" type="email" required maxLength={254} autoComplete="email" inputMode="email" error={fields.email?.join(' ')} />
-      <PasswordField id="password" name="password" label="Password" required minLength={register ? 8 : undefined} maxLength={256} autoComplete={register ? 'new-password' : 'current-password'} hint={register ? passwordGuidance : undefined} error={fields.password?.join(' ')} />
-      {register && <PasswordField id="confirm" name="confirm" label="Confirm password" required maxLength={256} autoComplete="new-password" error={fields.confirm?.join(' ')} />}
+      <div>
+        <PasswordField
+          id="password"
+          name="password"
+          label="Password"
+          required
+          minLength={register ? 8 : undefined}
+          maxLength={256}
+          autoComplete={register ? 'new-password' : 'current-password'}
+          error={fields.password?.join(' ')}
+          value={register ? passwordValue : undefined}
+          onChange={register ? (e) => setPasswordValue(e.target.value) : undefined}
+          onFocus={register ? () => setIsPasswordFocused(true) : undefined}
+          onBlur={register ? () => setIsPasswordFocused(false) : undefined}
+        />
+        {showPasswordSuggestions && (
+          <div
+            aria-live="polite"
+            className="mt-2 grid grid-cols-1 gap-x-3 gap-y-1.5 rounded-xl border border-[#E5D6C4]/70 bg-[#FAF6F1] px-3 py-2.5 text-[12px] sm:grid-cols-2"
+          >
+            {passwordRules.map((rule) => (
+              <div key={rule.label} className="flex items-center gap-1.5">
+                {rule.met ? (
+                  <Check className="h-3.5 w-3.5 shrink-0 text-[#4A6343]" aria-hidden="true" />
+                ) : (
+                  <X className="h-3.5 w-3.5 shrink-0 text-[#DC2626]" aria-hidden="true" />
+                )}
+                <span className={rule.met ? 'font-medium text-[#4A6343]' : 'text-[#6E655B]'}>
+                  {rule.label}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+      {register && (
+        <div>
+          <PasswordField
+            id="confirm"
+            name="confirm"
+            label="Confirm password"
+            required
+            maxLength={256}
+            autoComplete="new-password"
+            error={fields.confirm?.join(' ')}
+            value={confirmValue}
+            onChange={(e) => setConfirmValue(e.target.value)}
+            onFocus={() => setIsConfirmFocused(true)}
+            onBlur={() => setIsConfirmFocused(false)}
+          />
+          {showConfirmMatch && (
+            <div aria-live="polite" className="mt-1.5 flex items-center gap-1.5 text-[12.5px] font-medium">
+              {passwordsMatch ? (
+                <>
+                  <Check className="h-3.5 w-3.5 shrink-0 text-[#4A6343]" aria-hidden="true" />
+                  <span className="text-[#4A6343]">Passwords match</span>
+                </>
+              ) : (
+                <>
+                  <X className="h-3.5 w-3.5 shrink-0 text-[#DC2626]" aria-hidden="true" />
+                  <span className="text-[#DC2626]">Passwords do not match</span>
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      )}
       {error && <div ref={errorSummary} tabIndex={-1} className="outline-none"><StatusMessage>{error.message}</StatusMessage></div>}
       {error?.code === 'EMAIL_NOT_VERIFIED' && <Link className="-mt-2 text-sm font-semibold text-[var(--hl-primary)]" href="/check-email">Resend activation email</Link>}
       {error?.code === 'EMAIL_ALREADY_REGISTERED' && <Link className="text-sm font-semibold text-[var(--hl-primary)]" href="/check-email">Need a verification email?</Link>}
       <Button type="submit" busy={busy} className="mt-1 w-full">{busy ? (register ? 'Creating account…' : 'Signing in…') : (register ? 'Create account' : 'Sign in')}</Button>
     </form>
-    <p className="mt-8 border-t border-[var(--hl-border)] pt-6 text-sm text-[var(--hl-muted)]">{register ? 'Already have an account?' : 'New to Home & Lifestyle?'} <Link className="font-semibold text-[var(--hl-primary)]" href={(register ? '/login' : '/register') + returnQuery}>{register ? 'Sign in' : 'Create an account'}</Link></p>
+    <p className={`${register ? 'mt-5 pt-4' : 'mt-8 pt-6'} border-t border-[var(--hl-border)] text-sm text-[var(--hl-muted)]`}>{register ? 'Already have an account?' : 'New to Home & Lifestyle?'} <Link className="font-semibold text-[var(--hl-primary)]" href={(register ? '/login' : '/register') + returnQuery}>{register ? 'Sign in' : 'Create an account'}</Link></p>
   </AuthShell>;
 }

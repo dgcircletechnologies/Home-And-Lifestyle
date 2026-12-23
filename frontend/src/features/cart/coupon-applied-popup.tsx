@@ -65,8 +65,8 @@ export function CouponAppliedPopup({ coupon, onClose }: { coupon: AppliedCoupon;
       <button type="button" aria-label="Close coupon confirmation" onClick={close}
         className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border-0 bg-transparent text-[#25221F] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B5E3C]"><X size={18} aria-hidden="true" /></button>
       <div className="coupon-applied-burst relative mx-auto h-14 w-14" aria-hidden="true">
-        {Array.from({ length: 8 }, (_, index) => <i key={index} className="coupon-applied-fleck" style={{ '--fleck-angle': `${index * 45}deg`, '--fleck-color': ['#9FB097', '#D5BCA1', '#D4A853', '#7C8F74'][index % 4] } as CSSProperties} />)}
-        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-[#7C8F74] to-[#5E7157] shadow-[0_10px_24px_rgba(94,113,87,0.28)]">
+        {Array.from({ length: 8 }, (_, index) => <i key={index} className="coupon-applied-fleck" style={{ '--fleck-angle': `${index * 45}deg`, '--fleck-color': ['#00E676', '#D5BCA1', '#4ADE80', '#00C853'][index % 4] } as CSSProperties} />)}
+        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[linear-gradient(135deg,#00E676_0%,#00C853_100%)] shadow-[0_12px_28px_rgba(0,200,83,0.34)]">
           <svg className="coupon-applied-check h-7 w-7" viewBox="0 0 28 28" fill="none"><path d="M6 14.5l5.2 5.2L22 8.5" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </div>
       </div>

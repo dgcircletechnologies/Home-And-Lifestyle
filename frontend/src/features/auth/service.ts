@@ -1,6 +1,7 @@
 import { api, ApiError, configureRenewal, getAccessToken, setAccessToken } from '../../lib/api';
 
-export type User = { id: string; name: string; email: string; role: 'CUSTOMER' | 'ADMIN'; emailVerifiedAt?: string; avatarUrl?: string | null };
+export type UserGender = 'MALE' | 'FEMALE' | 'OTHER' | 'PREFER_NOT_TO_SAY';
+export type User = { id: string; name: string; email: string; role: 'CUSTOMER' | 'ADMIN'; emailVerifiedAt?: string; avatarUrl?: string | null; phone?: string | null; gender?: UserGender | null; dateOfBirth?: string | null; createdAt?: string | null };
 type Session = { user: User; accessToken: string; expiresIn: number };
 type SessionListener = (user: User) => void;
 let epoch = 0;

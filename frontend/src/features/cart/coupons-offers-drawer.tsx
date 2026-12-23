@@ -275,7 +275,7 @@ export function CouponsOffersDrawer({
           {/* Available Coupons */}
           {showCoupons && (
             <section aria-label="Available coupons">
-              <h3 className="font-sans text-base font-bold text-[#25221F]">Available coupons</h3>
+              <h3 className="font-sans text-base font-bold text-[#25221F]">Available Coupons</h3>
               <p className="mt-0.5 text-xs text-[#756b64]">
                 Apply a coupon to save on your order.
               </p>
@@ -305,7 +305,7 @@ export function CouponsOffersDrawer({
           {/* Active Auto-Applied Offers */}
           {showOffers && (
             <section aria-label="Active offers">
-              <h3 className="font-sans text-base font-bold text-[#25221F]">Active offers</h3>
+              <h3 className="font-sans text-base font-bold text-[#25221F]">Active Offers</h3>
               <p className="mt-0.5 text-xs text-[#756b64]">Automatically applied at checkout.</p>
               <div className="mt-3.5 space-y-2.5">
                 {autoOffers.map(offer => (

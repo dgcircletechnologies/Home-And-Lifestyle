@@ -1,7 +1,21 @@
 'use client';
+
 import { StoreItalicLastWord } from '../../components/editorial-heading';
+import { CopyValueButton } from '../../components/payment-status';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import {
+  ArrowRight,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  IndianRupee,
+  Package,
+  PackageCheck,
+  RotateCcw,
+  ShoppingBag,
+  Truck,
+  XCircle,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { rupees } from '../store/catalog';
 import { StorePhoto } from '../store/storefront-ui';
@@ -9,46 +23,197 @@ import { StoreCTA } from '../store/store-cta';
 import { ordersApi, type CustomerOrder } from './orders-api';
 import { effectivePaymentStatus, RetryPayment, StatusBadge } from './order-detail';
 
+type StatusPillStyle = {
+  bg: string;
+  text: string;
+  Icon: typeof CheckCircle2;
+  iconClass: string;
+  label?: string;
+};
+
+function getOrderStatusPillStyle(status: string): StatusPillStyle {
+  const key = status.toUpperCase();
+  if (key === 'DELIVERED') {
+    return { bg: 'bg-[#DCFCE7]', text: 'text-[#14532D]', Icon: CheckCircle2, iconClass: 'h-4 w-4 shrink-0 text-[#00A859]' };
+  }
+  if (['SHIPPED', 'IN_TRANSIT', 'OUT_FOR_DELIVERY'].includes(key)) {
+    return { bg: 'bg-[#E0E7FF]', text: 'text-[#312E81]', Icon: Truck, iconClass: 'h-4 w-4 shrink-0 text-[#4338CA]' };
+  }
+  if (['PENDING', 'PENDING_PAYMENT', 'AWAITING_PAYMENT', 'NEW', 'ON_HOLD'].includes(key)) {
+    return { bg: 'bg-[#FEF9C3]', text: 'text-[#713F12]', Icon: Clock, iconClass: 'h-4 w-4 shrink-0 text-[#92400E]' };
+  }
+  if (['CONFIRMED', 'ACCEPTED', 'PROCESSING', 'READY_TO_SHIP'].includes(key)) {
+    return { bg: 'bg-[#F3E6D6]', text: 'text-[#5A3B24]', Icon: PackageCheck, iconClass: 'h-4 w-4 shrink-0 text-[#734D30]' };
+  }
+  if (['RETURNED', 'REFUNDED', 'PARTIALLY_REFUNDED'].includes(key)) {
+    return { bg: 'bg-[#E0F2FE]', text: 'text-[#0C4A6E]', Icon: RotateCcw, iconClass: 'h-4 w-4 shrink-0 text-[#0369A1]' };
+  }
+  if (['CANCELLED', 'REJECTED', 'FAILED', 'EXCEPTION', 'PAYMENT_EXCEPTION'].includes(key)) {
+    return { bg: 'bg-[#FEE2E2]', text: 'text-[#991B1B]', Icon: XCircle, iconClass: 'h-4 w-4 shrink-0 text-[#DC2626]' };
+  }
+  return { bg: 'bg-[#F3E6D6]', text: 'text-[#5A3B24]', Icon: PackageCheck, iconClass: 'h-4 w-4 shrink-0 text-[#734D30]' };
+}
+
+function OrderStatusPill({ value }: { value: string }) {
+  const { bg, text, Icon, iconClass } = getOrderStatusPillStyle(value);
+  const label = value.replaceAll('_', ' ').toLowerCase();
+  return (
+    <span
+      data-status={value}
+      className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13.5px] font-semibold capitalize whitespace-nowrap sm:text-[14px] ${bg} ${text}`}
+    >
+      <Icon className={iconClass} aria-hidden="true" />
+      <span>{label}</span>
+    </span>
+  );
+}
+
 export function OrdersPage() {
-  const [orders, setOrders] = useState<CustomerOrder[]>([]); const [loading, setLoading] = useState(true); const [error, setError] = useState('');
-  useEffect(() => { let live = true; ordersApi.list().then(rows => { if (live) setOrders(rows); }).catch(reason => { if (live) setError(reason instanceof Error ? reason.message : 'Orders could not be loaded.'); }).finally(() => { if (live) setLoading(false); }); return () => { live = false; }; }, []);
-  return <div className="store-order-page store-orders-page mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-    <nav className="store-breadcrumb" aria-label="Breadcrumb"><Link href="/account">My Account</Link><span aria-hidden="true">/</span><span aria-current="page">My Orders</span></nav>
-    <div className="store-flow-heading"><p className="store-kicker">Your collection</p><h1 className="store-editorial-title">My <em>Orders</em></h1><p>See your pieces, payment progress, and delivery status together.</p></div>
-    {loading ? <p role="status">Loading your orders…</p> : error ? <p role="alert" className="store-form-error">{error}</p> : orders.length ?
-      <div className="store-orders-list grid grid-cols-1 gap-5 md:gap-6">
-        {orders.map(order => {
-          const firstLine = order.lines[0];
-          const pieceCount = order.lines.reduce((total, line) => total + line.quantity, 0);
-          const extraLines = Math.max(0, order.lines.length - 1);
-          return <article className="store-orders-card" key={order.id}>
-            <div className="store-orders-card-head">
-              <div className="store-orders-card-meta">
-                <div className="store-orders-meta-item"><span>Order ID</span><h2 className="tabular-nums">{order.orderNumber}</h2></div>
-                <div className="store-orders-meta-item"><span>Date</span><time className="tabular-nums" dateTime={order.createdAt}>{new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</time></div>
-                <div className="store-orders-meta-item"><span>Total</span><strong className="tabular-nums">{rupees(order.totalPaise)}</strong></div>
-                <div className="store-orders-meta-item"><span>Items</span><strong className="tabular-nums">{pieceCount} {pieceCount === 1 ? 'piece' : 'pieces'}</strong></div>
-              </div>
-              <div className="store-orders-card-status"><StatusBadge value={order.status}/><span aria-hidden="true" className="text-[#AAA093]">·</span><StatusBadge value={effectivePaymentStatus(order)} payment/>{order.refundStatus === 'PENDING' && <span className="font-sans text-sm font-semibold text-[#9A6324]">Refund pending</span>}{order.refundStatus === 'PROCESSED' && <span className="font-sans text-sm font-semibold text-[#4A6343]">Refunded</span>}</div>
-            </div>
-            <div className="store-orders-card-body">
-              <div className="store-orders-card-preview">
-                {order.lines.length > 0 && <div className="store-orders-thumbnails">
-                  {order.lines.slice(0, 3).map(line => <div className="store-order-photo store-orders-thumbnail" key={line.id}><StorePhoto url={line.image?.url} alt={line.image?.altText || line.productName}/></div>)}
-                  {order.lines.length > 3 && <span className="store-orders-more-thumbnails tabular-nums">+{order.lines.length - 3}</span>}
-                </div>}
-                <div className="store-orders-item-summary">
-                  <strong>{firstLine ? firstLine.productName : 'Order details'}</strong>
-                  {firstLine && <small>SKU {firstLine.sku} · Qty {firstLine.quantity}{extraLines > 0 ? ` · +${extraLines} more ${extraLines === 1 ? 'item' : 'items'}` : ''}</small>}
+  const [orders, setOrders] = useState<CustomerOrder[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let live = true;
+    ordersApi.list()
+      .then(rows => { if (live) setOrders(rows); })
+      .catch(reason => { if (live) setError(reason instanceof Error ? reason.message : 'Orders could not be loaded.'); })
+      .finally(() => { if (live) setLoading(false); });
+    return () => { live = false; };
+  }, []);
+
+  return (
+    <div className="store-order-page store-orders-page mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+      <nav className="store-breadcrumb" aria-label="Breadcrumb">
+        <Link href="/account">My Account</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">My Orders</span>
+      </nav>
+      <div className="store-flow-heading">
+        <p className="store-kicker">Your collection</p>
+        <h1 className="store-editorial-title">My <em>Orders</em></h1>
+        <p>See your pieces, payment progress, and delivery status together.</p>
+      </div>
+      {loading ? (
+        <p role="status">Loading your orders…</p>
+      ) : error ? (
+        <p role="alert" className="store-form-error">{error}</p>
+      ) : orders.length ? (
+        <div className="store-orders-list grid grid-cols-1 gap-5 md:gap-6">
+          {orders.map(order => {
+            const firstLine = order.lines[0];
+            const pieceCount = order.lines.reduce((total, line) => total + line.quantity, 0);
+            const extraLines = Math.max(0, order.lines.length - 1);
+            const payStatus = effectivePaymentStatus(order);
+
+            return (
+              <article className="store-orders-card" key={order.id}>
+                <div className="store-orders-card-head">
+                  <div className="store-orders-card-meta">
+                    <div className="store-orders-meta-item store-orders-meta-with-icon md:border-r md:border-[#E5D6C4]/80 md:pr-6">
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F3E6D6]" aria-hidden="true">
+                          <ShoppingBag className="h-4 w-4 text-[#734D30]" />
+                        </span>
+                        <div className="min-w-0">
+                          <span className="store-orders-meta-label">Order ID</span>
+                          <div className="mt-0.5 flex items-center gap-2">
+                            <h2 className="tabular-nums">{order.orderNumber}</h2>
+                            <CopyValueButton label="Order ID" value={order.orderNumber} />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="store-orders-meta-item store-orders-meta-with-icon md:border-r md:border-[#E5D6C4]/80 md:pr-6">
+                      <div className="flex items-center gap-2.5">
+                        <Calendar className="h-4 w-4 shrink-0 text-[#734D30]" aria-hidden="true" />
+                        <div>
+                          <span className="store-orders-meta-label">Date</span>
+                          <time className="mt-0.5 tabular-nums" dateTime={order.createdAt}>
+                            {new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                          </time>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="store-orders-meta-item store-orders-meta-with-icon md:border-r md:border-[#E5D6C4]/80 md:pr-6">
+                      <div className="flex items-center gap-2.5">
+                        <IndianRupee className="h-4 w-4 shrink-0 text-[#734D30]" aria-hidden="true" />
+                        <div>
+                          <span className="store-orders-meta-label">Total</span>
+                          <strong className="mt-0.5 font-sans tabular-nums lining-nums">{rupees(order.totalPaise)}</strong>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="store-orders-meta-item store-orders-meta-with-icon">
+                      <div className="flex items-center gap-2.5">
+                        <Package className="h-4 w-4 shrink-0 text-[#734D30]" aria-hidden="true" />
+                        <div>
+                          <span className="store-orders-meta-label">Items</span>
+                          <strong className="mt-0.5 tabular-nums">{pieceCount} {pieceCount === 1 ? 'piece' : 'pieces'}</strong>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="store-orders-card-status md:ml-auto">
+                    <OrderStatusPill value={order.status} />
+                    {payStatus && (
+                      <>
+                        <span aria-hidden="true" className="text-[#AAA093]">·</span>
+                        <StatusBadge value={payStatus} payment />
+                      </>
+                    )}
+                    {order.refundStatus === 'PENDING' && <span className="font-sans text-sm font-semibold text-[#9A6324]">Refund pending</span>}
+                    {order.refundStatus === 'PROCESSED' && <span className="font-sans text-sm font-semibold text-[#4A6343]">Refunded</span>}
+                  </div>
                 </div>
-              </div>
-              <div className="store-orders-card-actions">
-                <Link href={`/account/orders/${order.id}`} className="btn-primary-gradient store-orders-view-details inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 font-semibold">View Details <ArrowRight size={16} aria-hidden="true"/></Link>
-                <RetryPayment order={order} onError={setError}/>
-              </div>
-            </div>
-          </article>;
-        })}
-      </div> : <div className="store-address-empty"><h2 className="store-section-emphasis"><StoreItalicLastWord text="No orders yet."/></h2><p>Find a piece that feels like home.</p><StoreCTA href="/shop">Shop All</StoreCTA></div>}
-  </div>;
+
+                <div className="store-orders-card-body">
+                  <div className="store-orders-card-preview">
+                    {order.lines.length > 0 && (
+                      <div className="store-orders-thumbnails">
+                        {order.lines.slice(0, 3).map(line => (
+                          <div className="store-order-photo store-orders-thumbnail h-16 w-16 rounded-xl bg-[#EFE5D8] sm:h-20 sm:w-20" key={line.id}>
+                            <StorePhoto url={line.image?.url} alt={line.image?.altText || line.productName} />
+                          </div>
+                        ))}
+                        {order.lines.length > 3 && (
+                          <span className="store-orders-more-thumbnails tabular-nums">+{order.lines.length - 3}</span>
+                        )}
+                      </div>
+                    )}
+                    <div className="store-orders-item-summary">
+                      <strong>{firstLine ? firstLine.productName : 'Order details'}</strong>
+                      {firstLine && (
+                        <small>
+                          SKU {firstLine.sku} · Qty {firstLine.quantity}
+                          {extraLines > 0 ? ` · +${extraLines} more ${extraLines === 1 ? 'item' : 'items'}` : ''}
+                        </small>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="store-orders-card-actions">
+                    <Link href={`/account/orders/${order.id}`} className="btn-primary-gradient store-orders-view-details inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 font-semibold">
+                      View Details <ArrowRight size={16} aria-hidden="true" />
+                    </Link>
+                    <RetryPayment order={order} onError={setError} />
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="store-address-empty">
+          <h2 className="store-section-emphasis"><StoreItalicLastWord text="No Orders Yet." /></h2>
+          <p>Find a piece that feels like home.</p>
+          <StoreCTA href="/shop">Shop All</StoreCTA>
+        </div>
+      )}
+    </div>
+  );
 }

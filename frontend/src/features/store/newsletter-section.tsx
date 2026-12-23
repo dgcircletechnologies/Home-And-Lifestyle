@@ -47,11 +47,19 @@ function FloatingEnvelope({ className }: { className: string }) {
 
 export function NewsletterSection() {
   const sectionRef = useRef<HTMLElement>(null);
+  const emailMeasureRef = useRef<HTMLSpanElement>(null);
+  const [pillWidth, setPillWidth] = useState(540);
   const [revealed, setRevealed] = useState(false);
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [confirmation, setConfirmation] = useState<string | null>(null);
+
+  useEffect(() => {
+    const measured = emailMeasureRef.current?.getBoundingClientRect().width ?? 0;
+    const nextWidth = Math.min(780, Math.max(540, Math.ceil(measured + 260)));
+    setPillWidth(nextWidth);
+  }, [email]);
 
   useEffect(() => {
     if (revealed) return;
@@ -140,7 +148,7 @@ export function NewsletterSection() {
           <div className="relative z-10 -mt-10 px-6 pb-7 text-center">
             <EditorialSectionHeading id="newsletter-heading-mobile" lead="The Studio" emphasis="Note"
               style={staggerStyle(0)}
-              className="m-0 pr-0.5 text-[32px] leading-[1.15] text-store-charcoal motion-reduce:!opacity-100 motion-reduce:!transform-none" />
+              className="m-0 pr-0.5 text-store-charcoal motion-reduce:!opacity-100 motion-reduce:!transform-none" />
             <p style={staggerStyle(90)} className="mx-auto mt-2 mb-0 max-w-[260px] font-sans text-sm leading-relaxed text-store-grey motion-reduce:!opacity-100 motion-reduce:!transform-none">
               Get new arrivals and styling ideas in your inbox.
             </p>
@@ -168,27 +176,28 @@ export function NewsletterSection() {
           <div aria-hidden="true" className="pointer-events-none absolute inset-0">
             {[240, 420, 620, 840].map(diameter => <span key={diameter} className="absolute left-1/2 top-[38%] rounded-full border border-white/40" style={{ width: diameter, height: diameter, transform: 'translate(-50%, -50%)' }} />)}
           </div>
-          <FloatingEnvelope className="store-envelope-float-a left-[6%] top-[31%] h-[58px] w-[82px] -rotate-[14deg]" />
-          <FloatingEnvelope className="store-envelope-float-b right-[6%] top-[36%] h-[66px] w-[94px] rotate-[10deg]" />
-          <FloatingEnvelope className="store-envelope-float-b bottom-[-12px] left-[13%] h-[75px] w-[108px] rotate-[22deg]" />
-          <FloatingEnvelope className="store-envelope-float-b -left-5 -top-5 h-[85px] w-[120px] -rotate-[10deg]" />
-          <FloatingEnvelope className="store-envelope-float-a -right-4 -top-6 h-[88px] w-[124px] rotate-[16deg]" />
-          <FloatingEnvelope className="store-envelope-float-a -bottom-8 -right-8 h-[100px] w-[144px] -rotate-[12deg]" />
-          <div className="relative z-10 mx-auto flex w-full max-w-xl flex-col items-center text-center">
+          <FloatingEnvelope className="store-envelope-down-1 top-0 left-[6%] h-[58px] w-[82px] -rotate-[14deg]" />
+          <FloatingEnvelope className="store-envelope-up-1 top-0 right-[6%] h-[66px] w-[94px] rotate-[10deg]" />
+          <FloatingEnvelope className="store-envelope-down-2 top-0 left-[13%] h-[75px] w-[108px] rotate-[22deg]" />
+          <FloatingEnvelope className="store-envelope-down-3 top-0 -left-5 h-[85px] w-[120px] -rotate-[10deg]" />
+          <FloatingEnvelope className="store-envelope-up-2 top-0 -right-4 h-[88px] w-[124px] rotate-[16deg]" />
+          <FloatingEnvelope className="store-envelope-up-3 top-0 -right-8 h-[100px] w-[144px] -rotate-[12deg]" />
+          <div className="relative z-10 mx-auto flex w-full max-w-[min(92vw,780px)] flex-col items-center text-center">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/70 bg-[#FAF2E6]/90 px-4 py-1.5 font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-[#25221F] shadow-[0_2px_10px_rgba(115,77,48,0.06)]"><span aria-hidden="true">✦</span>The Studio Dispatch</span>
             <h2 id="newsletter-heading" style={staggerStyle(0)} className="store-editorial-section-title mt-5 mb-0 pr-1 text-[#25221F] motion-reduce:!opacity-100 motion-reduce:!transform-none">The Studio <em>Note</em></h2>
             <p style={staggerStyle(90)} className="mt-3 mb-0 max-w-md font-sans text-[16px] leading-relaxed text-[#332C26] motion-reduce:!opacity-100 motion-reduce:!transform-none md:text-[17px]">Get new arrivals and styling ideas in your inbox.</p>
-            <div style={staggerStyle(180)} className="mt-8 w-full max-w-[540px] motion-reduce:!opacity-100 motion-reduce:!transform-none">
+            <div style={{ ...staggerStyle(180), width: `${pillWidth}px` }} className="mt-8 max-w-[min(92vw,780px)] transition-[width,max-width] duration-200 ease-out motion-reduce:!opacity-100 motion-reduce:!transform-none">
               {confirmation ? <div role="status" aria-live="polite" className="store-newsletter-confirm flex items-center justify-center gap-3 rounded-full border border-[#FFFFFF]/70 bg-[#FFFFFF] px-5 py-3.5 text-[#25221F]">
                 <CheckCircle2 size={20} strokeWidth={2.2} className="shrink-0" aria-hidden="true" /><span className="font-sans text-[16px] font-bold">{confirmation}</span>
-              </div> : <form onSubmit={handleSubmit} noValidate className="w-full">
+              </div> : <form onSubmit={handleSubmit} noValidate className="relative w-full">
+                <span ref={emailMeasureRef} aria-hidden="true" className="pointer-events-none invisible absolute left-0 top-0 whitespace-pre font-sans text-[15px]">{email || 'Enter your email'}</span>
                 <div className="store-newsletter-desktop-form flex w-full items-center gap-3 rounded-full border border-white/80 bg-white p-1.5 pl-5 shadow-[0_10px_30px_rgba(115,77,48,0.12)]">
                   <Mail size={20} strokeWidth={1.8} className="shrink-0 text-[#25221F]" aria-hidden="true" />
                   <label htmlFor="newsletter-email" className="sr-only">Email address</label>
                   <input id="newsletter-email" type="email" inputMode="email" autoComplete="email" value={email} disabled={submitting}
                     onChange={(event) => { setEmail(event.target.value); if (error) setError(''); }} placeholder="Enter your email"
                     aria-invalid={Boolean(error)} aria-describedby={error ? 'newsletter-error' : undefined}
-                    className="min-w-0 flex-1 border-0 bg-transparent font-sans text-[15px] text-[#25221F] placeholder:text-[#7A7168] outline-none focus:border-0 focus:outline-none focus:ring-0 focus-visible:outline-none disabled:opacity-60" />
+                    className="min-w-0 flex-1 border-0 bg-transparent !p-0 font-sans !text-[15px] text-[#25221F] placeholder:text-[#7A7168] outline-none focus:border-0 focus:outline-none focus:ring-0 focus-visible:outline-none disabled:opacity-60" />
                   <button type="submit" disabled={submitting} className="btn-primary-gradient store-newsletter-desktop-submit inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-7 py-3 font-sans text-[15px] font-medium text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25221F] disabled:cursor-not-allowed disabled:opacity-70">
                     {submitting ? <><Loader2 size={16} className="animate-spin" aria-hidden="true" /><span>Subscribing…</span></> : <><span>Subscribe</span><ArrowRight size={16} aria-hidden="true" /></>}
                   </button>

@@ -12,6 +12,13 @@ export function EditorialSectionHeading({ id, lead, emphasis, className = '', st
   const lastWord = words.pop() ?? '';
   return <h2 id={id} className={`store-editorial-section-title ${className}`} style={style}>
     {lead}{words.length > 0 ? ` ${words.join(' ')}` : ''}{' '}
-    {trailing ? <span className="inline-flex items-center gap-2 whitespace-nowrap align-middle"><em>{lastWord}</em>{trailing}</span> : <em>{lastWord}</em>}
+    {trailing ? (
+      <span className="inline-flex items-center gap-2.5 whitespace-nowrap">
+        <em>{lastWord}</em>
+        <span className="inline-flex items-center -translate-y-[2px] md:-translate-y-[3px]">{trailing}</span>
+      </span>
+    ) : (
+      <em>{lastWord}</em>
+    )}
   </h2>;
 }

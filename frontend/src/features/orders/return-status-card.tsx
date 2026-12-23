@@ -228,9 +228,11 @@ export function OrderReturnsSection({
       <h2 className="store-section-emphasis">
         <StoreItalicLastWord text="Return Requests" />
       </h2>
-      {returns.map(ret => (
-        <ReturnStatusCard key={ret.id} ret={ret} onCancelled={onRefresh} />
-      ))}
+      <div className="space-y-4 pl-2 sm:pl-4">
+        {returns.map(ret => (
+          <ReturnStatusCard key={ret.id} ret={ret} onCancelled={onRefresh} />
+        ))}
+      </div>
     </section>
   );
 }

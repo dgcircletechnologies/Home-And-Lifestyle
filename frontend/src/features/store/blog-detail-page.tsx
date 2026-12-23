@@ -47,7 +47,7 @@ export function BlogDetailPage({ slug }: { slug: string }) {
   if (error || !post) {
     return (
       <div className="store-browse store-empty">
-        <h1 className="store-editorial-title"><StoreItalicLastWord text="Article not found"/></h1>
+        <h1 className="store-editorial-title"><StoreItalicLastWord text="Article Not Found"/></h1>
         <p>{error}</p>
         <Link href="/blog" className="mt-4 inline-flex items-center gap-2 font-bold text-[#4d2946]">
           <ArrowLeft size={16} /> Back to Blog

@@ -32,19 +32,19 @@ export function CouponsOffersCard({
   const isAppliedSecret = Boolean(appliedCode && !appliedPublicCoupon);
 
   return (
-    <div className="mt-5 border-t border-[#E5D6C4] pt-5">
-      <h3 className="font-serif text-lg font-semibold text-[#25221F]">Coupons and offers</h3>
+    <div className="my-4 rounded-2xl border border-[#E5D6C4]/80 bg-[#FAF6F1] p-4">
+      <h3 className="font-serif text-lg font-semibold text-[#25221F]">Coupons &amp; Offers</h3>
 
       <div className="mt-3">
         {isAppliedSecret && appliedCode ? (
           <div className="relative rounded-2xl border border-[#E5D6C4] bg-white px-4 py-3.5">
             <span
               aria-hidden="true"
-              className="absolute -left-2.5 top-1/2 h-5 w-5 -translate-y-1/2 rounded-full border-r border-[#E5D6C4] bg-white"
+              className="absolute -left-2.5 top-1/2 h-5 w-5 -translate-y-1/2 rounded-full border-r border-[#E5D6C4] bg-[#FAF6F1]"
             />
             <span
               aria-hidden="true"
-              className="absolute -right-2.5 top-1/2 h-5 w-5 -translate-y-1/2 rounded-full border-l border-[#E5D6C4] bg-white"
+              className="absolute -right-2.5 top-1/2 h-5 w-5 -translate-y-1/2 rounded-full border-l border-[#E5D6C4] bg-[#FAF6F1]"
             />
             <p className="font-sans text-[15px] font-semibold text-[#4A6343] tabular-nums lining-nums [font-variant-numeric:lining-nums_tabular-nums]">
               Applied — You saved {formatInr(appliedSavingsRupees)}
@@ -73,7 +73,7 @@ export function CouponsOffersCard({
             appliedCode={appliedCode}
             appliedSavingsRupees={appliedSavingsRupees}
             busyCode={busyCode}
-            notchBgClass="bg-white"
+            notchBgClass="bg-[#FAF6F1]"
             onApply={onApplyCode}
             onRemove={onRemoveCoupon}
           />
@@ -98,14 +98,14 @@ export function CouponsOffersCard({
         </p>
       )}
 
-      <div className="mt-2 flex justify-center">
+      <div className="my-3.5 flex justify-center">
         <button
           type="button"
           onClick={onOpenDrawer}
-          className="mx-auto !inline-flex !min-h-0 items-center justify-center gap-1 whitespace-nowrap !border-0 !bg-transparent !py-1.5 !px-0 text-xs font-bold !text-[#8B5E3C] hover:underline"
+          className="mx-auto !inline-flex !min-h-0 items-center justify-center gap-1 whitespace-nowrap !border-0 !bg-transparent !py-1.5 !px-0 !text-[13px] font-medium !text-[#8B5E3C] hover:!text-[#734D30] hover:underline"
         >
           <span>View all</span>
-          <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         </button>
       </div>
     </div>

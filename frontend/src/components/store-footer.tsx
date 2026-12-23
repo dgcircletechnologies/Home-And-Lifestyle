@@ -2,8 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { Mail, MapPin } from 'lucide-react';
+import { Mail, MapPin, Phone } from 'lucide-react';
 import { SocialPlatformIcon, socialPlatformAriaLabel } from './social-icons';
 import { useSocialLinks } from '../features/store/use-social-links';
 import { useStoreConfig } from '../features/store/use-store-config';
@@ -48,7 +47,6 @@ function FooterLinks({ links }: { links: readonly FooterLink[] }) {
 }
 
 export function StoreFooter() {
-  const pathname = usePathname();
   const store = useStoreConfig();
   const socialLinks = useSocialLinks();
   const brand = store?.storeName?.trim() || 'Home & Lifestyle';
@@ -56,7 +54,7 @@ export function StoreFooter() {
   const email = store?.supportEmail?.trim();
   const address = store?.publicAddress?.trim();
 
-  return <footer className={`store-footer ${pathname === '/about' || pathname === '/' ? 'mt-0' : 'mt-8 md:mt-12'}`}>
+  return <footer className="store-footer mt-0">
     <div className="store-footer-inner">
       <div className="store-footer-columns">
         <nav aria-label="Information footer links" className="store-footer-links store-footer-primary-links">
@@ -77,9 +75,9 @@ export function StoreFooter() {
             <FooterLinks links={connectLinks} />
           </nav>
           {(phone || email || address) && <div className="store-footer-contact">
-            {phone && <a href={`tel:${phone.replace(/[^+\d]/g, '')}`} className="tabular-nums">{phone}</a>}
-            {email && <div className="store-footer-contact-row"><Mail size={16} strokeWidth={1.7} aria-hidden="true" /><a href={`mailto:${email}`}>{email}</a></div>}
-            {address && <div className="store-footer-contact-row"><MapPin size={16} strokeWidth={1.7} aria-hidden="true" /><address>{address}</address></div>}
+            {phone && <div className="store-footer-contact-row flex items-center gap-2.5"><Phone className="h-4 w-4 shrink-0" strokeWidth={1.7} aria-hidden="true" /><a href={`tel:${phone.replace(/[^+\d]/g, '')}`} className="tabular-nums">{phone}</a></div>}
+            {email && <div className="store-footer-contact-row flex items-center gap-2.5"><Mail className="h-4 w-4 shrink-0" strokeWidth={1.7} aria-hidden="true" /><a href={`mailto:${email}`}>{email}</a></div>}
+            {address && <div className="store-footer-contact-row flex items-start gap-2.5"><MapPin className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.7} aria-hidden="true" /><address>{address}</address></div>}
           </div>}
           {socialLinks.length > 0 && (
             <div className="store-footer-social" aria-label="Follow us on social media">

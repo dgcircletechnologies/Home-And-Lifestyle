@@ -65,7 +65,7 @@ export function CategoriesPage() {
         </div>
       ) : error ? (
         <div className="store-empty" role="alert">
-          <h2 className="store-section-emphasis"><StoreItalicLastWord text="Unable to load categories"/></h2>
+          <h2 className="store-section-emphasis"><StoreItalicLastWord text="Unable To Load Categories"/></h2>
           <p>{error}</p>
           <button type="button" className="store-home-cta" onClick={load}>
             Try again
@@ -84,7 +84,7 @@ export function CategoriesPage() {
         </div>
       ) : (
         <div className="store-empty">
-          <h2 className="store-section-emphasis"><StoreItalicLastWord text="No categories available yet."/></h2>
+          <h2 className="store-section-emphasis"><StoreItalicLastWord text="No Categories Available Yet."/></h2>
           <p>Check back soon or browse everything currently in the shop.</p>
           <Link href="/shop" className="store-home-cta">
             Browse Shop All

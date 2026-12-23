@@ -12,5 +12,5 @@ export function PolicySection({ title, children }: { title: string; children: Re
 }
 
 export function PolicyQuestions() {
-  return <aside className="store-policy-questions"><div><p className="store-kicker">Still have a question?</p><h2 className="store-section-emphasis"><StoreItalicLastWord text="We’re here to help."/></h2><p>Include your order number when writing about an order.</p></div><StoreContactDetails compact /><Link href="/contact" className="store-home-cta mt-2 inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-7 py-3.5 text-[15px] font-medium leading-none no-underline sm:mt-3 sm:px-8 sm:py-4 sm:text-[16px]">Contact &amp; support →</Link></aside>;
+  return <aside className="store-policy-questions"><div><p className="store-kicker">Still have a question?</p><h2 className="store-section-emphasis"><StoreItalicLastWord text="We’re Here To Help."/></h2><p>Include your order number when writing about an order.</p></div><StoreContactDetails compact /><Link href="/contact" className="store-home-cta mt-2 inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-7 py-3.5 text-[15px] font-medium leading-none no-underline sm:mt-3 sm:px-8 sm:py-4 sm:text-[16px]">Contact &amp; support →</Link></aside>;
 }

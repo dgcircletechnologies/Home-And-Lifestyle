@@ -6,6 +6,7 @@ import { LogOut, MapPin, ShoppingBag, UserRound } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Avatar } from '../../components/avatar';
+import { ProfileDetailsCard } from '../../features/account/profile-details-card';
 import { useAuth } from '../../features/auth/provider';
 
 const sections = [
@@ -36,6 +37,7 @@ export default function Account() {
       <button type="button" className="store-account-signout" disabled={busy} onClick={() => void signOut()}><LogOut size={17} strokeWidth={2} className="text-white" aria-hidden="true" /><span>{busy ? 'Signing out…' : 'Sign Out'}</span></button>
     </section>
     {error && <p className="store-form-error" role="alert">{error}</p>}
+    <ProfileDetailsCard />
     <nav className="store-account-sections" aria-label="Account sections">{sections.map(section => <Link className="store-account-section" href={section.href} key={section.href}><span className="flex items-start gap-3.5"><span className="store-account-icon-badge" aria-hidden="true"><section.Icon size={18} strokeWidth={1.75}/></span><span><strong>{section.title}</strong><small>{section.description}</small></span></span><span aria-hidden="true">↗</span></Link>)}</nav>
   </div>;
 }

@@ -11,7 +11,7 @@ type FieldProps = React.InputHTMLAttributes<HTMLInputElement> & {
 
 export function FormField({ label, hint, error, id, className = '', ...props }: FieldProps) {
   const descriptionId = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
-  return <div className="grid gap-2">
+  return <div className="grid gap-1.5">
     <label className="text-sm font-semibold text-[var(--hl-ink)]" htmlFor={id}>{label}</label>
     <input id={id} className={`hl-input ${error ? 'border-[var(--hl-error)]' : ''} ${className}`} aria-invalid={Boolean(error)} aria-describedby={descriptionId} {...props} />
     {hint && !error && <p id={`${id}-hint`} className="text-xs leading-5 text-[var(--hl-muted)]">{hint}</p>}
@@ -23,7 +23,7 @@ export function PasswordField({ label, hint, error, id, ...props }: FieldProps) 
   const [visible, setVisible] = useState(false);
   const descriptionId = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
   const toggleLabel = id === 'confirm' ? 'confirmation' : label.toLowerCase();
-  return <div className="grid gap-2">
+  return <div className="grid gap-1.5">
     <label className="text-sm font-semibold text-[var(--hl-ink)]" htmlFor={id}>{label}</label>
     <div className="relative">
       <input id={id} className={`hl-input pr-12 ${error ? 'border-[var(--hl-error)]' : ''}`} type={visible ? 'text' : 'password'} aria-invalid={Boolean(error)} aria-describedby={descriptionId} {...props} />

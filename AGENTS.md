@@ -67,6 +67,8 @@ Status: discovery baseline, 16 November 2026. Sources: the owner's project brief
 
 ## ENG-01 Schema ownership and repository review
 
+- Contact helpful links cards, 23 December 2026 (UX-01, ENG-01): the four existing support routes on `/contact` use rounded Warm Cream editorial cards with icon tiles, concise subtitles, and arrow pills. Their contact-only styles preserve the shared policy layout and contact details.
+
 - Order Details copy control, revised 23 December 2026 (ORD-01, UX-01, ENG-01): the customer order heading places the same compact, white, icon-only Order ID copy control used by checkout results next to the order number, with two-second checkmark feedback and clipboard fallback. Below `sm`, the Order ID uses a 20px heading size and a full-width single row so the number and button fit together; desktop typography remains unchanged. Order data and actions are unchanged.
 
 - Order Details visual refinement, 23 December 2026 (ORD-01, UX-01, ENG-01): the customer order Journey and Price details cards use white surfaces. Only the current Journey status dot reuses the Home offers gradient ping animation, with reduced-motion support. Secondary actions in Price details use Warm Ivory and Beige pill surfaces, and shipping/billing addresses have wider separation. Order actions, payment feedback, and order data are unchanged.

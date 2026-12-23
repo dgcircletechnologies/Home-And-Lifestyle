@@ -34,7 +34,7 @@ export function BlogListCard({ post, className }: { post: PublicBlogCard; classN
           )}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-[#25221F]/20 to-transparent" aria-hidden="true" />
           {topic && (
-            <span className="store-blog-topic absolute top-3 left-3 max-w-[calc(100%-1.5rem)] truncate rounded-md px-2.5 py-1 text-[13px] font-bold uppercase tracking-[0.04em] leading-none text-[#25221F]">
+            <span className="store-blog-topic absolute top-3 left-3 max-w-[calc(100%-1.5rem)] truncate rounded-md px-2.5 py-1 text-[10px] min-[701px]:text-[11px] font-bold uppercase tracking-[0.04em] leading-none text-[#B91C1C]">
               {topic}
             </span>
           )}
@@ -139,7 +139,7 @@ export function BlogListPage() {
               setPage(1);
             }}
             aria-pressed={!category}
-            className={`store-blog-filter rounded-full px-4 py-1.5 text-sm transition-colors ${
+            className={`store-blog-filter rounded-full px-4 py-1.5 text-sm outline-none ring-0 transition-colors focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 ${
               !category ? 'font-semibold' : 'font-medium'
             }`}
           >
@@ -154,7 +154,7 @@ export function BlogListPage() {
                 setPage(1);
               }}
               aria-pressed={category === cat}
-              className={`store-blog-filter rounded-full px-4 py-1.5 text-sm transition-colors ${
+              className={`store-blog-filter rounded-full px-4 py-1.5 text-sm outline-none ring-0 transition-colors focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 ${
                 category === cat ? 'font-semibold' : 'font-medium'
               }`}
             >
@@ -165,7 +165,7 @@ export function BlogListPage() {
       )}
 
       {loading ? (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6 lg:grid-cols-3" role="status">
+        <div className="grid grid-cols-1 gap-x-5 gap-y-8 md:grid-cols-2 md:gap-x-6 md:gap-y-10 lg:grid-cols-3" role="status">
           {Array.from({ length: 3 }, (_, idx) => (
             <div
               key={idx}
@@ -176,7 +176,7 @@ export function BlogListPage() {
         </div>
       ) : error ? (
         <div className="store-empty" role="alert">
-          <h2 className="store-section-emphasis"><StoreItalicLastWord text="Could not load articles"/></h2>
+          <h2 className="store-section-emphasis"><StoreItalicLastWord text="Could Not Load Articles"/></h2>
           <p>{error}</p>
           <button type="button" onClick={() => void load()}>
             Try again
@@ -184,7 +184,7 @@ export function BlogListPage() {
         </div>
       ) : items.length === 0 ? (
         <div className="store-empty">
-          <h2 className="store-section-emphasis"><StoreItalicLastWord text="No articles published yet."/></h2>
+          <h2 className="store-section-emphasis"><StoreItalicLastWord text="No Articles Published Yet."/></h2>
           <p>Check back soon for styling notes, care guides, and hosting ideas.</p>
           <Link href="/shop" className="store-home-cta">
             Browse the shop
@@ -192,9 +192,9 @@ export function BlogListPage() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-x-5 gap-y-8 md:grid-cols-2 md:gap-x-6 md:gap-y-10 lg:grid-cols-3">
             {items.map(post => (
-              <BlogListCard key={post.id} post={post} />
+              <BlogListCard key={post.id} post={post} className="mx-auto w-full max-w-[90%]" />
             ))}
           </div>
 
