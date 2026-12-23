@@ -67,6 +67,16 @@ Status: discovery baseline, 16 November 2026. Sources: the owner's project brief
 
 ## ENG-01 Schema ownership and repository review
 
+- Order Details copy control, revised 23 December 2026 (ORD-01, UX-01, ENG-01): the customer order heading places the same compact, white, icon-only Order ID copy control used by checkout results next to the order number, with two-second checkmark feedback and clipboard fallback. Below `sm`, the Order ID uses a 20px heading size and a full-width single row so the number and button fit together; desktop typography remains unchanged. Order data and actions are unchanged.
+
+- Order Details visual refinement, 23 December 2026 (ORD-01, UX-01, ENG-01): the customer order Journey and Price details cards use white surfaces. Only the current Journey status dot reuses the Home offers gradient ping animation, with reduced-motion support. Secondary actions in Price details use Warm Ivory and Beige pill surfaces, and shipping/billing addresses have wider separation. Order actions, payment feedback, and order data are unchanged.
+
+- Cancel Order confirmation action, 23 December 2026 (ORD-01, UX-01, ENG-01): the web Cancel Order modal uses the shared primary gradient for its confirmation button. Button behavior, cancellation rules, and the secondary action remain unchanged.
+
+- Customer return and cancellation dropdowns, 23 December 2026 (ORD-01, SHP-01, UX-01, ENG-01): the web Return Items reason and resolution selects and Cancel Order reason select use a single inset chevron rather than the cramped native arrow. Their values, validation, and submission behavior remain unchanged.
+
+- Customer payment feedback, revised 23 December 2026 (ORD-01, UX-01, ENG-01): web checkout payment-start errors, order detail paid/failed alerts, and the checkout result page share red failure and sage success status visuals. The result page presents vertically centered summary rows with a real Order ID, paid/payable amount, and available payment reference or failure reason; Order ID and Payment ID use compact white icon-only copy controls with independent checkmark feedback. Responsive retry, order, and shopping actions remain. Payment verification, retry, and order APIs are unchanged.
+
 - Search overlay controls, revised 23 December 2026 (CAT-01, UX-01, ENG-01): the shared desktop and mobile Search overlay keeps its search input focused when its conditional in-pill clear control empties the query. A separate close control sits outside the input pill; on wide desktop it sits 12px beside the card's top-right edge, and on narrower desktop it sits above that edge so it stays in the viewport. The Quick Links section is removed. Search suggestions, product results, promotion, and navigation behavior remain unchanged. This supersedes the Quick Links and single-close-icon parts of the 21 December Search overlay decision.
 
 - Direct-buy checkout coupons, 22 December 2026 (ORD-01, MKT-01, ENG-01): a signed-in customer purchasing a selected variant directly may apply public or manually entered private coupons on checkout without adding the variant to Cart. Coupon eligibility, savings, order total, and usage are calculated from the direct item by the server; the unrelated Cart and its coupon state are unchanged. The same coupon ticket, drawer, and applied confirmation appear on checkout.

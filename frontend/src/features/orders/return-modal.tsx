@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Minus, Plus, Upload, X } from 'lucide-react';
+import { ChevronDown, Minus, Plus, Upload, X } from 'lucide-react';
 import { StoreItalicLastWord } from '../../components/editorial-heading';
 import { rupees } from '../store/catalog';
 import { StorePhoto } from '../store/storefront-ui';
@@ -237,29 +237,35 @@ export function ReturnModal({
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="grid min-w-0 gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[#756b64]" style={{ display: 'grid' }}>
               Reason
-              <select
-                value={reason}
-                onChange={e => setReason(e.target.value as ReturnReason)}
-                className="w-full min-w-0 rounded-xl border border-[#D5BCA1] bg-white px-3 py-2.5 text-sm font-medium normal-case tracking-normal text-[#25221F]"
-              >
-                {REASONS.map(r => (
-                  <option key={r.value} value={r.value}>
-                    {r.label}
-                  </option>
-                ))}
-              </select>
+              <div className="relative min-w-0">
+                <select
+                  value={reason}
+                  onChange={e => setReason(e.target.value as ReturnReason)}
+                  className="w-full min-w-0 appearance-none rounded-xl border border-[#D5BCA1] bg-white py-2.5 pl-4 pr-10 text-sm font-medium normal-case tracking-normal text-[#25221F]"
+                >
+                  {REASONS.map(r => (
+                    <option key={r.value} value={r.value}>
+                      {r.label}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E655B]" aria-hidden="true" />
+              </div>
             </label>
 
             <label className="grid min-w-0 gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[#756b64]" style={{ display: 'grid' }}>
               Preferred resolution
-              <select
-                value={resolution}
-                onChange={e => setResolution(e.target.value as ReturnResolution)}
-                className="w-full min-w-0 rounded-xl border border-[#D5BCA1] bg-white px-3 py-2.5 text-sm font-medium normal-case tracking-normal text-[#25221F]"
-              >
-                <option value="REFUND">Refund</option>
-                <option value="REPLACEMENT">Replacement</option>
-              </select>
+              <div className="relative min-w-0">
+                <select
+                  value={resolution}
+                  onChange={e => setResolution(e.target.value as ReturnResolution)}
+                  className="w-full min-w-0 appearance-none rounded-xl border border-[#D5BCA1] bg-white py-2.5 pl-4 pr-10 text-sm font-medium normal-case tracking-normal text-[#25221F]"
+                >
+                  <option value="REFUND">Refund</option>
+                  <option value="REPLACEMENT">Replacement</option>
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E655B]" aria-hidden="true" />
+              </div>
             </label>
           </div>
 

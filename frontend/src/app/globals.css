@@ -1174,7 +1174,7 @@ small, [role=alert] { color: #a12f26; }
 .store-order-meta { display:flex; flex-wrap:wrap; gap:18px 44px; margin:28px 0 38px; padding:22px 0; border-top:1px solid var(--store-line); border-bottom:1px solid var(--store-line); min-width:0; }
 .store-order-meta>div { display:grid; align-content:start; justify-items:start; min-width:0; }
 .store-order-meta strong { font-variant-numeric:lining-nums tabular-nums; }
-.store-order-timeline { margin:0 0 38px; padding:28px clamp(18px,4vw,38px); border:1px solid var(--store-line); border-radius:17px; background:var(--store-paper); min-width:0; }
+.store-order-timeline { margin:0 0 38px; padding:28px clamp(18px,4vw,38px); border:1px solid #E5D6C4; border-radius:17px; background:#FFFFFF; min-width:0; }
 .store-order-timeline-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:25px; min-width:0; }
 .store-order-timeline-head>div { min-width:0; }
 .store-order-timeline-head h2 { overflow-wrap:anywhere; word-break:break-word; }
@@ -1183,7 +1183,7 @@ small, [role=alert] { color: #a12f26; }
 .store-order-timeline li { position:relative; display:flex; gap:18px; min-height:82px; margin-left:7px; padding:0 0 25px 25px; border-left:1px solid var(--store-line); min-width:0; }
 .store-order-timeline li:last-child { min-height:0; padding-bottom:0; border-color:transparent; }
 .store-order-timeline-dot { position:absolute; top:2px; left:-7px; width:13px; height:13px; border:3px solid var(--store-paper); border-radius:50%; background:#aa9d95; box-shadow:0 0 0 1px var(--store-line); flex-shrink:0; }
-.store-order-timeline .is-current .store-order-timeline-dot { background:var(--store-plum); box-shadow:0 0 0 2px var(--store-plum); }
+.store-order-timeline .is-current .store-order-timeline-dot { display:inline-flex; align-items:center; justify-content:center; border:0; background:transparent; box-shadow:none; }
 .store-order-timeline li>div { min-width:0; flex:1 1 0%; overflow-wrap:anywhere; word-break:break-word; }
 .store-order-timeline strong,.store-order-timeline time { display:block; overflow-wrap:anywhere; word-break:break-word; }
 .store-order-timeline .is-current strong { color:var(--store-plum); }
@@ -1203,11 +1203,11 @@ small, [role=alert] { color: #a12f26; }
 .store-order-line .store-order-unit-price del { margin-left:0; }
 .store-order-line b { align-self:start; justify-self:end; text-align:right; white-space:nowrap; font-size:.975rem; font-variant-numeric:lining-nums tabular-nums; }
 .store-order-line del { margin-left:5px; color:#887e76; font-size:.845rem; }
-.store-order-addresses { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:25px; min-width:0; }
+.store-order-addresses { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:40px; min-width:0; }
 .store-order-addresses section { min-width:0; }
 .store-order-addresses address { display:grid; gap:5px; color:#5c544e; font-size:.965rem; font-style:normal; line-height:1.5; min-width:0; overflow-wrap:anywhere; word-break:break-word; }
 .store-order-addresses address strong,.store-order-addresses address span { min-width:0; overflow-wrap:anywhere; word-break:break-word; }
-.store-order-summary { position:sticky; top:105px; display:grid; gap:16px; min-width:0; }
+.store-order-summary { position:sticky; top:105px; display:grid; gap:16px; border:1px solid #E5D6C4; background:#FFFFFF; min-width:0; }
 .store-order-summary h2 { margin-bottom:8px; overflow-wrap:anywhere; word-break:break-word; }
 .store-order-summary>div:not(.store-order-actions) { display:flex; align-items:baseline; justify-content:space-between; gap:12px; font-size:.965rem; min-width:0; }
 .store-order-summary>div:not(.store-order-actions)>span:first-child { min-width:0; overflow-wrap:anywhere; word-break:break-word; text-align:left; }
@@ -1222,6 +1222,19 @@ small, [role=alert] { color: #a12f26; }
 .store-payment-banner h1 { margin:12px 0; font:400 clamp(1.725rem,calc(5vw + 2px),2.725rem)/1.1 var(--font-display,Georgia,'Times New Roman',serif); letter-spacing:-.04em; overflow-wrap:anywhere; word-break:break-word; }
 .store-payment-banner p { max-width:660px; line-height:1.55; overflow-wrap:anywhere; word-break:break-word; }
 .store-payment-banner small { display:block; margin-top:10px; overflow-wrap:anywhere; word-break:break-all; font-variant-numeric:lining-nums tabular-nums; }
+.payment-status-banner,.payment-outcome-card { animation:payment-feedback-enter 320ms ease-out both; }
+.public-shell .payment-outcome-card dt,.public-shell .payment-outcome-card dd { margin:0; }
+.public-shell .payment-outcome-card dt { font-weight:400; }
+.public-shell :is(.payment-outcome-card,.store-flow-heading) button.payment-copy-button { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; width:24px; height:24px; padding:0; border:1px solid #E5D6C4; border-radius:6px; background:#FFFFFF; color:#6E655B; box-shadow:0 1px 2px rgba(37,34,31,.06); }
+.public-shell :is(.payment-outcome-card,.store-flow-heading) button.payment-copy-button:hover { background:#FAF6F1; border-color:#D5BCA1; color:#25221F; }
+.payment-outcome-icon { animation:payment-icon-enter 420ms cubic-bezier(.2,.8,.2,1.15) both; }
+.payment-outcome-icon[data-status=success]::after { content:""; position:absolute; inset:-7px; border:1px solid rgb(124 143 116 / .4); border-radius:50%; animation:payment-icon-ring 650ms ease-out both; }
+.payment-check-draw { stroke-dasharray:24; stroke-dashoffset:24; animation:payment-check-draw 500ms ease-out 160ms forwards; }
+@keyframes payment-feedback-enter { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+@keyframes payment-icon-enter { from { opacity:.65; transform:scale(.9); } to { opacity:1; transform:scale(1); } }
+@keyframes payment-icon-ring { from { opacity:0; transform:scale(.78); } to { opacity:1; transform:scale(1); } }
+@keyframes payment-check-draw { to { stroke-dashoffset:0; } }
+@media (prefers-reduced-motion:reduce) { .payment-status-banner,.payment-outcome-card,.payment-outcome-icon,.payment-outcome-icon[data-status=success]::after,.payment-check-draw { animation:none!important; } .payment-check-draw { stroke-dashoffset:0; } }
 .store-order-page :is(button,a):focus-visible { outline:3px solid var(--store-plum); outline-offset:3px; }
 @media (max-width:850px) { .store-order-layout { grid-template-columns:1fr; gap:35px; }.store-order-summary { position:static; }.store-order-page { width:min(100% - 32px,1320px); padding:30px 0 75px; } }
 @media (max-width:600px) {
@@ -1234,7 +1247,7 @@ small, [role=alert] { color: #a12f26; }
   .store-orders-card-foot>div:last-child { width:100%; }
   .store-orders-card-foot .store-flow-cta { flex:1 1 auto; }
   .store-orders-card,.store-order-summary { padding:22px 18px; }
-  .store-order-addresses { grid-template-columns:1fr; gap:0; }
+  .store-order-addresses { grid-template-columns:1fr; gap:24px; }
   .store-order-line { grid-template-columns:56px minmax(0,1fr) auto; gap:11px; padding:14px 0; }
   .store-order-photo { width:56px; height:56px; }
   .store-payment-banner { padding:24px 18px; }
@@ -1672,6 +1685,14 @@ small, [role=alert] { color: #a12f26; }
 .public-shell .store-flow-cta-secondary:hover:not(:disabled) {
   background:rgba(0,0,0,.05)!important;
 }
+.public-shell .store-order-summary .store-order-actions .store-flow-cta-secondary {
+  background:#F4EFE6!important;
+  border:1px solid rgba(213,188,161,.8)!important;
+  color:#25221F!important;
+  transition:background-color 180ms ease,border-color 180ms ease,color 180ms ease;
+}
+.public-shell .store-order-summary .store-order-actions .store-flow-cta-secondary:hover:not(:disabled) { background:#E5D6C4!important; }
+.public-shell .store-order-summary .store-order-actions .store-flow-cta-secondary:active:not(:disabled) { background:#DCCAB2!important; }
 
 .public-shell .store-about-v2 > section {
   width:100%;
@@ -2316,6 +2337,7 @@ small, [role=alert] { color: #a12f26; }
 @media (min-width:640px) { .public-shell #main h1.store-editorial-title { font-size:40px!important; } }
 @media (min-width:768px) { .public-shell #main h1.store-editorial-title { font-size:46px!important; } }
 @media (min-width:1024px) { .public-shell #main h1.store-editorial-title { font-size:50px!important; } }
+@media (max-width:639px) { .public-shell #main .store-order-page .store-flow-heading h1.store-editorial-title { font-size:20px!important; } }
 .public-shell #main h2.store-major-heading {
   font-family:var(--font-display)!important;
   font-size:clamp(2.275rem,calc(3.7vw + 2px),4.125rem)!important;
