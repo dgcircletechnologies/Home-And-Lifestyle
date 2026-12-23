@@ -162,7 +162,7 @@ export function HomeHeroCarousel({ products }: { products: StoreProduct[] }) {
     setSliding(false);
   };
 
-  if (!count) return <section className="store-hero-fallback relative w-full overflow-hidden" aria-labelledby="home-title"><div className="store-hero-panel"><div className="store-hero-overlay"><div className="store-hero-carousel-copy"><span className="store-hero-new">THE HOME &amp; LIFESTYLE EDIT</span><EditorialHeading as="h1" id="home-title" className="store-hero-title" text="A little more you in every room."/><p className="store-hero-description">Color, character, and useful details for the spaces you make your own.</p><Link className="store-home-cta" href="/shop">Shop Now <ArrowRight size={18}/></Link></div></div><div className="store-hero-photo"><Image src="/images/home-hero-placeholder.png" alt="A sunlit living room with a sculptural lamp, cushions, and a ceramic vase" fill priority sizes="100vw"/></div></div></section>;
+  if (!count) return <section className="store-hero-fallback relative w-full overflow-hidden" aria-labelledby="home-title"><div className="store-hero-panel"><div className="store-hero-overlay"><div className="store-hero-carousel-copy"><span className="store-hero-new">THE HOME &amp; LIFESTYLE EDIT</span><EditorialHeading as="h1" id="home-title" className="store-hero-title" text="A little more you in every room."/><p className="store-hero-description">Color, character, and useful details for the spaces you make your own.</p><Link className="store-home-cta" href="/shop">Shop Now <ArrowRight size={16}/></Link></div></div><div className="store-hero-photo"><Image src="/images/home-hero-placeholder.png" alt="A sunlit living room with a sculptural lamp, cushions, and a ceramic vase" fill priority sizes="100vw"/></div></div></section>;
 
   const activeProduct = slides[logicalIndex];
 
@@ -190,7 +190,7 @@ export function HomeHeroCarousel({ products }: { products: StoreProduct[] }) {
               <StorePrice pricePaise={activeProduct.minPricePaise} compareAtPricePaise={activeProduct.compareAtPricePaise} startsFrom={activeProduct.variantCount > 1} variant="hero"/>
             </p>
           )}
-          <Link className="store-home-cta store-hero-reveal-cta" href={productHref(activeProduct)}>Shop Now <ArrowRight size={18}/></Link>
+          <Link className="store-home-cta store-hero-reveal-cta" href={productHref(activeProduct)}>Shop Now <ArrowRight size={16}/></Link>
         </div>
       </div>
     )}

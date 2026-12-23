@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, ChevronRight, Ellipsis, Grid2X2, LogOut, Menu, Search, ShoppingBag, Heart, X } from 'lucide-react';
 import { useAuth } from '../features/auth/provider';
@@ -12,6 +12,20 @@ import { catalog, categoryHref, uniqueCategoryRows, type StoreCategory } from '.
 import { Avatar } from './avatar';
 import { DrawerAmbientAccents, NavbarAmbientAccents } from './storefront-ambient-backdrop';
 import { StoreSearchOverlay } from './store-search-overlay';
+
+export const CATEGORY_NAV_THEMES = {
+  espresso: { bg: '#25221F', text: '#F4EFE6', activeText: '#D5BCA1', border: '#3A342E' },
+  beige: { bg: '#E5D6C4', text: '#25221F', activeText: '#8B5E3C', border: '#D5BCA1' },
+  caramel: { bg: '#6B4A32', text: '#FAF6F1', activeText: '#E5D6C4', border: '#5A3B24' },
+  sage: { bg: '#5E7157', text: '#FAF6F1', activeText: '#E5D6C4', border: '#4D5E47' },
+  espressoCaramelGradient: { bg: 'linear-gradient(120deg, #8B5E3C 0%, #5A3B24 50%, #25221F 100%)', text: '#FAF6F1', activeText: '#E5D6C4', border: 'rgb(58 40 26 / 60%)' },
+  primaryHoverGradient: { bg: 'linear-gradient(120deg, #D9533F 0%, #C44736 55%, #A33A2C 100%)', text: '#FAF6F1', activeText: '#FFFFFF', border: 'rgb(140 46 34 / 65%)' },
+  espressoUmber: { bg: '#4C341E', text: '#FAF6F1', activeText: '#E5D6C4', border: '#3A2716' },
+  champagneSand: { bg: '#E0D2AA', text: '#25221F', activeText: '#6B4A32', border: '#C9B789' },
+  storeSand: { bg: '#D5BCA1', text: '#25221F', activeText: '#6B4A32', border: '#C6A989' },
+} as const;
+
+export const CATEGORY_NAV_THEME = CATEGORY_NAV_THEMES.espressoUmber;
 
 const hiddenOn = ['/check-email','/activate'];
 function shouldShowCategoryNavbar(pathname:string):boolean {
@@ -59,7 +73,7 @@ export function Header() {
       const available=nav.clientWidth-(parseFloat(style.paddingLeft)||0)-(parseFloat(style.paddingRight)||0);
       const width=(label:string)=>context.measureText(label).width+label.length*.39;
       const circle=window.innerWidth>=1024?56:48;
-      const breathingRoom=16;
+      const breathingRoom=(window.innerWidth>=1024?20:16)+16;
       let used=0,count=0;
       for(const item of roots){
         const remaining=roots.length-count-1;
@@ -110,15 +124,15 @@ export function Header() {
   const loginHref=pathname==='/login'||pathname==='/register'?'/login':`/login?returnTo=${encodeURIComponent(pathname==='/'?'/':pathname)}`;
   const guestHref=pathname==='/login'?'/register':loginHref;
   const guestLabel=pathname==='/login'?'Sign up':'Login';
-  const categoryStrip=showCategoryNavbar&&roots.length>0&&<nav className={`store-category-strip relative z-20 ${compactCategories?'is-compact':''}`} aria-label="Shop categories">
+  const categoryStrip=showCategoryNavbar&&roots.length>0&&<nav className={`store-category-strip relative z-20 ${compactCategories?'is-compact':''}`} aria-label="Shop categories" style={{'--cat-nav-bg':CATEGORY_NAV_THEME.bg,'--cat-nav-text':CATEGORY_NAV_THEME.text,'--cat-nav-active':CATEGORY_NAV_THEME.activeText,'--cat-nav-border':CATEGORY_NAV_THEME.border} as CSSProperties}>
     <div ref={desktopNav} className="store-category-strip-inner">
       {roots.slice(0,visibleCount).map(item=>{const kids=children(item.id);const closeAfterNavigation=()=>window.setTimeout(()=>setDesktopGroup(null),0);return kids.length?<div className="store-nav-category-wrap" key={item.id} onMouseEnter={()=>{if(hoverTimer.current)clearTimeout(hoverTimer.current);setDesktopGroup(item.id)}} onMouseLeave={()=>{if(hoverTimer.current)clearTimeout(hoverTimer.current);hoverTimer.current=setTimeout(()=>setDesktopGroup(null),120)}} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null)){if(hoverTimer.current)clearTimeout(hoverTimer.current);hoverTimer.current=setTimeout(()=>setDesktopGroup(null),120)}}}>
         <Link ref={node=>{if(node)categoryTriggers.current.set(item.id,node);else categoryTriggers.current.delete(item.id)}} data-category-nav={item.id} className="store-nav-category" aria-current={isCategoryActive(item)?'page':undefined} aria-haspopup="true" aria-expanded={desktopGroup===item.id} onFocus={()=>setDesktopGroup(item.id)} onClick={closeAfterNavigation} href={categoryHref(item)}><CategoryStripVisual category={item}/><span className="store-category-strip-label"><span className="leading-none">{categoryNavLabel(item,roots)}</span><ChevronDown className="store-category-strip-chevron block !m-0 !p-0" size={14} strokeWidth={2.2} aria-hidden="true"/></span></Link>
-        {desktopGroup===item.id&&<div className="store-nav-dropdown-bridge"><div className={`store-nav-dropdown relative overflow-hidden bg-white/72 backdrop-blur-xl border border-[rgba(170,160,147,0.20)] shadow-[0_14px_36px_rgba(28,31,29,0.12)] ${kids.length>6?'is-multi':''}`}><NavbarAmbientAccents/><Link className="store-nav-dropdown-all relative z-10 rounded-[7px]" href={categoryHref(item)} onClick={closeAfterNavigation}>All {item.name}</Link><div className="relative z-10 my-1 border-b border-[rgba(170,160,147,0.16)]" aria-hidden="true" /><div className="store-nav-dropdown-list relative z-10">{kids.map(child=><Link key={child.id} href={categoryHref(child)} onClick={closeAfterNavigation}>{child.name}</Link>)}</div></div></div>}
+        {desktopGroup===item.id&&<div className="store-nav-dropdown-bridge"><div className={`store-nav-dropdown relative overflow-hidden bg-white border border-[#D5BCA1] shadow-[0_14px_36px_rgba(28,31,29,0.12)] ${kids.length>6?'is-multi':''}`}><NavbarAmbientAccents/><Link className="store-nav-dropdown-all relative z-10 rounded-[7px]" href={categoryHref(item)} onClick={closeAfterNavigation}>All {item.name}</Link><div className="relative z-10 my-1 border-b border-[rgba(170,160,147,0.16)]" aria-hidden="true" /><div className="store-nav-dropdown-list relative z-10">{kids.map(child=><Link key={child.id} href={categoryHref(child)} onClick={closeAfterNavigation}>{child.name}</Link>)}</div></div></div>}
       </div>:<Link key={item.id} className="store-category-strip-link" aria-current={isCategoryActive(item)?'page':undefined} href={categoryHref(item)}><CategoryStripVisual category={item}/><span className="store-category-strip-label">{categoryNavLabel(item,roots)}</span></Link>})}
       {roots.length>visibleCount&&<div className="store-nav-group" onMouseEnter={()=>{if(hoverTimer.current)clearTimeout(hoverTimer.current);setDesktopGroup('more')}} onMouseLeave={()=>{if(hoverTimer.current)clearTimeout(hoverTimer.current);hoverTimer.current=setTimeout(()=>setDesktopGroup(null),120)}}>
         <button aria-expanded={desktopGroup==='more'} aria-current={roots.slice(visibleCount).some(isCategoryActive)?'page':undefined} onClick={()=>setDesktopGroup(value=>value==='more'?null:'more')}><CategoryStripVisual more/><span className="store-category-strip-label"><span className="leading-none">More</span><ChevronDown className="store-category-strip-chevron block !m-0 !p-0" size={14} strokeWidth={2.2} aria-hidden="true"/></span></button>
-        {desktopGroup==='more'&&<div className="store-nav-popover overflow-hidden bg-white/72 backdrop-blur-xl border border-[rgba(170,160,147,0.20)] shadow-[0_14px_36px_rgba(28,31,29,0.12)]"><NavbarAmbientAccents/>{roots.slice(visibleCount).map(item=><Link key={item.id} className="relative z-10" href={categoryHref(item)} onClick={()=>setDesktopGroup(null)}>{categoryNavLabel(item,roots)}</Link>)}</div>}
+        {desktopGroup==='more'&&<div className="store-nav-popover overflow-hidden bg-white border border-[#D5BCA1] shadow-[0_14px_36px_rgba(28,31,29,0.12)]"><NavbarAmbientAccents/>{roots.slice(visibleCount).map(item=><Link key={item.id} className="relative z-10" href={categoryHref(item)} onClick={()=>setDesktopGroup(null)}>{categoryNavLabel(item,roots)}</Link>)}</div>}
       </div>}
     </div>
   </nav>;
