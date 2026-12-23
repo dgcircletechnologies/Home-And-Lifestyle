@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { Public, Roles, type AuthRequest } from '../auth/access';
 import { parse } from '../auth/contracts';
 import { CartService } from './cart.service';
+import { PrismaService } from '../prisma.service';
 
 const id = z.string().uuid();
 const giftOptions = z.object({ giftWrapSelected: z.boolean(), giftMessage: z.string().trim().max(250).nullable().default(null) }).strict();
@@ -15,6 +16,16 @@ const preview = z.object({ items: z.array(item).max(100), couponCode }).strict()
 export class CartPreviewController {
   constructor(private readonly cart: CartService) {}
   @Post() calculate(@Body() body: unknown) { const input = parse(preview, body); return this.cart.preview(input.items, input.couponCode); }
+}
+
+@Roles('CUSTOMER') @Controller('checkout/preview')
+export class CustomerCheckoutPreviewController {
+  constructor(private readonly cart: CartService, private readonly db: PrismaService) {}
+  @Post() async calculate(@Req() req: AuthRequest, @Body() body: unknown) {
+    const input = parse(preview, body);
+    const owner = await this.db.user.findUnique({ where: { id: req.user.id }, select: { customerId: true } });
+    return this.cart.preview(input.items, input.couponCode, owner?.customerId);
+  }
 }
 
 @Roles('CUSTOMER') @Controller('cart')

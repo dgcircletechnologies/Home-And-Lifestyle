@@ -8,6 +8,10 @@ import { useAuth } from '../auth/provider';
 import { addressesApi, addressLines, type Address, type AddressInput } from '../addresses/addresses-api';
 import { AddressForm } from '../addresses/address-form';
 import { useCart, type CartSummary } from '../cart/cart-provider';
+import { CouponAppliedPopup, type AppliedCoupon } from '../cart/coupon-applied-popup';
+import { CouponsOffersCard } from '../cart/coupons-offers-card';
+import { CouponsOffersDrawer } from '../cart/coupons-offers-drawer';
+import type { AutoOffer, AvailableCoupon, AvailableCouponsResponse } from '../cart/coupons-offers-types';
 import { rupees } from '../store/catalog';
 import { StorePhoto } from '../store/storefront-ui';
 import { StoreCTA } from '../store/store-cta';
@@ -33,6 +37,13 @@ export function CheckoutPage() {
   const requestedQuantity = params.get('quantity') ?? '1';
   const checkoutUrl = `/checkout${query ? `?${query}` : ''}`;
   const [summary, setSummary] = useState<CartSummary | null>(null);
+  const [directCouponCode, setDirectCouponCode] = useState('');
+  const [couponMessage, setCouponMessage] = useState('');
+  const [busyCouponCode, setBusyCouponCode] = useState('');
+  const [availableCoupons, setAvailableCoupons] = useState<AvailableCoupon[]>([]);
+  const [autoOffers, setAutoOffers] = useState<AutoOffer[]>([]);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null);
   const giftDrafts = useRef<Record<string, string>>({});
   const [summaryError, setSummaryError] = useState('');
   const [summaryLoading, setSummaryLoading] = useState(true);
@@ -70,9 +81,11 @@ export function CheckoutPage() {
       try {
         let next: CartSummary;
         if (mode === 'direct') {
+          setSummary(null);
+          setDirectCouponCode('');
           const quantity = Number(requestedQuantity);
           if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestedVariantId) || !/^[1-9][0-9]*$/.test(requestedQuantity) || !Number.isInteger(quantity) || quantity > 1000000) throw Error('This direct order link is invalid. Choose a piece again.');
-          next = await api<CartSummary>('cart/preview', { method: 'POST', body: { items: [{ variantId: requestedVariantId, quantity }] } });
+          next = await api<CartSummary>('checkout/preview', { method: 'POST', body: { items: [{ variantId: requestedVariantId, quantity }] } });
         } else {
           await mergeGuestAfterLogin();
           const code = appliedCouponCode || window.sessionStorage.getItem('hl_cart_coupon_v1');
@@ -85,6 +98,62 @@ export function CheckoutPage() {
     return () => { live = false; };
   }, [customer, auth.user?.id, mode, query, requestedVariantId, requestedQuantity, appliedCouponCode, mergeGuestAfterLogin]);
 
+  useEffect(() => {
+    if (!customer || !summary?.items.length) return;
+    let live = true;
+    const cartTotal = Math.round((summary.subtotalPaise - summary.automaticDiscountPaise) / 100);
+    const itemQuery = mode === 'direct' ? `&variantId=${encodeURIComponent(requestedVariantId)}&quantity=${encodeURIComponent(requestedQuantity)}` : '';
+    api<AvailableCouponsResponse>(`coupons/available?cartTotal=${cartTotal}${itemQuery}`)
+      .then(result => { if (live) { setAvailableCoupons(result.coupons ?? []); setAutoOffers(result.autoOffers ?? []); } })
+      .catch(() => { if (live) { setAvailableCoupons([]); setAutoOffers([]); } });
+    return () => { live = false; };
+  }, [customer, mode, requestedVariantId, requestedQuantity, summary?.subtotalPaise, summary?.automaticDiscountPaise, summary?.items.length]);
+
+  const previewDirect = (items: CartSummary['items'], couponCode?: string) => api<CartSummary>('checkout/preview', {
+    method: 'POST',
+    body: {
+      items: items.map(item => ({ variantId: item.variantId, quantity: item.quantity, giftWrapSelected: item.giftWrapSelected, giftMessage: item.giftMessage })),
+      ...(couponCode ? { couponCode } : {}),
+    },
+  });
+
+  const applyCouponCode = async (code: string): Promise<{ ok: boolean; message?: string }> => {
+    const normalized = code.trim().toUpperCase();
+    if (!normalized || !summary) return { ok: false, message: 'Enter a coupon code.' };
+    setBusyCouponCode(normalized); setCouponMessage('');
+    try {
+      const result = mode === 'direct' ? await previewDirect(summary.items, normalized) : await cart.applyCoupon(normalized);
+      if (!result.coupon?.valid) {
+        const message = result.coupon?.message ?? 'Coupon could not be applied.';
+        setCouponMessage(message);
+        return { ok: false, message };
+      }
+      setSummary(result);
+      if (mode === 'direct') setDirectCouponCode(result.coupon.code);
+      setAppliedCoupon({ code: result.coupon.code, savingsPaise: result.couponDiscountPaise, description: result.coupon.description });
+      return { ok: true };
+    } catch (reason) {
+      const message = reason instanceof Error ? reason.message : 'Coupon could not be checked.';
+      setCouponMessage(message);
+      return { ok: false, message };
+    } finally { setBusyCouponCode(''); }
+  };
+
+  const removeCoupon = async () => {
+    if (!summary) return;
+    setCouponMessage(''); setBusyCouponCode(summary.coupon?.code ?? 'removing');
+    try {
+      if (mode === 'direct') {
+        const next = await previewDirect(summary.items);
+        setSummary(next); setDirectCouponCode('');
+      } else {
+        await cart.clearCoupon();
+        setSummary(await api<CartSummary>('cart'));
+      }
+    } catch (reason) { setCouponMessage(reason instanceof Error ? reason.message : 'Coupon could not be removed.'); }
+    finally { setBusyCouponCode(''); }
+  };
+
   const changeGift = async (variantId: string, selected: boolean, message: string | null) => {
     if (!summary) return;
     const current = summary;
@@ -94,7 +163,10 @@ export function CheckoutPage() {
     setSummaryError('');
     try {
       let next: CartSummary;
-      if (mode === 'direct') next = await api<CartSummary>('cart/preview', { method: 'POST', body: { items: items.map(item => ({ variantId: item.variantId, quantity: item.quantity, giftWrapSelected: item.giftWrapSelected, giftMessage: item.giftMessage })) } });
+      if (mode === 'direct') {
+        next = await previewDirect(items, directCouponCode || undefined);
+        if (directCouponCode && !next.coupon?.valid) { setDirectCouponCode(''); next = await previewDirect(items); setCouponMessage('The coupon no longer applies to this order.'); }
+      }
       else {
         const line = current.items.find(item => item.variantId === variantId)!;
         await cart.setGift(line, selected, message);
@@ -113,14 +185,15 @@ export function CheckoutPage() {
     void refreshAddresses().catch(() => setAddressError('Address saved, but the latest list could not be loaded. Retry to refresh.'));
   };
   const selectedBillingAddressId = sameBilling ? shippingAddressId : billingAddressId;
-  const checkoutDraft = { mode, items: summary?.items.map(row => ({ variantId: row.variantId, quantity: row.quantity })) ?? [], couponCode: mode === 'cart' && summary?.coupon?.valid ? summary.coupon.code : null, shippingAddressId, billingAddressId: selectedBillingAddressId };
+  const directSelectionCurrent = mode !== 'direct' || (summary?.items.length === 1 && summary.items[0].variantId === requestedVariantId && summary.items[0].quantity === Number(requestedQuantity));
+  const checkoutDraft = { mode, items: summary?.items.map(row => ({ variantId: row.variantId, quantity: row.quantity })) ?? [], couponCode: summary?.coupon?.valid ? summary.coupon.code : null, shippingAddressId, billingAddressId: selectedBillingAddressId };
   const proceed = async () => {
-    if (paymentBusy || !summary?.canCheckout || !checkoutDraft.shippingAddressId || !checkoutDraft.billingAddressId) return;
+    if (paymentBusy || summaryLoading || busyCouponCode || !directSelectionCurrent || !summary?.canCheckout || !checkoutDraft.shippingAddressId || !checkoutDraft.billingAddressId) return;
     setPaymentBusy(true); setPaymentError('');
     try {
-      await cart.flushGiftWrites();
+      if (mode === 'cart') await cart.flushGiftWrites();
       const selectedGift = (variantId: string, selected: boolean, saved: string | null) => selected ? (giftDrafts.current[variantId]?.trim().slice(0, 250) || saved || null) : null;
-      const launch = await ordersApi.checkout(mode === 'direct' ? { mode: 'DIRECT', shippingAddressId, billingAddressId: selectedBillingAddressId, variantId: requestedVariantId, quantity: Number(requestedQuantity), giftWrapSelected: summary.items[0]?.giftWrapSelected ?? false, giftMessage: selectedGift(requestedVariantId, summary.items[0]?.giftWrapSelected ?? false, summary.items[0]?.giftMessage ?? null) } : { mode: 'CART', shippingAddressId, billingAddressId: selectedBillingAddressId, ...(checkoutDraft.couponCode ? { couponCode: checkoutDraft.couponCode } : {}), giftOptions: summary.items.filter(item => item.isGiftWrapEligible).map(item => ({ variantId: item.variantId, giftWrapSelected: item.giftWrapSelected, giftMessage: selectedGift(item.variantId, item.giftWrapSelected, item.giftMessage) })) });
+      const launch = await ordersApi.checkout(mode === 'direct' ? { mode: 'DIRECT', shippingAddressId, billingAddressId: selectedBillingAddressId, variantId: requestedVariantId, quantity: Number(requestedQuantity), ...(checkoutDraft.couponCode ? { couponCode: checkoutDraft.couponCode } : {}), giftWrapSelected: summary.items[0]?.giftWrapSelected ?? false, giftMessage: selectedGift(requestedVariantId, summary.items[0]?.giftWrapSelected ?? false, summary.items[0]?.giftMessage ?? null) } : { mode: 'CART', shippingAddressId, billingAddressId: selectedBillingAddressId, ...(checkoutDraft.couponCode ? { couponCode: checkoutDraft.couponCode } : {}), giftOptions: summary.items.filter(item => item.isGiftWrapEligible).map(item => ({ variantId: item.variantId, giftWrapSelected: item.giftWrapSelected, giftMessage: selectedGift(item.variantId, item.giftWrapSelected, item.giftMessage) })) });
       setLaunchedOrderId(launch.orderId);
       await openPayment(launch, id => router.push(`/checkout/result?orderId=${encodeURIComponent(id)}`), mode === 'cart' ? cart.refresh : undefined);
     } catch (error) { setPaymentError(error instanceof ApiError && ['RAZORPAY_NOT_CONFIGURED', 'RAZORPAY_CONFIG_INVALID'].includes(error.code) ? 'Online payment is temporarily unavailable. Please try again later.' : error instanceof Error ? error.message : 'Payment could not be started.'); }
@@ -130,7 +203,7 @@ export function CheckoutPage() {
   if (auth.status === 'initializing') return <div className="store-checkout-page" role="status">Preparing checkout…</div>;
   if (auth.status === 'error') return <div className="store-checkout-page" role="alert"><h1 className="store-editorial-title"><StoreItalicLastWord text="We couldn’t restore your session."/></h1><p>{auth.error}</p><StoreCTA onClick={auth.retryInitialization}>Try again</StoreCTA></div>;
   if (!customer) return <div className="store-checkout-page"><nav className="store-breadcrumb" aria-label="Breadcrumb"><Link href="/shop">Shop All</Link><span aria-hidden="true">/</span><span aria-current="page">Checkout</span></nav><section className="store-checkout-gate"><p className="store-kicker">One little step</p><h1 className="store-editorial-title"><StoreItalicLastWord text="Make yourself at home."/></h1><p>Log in or create an account to choose your addresses and continue to checkout. Your selected pieces will be here when you return.</p><div><StoreCTA href={`/login?returnTo=${encodeURIComponent(checkoutUrl)}`}>Log In</StoreCTA><StoreCTA href={`/register?returnTo=${encodeURIComponent(checkoutUrl)}`} variant="secondary">Create Account</StoreCTA></div><small>New accounts need email verification before sign in.</small></section></div>;
-  if (summaryLoading) return <div className="store-checkout-page" role="status">Preparing your order summary…</div>;
+  if (summaryLoading && !summary) return <div className="store-checkout-page" role="status">Preparing your order summary…</div>;
   if (summaryError || !summary) return <div className="store-checkout-page store-checkout-failure"><h1 className="store-editorial-title"><StoreItalicLastWord text="We couldn’t prepare this order."/></h1><p role="alert">{summaryError}</p><StoreCTA href={mode === 'cart' ? '/cart' : '/shop'}>Choose your pieces</StoreCTA></div>;
   if (!summary.items.length) return <div className="store-checkout-page store-checkout-failure"><h1 className="store-editorial-title"><StoreItalicLastWord text={mode === 'cart' ? 'Your cart is empty.' : 'This piece is unavailable.'}/></h1><p>Choose a piece to continue.</p><StoreCTA href="/shop">Explore Shop All</StoreCTA></div>;
   if (summary.items.some(item => item.warning)) return <div className="store-checkout-page store-checkout-failure"><h1 className="store-editorial-title"><StoreItalicLastWord text="Check your pieces before continuing."/></h1>{summary.items.filter(item => item.warning).map(item => <p key={item.variantId} role="alert">{item.warning}</p>)}<StoreCTA href={mode === 'cart' ? '/cart' : '/shop'}>{mode === 'cart' ? 'Edit cart' : 'Back to Shop All'}</StoreCTA></div>;
@@ -140,5 +213,5 @@ export function CheckoutPage() {
       {addingFor === 'shipping' && <AddressForm title="New shipping address" onSave={saveAddress} onCancel={() => setAddingFor(null)}/>}
       <section className="store-checkout-billing"><h2 className="store-section-emphasis"><StoreItalicLastWord text="Billing address"/></h2><label><input type="checkbox" checked={sameBilling} onChange={event => setSameBilling(event.target.checked)}/> Billing address same as shipping address</label></section>
       {!sameBilling && <><AddressPicker title="Choose billing address" addresses={addresses} selected={billingAddressId} onSelect={setBillingAddressId} onAdd={() => setAddingFor('billing')} name="billing-address"/>{addingFor === 'billing' && <AddressForm title="New billing address" onSave={saveAddress} onCancel={() => setAddingFor(null)}/>}</>}
-    </div><aside className="store-checkout-summary" aria-label="Order summary"><div className="store-checkout-summary-head"><p className="store-kicker">Your pieces</p><h2 className="store-section-emphasis"><StoreItalicLastWord text="Order summary"/></h2>{mode === 'cart' && <Link href="/cart">Edit items or coupons →</Link>}</div><div className="store-checkout-lines">{summary.items.map(item => <div key={item.variantId} className="store-checkout-line"><div className="store-checkout-line-photo"><StorePhoto url={item.product?.image?.url} alt={item.product?.image?.altText || item.product?.name || 'Selected piece'}/></div><div><strong>{item.product?.name}</strong><small>SKU {item.variant?.sku} · Qty {item.quantity}</small>{Array.isArray(item.variant?.attributes) && item.variant.attributes.length > 0 && <small>{item.variant.attributes.filter(row => row.title && row.value).map(row => `${row.title}: ${row.value}`).join(' · ')}</small>}<span>{rupees(item.effectiveUnitPricePaise)}{item.effectiveUnitPricePaise < item.unitPricePaise && <del>{rupees(item.unitPricePaise)}</del>} × {item.quantity}</span></div><b>{rupees(item.effectiveUnitPricePaise * item.quantity)}</b>{item.isGiftWrapEligible && <div className="col-span-full"><GiftOptionsControl name={`checkout-${item.variantId}`} selected={item.giftWrapSelected} message={item.giftMessage} pricePaise={item.giftWrapPricePaise} quantity={item.quantity} allowMessage={item.allowGiftMessage} disabled={paymentBusy} onChange={(selected, message) => void changeGift(item.variantId, selected, message)} onDraftChange={draft => { giftDrafts.current[item.variantId] = draft; }}/></div>}</div>)}</div><div className="store-checkout-breakdown"><div><span>Subtotal</span><strong>{rupees(summary.subtotalPaise)}</strong></div>{summary.automaticDiscountPaise > 0 && <div className="store-cart-saving"><span>Product savings</span><strong>−{rupees(summary.automaticDiscountPaise)}</strong></div>}{mode === 'cart' && summary.coupon?.valid && summary.couponDiscountPaise > 0 && <div className="store-cart-saving"><span>Coupon · {summary.coupon.code}</span><strong>−{rupees(summary.couponDiscountPaise)}</strong></div>}<div><span>Shipping</span><span>Shipping included in cost</span></div>{summary.items.some(item => item.giftWrapSelected) && <div><span>Gift Wrapping</span><strong className="tabular-nums">{rupees(summary.giftWrapTotalPaise)}</strong></div>}<div className="store-checkout-total"><span>Total</span><strong>{rupees(summary.estimatedTotalPaise)}</strong></div></div><StoreCTA disabled={paymentBusy || !checkoutDraft.shippingAddressId || !checkoutDraft.billingAddressId || !summary.canCheckout} onClick={() => void proceed()} className="store-checkout-payment">{paymentBusy ? 'Opening payment…' : 'Proceed to Payment'}</StoreCTA><p className="store-checkout-helper">{!checkoutDraft.shippingAddressId || !checkoutDraft.billingAddressId ? 'Choose shipping and billing addresses to continue.' : 'Secure online payment via Razorpay.'}</p>{summaryError && <p className="store-form-error" role="alert">{summaryError}</p>}{paymentError && <p className="store-form-error" role="alert">{paymentError}{launchedOrderId && <> <Link href={`/account/orders/${launchedOrderId}`}>View this order</Link></>}</p>}<p className="store-checkout-estimate">Prices and stock are checked again when payment begins.</p></aside></div></div>;
+    </div><aside className="store-checkout-summary" aria-label="Order summary"><div className="store-checkout-summary-head"><p className="store-kicker">Your pieces</p><h2 className="store-section-emphasis"><StoreItalicLastWord text="Order summary"/></h2>{mode === 'cart' && <Link href="/cart">Edit items or coupons →</Link>}</div><div className="store-checkout-lines">{summary.items.map(item => <div key={item.variantId} className="store-checkout-line"><div className="store-checkout-line-photo"><StorePhoto url={item.product?.image?.url} alt={item.product?.image?.altText || item.product?.name || 'Selected piece'}/></div><div><strong>{item.product?.name}</strong><small>SKU {item.variant?.sku} · Qty {item.quantity}</small>{Array.isArray(item.variant?.attributes) && item.variant.attributes.length > 0 && <small>{item.variant.attributes.filter(row => row.title && row.value).map(row => `${row.title}: ${row.value}`).join(' · ')}</small>}<span className="font-sans tabular-nums lining-nums">{rupees(item.effectiveUnitPricePaise)}{item.effectiveUnitPricePaise < item.unitPricePaise && <del>{rupees(item.unitPricePaise)}</del>} × {item.quantity}</span></div><b className="font-sans tabular-nums lining-nums">{rupees(item.effectiveUnitPricePaise * item.quantity)}</b>{item.isGiftWrapEligible && <div className="col-span-full"><GiftOptionsControl name={`checkout-${item.variantId}`} selected={item.giftWrapSelected} message={item.giftMessage} pricePaise={item.giftWrapPricePaise} quantity={item.quantity} allowMessage={item.allowGiftMessage} disabled={paymentBusy} onChange={(selected, message) => void changeGift(item.variantId, selected, message)} onDraftChange={draft => { giftDrafts.current[item.variantId] = draft; }}/></div>}</div>)}</div><div className="store-checkout-breakdown font-sans tabular-nums lining-nums"><div><span>Subtotal</span><strong>{rupees(summary.subtotalPaise)}</strong></div>{summary.automaticDiscountPaise > 0 && <div className="store-cart-saving"><span>Product savings</span><strong>−{rupees(summary.automaticDiscountPaise)}</strong></div>}{summary.coupon?.valid && summary.couponDiscountPaise > 0 && <div className="store-cart-saving"><span>Coupon · {summary.coupon.code}</span><strong>−{rupees(summary.couponDiscountPaise)}</strong></div>}<div><span>Shipping</span><span>Included</span></div>{summary.items.some(item => item.giftWrapSelected) && <div><span>Gift Wrapping</span><strong className="tabular-nums">{rupees(summary.giftWrapTotalPaise)}</strong></div>}<section className="min-w-0"><CouponsOffersCard coupons={availableCoupons} appliedCode={summary.coupon?.valid ? summary.coupon.code : null} appliedSavingsRupees={Math.round(summary.couponDiscountPaise / 100)} busyCode={busyCouponCode} couponMessage={couponMessage} onApplyCode={code => void applyCouponCode(code)} onRemoveCoupon={() => void removeCoupon()} onOpenDrawer={() => setDrawerOpen(true)} /></section><div className="store-checkout-total"><span>Total</span><strong>{rupees(summary.estimatedTotalPaise)}</strong></div></div><StoreCTA disabled={paymentBusy || summaryLoading || !directSelectionCurrent || Boolean(busyCouponCode) || !checkoutDraft.shippingAddressId || !checkoutDraft.billingAddressId || !summary.canCheckout} onClick={() => void proceed()} className="store-checkout-payment">{paymentBusy ? 'Opening payment…' : 'Proceed to Payment'}</StoreCTA><p className="store-checkout-helper">{!checkoutDraft.shippingAddressId || !checkoutDraft.billingAddressId ? 'Choose shipping and billing addresses to continue.' : 'Secure online payment via Razorpay.'}</p>{summaryError && <p className="store-form-error" role="alert">{summaryError}</p>}{paymentError && <p className="store-form-error" role="alert">{paymentError}{launchedOrderId && <> <Link href={`/account/orders/${launchedOrderId}`}>View this order</Link></>}</p>}<p className="store-checkout-estimate">Prices and stock are checked again when payment begins.</p></aside></div>{appliedCoupon && <CouponAppliedPopup key={appliedCoupon.code} coupon={appliedCoupon} onClose={() => setAppliedCoupon(null)} />}<CouponsOffersDrawer open={drawerOpen} coupons={availableCoupons} autoOffers={autoOffers} appliedCode={summary.coupon?.valid ? summary.coupon.code : null} appliedSavingsRupees={Math.round(summary.couponDiscountPaise / 100)} busyCode={busyCouponCode} onClose={() => setDrawerOpen(false)} onApplyCode={applyCouponCode} onRemoveCoupon={() => void removeCoupon()} returnLabel="View Checkout" backLabel="Back to checkout" /></div>;
 }

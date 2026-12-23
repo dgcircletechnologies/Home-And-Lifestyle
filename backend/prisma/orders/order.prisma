@@ -18,6 +18,17 @@ model Order {
   taxPaise              Int?
   giftFeePaise          Int
   totalPaise            Int
+  deliveredAt           DateTime?
+  cancelledAt           DateTime?
+  cancelledBy           String?
+  cancelReason          String?
+  cancelNote            String?
+  stockRestocked        Boolean            @default(false)
+  refundStatus          OrderRefundStatus  @default(NONE)
+  refundAmountPaise     Int                @default(0)
+  refundReference       String?
+  refundNote            String?
+  refundedAt            DateTime?
   giftOptions           Json?
   shippingQuoteSnapshot Json?
   createdAt             DateTime           @default(now())
@@ -33,6 +44,12 @@ model Order {
 
   @@index([customerId, createdAt])
   @@index([status, createdAt])
+}
+
+enum OrderRefundStatus {
+  NONE
+  PENDING
+  PROCESSED
 }
 
 model OrderStatusHistory {

@@ -60,7 +60,7 @@ export function TicketCouponCard({
             </p>
           ) : (
             <p className="font-sans text-[14px] font-semibold text-[#25221F] tabular-nums lining-nums [font-variant-numeric:lining-nums_tabular-nums]">
-              Add {formatInr(coupon.shortfallAmount)} more to unlock
+              {coupon.lockedReason || `Add ${formatInr(coupon.shortfallAmount)} more to unlock`}
             </p>
           )}
           <p className="mt-0.5 text-xs leading-relaxed text-[#756b64]">{coupon.subtitle}</p>
@@ -104,7 +104,7 @@ export function TicketCouponCard({
             href="/shop"
             className="inline-flex items-center gap-0.5 text-xs font-bold text-[#8B5E3C] hover:underline"
           >
-            Add {formatInr(coupon.shortfallAmount)} more <ChevronRight size={13} aria-hidden="true" />
+            {coupon.lockedReason ? 'Browse pieces' : `Add ${formatInr(coupon.shortfallAmount)} more`} <ChevronRight size={13} aria-hidden="true" />
           </Link>
         )}
       </div>
@@ -122,6 +122,8 @@ export function CouponsOffersDrawer({
   onClose,
   onApplyCode,
   onRemoveCoupon,
+  returnLabel = 'View Cart',
+  backLabel = 'Back to cart',
 }: {
   open: boolean;
   coupons: AvailableCoupon[];
@@ -132,6 +134,8 @@ export function CouponsOffersDrawer({
   onClose: () => void;
   onApplyCode: (code: string) => Promise<{ ok: boolean; message?: string }>;
   onRemoveCoupon: () => void;
+  returnLabel?: string;
+  backLabel?: string;
 }) {
   const [manualCode, setManualCode] = useState('');
   const [manualError, setManualError] = useState('');
@@ -194,7 +198,7 @@ export function CouponsOffersDrawer({
         <header className="flex items-center gap-3 border-b border-[#E5D6C4] bg-[#FAF6F1] px-5 py-4">
           <button
             type="button"
-            aria-label="Back to cart"
+            aria-label={backLabel}
             onClick={onClose}
             className="flex h-9 w-9 items-center justify-center rounded-full !border-0 !bg-transparent !p-0 text-[#25221F] hover:!bg-[#E5D6C4]/50"
           >
@@ -336,7 +340,7 @@ export function CouponsOffersDrawer({
             onClick={onClose}
             className="btn-primary-gradient inline-flex items-center justify-center rounded-full px-7 py-2.5 text-sm font-semibold"
           >
-            View Cart
+            {returnLabel}
           </button>
         </footer>
       </div>

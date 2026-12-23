@@ -155,7 +155,7 @@ export class CartService {
       else if (rule.usageLimit != null && rule._count.redemptions >= rule.usageLimit) message = 'This coupon has reached its usage limit.';
       else if (rule.perCustomerLimit != null && !customerId) message = 'Log in to use this coupon.';
       else if (rule.perCustomerLimit != null && await this.db.couponRedemption.count({ where: { couponId: rule.id, customerId: customerId! } }) >= rule.perCustomerLimit) message = 'You have reached this coupon’s usage limit.';
-      else if (rule.minimumCartPaise != null && rows.reduce((sum, row) => sum + row.lineTotalPaise, 0) < rule.minimumCartPaise) message = `Add ₹${((rule.minimumCartPaise - rows.reduce((sum, row) => sum + row.lineTotalPaise, 0)) / 100).toFixed(2)} of merchandise to use this coupon.`;
+      else if (rule.minimumCartPaise != null && rows.reduce((sum, row) => sum + row.lineTotalPaise, 0) < rule.minimumCartPaise) message = `Add ₹${Math.ceil((rule.minimumCartPaise - rows.reduce((sum, row) => sum + row.lineTotalPaise, 0)) / 100).toLocaleString('en-IN')} of merchandise to use this coupon.`;
       if (!message && rule) {
         const eligible = rows.filter(row => {
           if (!row.eligible) return false;

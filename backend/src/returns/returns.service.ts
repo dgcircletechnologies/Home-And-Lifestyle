@@ -89,9 +89,11 @@ export class ReturnsService {
   }
 
   private deliveredTimestamp(order: {
+    deliveredAt?: Date | null;
     updatedAt: Date;
     shipments: Array<{ deliveredAt: Date | null }>;
   }): Date {
+    if (order.deliveredAt) return order.deliveredAt;
     const deliveredDates = order.shipments
       .map(s => s.deliveredAt)
       .filter((d): d is Date => d instanceof Date);
@@ -401,6 +403,7 @@ export class ReturnsService {
   async cancelReturn(userId: string, returnId: string) {
     const customerId = await this.ownerCustomerId(userId);
     const updated = await this.db.$transaction(async tx => {
+      await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${returnId}))`;
       const existing = await tx.returnRequest.findFirst({
         where: { id: returnId, order: { customerId } },
       });

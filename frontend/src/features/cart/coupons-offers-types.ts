@@ -12,6 +12,7 @@ export type AvailableCoupon = {
   eligible: boolean;
   estimatedSavings: number;
   shortfallAmount: number;
+  lockedReason?: string;
 };
 
 export type AutoOffer = {

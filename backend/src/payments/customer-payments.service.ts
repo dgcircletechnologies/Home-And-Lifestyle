@@ -68,6 +68,13 @@ export class CustomerPaymentsService {
         const order = await tx.order.findUnique({ where: { id: attempt.orderId }, include: { lines: true, payments: true } });
         const current = order?.payments.find(row => row.id === attempt.id);
         if (!order || !current) throw new NotFoundException('Payment attempt not found.');
+        if (order.status === 'CANCELLED') {
+          if (current.status === 'SUCCEEDED') return { orderId: order.id, status: 'EXCEPTION', replayed: true };
+          await tx.paymentAttempt.update({ where: { id: current.id }, data: { status: 'SUCCEEDED', providerPaymentId: paymentId, providerSignature: signature, paidAt: new Date(), failureCode: 'LATE_CAPTURE_AFTER_CANCEL', failureReason: 'Payment captured after order cancellation; refund review required.' } });
+          await tx.order.update({ where: { id: order.id }, data: { refundStatus: 'PENDING', refundAmountPaise: { increment: current.amountPaise } } });
+          await tx.orderStatusHistory.create({ data: { orderId: order.id, previousStatus: 'CANCELLED', status: 'CANCELLED', action: 'late_capture_after_cancel', paymentStatus: 'SUCCEEDED', actorType: 'SYSTEM', note: 'Payment arrived after cancellation. Refund review is in progress.' } });
+          return { orderId: order.id, status: 'EXCEPTION', replayed: false };
+        }
         if (order.status === 'NEW' || order.status === 'PAYMENT_EXCEPTION') {
           if (order.payments.some(row => row.status === 'SUCCEEDED' && row.providerPaymentId === paymentId)) return { orderId: order.id, status: order.status === 'NEW' ? 'PAID' : 'EXCEPTION', replayed: true };
           const extra = { status: 'SUCCEEDED' as const, providerPaymentId: paymentId, providerSignature: signature, paidAt: new Date(), failureCode: 'DUPLICATE_CAPTURE', failureReason: 'An additional payment was captured for this order. Manual reconciliation required.' };

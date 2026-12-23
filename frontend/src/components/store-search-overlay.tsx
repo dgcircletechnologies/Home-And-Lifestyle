@@ -5,14 +5,8 @@ import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
   Check,
-  ChevronRight,
-  Heart,
-  Info,
-  LayoutGrid,
-  Link2,
   Package,
   Search,
-  ShoppingBag,
   ShoppingCart,
   Tag,
   X,
@@ -24,14 +18,6 @@ import { useCart } from '../features/cart/cart-provider';
 import { catalog, productHref, rupees, type StoreProduct } from '../features/store/catalog';
 
 const defaultKeywords = ['Ceramic Vase', 'Table Lamp', 'Lounge Chair', 'Dinner Set', 'Floor Cushion'];
-
-const quickLinks = [
-  { label: 'Browse by Category', href: '/categories', icon: LayoutGrid },
-  { label: 'Shop All', href: '/shop', icon: ShoppingBag },
-  { label: 'My Wishlist', href: '/wishlist', icon: Heart },
-  { label: 'My Orders', href: '/account/orders', icon: Package },
-  { label: 'About Us', href: '/about', icon: Info },
-];
 
 export function StoreSearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
   const router = useRouter();
@@ -139,14 +125,23 @@ export function StoreSearchOverlay({ open, onClose }: { open: boolean; onClose: 
         aria-label="Close search"
         onClick={onClose}
       />
+      <div className="relative z-10 w-full h-full md:h-auto md:w-[92vw] md:max-w-[960px] md:mt-20 md:mx-auto pointer-events-auto">
+        <button
+          type="button"
+          aria-label="Close search"
+          onClick={onClose}
+          className="store-search-close absolute z-20 top-[22px] right-4 md:-top-13 md:right-0 min-[1120px]:!top-1 min-[1120px]:right-auto min-[1120px]:left-[calc(100%+12px)] w-10 h-10 md:w-11 md:h-11 rounded-full bg-[#FAF6F1] md:bg-[#FAF6F1]/95 md:backdrop-blur-md border border-[#E5D6C4] md:hover:border-[#D5BCA1] text-[#25221F] shadow-md md:shadow-[0_8px_24px_rgba(37,34,31,0.16)] hover:bg-[#EFE5D8] md:hover:bg-white md:hover:scale-105 md:active:scale-95 inline-flex items-center justify-center transition-colors md:!transition-all md:!duration-200 group cursor-pointer"
+        >
+          <X className="w-5 h-5 md:stroke-[1.75] md:group-hover:rotate-90 md:transition-transform md:duration-200" aria-hidden="true" />
+        </button>
       <section
-        className="store-search-panel relative z-10 w-full h-full md:h-auto md:max-w-[960px] md:w-[92vw] md:mt-20 md:mx-auto md:rounded-[28px] bg-[#FAF6F1] md:border md:border-[#E5D6C4] md:shadow-[0_24px_64px_rgba(37,34,31,0.18)] px-4 py-4 md:p-6 max-h-[100dvh] md:max-h-[85vh] overflow-y-auto pointer-events-auto"
+        className="store-search-panel relative w-full h-full md:h-auto md:rounded-[28px] bg-[#FAF6F1] md:border md:border-[#E5D6C4] md:shadow-[0_24px_64px_rgba(37,34,31,0.18)] px-4 py-4 md:p-6 max-h-[100dvh] md:max-h-[85vh] overflow-y-auto"
         role="dialog"
         aria-modal="true"
         aria-label="Search products"
       >
         <form
-          className="h-[52px] md:h-14 rounded-full bg-[#FFFCF7] border-[1.5px] border-[#8B5E3C] px-5 flex items-center gap-3 focus-within:ring-2 focus-within:ring-[#8B5E3C]/20"
+          className="h-[52px] md:h-14 mr-12 md:mr-0 rounded-full bg-[#FFFCF7] border-[1.5px] border-[#8B5E3C] px-5 flex items-center gap-3 focus-within:ring-2 focus-within:ring-[#8B5E3C]/20"
           role="search"
           onSubmit={event => { event.preventDefault(); navigate(); }}
         >
@@ -172,18 +167,26 @@ export function StoreSearchOverlay({ open, onClose }: { open: boolean; onClose: 
             maxLength={80}
             autoComplete="off"
           />
-          <button
-            type="button"
-            aria-label="Close search"
-            onClick={onClose}
-            className="shrink-0 rounded-full p-1.5 bg-transparent border-0 text-[#25221F] hover:bg-[#E5D6C4]/60 transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" aria-hidden="true" />
-          </button>
+          {query.length > 0 && (
+            <button
+              type="button"
+              aria-label="Clear search"
+              onClick={() => {
+                setQuery('');
+                setProducts([]);
+                setLoading(false);
+                setFailed(false);
+                input.current?.focus();
+              }}
+              className="store-search-clear shrink-0 rounded-full p-1.5 bg-transparent border-0 text-[#25221F] hover:bg-[#E5D6C4]/60 transition-colors cursor-pointer"
+            >
+              <X className="w-5 h-5" aria-hidden="true" />
+            </button>
+          )}
         </form>
 
-        <div className="mt-5 grid grid-cols-1 md:grid-cols-[34%_1fr] gap-6">
-          <div className="contents md:flex md:flex-col md:border-r md:border-[#E5D6C4] md:pr-6">
+        <div className="mt-5 grid grid-cols-1 md:grid-cols-[30%_1fr] gap-6 md:gap-8">
+          <div className="contents md:flex md:flex-col">
             <div className="order-1">
               <h2 className="flex items-center gap-2 text-[15px] font-semibold text-[#25221F] mb-2.5">
                 <Zap className="w-4 h-4 fill-[#734D30] text-[#734D30] shrink-0" aria-hidden="true" />
@@ -209,33 +212,6 @@ export function StoreSearchOverlay({ open, onClose }: { open: boolean; onClose: 
               </div>
             </div>
 
-            <div className="hidden md:block border-t border-[#E5D6C4] my-4" />
-
-            <div className="order-4 md:order-2 border-t border-[#E5D6C4] pt-4 md:border-t-0 md:pt-0">
-              <h2 className="flex items-center gap-2 text-[15px] font-semibold text-[#25221F] mb-2.5">
-                <Link2 className="w-4 h-4 text-[#734D30] shrink-0" aria-hidden="true" />
-                <span>Quick Links</span>
-              </h2>
-              <nav aria-label="Quick links" className="flex flex-col gap-0.5">
-                {quickLinks.map(link => {
-                  const Icon = link.icon;
-                  return (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      onClick={onClose}
-                      className="flex items-center justify-between py-2 px-2 rounded-xl text-[14.5px] text-[#25221F] hover:bg-[#EFE5D8]/70 transition-colors no-underline"
-                    >
-                      <span className="flex items-center gap-2.5 min-w-0">
-                        <Icon className="w-4 h-4 shrink-0 text-[#25221F]" aria-hidden="true" />
-                        <span className="truncate">{link.label}</span>
-                      </span>
-                      <ChevronRight className="w-4 h-4 shrink-0 text-[#25221F]/70" aria-hidden="true" />
-                    </Link>
-                  );
-                })}
-              </nav>
-            </div>
           </div>
 
           <div className="order-2 md:order-none flex flex-col min-w-0">
@@ -338,6 +314,7 @@ export function StoreSearchOverlay({ open, onClose }: { open: boolean; onClose: 
           </div>
         </div>
       </section>
+      </div>
     </div>,
     document.body
   );

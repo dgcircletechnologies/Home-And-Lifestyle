@@ -1,11 +1,14 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { BadRequestException, Controller, Get, Query, Req } from '@nestjs/common';
+import type { Request } from 'express';
 import { Public } from '../auth/access';
+import { AuthService } from '../auth/auth.service';
+import { CartService } from '../cart/cart.service';
 import { PrismaService } from '../prisma.service';
 
 @Public()
 @Controller('coupons')
 export class PublicPopupCouponsController {
-  constructor(private readonly db: PrismaService) {}
+  constructor(private readonly db: PrismaService, private readonly cart: CartService, private readonly auth: AuthService) {}
 
   @Get('popup')
   async list() {
@@ -51,11 +54,18 @@ export class PublicPopupCouponsController {
   }
 
   @Get('available')
-  async available(@Query('cartTotal') cartTotalParam?: string) {
+  async available(@Query('cartTotal') cartTotalParam?: string, @Query('variantId') variantId?: string, @Query('quantity') quantityParam?: string, @Req() request?: Request) {
     const now = new Date();
     const parsedTotal = Number(cartTotalParam);
     const cartTotalRupees = Number.isFinite(parsedTotal) && parsedTotal >= 0 ? parsedTotal : 0;
-    const cartTotalPaise = Math.round(cartTotalRupees * 100);
+    let cartTotalPaise = Math.round(cartTotalRupees * 100);
+    if (variantId && (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(variantId) || !/^[1-9][0-9]*$/.test(quantityParam ?? '') || Number(quantityParam) > 1000000)) throw new BadRequestException('Choose a valid direct-buy item and quantity.');
+    const directItems = variantId ? [{ variantId, quantity: Number(quantityParam) }] : null;
+    const token = request?.headers.authorization?.startsWith('Bearer ') ? request.headers.authorization.slice(7) : null;
+    const user = token ? await this.auth.resolve(token).catch(() => null) : null;
+    const customerId = user?.role === 'CUSTOMER' ? (await this.db.user.findUnique({ where: { id: user.id }, select: { customerId: true } }))?.customerId : null;
+    const directQuote = directItems ? await this.cart.preview(directItems, undefined, customerId) : null;
+    if (directQuote) cartTotalPaise = directQuote.subtotalPaise - directQuote.automaticDiscountPaise;
 
     const [couponRows, promotionRows] = await Promise.all([
       this.db.coupon.findMany({
@@ -98,6 +108,8 @@ export class PublicPopupCouponsController {
           id: true,
           name: true,
           kind: true,
+          productId: true,
+          categoryId: true,
           amountPaise: true,
           percentBasisPoints: true,
           endsAt: true,
@@ -108,7 +120,7 @@ export class PublicPopupCouponsController {
       }),
     ]);
 
-    const coupons = couponRows
+    let coupons = couponRows
       .filter(row => row.usageLimit == null || row._count.redemptions < row.usageLimit)
       .map(row => {
         const minPaise = row.minimumCartPaise ?? 0;
@@ -164,7 +176,30 @@ export class PublicPopupCouponsController {
         return a.shortfallAmount - b.shortfallAmount || b.estimatedSavings - a.estimatedSavings;
       });
 
-    const autoOffers = promotionRows.map(promo => {
+    if (directItems && directQuote) {
+      const minimums = new Map(couponRows.map(row => [row.code, row.minimumCartPaise ?? 0]));
+      coupons = await Promise.all(coupons.map(async coupon => {
+        const quote = await this.cart.preview(directItems, coupon.code, customerId);
+        const eligible = Boolean(quote.coupon?.valid);
+        const shortfallAmount = Math.max(0, Math.ceil(((minimums.get(coupon.code) ?? 0) - cartTotalPaise) / 100));
+        return { ...coupon, eligible, estimatedSavings: eligible ? Math.round(quote.couponDiscountPaise / 100) : 0, shortfallAmount, lockedReason: !eligible && !shortfallAmount ? quote.coupon?.message : undefined };
+      }));
+      coupons.sort((a, b) => Number(b.eligible) - Number(a.eligible) || (a.eligible ? b.estimatedSavings - a.estimatedSavings : a.shortfallAmount - b.shortfallAmount) || a.code.localeCompare(b.code));
+    }
+
+    let applicablePromotions = promotionRows;
+    if (directQuote?.items[0]?.product) {
+      const productId = directQuote.items[0].product.id;
+      const [links, categories] = await Promise.all([
+        this.db.productCategory.findMany({ where: { productId }, select: { categoryId: true } }),
+        this.db.category.findMany({ select: { id: true, parentId: true } }),
+      ]);
+      const parents = new Map(categories.map(category => [category.id, category.parentId]));
+      const applicableCategories = new Set<string>();
+      for (const link of links) { let current: string | null | undefined = link.categoryId; while (current) { applicableCategories.add(current); current = parents.get(current); } }
+      applicablePromotions = promotionRows.filter(promo => promo.productId === productId || (promo.categoryId && applicableCategories.has(promo.categoryId)));
+    }
+    const autoOffers = applicablePromotions.map(promo => {
       const value =
         promo.kind === 'FIXED' ? Math.round((promo.amountPaise ?? 0) / 100) : (promo.percentBasisPoints ?? 0) / 100;
       const targetLabel = promo.product

@@ -29,7 +29,7 @@ export function OrdersPage() {
                 <div className="store-orders-meta-item"><span>Total</span><strong className="tabular-nums">{rupees(order.totalPaise)}</strong></div>
                 <div className="store-orders-meta-item"><span>Items</span><strong className="tabular-nums">{pieceCount} {pieceCount === 1 ? 'piece' : 'pieces'}</strong></div>
               </div>
-              <div className="store-orders-card-status"><StatusBadge value={order.status}/><span aria-hidden="true" className="text-[#AAA093]">·</span><StatusBadge value={effectivePaymentStatus(order)} payment/></div>
+              <div className="store-orders-card-status"><StatusBadge value={order.status}/><span aria-hidden="true" className="text-[#AAA093]">·</span><StatusBadge value={effectivePaymentStatus(order)} payment/>{order.refundStatus === 'PENDING' && <span className="font-sans text-sm font-semibold text-[#9A6324]">Refund pending</span>}{order.refundStatus === 'PROCESSED' && <span className="font-sans text-sm font-semibold text-[#4A6343]">Refunded</span>}</div>
             </div>
             <div className="store-orders-card-body">
               <div className="store-orders-card-preview">

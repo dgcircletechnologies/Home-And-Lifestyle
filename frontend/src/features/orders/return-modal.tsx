@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Minus, Plus, Upload, X } from 'lucide-react';
 import { StoreItalicLastWord } from '../../components/editorial-heading';
 import { rupees } from '../store/catalog';
@@ -139,9 +140,9 @@ export function ReturnModal({
     }
   };
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#25221F]/45 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#25221F]/45 p-4 backdrop-blur-[2px]"
       onClick={e => {
         if (e.target === e.currentTarget && !submitting) onClose();
       }}
@@ -182,7 +183,7 @@ export function ReturnModal({
                 return (
                   <div
                     key={item.orderItemId}
-                    className={`flex items-center gap-3 rounded-2xl border p-3 transition-colors ${
+                    className={`grid min-w-0 grid-cols-[auto_3rem_minmax(0,1fr)] items-center gap-3 rounded-2xl border p-3 transition-colors sm:flex ${
                       checked ? 'border-[#8B5E3C] bg-white' : 'border-[#E5D6C4] bg-[#F4EFE6]/60'
                     }`}
                   >
@@ -203,7 +204,7 @@ export function ReturnModal({
                       </p>
                     </div>
                     {checked && (
-                      <div className="flex items-center gap-1.5 rounded-full border border-[#D5BCA1] bg-[#FAF6F1] px-2 py-1">
+                      <div className="col-span-3 flex items-center justify-self-end gap-1.5 rounded-full border border-[#D5BCA1] bg-[#FAF6F1] px-2 py-1 sm:col-auto">
                         <button
                           type="button"
                           aria-label={`Decrease quantity for ${item.productName}`}
@@ -234,12 +235,12 @@ export function ReturnModal({
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="grid gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[#756b64]">
+            <label className="grid min-w-0 gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[#756b64]" style={{ display: 'grid' }}>
               Reason
               <select
                 value={reason}
                 onChange={e => setReason(e.target.value as ReturnReason)}
-                className="rounded-xl border border-[#D5BCA1] bg-white px-3 py-2.5 text-sm font-medium normal-case tracking-normal text-[#25221F]"
+                className="w-full min-w-0 rounded-xl border border-[#D5BCA1] bg-white px-3 py-2.5 text-sm font-medium normal-case tracking-normal text-[#25221F]"
               >
                 {REASONS.map(r => (
                   <option key={r.value} value={r.value}>
@@ -249,12 +250,12 @@ export function ReturnModal({
               </select>
             </label>
 
-            <label className="grid gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[#756b64]">
+            <label className="grid min-w-0 gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[#756b64]" style={{ display: 'grid' }}>
               Preferred resolution
               <select
                 value={resolution}
                 onChange={e => setResolution(e.target.value as ReturnResolution)}
-                className="rounded-xl border border-[#D5BCA1] bg-white px-3 py-2.5 text-sm font-medium normal-case tracking-normal text-[#25221F]"
+                className="w-full min-w-0 rounded-xl border border-[#D5BCA1] bg-white px-3 py-2.5 text-sm font-medium normal-case tracking-normal text-[#25221F]"
               >
                 <option value="REFUND">Refund</option>
                 <option value="REPLACEMENT">Replacement</option>
@@ -262,14 +263,14 @@ export function ReturnModal({
             </label>
           </div>
 
-          <label className="grid gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[#756b64]">
+          <label className="grid min-w-0 gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[#756b64]" style={{ display: 'grid' }}>
             Details / comments {reason === 'OTHER' ? '(required)' : '(optional)'}
             <textarea
               rows={3}
               value={description}
               onChange={e => setDescription(e.target.value)}
               placeholder="Tell us about the issue (e.g., packaging damage, shade difference)..."
-              className="rounded-xl border border-[#D5BCA1] bg-white px-3.5 py-2.5 text-sm font-normal normal-case tracking-normal text-[#25221F]"
+              className="w-full min-w-0 rounded-xl border border-[#D5BCA1] bg-white px-3.5 py-2.5 text-sm font-normal normal-case tracking-normal text-[#25221F]"
             />
           </label>
 
@@ -342,6 +343,7 @@ export function ReturnModal({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
