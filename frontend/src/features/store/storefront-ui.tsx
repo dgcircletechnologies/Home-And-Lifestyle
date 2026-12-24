@@ -1,12 +1,35 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Star } from 'lucide-react';
 import { WishlistHeartButton } from '../wishlist/wishlist-heart-button';
 import { SectionAmbientAccents } from '../../components/storefront-ambient-backdrop';
 import { CategoryOfferSunburst } from './category-offer-sunburst';
 import { EditorialSectionHeading } from './editorial-section-heading';
 import { categoryHref, productHref, rupees, type StoreCategory, type StoreProduct } from './catalog';
+export function formatProductRating(product: Pick<StoreProduct, 'averageRating' | 'rating' | 'avgRating' | 'reviewCount'>): string | null {
+  const raw = product.averageRating ?? product.avgRating ?? product.rating;
+  if (raw === null || raw === undefined) return null;
+  const numeric = Number(raw);
+  if (!Number.isFinite(numeric) || numeric <= 0) return null;
+  if (product.reviewCount !== null && product.reviewCount !== undefined && Number(product.reviewCount) <= 0) return null;
+  return numeric.toFixed(1);
+}
+
+export function ProductRatingBadge({ product, className = '' }: { product: Pick<StoreProduct, 'averageRating' | 'rating' | 'avgRating' | 'reviewCount'>; className?: string }) {
+  const label = formatProductRating(product);
+  if (!label) return null;
+  return (
+    <span
+      className={`md:hidden absolute bottom-2 left-2 z-10 inline-flex items-center gap-0.5 rounded-md bg-[#008900] px-1.5 py-0.5 text-[11px] font-bold leading-none text-white shadow-sm tabular-nums ${className}`}
+      aria-label={`Rated ${label} out of 5`}
+    >
+      <span>{label}</span>
+      <Star className="h-2.5 w-2.5 fill-white text-white" aria-hidden="true" />
+    </span>
+  );
+}
+
 export function StorePrice({
   pricePaise,
   compareAtPricePaise,
@@ -26,13 +49,13 @@ export function StorePrice({
   const hasDiscount = compareAtPricePaise !== null && compareAtPricePaise !== undefined && compareAtPricePaise > pricePaise;
   const prefixClass = variant === 'hero'
     ? 'store-price-prefix text-sm sm:text-base font-normal text-store-ivory/80'
-    : 'store-price-prefix min-w-0 truncate whitespace-nowrap text-[11.5px] sm:text-[12px] md:text-[12.5px] leading-none tracking-tight font-normal text-[#887D70]';
+    : 'store-price-prefix min-w-0 truncate whitespace-nowrap text-[11px] md:text-[12.5px] leading-none tracking-tight font-normal text-[#887D70]';
   const amountClass = variant === 'hero'
     ? 'store-price-amount text-xl sm:text-2xl font-semibold tabular-nums text-store-ivory whitespace-nowrap'
-    : 'store-price-amount shrink-0 whitespace-nowrap text-[16px] sm:text-[17px] md:text-[18px] lg:text-[20px] font-bold leading-none tabular-nums text-store-caramel';
+    : 'store-price-amount shrink-0 whitespace-nowrap text-[13px] md:text-[18px] lg:text-[20px] font-bold leading-none tabular-nums text-store-caramel';
   const delClass = variant === 'hero'
     ? 'shrink-0 tabular-nums whitespace-nowrap'
-    : 'shrink-0 whitespace-nowrap text-[12px] sm:text-[12.5px] md:text-[13px] leading-none font-medium tabular-nums';
+    : 'shrink-0 whitespace-nowrap text-[11px] md:text-[13px] leading-none font-medium tabular-nums';
 
   return (
     <>
@@ -59,11 +82,11 @@ export function ProductCard({product,shop=false,video=false}:{product:StoreProdu
     <div className="store-product-media relative w-full overflow-hidden rounded-t-2xl"><Link className="store-motion-media relative w-full overflow-hidden rounded-t-2xl bg-[#E5D6C4]" href={productHref(product)}>
       <video ref={videoRef} src={product.videoUrl} poster={product.primaryImage?.url ?? product.image?.url ?? undefined} autoPlay={motionAllowed} muted loop playsInline preload="metadata" aria-label={`${product.name} product video`}/>
       {offerRibbonLabel && <span className="store-offer-ribbon"><span className="store-offer-ribbon-surface">{offerRibbonLabel}</span></span>}
-    </Link>{heart}</div>
+    </Link>{heart}<ProductRatingBadge product={product} /></div>
     <Link className="store-motion-thumb" href={productHref(product)} aria-label={`View ${product.name}`}><StorePhoto url={product.primaryImage?.url ?? product.image?.url} alt=""/></Link>
     <div className="store-motion-copy flex flex-col gap-0.5">
-      <Link href={productHref(product)} className="store-product-name truncate block" title={product.name}>{product.name}</Link>
-      <div className="store-price store-product-price-row flex min-w-0 flex-nowrap items-baseline gap-1 whitespace-nowrap overflow-hidden tabular-nums sm:gap-1.5"><StorePrice pricePaise={product.minPricePaise} compareAtPricePaise={savingPaise > 0 ? product.compareAtPricePaise : null} startsFrom={product.variantCount > 1} centered/></div>
+      <Link href={productHref(product)} className="store-product-name truncate block text-[13px] md:text-[1.125rem] font-semibold leading-tight md:leading-snug" title={product.name}>{product.name}</Link>
+      <div className="store-price store-product-price-row flex min-w-0 flex-nowrap items-baseline gap-1 whitespace-nowrap overflow-hidden tabular-nums md:gap-1.5"><StorePrice pricePaise={product.minPricePaise} compareAtPricePaise={savingPaise > 0 ? product.compareAtPricePaise : null} startsFrom={product.variantCount > 1} centered/></div>
     </div>
   </article>;
   return <article className="store-product-card flex flex-col h-full overflow-hidden rounded-2xl bg-[#FFFFFF] p-0">
@@ -72,13 +95,13 @@ export function ProductCard({product,shop=false,video=false}:{product:StoreProdu
       {offerRibbonLabel && <span className="store-offer-ribbon"><span className="store-offer-ribbon-surface">{offerRibbonLabel}</span></span>}
       {shop && !product.available && <span className="store-stock-overlay"><strong>Out of stock</strong></span>}
       {!video && (product.secondaryImage ?? product.images?.[1]) && <img className="store-product-alt" src={(product.secondaryImage ?? product.images[1]).url} alt="" loading="lazy"/>}
-    </Link>{heart}</div>
-    <div className="store-product-copy flex flex-col gap-1 p-3.5 sm:p-4">
-      <p className="store-product-category">{product.categories[0]?.name??'The collection'}</p>
-      <Link href={productHref(product)} className="store-product-name truncate block text-[17px] sm:text-base font-semibold leading-snug" title={product.name}>{product.name}</Link>
-      <div className="store-price store-product-price-row flex min-w-0 flex-nowrap items-baseline gap-1 whitespace-nowrap overflow-hidden tabular-nums sm:gap-1.5"><StorePrice pricePaise={product.minPricePaise} compareAtPricePaise={savingPaise > 0 ? product.compareAtPricePaise : null} startsFrom={product.variantCount > 1}/></div>
-      {!product.available && <p className="store-product-unavailable">Sold out</p>}
-      <Link className="store-product-view" href={productHref(product)}>View piece <ArrowRight size={15}/></Link>
+    </Link>{heart}<ProductRatingBadge product={product} /></div>
+    <div className="store-product-copy flex flex-1 flex-col gap-1 px-2.5 py-3 md:p-4">
+      <p className="store-product-category text-[10px] md:text-[.775rem] leading-tight">{product.categories[0]?.name??'The collection'}</p>
+      <Link href={productHref(product)} className="store-product-name mt-0.5 mb-0.5 md:my-0 truncate block text-[13px] md:text-[1.125rem] font-semibold leading-tight md:leading-snug" title={product.name}>{product.name}</Link>
+      <div className="store-price store-product-price-row mb-0.5 md:mb-0 flex min-w-0 flex-nowrap items-baseline gap-1 whitespace-nowrap overflow-hidden tabular-nums md:gap-1.5"><StorePrice pricePaise={product.minPricePaise} compareAtPricePaise={savingPaise > 0 ? product.compareAtPricePaise : null} startsFrom={product.variantCount > 1}/></div>
+      {!product.available && <p className="store-product-unavailable text-[11px] md:text-sm leading-tight">Sold out</p>}
+      <Link className="store-product-view mt-auto pt-1 md:mt-2 md:pt-0 text-[11px] md:text-[.875rem] leading-tight" href={productHref(product)}>View piece <ArrowRight size={13} className="md:w-[15px] md:h-[15px]"/></Link>
     </div>
   </article>;
 }
@@ -138,8 +161,8 @@ export function HomeProductSection({
       <SectionAmbientAccents variant={accentVariant} />
       <div className={`store-section relative z-10 mx-auto w-full max-w-[1440px] px-3 sm:px-5 lg:px-8 ${className}`}>
         <div className="mb-1"><p className="store-kicker">{kicker}</p></div>
-        <div className={`store-section-heading flex flex-wrap items-center justify-between gap-x-3 gap-y-2${badge ? ' overflow-visible py-2' : ''}`}>
-          <div className={`min-w-0 flex-1 overflow-visible pr-2${badge ? ' flex items-center gap-2.5 sm:gap-3' : ''}`}>
+        <div className={`store-section-heading flex flex-wrap items-center justify-between gap-x-3 gap-y-2${badge ? ' md:overflow-visible md:py-2' : ''}`}>
+          <div className={`min-w-0 flex-1 overflow-visible pr-2${badge ? ' md:flex md:items-center md:gap-3' : ''}`}>
             {badge ? (
               <>
                 <EditorialSectionHeading id={id} lead={lead} emphasis={emphasis} className="min-w-0" style={{ lineHeight: 1.15, margin: 0, paddingTop: 0, paddingBottom: 0 }} />

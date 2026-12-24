@@ -9,7 +9,7 @@ import type { StoreCollection } from '../types';
 import { AmbientBackdrop } from '../components/AmbientBackdrop';
 import { AppText } from '../components/AppText';
 import { BreadcrumbHeader } from '../components/BreadcrumbHeader';
-import { BrowseToolbar } from '../components/BrowseToolbar';
+import { BrowseBottomBar, BrowseToolbar } from '../components/BrowseToolbar';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { FilterModal } from '../components/FilterModal';
@@ -62,7 +62,7 @@ export function CollectionProductsScreen() {
             onRetry={() => { void browse.reload(); }} />
             : <FlatList data={browse.items} keyExtractor={item => item.id} numColumns={2}
               columnWrapperStyle={{ gap: 12 }} ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
-              contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: tabBarClearance, flexGrow: 1 }}
+              contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: tabBarClearance + 64, flexGrow: 1 }}
               refreshControl={<RefreshControl refreshing={browse.refreshing} onRefresh={() => {
                 void browse.reload(true); setRevision(value => value + 1);
               }} tintColor={theme.colors.accent} colors={[theme.colors.accent]} />}
@@ -75,6 +75,7 @@ export function CollectionProductsScreen() {
               renderItem={({ item }) => <ProductCard product={item} style={{ width: cardWidth }} />} />}
       </>}
     </View>
+    {!detailError ? <BrowseBottomBar filters={browse.filters} sort={browse.sort} onOpenFilters={() => setFilterOpen(true)} onOpenSort={() => setSortOpen(true)} /> : null}
     <FilterModal visible={filterOpen} value={browse.filters} facets={browse.page?.filters} highestPricePaise={browse.page?.highestPricePaise}
       lockedCollection={slug} onApply={browse.setFilters} onClose={() => setFilterOpen(false)} />
     <SortModal visible={sortOpen} value={browse.sort} onSelect={browse.setSort} onClose={() => setSortOpen(false)} />

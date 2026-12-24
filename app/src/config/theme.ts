@@ -87,10 +87,10 @@ export const radii = { sm: 8, md: 12, lg: 16, xl: 24, pill: 9999 } as const;
 export const shadows: { card: ViewStyle } = {
   card: {
     shadowColor: '#25221F',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.03,
-    shadowRadius: 6,
-    elevation: 1,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 3,
   },
 };
 

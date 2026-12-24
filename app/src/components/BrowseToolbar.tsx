@@ -1,10 +1,10 @@
 import React from 'react';
 import { Pressable, View } from 'react-native';
-import { ArrowsDownUp, CaretDown, SlidersHorizontal, X } from 'phosphor-react-native';
+import { ArrowsDownUp, SlidersHorizontal, X } from 'phosphor-react-native';
 import { theme } from '../config/theme';
 import type { ShopPage } from '../types';
-import { AnimatedIconButton } from './AnimatedIconButton';
 import { AppText } from './AppText';
+import { useTabBarClearance } from './TabBar';
 import { type BrowseFilterKey, type BrowseFilters, type BrowseSort, filterCount, filterGroups, selectedFilterValues, sortOptions, titleCase } from './browseFilters';
 
 export type BrowseToolbarProps = { filters: BrowseFilters; sort: BrowseSort; facets?: ShopPage['filters'];
@@ -20,33 +20,9 @@ export function BrowseToolbar({ filters, sort, facets = {}, shown, total, showFi
   if (filters.min !== undefined || filters.max !== undefined) chips.push({ key: 'min', label: `Price: ${filters.min !== undefined ? `₹${number.format(filters.min)}` : 'Any'} – ${filters.max !== undefined ? `₹${number.format(filters.max)}` : 'Any'}` });
   if (filters.stock) chips.push({ key: 'stock', label: 'In Stock' });
   if (filters.sale) chips.push({ key: 'sale', label: 'On Sale' });
-  return <View style={{ backgroundColor: theme.colors.background, borderTopWidth: 1, borderBottomWidth: 1,
-    borderColor: theme.colors.border, paddingTop: 10, paddingBottom: 16 }}>
-    <View style={{ flexDirection: 'row', alignItems: 'stretch', gap: 10, paddingHorizontal: 16 }}>
-      {showFilters ? <AnimatedIconButton accessibilityRole="button" accessibilityLabel={`Open filters${active ? `, ${active} active` : ''}`} onPress={onOpenFilters} size={44}
-        style={{ flex: 1, minWidth: 0, borderRadius: theme.radii.pill, borderWidth: 1, borderColor: theme.colors.borderStrong,
-          backgroundColor: theme.colors.surface }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 42 }}>
-          <SlidersHorizontal color={theme.colors.ink} size={14} weight="regular" />
-          <AppText variant="navLabel" style={{ fontFamily: theme.fonts.manropeSemiBold }}>Filters</AppText>
-          {active ? <View style={{ minWidth: 26, height: 19, borderRadius: theme.radii.pill,
-            backgroundColor: theme.colors.accent, alignItems: 'center', justifyContent: 'center' }}>
-            <AppText variant="navLabel" style={{ color: theme.colors.white, fontSize: 10,
-              lineHeight: 15, fontVariant: ['tabular-nums', 'lining-nums'] }}>({active})</AppText>
-          </View> : null}
-        </View>
-      </AnimatedIconButton> : null}
-      <AnimatedIconButton accessibilityRole="button" accessibilityLabel={`Sort by ${sortOptions.find(item => item.value === sort)?.label}`}
-        onPress={onOpenSort} size={44} style={{ flex: 1, minWidth: 0, borderRadius: theme.radii.pill, borderWidth: 1,
-          borderColor: theme.colors.borderStrong, backgroundColor: theme.colors.surface }}>
-        <View style={{ minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-          <ArrowsDownUp color={theme.colors.ink} size={13} weight="regular" />
-          <AppText variant="navLabel" style={{ fontFamily: theme.fonts.manropeSemiBold }}>Sort by</AppText>
-          <CaretDown color={theme.colors.inkSecondary} size={13} weight="regular" />
-        </View>
-      </AnimatedIconButton>
-    </View>
-    <View style={{ marginTop: 10, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+  return <View style={{ backgroundColor: theme.colors.background, borderBottomWidth: 1,
+    borderColor: theme.colors.borderSubtle, paddingTop: 6, paddingBottom: 12 }}>
+    <View style={{ paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
       <AppText variant="navLabel" numberOfLines={1} style={{ flexShrink: 1, fontSize: 12,
         color: theme.colors.inkSecondary, fontVariant: ['tabular-nums', 'lining-nums'] }}>
         {total ? `Showing ${number.format(shown)} of ${number.format(total)} products` : 'Showing 0 products'}
@@ -74,4 +50,123 @@ export function BrowseToolbar({ filters, sort, facets = {}, shown, total, showFi
       </Pressable>)}
     </View> : null}
   </View>;
+}
+
+export function BrowseBottomBar({
+  filters,
+  sort,
+  showFilters = true,
+  onOpenFilters,
+  onOpenSort,
+}: {
+  filters: BrowseFilters;
+  sort: BrowseSort;
+  showFilters?: boolean;
+  onOpenFilters?: () => void;
+  onOpenSort: () => void;
+}) {
+  const tabBarClearance = useTabBarClearance();
+  const active = filterCount(filters);
+  return (
+    <View
+      style={{
+        position: 'absolute',
+        left: 16,
+        right: 16,
+        bottom: tabBarClearance - 8,
+        zIndex: 30,
+        height: 52,
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: '#FAF6F1',
+        borderRadius: 16,
+        borderWidth: 1,
+        borderColor: '#E5D6C4',
+        shadowColor: '#25221F',
+        shadowOffset: { width: 0, height: -2 },
+        shadowOpacity: 0.08,
+        shadowRadius: 12,
+        elevation: 6,
+      }}
+    >
+      {showFilters ? (
+        <>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Open filters${active ? `, ${active} active` : ''}`}
+            onPress={onOpenFilters}
+            style={({ pressed }) => ({
+              flex: 1,
+              height: '100%',
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 7,
+              backgroundColor: pressed ? '#FAF6F1' : 'transparent',
+              borderTopLeftRadius: 16,
+              borderBottomLeftRadius: 16,
+            })}
+          >
+            <SlidersHorizontal color="#4C341E" size={15} weight="regular" />
+            <AppText variant="navLabel" style={{ fontSize: 13, fontFamily: theme.fonts.manropeSemiBold, color: '#4C341E' }}>
+              Filter
+            </AppText>
+            {active > 0 ? (
+              <View
+                style={{
+                  minWidth: 18,
+                  height: 18,
+                  paddingHorizontal: 5,
+                  borderRadius: 9,
+                  backgroundColor: '#4C341E',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <AppText
+                  variant="navLabel"
+                  style={{
+                    color: '#FAF6F1',
+                    fontSize: 10,
+                    lineHeight: 12,
+                    fontFamily: theme.fonts.manropeBold,
+                    fontVariant: ['tabular-nums', 'lining-nums'],
+                  }}
+                >
+                  {active}
+                </AppText>
+              </View>
+            ) : null}
+          </Pressable>
+          <View style={{ width: 1, height: 22, backgroundColor: '#E5D6C4' }} />
+        </>
+      ) : null}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Sort by ${sortOptions.find(item => item.value === sort)?.label}`}
+        onPress={onOpenSort}
+        style={({ pressed }) => ({
+          flex: 1,
+          height: '100%',
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 7,
+          backgroundColor: pressed ? '#FAF6F1' : 'transparent',
+          borderTopRightRadius: 16,
+          borderBottomRightRadius: 16,
+          borderTopLeftRadius: showFilters ? 0 : 16,
+          borderBottomLeftRadius: showFilters ? 0 : 16,
+        })}
+      >
+        <ArrowsDownUp color={theme.colors.charcoal} size={15} weight="regular" />
+        <AppText variant="navLabel" style={{ fontSize: 13, fontFamily: theme.fonts.manropeSemiBold, color: theme.colors.charcoal }}>
+          Sort
+        </AppText>
+        {sort !== 'newest' ? (
+          <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: theme.colors.caramelBrown }} />
+        ) : null}
+      </Pressable>
+    </View>
+  );
 }

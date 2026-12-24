@@ -5,6 +5,7 @@ import { branchIds, categoryVisibility, uniqueCategoryRows } from '../categories
 import { ShopService } from './shop.service';
 import { activeAutomaticPromotionWhere, promotionDiscountLabel } from '../promotions/public-promotion';
 import { productSearchWhere } from './product-search';
+import { productRatingSummaryMap, type RatingSummary } from './product-rating';
 
 const activeCollection = (now: Date): Prisma.CollectionWhereInput => ({ AND: [{ OR: [{ startsAt: null }, { startsAt: { lte: now } }] }, { OR: [{ endsAt: null }, { endsAt: { gt: now } }] }] });
 const productSelect = {
@@ -31,7 +32,7 @@ export class StorefrontService {
     const [rules, tree] = await Promise.all([this.db.promotion.findMany({ where: activeAutomaticPromotionWhere(new Date()), select: { id: true, name: true, productId: true, categoryId: true, kind: true, amountPaise: true, percentBasisPoints: true, endsAt: true } }), categoryVisibility(this.db)]);
     return { rules, branches: new Map(tree.categories.map(category => [category.id, branchIds(tree, category.id)])) };
   }
-  private card(row: ProductRow, pricing: PriceRules) {
+  private card(row: ProductRow, pricing: PriceRules, rating?: RatingSummary) {
     const variants = row.variants.map(variant => {
       const applicable = pricing.rules.filter(rule => rule.productId === row.id || rule.categoryId && row.categories.some(link => pricing.branches.get(rule.categoryId!)?.includes(link.categoryId)));
       const best = applicable.map(rule => ({ id: rule.id, rule, amount: Math.min(variant.pricePaise, rule.kind === 'FIXED' ? rule.amountPaise ?? 0 : Math.floor((variant.pricePaise * (rule.percentBasisPoints ?? 0) + 5000) / 10000)) })).sort((a, b) => b.amount - a.amount || a.id.localeCompare(b.id))[0];
@@ -55,7 +56,9 @@ export class StorefrontService {
       variants, materials: row.materials, dimensions: row.dimensions, careInstructions: row.careInstructions,
       attributes: row.attributes.map(attribute => ({ key: attribute.key, value: attribute.textValue ?? (attribute.numericValue === null ? null : `${attribute.numericValue}${attribute.unit ? ` ${attribute.unit}` : ''}`) })).filter(attribute => attribute.value),
       tags: row.tags.map(link => link.tag).sort((a, b) => Number(b.slug === 'new-arrival') - Number(a.slug === 'new-arrival') || a.name.localeCompare(b.name)).map(tag => tag.name), collections: row.collections.map(link => link.collection.name),
-      categories: row.categories.map((link: { category: { name: string; slug: string } }) => link.category) };
+      categories: row.categories.map((link: { category: { name: string; slug: string } }) => link.category),
+      averageRating: rating?.averageRating ?? null,
+      reviewCount: rating?.reviewCount ?? 0 };
   }
   async navigation() {
     const tree = await categoryVisibility(this.db);
@@ -138,7 +141,17 @@ export class StorefrontService {
       this.db.product.findMany({ where: { ...visible, showInHeroCarousel: true, images: { some: {} }, variants: { some: {} } }, select: productSelect, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }] }),
     ]);
     const fallbackHeroProducts = flaggedHeroProducts.length ? [] : await this.db.product.findMany({ where: { ...visible, images: { some: {} }, variants: { some: {} } }, select: productSelect, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], take: 4 });
-    return { categories, heroProducts: (flaggedHeroProducts.length ? flaggedHeroProducts : fallbackHeroProducts).map(row => this.card(row, pricing)), videoProducts: videoProducts.filter(row => row.videoUrl?.trim()).map(row => this.card(row, pricing)), featured: featured.map(row => this.card(row, pricing)), latest: latest.map(row => this.card(row, pricing)), giftable: giftable.map(row => this.card(row, pricing)), collections: collections.map(row => ({ name: row.name, slug: row.slug, description: row.description, products: row.products.map(link => this.card(link.product, pricing)) })), categoryRows: shop.categoryRows ?? [], offers };
+    const heroSource = flaggedHeroProducts.length ? flaggedHeroProducts : fallbackHeroProducts;
+    const allIds = [
+      ...heroSource.map(row => row.id),
+      ...videoProducts.map(row => row.id),
+      ...featured.map(row => row.id),
+      ...latest.map(row => row.id),
+      ...giftable.map(row => row.id),
+      ...collections.flatMap(row => row.products.map(link => link.product.id)),
+    ];
+    const ratings = await productRatingSummaryMap(this.db, allIds);
+    return { categories, heroProducts: heroSource.map(row => this.card(row, pricing, ratings.get(row.id))), videoProducts: videoProducts.filter(row => row.videoUrl?.trim()).map(row => this.card(row, pricing, ratings.get(row.id))), featured: featured.map(row => this.card(row, pricing, ratings.get(row.id))), latest: latest.map(row => this.card(row, pricing, ratings.get(row.id))), giftable: giftable.map(row => this.card(row, pricing, ratings.get(row.id))), collections: collections.map(row => ({ name: row.name, slug: row.slug, description: row.description, products: row.products.map(link => this.card(link.product, pricing, ratings.get(link.product.id))) })), categoryRows: shop.categoryRows ?? [], offers };
   }
   async products(input: { category?: string; collection?: string; search?: string; giftable?: 'true'; page: number }) {
     const visible = await this.publicProductWhere();
@@ -148,15 +161,22 @@ export class StorefrontService {
     const where = { ...visible, variants: { some: {} }, ...(category && tree ? { categories: { some: { categoryId: { in: branchIds(tree, category.id) } } } } : {}), ...(input.collection === 'new-arrivals' ? { tags: { some: { tag: { slug: { in: ['new-arrival', 'new-arrivals'] } } } } } : input.collection ? { collections: { some: { collection: { slug: input.collection, ...activeCollection(new Date()) } } } } : {}), ...(input.search ? productSearchWhere(input.search) : {}), ...(input.giftable ? { giftWrapEligible: true } : {}) };
     const orderBy = [{ createdAt: 'desc' as const }, { id: 'asc' as const }];
     const [total, rows] = await this.db.$transaction([this.db.product.count({ where }), this.db.product.findMany({ where, select: productSelect, orderBy, skip: (input.page - 1) * 24, take: 24 })]);
-    const pricing = await this.priceRules();
-    const items = rows.map(row => this.card(row, pricing));
+    const [pricing, ratings] = await Promise.all([
+      this.priceRules(),
+      productRatingSummaryMap(this.db, rows.map(row => row.id)),
+    ]);
+    const items = rows.map(row => this.card(row, pricing, ratings.get(row.id)));
     return { items, total, page: input.page, pageSize: 24 };
   }
   async product(slug: string) {
     const visible = await this.publicProductWhere();
     const row = await this.db.product.findFirst({ where: { ...visible, slug }, select: { ...productSelect, images: { orderBy: [{ position: 'asc' }, { id: 'asc' }], select: { url: true, altText: true } } } });
     if (!row) throw new NotFoundException('Product not found.');
-    return this.card(row, await this.priceRules());
+    const [pricing, ratings] = await Promise.all([
+      this.priceRules(),
+      productRatingSummaryMap(this.db, [row.id]),
+    ]);
+    return this.card(row, pricing, ratings.get(row.id));
   }
   async productById(id: string) {
     const row = await this.db.product.findUnique({ where: { id }, select: { slug: true } });

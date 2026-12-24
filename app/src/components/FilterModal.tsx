@@ -48,18 +48,18 @@ export function FilterModal({ visible, value, facets = {}, lockedCategory, locke
   };
   const sectionHeader = (key: string, label: string) => <Pressable accessibilityRole="button"
     accessibilityState={{ expanded: expanded.has(key) }} onPress={() => toggle(key)}
-    style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 14 }}>
-    <AppText style={{ color: expanded.has(key) ? '#D5BCA1' : heading, fontSize: 16, fontFamily: theme.fonts.manropeBold }}>{label}</AppText>
-    <View style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}>
-      <CaretDown color={expanded.has(key) ? '#D5BCA1' : heading} size={18} style={{ transform: [{ rotate: expanded.has(key) ? '180deg' : '0deg' }] }} />
+    style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 11 }}>
+    <AppText style={{ color: expanded.has(key) ? '#D5BCA1' : heading, fontSize: 13, fontFamily: theme.fonts.manropeBold }}>{label}</AppText>
+    <View style={{ width: 28, height: 28, alignItems: 'center', justifyContent: 'center' }}>
+      <CaretDown color={expanded.has(key) ? '#D5BCA1' : heading} size={16} style={{ transform: [{ rotate: expanded.has(key) ? '180deg' : '0deg' }] }} />
     </View>
   </Pressable>;
   const checkbox = (label: string, checked: boolean, onPress: () => void) => <Pressable accessibilityRole="checkbox"
-    accessibilityState={{ checked }} onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 }}>
-    <View style={{ width: 21, height: 21, borderWidth: 1, borderRadius: 5, borderColor: checked ? caramel : 'rgba(244, 239, 230, 0.45)',
+    accessibilityState={{ checked }} onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 36 }}>
+    <View style={{ width: 19, height: 19, borderWidth: 1, borderRadius: 5, borderColor: checked ? caramel : 'rgba(244, 239, 230, 0.45)',
       backgroundColor: checked ? caramel : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
-      {checked ? <Check color={theme.colors.white} size={14} weight="regular" /> : null}
-    </View><AppText variant="bodyMedium" style={{ color: heading }}>{label}</AppText>
+      {checked ? <Check color={theme.colors.white} size={13} weight="regular" /> : null}
+    </View><AppText variant="bodyMedium" style={{ color: heading, fontSize: 12, lineHeight: 16 }}>{label}</AppText>
   </Pressable>;
   useEffect(() => {
     if (!visible) return;
@@ -90,30 +90,30 @@ export function FilterModal({ visible, value, facets = {}, lockedCategory, locke
         <BlurView intensity={65} tint="dark" experimentalBlurMethod="dimezisBlurView"
           style={{ flex: 1, backgroundColor: 'rgba(20, 20, 20, 0.72)' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20,
-            paddingVertical: 15, borderBottomWidth: 1, borderBottomColor: border }}>
-            <AppText variant="sectionHeading" style={{ fontSize: 30, color: heading }}>Filters</AppText>
+            paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: border }}>
+            <AppText variant="sectionHeading" style={{ fontSize: 15, lineHeight: 20, fontFamily: theme.fonts.manropeSemiBold, color: heading }}>Filters</AppText>
             <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close filters" hitSlop={10}
               style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}>
-              <X color={heading} size={22} weight="regular" />
+              <X color={heading} size={20} weight="regular" />
             </Pressable>
           </View>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 24 }}>
           <View style={{ borderBottomWidth: 1, borderBottomColor: border }}>
             {sectionHeader('price', 'Price')}
             {expanded.has('price') ? <View style={optionsSurface}>
-              <AppText style={{ color: helper, fontSize: 13, marginBottom: 17, fontVariant: ['tabular-nums', 'lining-nums'] }}>
+              <AppText style={{ color: helper, fontSize: 11, lineHeight: 15, marginBottom: 12, fontVariant: ['tabular-nums', 'lining-nums'] }}>
                 The highest price is ₹{number.format(highestPrice)}
               </AppText>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 {([['min', minimum, 'Minimum price'], ['max', maximum, 'Maximum price']] as const).map(([key, value, label], index) => <React.Fragment key={key}>
-                  {index === 1 ? <AppText style={{ color: helper, fontSize: 17 }}>–</AppText> : null}
-                  <View style={{ flex: 1, minWidth: 0, height: 47, borderRadius: 999, borderWidth: 1,
-                    borderColor: 'rgba(244, 239, 230, 0.35)', backgroundColor: 'rgba(255, 255, 255, 0.10)', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14 }}>
-                    <AppText style={{ color: heading, fontSize: 16 }}>₹</AppText>
+                  {index === 1 ? <AppText style={{ color: helper, fontSize: 14 }}>–</AppText> : null}
+                  <View style={{ flex: 1, minWidth: 0, height: 40, borderRadius: 999, borderWidth: 1,
+                    borderColor: 'rgba(244, 239, 230, 0.35)', backgroundColor: 'rgba(255, 255, 255, 0.10)', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12 }}>
+                    <AppText style={{ color: heading, fontSize: 12 }}>₹</AppText>
                     <TextInput accessibilityLabel={label} keyboardType="number-pad" value={value}
                       onChangeText={text => setPrice(key, text)} placeholder={index === 0 ? '0' : String(highestPrice)}
-                      placeholderTextColor={helper} style={{ flex: 1, minWidth: 0, padding: 0, marginLeft: 5, color: heading,
-                        fontFamily: theme.fonts.manropeMedium, fontSize: 16, fontVariant: ['tabular-nums', 'lining-nums'] }} />
+                      placeholderTextColor={helper} style={{ flex: 1, minWidth: 0, padding: 0, marginLeft: 4, color: heading,
+                        fontFamily: theme.fonts.manropeMedium, fontSize: 12, fontVariant: ['tabular-nums', 'lining-nums'] }} />
                   </View>
                 </React.Fragment>)}
               </View>
@@ -156,10 +156,10 @@ export function FilterModal({ visible, value, facets = {}, lockedCategory, locke
                       if (values.has(option.value)) values.delete(option.value); else values.add(option.value);
                       return { ...previous, [key]: [...values].join(',') || undefined };
                     })}
-                    style={{ paddingHorizontal: 13, paddingVertical: 9, borderRadius: theme.radii.pill, borderWidth: 1,
+                    style={{ paddingHorizontal: 11, paddingVertical: 7, borderRadius: theme.radii.pill, borderWidth: 1,
                       borderColor: active ? caramel : 'rgba(244, 239, 230, 0.40)',
                       backgroundColor: active ? caramel : 'transparent' }}>
-                    <AppText variant="navLabel" style={{ color: active ? theme.colors.white : heading }}>
+                    <AppText variant="navLabel" style={{ fontSize: 12, lineHeight: 16, color: active ? theme.colors.white : heading }}>
                       {titleCase(option.label || option.value)}
                     </AppText>
                   </Pressable>;
@@ -180,15 +180,15 @@ export function FilterModal({ visible, value, facets = {}, lockedCategory, locke
             </View> : null}
           </View>
         </ScrollView>
-          <View style={{ flexDirection: 'row', gap: 12, paddingHorizontal: 20, paddingVertical: 14,
+          <View style={{ flexDirection: 'row', gap: 12, paddingHorizontal: 20, paddingVertical: 12,
             backgroundColor: 'rgba(20, 20, 20, 0.88)', borderTopWidth: 1, borderTopColor: border }}>
-            <Pressable accessibilityRole="button" onPress={clear} style={{ flex: 1, minHeight: 44, borderRadius: 999,
+            <Pressable accessibilityRole="button" onPress={clear} style={{ flex: 1, minHeight: 40, borderRadius: 999,
               borderWidth: 1, borderColor: 'rgba(244, 239, 230, 0.40)', alignItems: 'center', justifyContent: 'center' }}>
-              <AppText variant="button" style={{ color: heading }}>CLEAR</AppText>
+              <AppText variant="button" style={{ fontSize: 12, color: heading }}>CLEAR</AppText>
             </Pressable>
-            <Pressable accessibilityRole="button" onPress={apply} style={{ flex: 1, minHeight: 44, borderRadius: 999,
+            <Pressable accessibilityRole="button" onPress={apply} style={{ flex: 1, minHeight: 40, borderRadius: 999,
               backgroundColor: caramel, alignItems: 'center', justifyContent: 'center' }}>
-              <AppText variant="button" style={{ color: '#FFFFFF' }}>APPLY FILTER</AppText>
+              <AppText variant="button" style={{ fontSize: 12, color: '#FFFFFF' }}>APPLY FILTER</AppText>
             </Pressable>
           </View>
         </BlurView>

@@ -16,7 +16,7 @@ export function CategoryOfferSunburst({ label }: { label: string }) {
 
   return (
     <span
-      className="category-offer-sunburst relative inline-flex h-[38px] w-auto aspect-[148/54] shrink-0 items-center justify-center drop-shadow-[0_3px_8px_rgba(200,16,16,0.28)] sm:h-[44px] md:h-[48px]"
+      className="category-offer-sunburst relative hidden h-[38px] w-auto aspect-[148/54] shrink-0 items-center justify-center drop-shadow-[0_3px_8px_rgba(200,16,16,0.28)] sm:h-[44px] md:inline-flex md:h-[48px]"
       aria-label={label}
     >
       <svg viewBox="0 0 148 54" className="h-full w-full" aria-hidden="true">

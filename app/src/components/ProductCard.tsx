@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Pressable, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
+import { Star } from 'phosphor-react-native';
 import { theme } from '../config/theme';
 import type { StoreStackParams } from '../navigation';
 import { AppText } from './AppText';
@@ -10,6 +11,59 @@ import { WishlistHeart } from './WishlistHeart';
 import { StorefrontImage, productOfferLabel, productPrice, useReducedMotion, type CardProduct } from './StorefrontVisuals';
 
 export type ProductCardProps = { product: CardProduct; style?: StyleProp<ViewStyle> };
+
+export function formatProductRating(product: Pick<CardProduct, 'averageRating' | 'rating' | 'avgRating' | 'reviewCount'>): string | null {
+  const raw = product.averageRating ?? product.avgRating ?? product.rating;
+  if (raw === null || raw === undefined) return null;
+  const numeric = Number(raw);
+  if (!Number.isFinite(numeric) || numeric <= 0) return null;
+  if (product.reviewCount !== null && product.reviewCount !== undefined && Number(product.reviewCount) <= 0) return null;
+  return numeric.toFixed(1);
+}
+
+export function ProductRatingBadge({ product }: { product: Pick<CardProduct, 'averageRating' | 'rating' | 'avgRating' | 'reviewCount'> }) {
+  const label = formatProductRating(product);
+  if (!label) return null;
+  return (
+    <View
+      pointerEvents="none"
+      accessibilityLabel={`Rated ${label} out of 5`}
+      style={{
+        position: 'absolute',
+        left: 10,
+        bottom: -10,
+        zIndex: 10,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 2,
+        backgroundColor: '#008900',
+        borderRadius: 6,
+        paddingHorizontal: 6,
+        paddingVertical: 3,
+        shadowColor: '#25221F',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.16,
+        shadowRadius: 3,
+        elevation: 3,
+      }}
+    >
+      <AppText
+        variant="navLabel"
+        style={{
+          color: '#FFFFFF',
+          fontSize: 11,
+          lineHeight: 13,
+          fontFamily: theme.fonts.manropeBold,
+          fontWeight: '700',
+          fontVariant: ['tabular-nums', 'lining-nums'],
+        }}
+      >
+        {label}
+      </AppText>
+      <Star size={10} color="#FFFFFF" weight="fill" />
+    </View>
+  );
+}
 
 export function ProductOfferRibbon({ label }: { label: string }) {
   const { width: windowWidth } = useWindowDimensions();
@@ -57,18 +111,21 @@ export function ProductCard({ product, style }: ProductCardProps) {
   return <Pressable accessibilityRole="link" accessibilityLabel={`View ${product.name}`}
     onPress={() => navigation.navigate('ProductDetail', { slug: product.slug })}
     style={({ pressed }) => [{ backgroundColor: theme.colors.surface, borderRadius: theme.radii.lg,
-      borderWidth: 0, overflow: 'hidden', opacity: pressed ? 0.92 : 1,
+      borderWidth: 0, opacity: pressed ? 0.92 : 1,
       ...theme.shadows.card }, style]}>
-    <View style={{ aspectRatio: 4 / 5, width: '100%', position: 'relative', overflow: 'hidden',
-      borderTopLeftRadius: theme.radii.lg, borderTopRightRadius: theme.radii.lg, backgroundColor: theme.colors.backgroundAlt }}>
-      <StorefrontImage image={product.primaryImage ?? product.image} alt={product.name}
-        style={{ flex: 1, borderTopLeftRadius: theme.radii.lg, borderTopRightRadius: theme.radii.lg }} />
-      <View style={{ position: 'absolute', top: 10, right: 10, zIndex: 4 }}><WishlistHeart productId={product.id} name={product.name} size={21} /></View>
-      {offerLabel ? <ProductOfferRibbon label={offerLabel} /> : null}
+    <View style={{ position: 'relative' }}>
+      <View style={{ aspectRatio: 4 / 3, width: '100%', position: 'relative', overflow: 'hidden',
+        borderTopLeftRadius: theme.radii.lg, borderTopRightRadius: theme.radii.lg, backgroundColor: theme.colors.backgroundAlt }}>
+        <StorefrontImage image={product.primaryImage ?? product.image} alt={product.name}
+          style={{ flex: 1, borderTopLeftRadius: theme.radii.lg, borderTopRightRadius: theme.radii.lg }} />
+        <View style={{ position: 'absolute', top: 10, right: 10, zIndex: 4 }}><WishlistHeart productId={product.id} name={product.name} size={21} /></View>
+        {offerLabel ? <ProductOfferRibbon label={offerLabel} /> : null}
+      </View>
+      <ProductRatingBadge product={product} />
     </View>
-    <View style={{ paddingHorizontal: 12, paddingTop: 11, paddingBottom: 12, minHeight: 88, gap: 4 }}>
-      <AppText variant="cardTitle" numberOfLines={1} ellipsizeMode="tail">{product.name}</AppText>
-      <PriceDisplay {...productPrice(product)} />
+    <View style={{ paddingHorizontal: 10, paddingTop: 14, paddingBottom: 10, minHeight: 62, gap: 4, borderBottomLeftRadius: theme.radii.lg, borderBottomRightRadius: theme.radii.lg }}>
+      <AppText variant="cardTitle" numberOfLines={1} ellipsizeMode="tail" style={{ fontSize: 13, lineHeight: 17 }}>{product.name}</AppText>
+      <PriceDisplay {...productPrice(product)} compact />
     </View>
   </Pressable>;
 }

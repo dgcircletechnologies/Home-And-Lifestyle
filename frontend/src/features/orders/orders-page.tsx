@@ -112,8 +112,8 @@ export function OrdersPage() {
                   <div className="store-orders-card-meta">
                     <div className="store-orders-meta-item store-orders-meta-with-icon md:border-r md:border-[#E5D6C4]/80 md:pr-6">
                       <div className="flex items-center gap-3">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F3E6D6]" aria-hidden="true">
-                          <ShoppingBag className="h-4 w-4 text-[#734D30]" />
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F3E6D6]" aria-hidden="true">
+                          <ShoppingBag className="h-6 w-6 text-[#734D30]" />
                         </span>
                         <div className="min-w-0">
                           <span className="store-orders-meta-label">Order ID</span>

@@ -1,3 +1,13 @@
+# Expo storefront parity update — 24 December 2026
+
+ProductCard soft drop shadow, 24 December 2026: updated `theme.shadows.card` to `shadowColor: '#25221F'`, `shadowOffset: { width: 0, height: 3 }`, `shadowOpacity: 0.08`, `shadowRadius: 8`, `elevation: 3` across `ProductCard` and `WishlistScreen` (applied on solid `#FFFFFF` outer surfaces without `overflow: 'hidden'`).
+
+Mobile Sort | Filter bottom dock & compact FilterModal typography, 24 December 2026: replaced the top inline Filter/Sort pill buttons in `BrowseToolbar` with a shared fixed bottom `BrowseBottomBar` (`Sort | Filter` with `#FAF6F1` surface, `#E5D6C4` divider/border, Caramel active sort dot, and `#8B5E3C` filter count badge) across `ShopAllScreen`, `CategoryProductsScreen`, `CollectionProductsScreen`, and `SearchScreen` (with `+64` bottom FlatList clearance); reduced `FilterModal` typography (`15px` header, `13px` section headings, `12px` options/buttons, `11px` price helper).
+
+PDP mobile polish, 24 December 2026: single-row `11px` breadcrumb (`BreadcrumbHeader` with `flexShrink` category and `flex: 1` truncated product name), removed thumbnail strip from `ImageGallery`, added `3.5s` auto-slide with touch pause/resume and `1 / N` counter pill (`Math.round(Math.min(width * 0.72, 380))` height), tightened `ProductDetailScreen` title (`32px`/`36px`) and spacing so variant price sits cleanly above the sticky bottom bar.
+
+ProductCard compact proportions & conditional rating badge, 24 December 2026: shared native `ProductCard` and `WishlistScreen` cards now use a `4:3` landscape image (`borderTopLeftRadius`/`borderTopRightRadius: 16`), compact body padding (`paddingHorizontal: 10, paddingTop: 14, paddingBottom: 10`), `13px` single-line truncated title, compact `11px`/`13px` `PriceDisplay` row, and a `#008900` rating badge pill (`11px` bold white rating + filled white star) straddling the bottom-left image seam ONLY when `averageRating` / `rating` > 0 and `reviewCount` > 0.
+
 # Expo storefront parity update — 22 December 2026
 
 Requirement IDs: CAT-01, UX-01, ORD-01, SHP-01, MKT-01, ADM-01, ENG-01. This section supersedes older visual notes below where they conflict.

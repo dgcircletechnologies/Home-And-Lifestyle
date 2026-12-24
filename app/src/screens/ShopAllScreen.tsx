@@ -8,7 +8,7 @@ import { usePagedShop } from '../hooks/usePagedShop';
 import { AmbientBackdrop } from '../components/AmbientBackdrop';
 import { AppText } from '../components/AppText';
 import { BreadcrumbHeader } from '../components/BreadcrumbHeader';
-import { BrowseToolbar } from '../components/BrowseToolbar';
+import { BrowseBottomBar, BrowseToolbar } from '../components/BrowseToolbar';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { FilterModal } from '../components/FilterModal';
@@ -59,7 +59,7 @@ export function ShopAllScreen() {
           onRetry={() => { void browse.reload(); }} />
           : <FlatList data={browse.items} keyExtractor={item => item.id} numColumns={2}
             columnWrapperStyle={{ gap: 12 }} ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
-            contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: tabBarClearance, flexGrow: 1 }}
+            contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: tabBarClearance + 64, flexGrow: 1 }}
             refreshControl={<RefreshControl refreshing={browse.refreshing} onRefresh={() => { void browse.reload(true); }}
               tintColor={theme.colors.accent} colors={[theme.colors.accent]} />}
             ListEmptyComponent={<EmptyState title={active ? 'No products match these filters' : 'No pieces here yet.'}
@@ -70,6 +70,7 @@ export function ShopAllScreen() {
               loading={browse.loadingMore} error={browse.moreError} onLoadMore={() => { void browse.loadMore(); }} />}
             renderItem={({ item }) => <ProductCard product={item} style={{ width: cardWidth }} />} />}
     </View>
+    <BrowseBottomBar filters={browse.filters} sort={browse.sort} onOpenFilters={() => setFilterOpen(true)} onOpenSort={() => setSortOpen(true)} />
     <FilterModal visible={filterOpen} value={browse.filters} facets={browse.page?.filters} highestPricePaise={browse.page?.highestPricePaise}
       lockedCollection={scope.collection} lockedCategory={scope.category}
       onApply={browse.setFilters} onClose={() => setFilterOpen(false)} />

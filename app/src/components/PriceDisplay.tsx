@@ -12,19 +12,20 @@ export type PriceDisplayProps = {
   originalPrice?: number | null;
   hasMultipleVariants?: boolean;
   startsFrom?: boolean;
+  compact?: boolean;
   color?: 'default' | 'hero';
   style?: StyleProp<ViewStyle>;
 };
 
-export function PriceDisplay({ price, originalPrice, hasMultipleVariants = false, startsFrom = false, color = 'default', style }: PriceDisplayProps) {
+export function PriceDisplay({ price, originalPrice, hasMultipleVariants = false, startsFrom = false, compact = false, color = 'default', style }: PriceDisplayProps) {
   const hero = color === 'hero';
-  if (price === null) return <AppText variant="bodyMedium" style={{ color: hero ? theme.colors.creamText : theme.colors.inkSecondary }}>Price on request</AppText>;
+  if (price === null) return <AppText variant="bodyMedium" style={[{ color: hero ? theme.colors.creamText : theme.colors.inkSecondary }, compact && { fontSize: 12, lineHeight: 16 }]}>Price on request</AppText>;
   const discounted = originalPrice !== null && originalPrice !== undefined && originalPrice > price;
   return (
-    <View style={[{ flexDirection: 'row', alignItems: 'baseline', flexWrap: 'nowrap', columnGap: 2, minWidth: 0 }, style]}>
-      {(startsFrom || hasMultipleVariants) && <AppText variant="startsFrom" numberOfLines={1} style={{ flexShrink: 1, minWidth: 0, fontSize: 10, color: hero ? theme.colors.creamText : theme.colors.inkMuted, opacity: hero ? 0.8 : 1 }}>Starts from</AppText>}
-      <AppText variant="price" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.9} style={{ flexShrink: 0, color: hero ? theme.colors.creamText : theme.colors.price }}>{formatInr(price)}</AppText>
-      {discounted && <AppText variant="startsFrom" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.9} style={{ flexShrink: 0, fontSize: 10, color: hero ? theme.colors.creamText : theme.colors.priceOriginalStrike, textDecorationLine: 'line-through', textDecorationColor: hero ? theme.colors.creamText : theme.colors.priceOriginalStrike, opacity: hero ? 0.75 : 1 }}>{formatInr(originalPrice)}</AppText>}
+    <View style={[{ flexDirection: 'row', alignItems: 'baseline', flexWrap: 'nowrap', columnGap: compact ? 3 : 2, minWidth: 0 }, style]}>
+      {(startsFrom || hasMultipleVariants) && <AppText variant="startsFrom" numberOfLines={1} style={{ flexShrink: 1, minWidth: 0, fontSize: compact ? 11 : 10, lineHeight: compact ? 14 : undefined, color: hero ? theme.colors.creamText : theme.colors.inkMuted, opacity: hero ? 0.8 : 1 }}>Starts from</AppText>}
+      <AppText variant="price" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.9} style={[{ flexShrink: 0, color: hero ? theme.colors.creamText : theme.colors.price }, compact && { fontSize: 13, lineHeight: 16 }]}>{formatInr(price)}</AppText>
+      {discounted && <AppText variant="startsFrom" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.9} style={{ flexShrink: 0, fontSize: compact ? 11 : 10, lineHeight: compact ? 14 : undefined, color: hero ? theme.colors.creamText : theme.colors.priceOriginalStrike, textDecorationLine: 'line-through', textDecorationColor: hero ? theme.colors.creamText : theme.colors.priceOriginalStrike, opacity: hero ? 0.75 : 1 }}>{formatInr(originalPrice)}</AppText>}
     </View>
   );
 }

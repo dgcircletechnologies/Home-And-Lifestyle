@@ -35,6 +35,8 @@ export function ProductPage({ slug }: { slug: string }) {
   const reviewsRef = useRef<HTMLButtonElement>(null);
   const similarTrackRef = useRef<HTMLDivElement>(null);
   const swipeStart = useRef<number | null>(null);
+  const [autoPaused, setAutoPaused] = useState(false);
+  const resumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -82,13 +84,43 @@ export function ProductPage({ slug }: { slug: string }) {
     return () => { live = false; };
   }, [product]);
 
+  const images = (product?.images ?? []).slice(0, 2);
+  const mediaCount = images.length + (product?.videoUrl ? 1 : 0);
+
+  useEffect(() => {
+    setImage(0);
+    setAutoPaused(false);
+    if (resumeTimer.current) { clearTimeout(resumeTimer.current); resumeTimer.current = null; }
+  }, [slug, variantId]);
+
+  useEffect(() => {
+    if (mediaCount <= 1 || autoPaused) return;
+    const mobileQuery = window.matchMedia('(max-width: 767px)');
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!mobileQuery.matches || motionQuery.matches) return;
+    const id = setInterval(() => {
+      setImage(current => (current + 1) % mediaCount);
+    }, 3500);
+    return () => clearInterval(id);
+  }, [mediaCount, autoPaused]);
+
+  useEffect(() => () => {
+    if (resumeTimer.current) clearTimeout(resumeTimer.current);
+  }, []);
+
   if (loading) return <div className="store-detail store-pdp" role="status">Opening the piece…</div>;
   if (error || !product) return <div className="store-detail store-empty"><h1 className="store-editorial-title"><StoreItalicLastWord text="Piece Unavailable"/></h1><p>{error}</p><Link href="/shop">Explore other pieces</Link></div>;
   const chosen = product.variants.find(item => item.id === variantId);
-  const images = (product.images ?? []).slice(0,2);
-  const mediaCount = images.length + (product.videoUrl ? 1 : 0);
-  const picture = images[image];
   const moveImage = (direction: number) => setImage(current => (current + direction + mediaCount) % mediaCount);
+
+  const pauseAutoSlide = () => {
+    setAutoPaused(true);
+    if (resumeTimer.current) clearTimeout(resumeTimer.current);
+  };
+  const scheduleAutoResume = () => {
+    if (resumeTimer.current) clearTimeout(resumeTimer.current);
+    resumeTimer.current = setTimeout(() => setAutoPaused(false), 4000);
+  };
   const chooseReviews = () => {
     setTab('reviews');
     requestAnimationFrame(() => tabsRef.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' }));
@@ -103,11 +135,11 @@ export function ProductPage({ slug }: { slug: string }) {
   return <div className="store-detail store-pdp pb-24 md:pb-0">
     <StoreBreadcrumb current={product.name} parent={product.categories[0] ? { label: product.categories[0].name, href: `/categories/${product.categories[0].slug}` } : undefined}/>
     <div className="store-pdp-grid">
-      <section className="store-pdp-gallery" aria-label={`${product.name} gallery`}><div className="store-pdp-main" onTouchStart={event => { swipeStart.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={event => { if (swipeStart.current === null || mediaCount < 2) return; const distance = event.changedTouches[0]?.clientX - swipeStart.current; if (Math.abs(distance) > 50) moveImage(distance < 0 ? 1 : -1); swipeStart.current = null; }}>{product.videoUrl && image === images.length ? <video key={product.videoUrl} src={product.videoUrl} poster={images[0]?.url} controls playsInline preload="metadata" aria-label={`${product.name} video`}/> : <StorePhoto key={picture?.url ?? 'missing'} url={picture?.url} alt={picture?.altText || product.name} priority/>}{mediaCount > 1 && <><button type="button" className="store-gallery-arrow store-gallery-prev bg-white/90 hover:bg-white text-store-charcoal border border-black/10 shadow-sm" aria-label={product.videoUrl ? 'Previous gallery item' : 'Previous image'} onClick={() => moveImage(-1)}><ArrowLeft size={20}/></button><button type="button" className="store-gallery-arrow store-gallery-next bg-white/90 hover:bg-white text-store-charcoal border border-black/10 shadow-sm" aria-label={product.videoUrl ? 'Next gallery item' : 'Next image'} onClick={() => moveImage(1)}><ArrowRight size={20}/></button><span className="store-gallery-count" aria-live="polite">{image + 1} / {mediaCount}</span></>}{!(product.videoUrl && image === images.length) && <WishlistHeartButton productId={product.id} name={product.name} className="store-wishlist-heart-pdp" iconSize={28} strokeWidth={1.8} />}</div>{mediaCount > 1 && <div className="store-pdp-thumbnails" aria-label="Product media">{images.map((item, index) => <button type="button" key={`${item.url}-${index}`} aria-label={`Show image ${index + 1}`} aria-pressed={image === index} onClick={() => setImage(index)}><img src={item.url} alt=""/></button>)}{product.videoUrl && <button type="button" className="store-pdp-video-thumb" aria-label="Show product video" aria-pressed={image === images.length} onClick={() => setImage(images.length)}>{images[0]?.url && <img src={images[0].url} alt=""/>}<Play size={22} aria-hidden="true"/></button>}</div>}</section>
+      <section className="store-pdp-gallery" aria-label={`${product.name} gallery`}><div className="store-pdp-main" onTouchStart={event => { swipeStart.current = event.touches[0]?.clientX ?? null; pauseAutoSlide(); }} onTouchEnd={event => { scheduleAutoResume(); if (swipeStart.current === null || mediaCount < 2) return; const distance = event.changedTouches[0]?.clientX - swipeStart.current; if (Math.abs(distance) > 50) moveImage(distance < 0 ? 1 : -1); swipeStart.current = null; }} onTouchCancel={scheduleAutoResume}><div className="flex h-full w-full transition-transform duration-500 ease-out motion-reduce:transition-none" style={{ transform: `translateX(-${image * 100}%)` }}>{images.length ? images.map((item, index) => <div key={`${item.url}-${index}`} className="h-full w-full shrink-0"><StorePhoto url={item.url} alt={item.altText || product.name} priority={index === 0}/></div>) : <div className="h-full w-full shrink-0"><StorePhoto url={undefined} alt={product.name} priority/></div>}{product.videoUrl && <div className="h-full w-full shrink-0"><video key={product.videoUrl} src={product.videoUrl} poster={images[0]?.url} controls playsInline preload="metadata" aria-label={`${product.name} video`}/></div>}</div>{mediaCount > 1 && <><button type="button" className="store-gallery-arrow store-gallery-prev hidden md:grid bg-white/90 hover:bg-white text-store-charcoal border border-black/10 shadow-sm" aria-label={product.videoUrl ? 'Previous gallery item' : 'Previous image'} onClick={() => moveImage(-1)}><ArrowLeft size={20}/></button><button type="button" className="store-gallery-arrow store-gallery-next hidden md:grid bg-white/90 hover:bg-white text-store-charcoal border border-black/10 shadow-sm" aria-label={product.videoUrl ? 'Next gallery item' : 'Next image'} onClick={() => moveImage(1)}><ArrowRight size={20}/></button><span className="store-gallery-count" aria-live="polite">{image + 1} / {mediaCount}</span></>}{!(product.videoUrl && image === images.length) && <WishlistHeartButton productId={product.id} name={product.name} className="store-wishlist-heart-pdp" iconSize={28} strokeWidth={1.8} />}</div>{mediaCount > 1 && <div className="store-pdp-thumbnails hidden md:flex" aria-label="Product media">{images.map((item, index) => <button type="button" key={`${item.url}-${index}`} aria-label={`Show image ${index + 1}`} aria-pressed={image === index} onClick={() => setImage(index)}><img src={item.url} alt=""/></button>)}{product.videoUrl && <button type="button" className="store-pdp-video-thumb" aria-label="Show product video" aria-pressed={image === images.length} onClick={() => setImage(images.length)}>{images[0]?.url && <img src={images[0].url} alt=""/>}<Play size={22} aria-hidden="true"/></button>}</div>}</section>
       <section className="store-pdp-summary flex flex-col md:block" aria-label="Product information">
         <p className="store-kicker order-1">{product.categories[0]?.name ?? 'Home & Lifestyle'}</p>
         <h1 className="order-3 store-product-title">{product.name}</h1>
-        <div className="order-2 flex flex-wrap items-center justify-between gap-2 md:contents">
+        <div className="order-2 mt-1 mb-1.5 flex flex-wrap items-center justify-between gap-2 md:my-0 md:contents">
           {Boolean(product.tags?.length) && <div className="store-pdp-tags" aria-label="Product tags">{product.tags?.map(tag => <span key={tag}>{tag}</span>)}</div>}
           <button type="button" className="store-pdp-rating" onClick={chooseReviews} aria-label={reviewCount ? `Rated ${reviews?.summary.averageRating?.toFixed(1)} out of 5 from ${reviewCount} reviews. Read reviews.` : 'No reviews yet. Read reviews.'}><span className="store-pdp-stars" aria-hidden="true"><span className="store-pdp-stars-base">★★★★★</span><span className="store-pdp-stars-fill" style={{ width: `${(reviews?.summary.averageRating ?? 0) * 20}%` }}>★★★★★</span></span></button>
         </div>

@@ -17,7 +17,7 @@ import { ProductCard } from '../components/ProductCard';
 import { StorefrontImage } from '../components/StorefrontVisuals';
 import { formatInr } from '../components/PriceDisplay';
 import { SearchBar } from '../components/SearchBar';
-import { BrowseToolbar } from '../components/BrowseToolbar';
+import { BrowseBottomBar, BrowseToolbar } from '../components/BrowseToolbar';
 import { FilterModal } from '../components/FilterModal';
 import { SortModal } from '../components/SortModal';
 import { removeBrowseFilter, type BrowseFilters, type BrowseSort } from '../components/browseFilters';
@@ -216,7 +216,7 @@ export function SearchScreen() {
           : <View style={{ flex: 1 }}>
             <FlatList data={products} keyExtractor={product => product.id} numColumns={2}
               columnWrapperStyle={{ gap: 12 }} ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
-              contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: tabBarClearance, flexGrow: 1 }}
+              contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: tabBarClearance + 64, flexGrow: 1 }}
               keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
               ListEmptyComponent={page ? <EmptyState title={`No pieces found for “${searched}”`}
                 message="Try another name, category, tag, or SKU, or browse the full shop."
@@ -228,6 +228,7 @@ export function SearchScreen() {
               renderItem={({ item }) => <ProductCard product={item} style={{ width: cardWidth }} />} />
           </View>}
     </View>
+    {searched ? <BrowseBottomBar filters={filters} sort={sort} onOpenFilters={() => setFilterOpen(true)} onOpenSort={() => setSortOpen(true)} /> : null}
     <FilterModal visible={filterOpen} value={filters} facets={page?.filters} highestPricePaise={page?.highestPricePaise}
       onApply={next => { setFilters(next); void search(searched, next, sort); }} onClose={() => setFilterOpen(false)} />
     <SortModal visible={sortOpen} value={sort} onSelect={next => { setSort(next); void search(searched, filters, next); }} onClose={() => setSortOpen(false)} />

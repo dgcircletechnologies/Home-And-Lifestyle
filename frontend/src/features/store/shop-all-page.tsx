@@ -4,7 +4,7 @@ import { StoreItalicLastWord } from '../../components/editorial-heading';
 import { StoreBreadcrumb } from '../../components/store-breadcrumb';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDownUp, Check, ChevronDown, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowDownUp, ArrowUpDown, Check, ChevronDown, SlidersHorizontal, X } from 'lucide-react';
 import { DrawerAmbientAccents } from '../../components/storefront-ambient-backdrop';
 import { catalog, type ShopPage } from './catalog';
 import { ProductCard } from './storefront-ui';
@@ -70,7 +70,7 @@ export function ShopAllPage({ categorySlug, collectionSlug }: { categorySlug?: s
   const [sortOpen, setSortOpen] = useState(false);
   const filterTrigger = useRef<HTMLButtonElement>(null), filterPanel = useRef<HTMLDivElement>(null);
   const drawerReturnFocus = useRef<HTMLElement | null>(null), pendingGroup = useRef<string | null>(null);
-  const sortTrigger = useRef<HTMLButtonElement>(null), sortBox = useRef<HTMLDivElement>(null);
+  const sortTrigger = useRef<HTMLButtonElement>(null), sortBox = useRef<HTMLDivElement>(null), mobileSortSheetRef = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null), scrollOnLoad = useRef(false), request = useRef(0), closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -170,7 +170,10 @@ export function ShopAllPage({ categorySlug, collectionSlug }: { categorySlug?: s
   useEffect(() => {
     if (!sortOpen) return;
     sortBox.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
-    const outside = (event: PointerEvent) => { if (!sortBox.current?.contains(event.target as Node)) setSortOpen(false); };
+    const outside = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (!sortBox.current?.contains(target) && !mobileSortSheetRef.current?.contains(target)) setSortOpen(false);
+    };
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') { setSortOpen(false); sortTrigger.current?.focus(); } };
     document.addEventListener('pointerdown', outside); document.addEventListener('keydown', onKey);
     return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', onKey); };
@@ -248,16 +251,16 @@ export function ShopAllPage({ categorySlug, collectionSlug }: { categorySlug?: s
       ))}</div>}
     </section>;
   };
-  return <div className="store-browse store-shop">
+  return <div className="store-browse store-shop pb-20 md:pb-0">
     <div className="store-browse-intro"><StoreBreadcrumb current={pageTitle} parent={categoryDetail?.parent ? { label: categoryDetail.parent.name, href: `/categories/${categoryDetail.parent.slug}` } : undefined}/><h1 ref={heading} tabIndex={-1} className="store-editorial-title"><StoreItalicLastWord text={pageTitle}/></h1>{(categoryDetail?.description || collectionDetail?.description) && <p>{categoryDetail?.description ?? collectionDetail?.description}</p>}</div>
     <div className="shop-toolbar-shell relative z-30">
-      <div className="shop-toolbar">
+      <div className="shop-toolbar hidden md:flex">
         <div className="shop-toolbar-left">
           <button ref={filterTrigger} type="button" onClick={() => openDrawer()}><SlidersHorizontal size={18}/><span>Filters</span>{active > 0 && <span className="shop-filter-count tabular-nums">({active})</span>}</button>
         </div>
         <div ref={sortBox} className="shop-sort" onKeyDown={sortKey}>
           <button ref={sortTrigger} type="button" aria-label={`Sort by, ${sorts.find(option => option.value === sort)?.label ?? 'Newest first'} selected`} aria-expanded={sortOpen} aria-haspopup="listbox" onClick={() => setSortOpen(value => !value)}><ArrowDownUp size={17}/><span>Sort by</span><ChevronDown className="shop-sort-chevron" size={15}/></button>
-          {sortOpen && <div role="listbox" aria-label="Sort products" className="shop-sort-menu z-40">{sorts.map(option => <button key={option.value} type="button" role="option" aria-selected={sort === option.value} onClick={() => { navigate(next => { next.set('sort', option.value); next.delete('page'); }); setSortOpen(false); }}><span>{option.label}</span>{sort === option.value && <Check size={17}/>}</button>)}</div>}
+          {sortOpen && <div role="listbox" aria-label="Sort products" className="shop-sort-menu z-40 hidden md:block">{sorts.map(option => <button key={option.value} type="button" role="option" aria-selected={sort === option.value} onClick={() => { navigate(next => { next.set('sort', option.value); next.delete('page'); }); setSortOpen(false); }}><span>{option.label}</span>{sort === option.value && <Check size={17}/>}</button>)}</div>}
         </div>
       </div>
       <div className="shop-count-row"><p className="store-result-count tabular-nums" role="status" aria-live="polite">{loadingResults && data ? 'Updating results… ' : ''}{data ? total ? `Showing ${(displayPage - 1) * pageSize + 1}–${Math.min(displayPage * pageSize, total)} of ${total} products` : 'Showing 0 products' : 'Finding pieces…'}</p></div>
@@ -308,5 +311,86 @@ export function ShopAllPage({ categorySlug, collectionSlug }: { categorySlug?: s
         <footer className="relative z-10"><button type="button" onClick={() => { setDraft(read(new URLSearchParams())); setPriceError(''); }}>CLEAR</button><button type="button" className="btn-primary-gradient" onClick={apply}>APPLY FILTER</button></footer>
       </div>
     </div>}
+    {drawer === 'closed' && !sortOpen && (
+      <div className="shop-bottom-bar fixed bottom-0 inset-x-0 z-30 md:hidden bg-[#FFFFFF] rounded-none border-t border-[#E5D6C4] shadow-[0_-4px_18px_rgba(37,34,31,0.08)] pb-[env(safe-area-inset-bottom)]">
+        <div className="relative grid grid-cols-2 h-[52px] items-center">
+          <button
+            type="button"
+            aria-label={`Open filters${active > 0 ? `, ${active} active` : ''}`}
+            onClick={() => openDrawer()}
+            className="flex flex-row items-center justify-center gap-2 h-full w-full rounded-none bg-transparent text-[#4C341E] active:bg-[#FAF6F1] transition-colors"
+          >
+            <SlidersHorizontal className="w-4 h-4 shrink-0 text-[#4C341E]" strokeWidth={2} aria-hidden="true" />
+            <span className="text-[13px] font-semibold tracking-wide text-[#4C341E] leading-none">Filter</span>
+            {active > 0 && (
+              <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[#4C341E] text-[#FAF6F1] text-[10px] font-bold leading-none tabular-nums">
+                {active}
+              </span>
+            )}
+          </button>
+          <span className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-px h-5 bg-[#E5D6C4]" aria-hidden="true" />
+          <button
+            type="button"
+            aria-label={`Sort products, ${sorts.find(option => option.value === sort)?.label ?? 'Newest first'} selected`}
+            onClick={() => setSortOpen(true)}
+            className="flex flex-row items-center justify-center gap-2 h-full w-full rounded-none bg-transparent text-[#25221F] active:bg-[#FAF6F1] transition-colors"
+          >
+            <ArrowUpDown className="w-4 h-4 shrink-0 text-[#25221F]" strokeWidth={2} aria-hidden="true" />
+            <span className="text-[13px] font-semibold tracking-wide text-[#25221F] leading-none">Sort</span>
+            {sort !== 'newest' && <span className="w-1.5 h-1.5 rounded-full bg-[#8B5E3C] shrink-0" aria-hidden="true" />}
+          </button>
+        </div>
+      </div>
+    )}
+    {sortOpen && (
+      <>
+        <div
+          role="presentation"
+          onClick={() => setSortOpen(false)}
+          className="shop-sort-backdrop fixed inset-0 z-40 bg-[#25221F]/45 backdrop-blur-[2px] md:hidden"
+        />
+        <div
+          ref={mobileSortSheetRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Sort products"
+          className="shop-sort-sheet fixed bottom-0 inset-x-0 z-50 bg-[#FFFFFF] rounded-t-2xl border-t border-[#E5D6C4] shadow-2xl pb-[calc(1rem+env(safe-area-inset-bottom))] md:hidden"
+        >
+          <div className="w-10 h-1 rounded-full bg-[#D5BCA1] mx-auto mt-2.5 mb-2" aria-hidden="true" />
+          <div className="px-5 py-2.5 border-b border-[#EFE5D8] flex items-center justify-between">
+            <span className="text-[14px] font-semibold text-[#25221F]">Sort By</span>
+            <button
+              type="button"
+              aria-label="Close sort options"
+              onClick={() => setSortOpen(false)}
+              className="shop-sort-close bg-transparent p-1 rounded-full text-[#887D70]"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="py-1" role="listbox" aria-label="Sort products">
+            {sorts.map(option => {
+              const selected = sort === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="option"
+                  aria-selected={selected}
+                  onClick={() => {
+                    navigate(next => { next.set('sort', option.value); next.delete('page'); });
+                    setSortOpen(false);
+                  }}
+                  className={`shop-sort-option px-5 py-3 flex w-full items-center justify-between text-[13px] transition-colors ${selected ? 'bg-[#FAF6F1] font-semibold text-[#4C341E]' : 'font-medium text-[#25221F] active:bg-[#FAF6F1]'}`}
+                >
+                  <span>{option.label}</span>
+                  {selected && <Check className="w-4 h-4 text-[#4C341E] shrink-0" aria-hidden="true" />}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </>
+    )}
   </div>;
 }

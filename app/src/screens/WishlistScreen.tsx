@@ -11,7 +11,7 @@ import { BreadcrumbHeader } from '../components/BreadcrumbHeader';
 import { PriceDisplay } from '../components/PriceDisplay';
 import { StorefrontImage } from '../components/StorefrontVisuals';
 import { WishlistHeart } from '../components/WishlistHeart';
-import { ProductOfferRibbon } from '../components/ProductCard';
+import { ProductOfferRibbon, ProductRatingBadge } from '../components/ProductCard';
 import { useTabBarClearance } from '../components/TabBar';
 import { EditorialHeading } from '../components/EditorialHeading';
 
@@ -40,13 +40,17 @@ export function WishlistScreen() {
       contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: clearance, gap: 16 }}
       refreshing={wishlist.loading} onRefresh={() => void wishlist.refresh()}
       ListEmptyComponent={wishlist.loading ? undefined : <View style={{ alignItems: 'center', padding: 32, backgroundColor: theme.colors.surface, borderRadius: 18 }}><Heart size={34} color={theme.colors.accent}/><AppText variant="sectionHeading" style={{ marginTop: 12 }}>Your wishlist is waiting</AppText><Pressable onPress={() => navigation.navigate('Main', { screen: 'Shop' })} style={{ marginTop: 16, backgroundColor: theme.colors.accent, padding: 13, borderRadius: 30 }}><AppText variant="navLabel" style={{ color: '#FFFFFF' }}>Explore Collection →</AppText></Pressable></View>}
-      renderItem={({ item }) => <View style={{ flex: 1, minWidth: 0, backgroundColor: theme.colors.surface, borderRadius: 16, overflow: 'hidden', ...theme.shadows.card }}>
-        <Pressable onPress={() => navigation.navigate('ProductDetail', { slug: item.product.slug })} style={{ aspectRatio: 4 / 3, width: '100%', overflow: 'hidden', borderTopLeftRadius: 16, borderTopRightRadius: 16 }}><StorefrontImage image={item.product.image} alt={item.product.name} style={{ flex: 1, borderTopLeftRadius: 16, borderTopRightRadius: 16 }} />
-          <View style={{ position: 'absolute', right: 10, top: 10, zIndex: 4 }}><WishlistHeart productId={item.productId} name={item.product.name} size={21} /></View>
-          {!item.product.available ? <AppText variant="navLabel" style={{ position: 'absolute', bottom: 8, left: 8, backgroundColor: '#FFFFFF', padding: 5 }}>Out of stock</AppText> : null}
-          {item.product.discountLabel ? <ProductOfferRibbon label={item.product.discountLabel} /> : null}
-        </Pressable><View style={{ padding: 16, gap: 8 }}><AppText variant="cardTitle" numberOfLines={2}>{item.product.name}</AppText><PriceDisplay price={item.product.minPricePaise} originalPrice={item.product.compareAtPricePaise} />
-          <Pressable accessibilityRole="button" accessibilityLabel={item.product.variantCount === 1 ? 'Move to cart' : 'Choose options'} disabled={!item.product.available || busy === item.productId} onPress={() => void move(item)} style={{ width: '100%', minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 10, paddingHorizontal: 16, backgroundColor: theme.colors.accent, borderRadius: 999, opacity: item.product.available ? 1 : 0.5 }}><ShoppingBag size={18} color="#FFFFFF" weight="regular" /><AppText variant="navLabel" numberOfLines={1} style={{ color: '#FFFFFF', fontSize: 13, flexShrink: 0 }}>{item.product.variantCount === 1 ? 'Move to Cart' : 'Choose Options'}</AppText></Pressable></View>
+      renderItem={({ item }) => <View style={{ flex: 1, minWidth: 0, backgroundColor: theme.colors.surface, borderRadius: 16, ...theme.shadows.card }}>
+        <View style={{ position: 'relative' }}>
+          <Pressable onPress={() => navigation.navigate('ProductDetail', { slug: item.product.slug })} style={{ aspectRatio: 4 / 3, width: '100%', overflow: 'hidden', borderTopLeftRadius: 16, borderTopRightRadius: 16 }}><StorefrontImage image={item.product.image} alt={item.product.name} style={{ flex: 1, borderTopLeftRadius: 16, borderTopRightRadius: 16 }} />
+            <View style={{ position: 'absolute', right: 10, top: 10, zIndex: 4 }}><WishlistHeart productId={item.productId} name={item.product.name} size={21} /></View>
+            {!item.product.available ? <AppText variant="navLabel" style={{ position: 'absolute', bottom: 8, left: 8, backgroundColor: '#FFFFFF', padding: 5 }}>Out of stock</AppText> : null}
+            {item.product.discountLabel ? <ProductOfferRibbon label={item.product.discountLabel} /> : null}
+          </Pressable>
+          <ProductRatingBadge product={item.product} />
+        </View>
+        <View style={{ paddingHorizontal: 12, paddingTop: 14, paddingBottom: 12, gap: 6 }}><AppText variant="cardTitle" numberOfLines={1} ellipsizeMode="tail" style={{ fontSize: 13, lineHeight: 17 }}>{item.product.name}</AppText><PriceDisplay price={item.product.minPricePaise} originalPrice={item.product.compareAtPricePaise} hasMultipleVariants={item.product.variantCount > 1} compact />
+          <Pressable accessibilityRole="button" accessibilityLabel={item.product.variantCount === 1 ? 'Move to cart' : 'Choose options'} disabled={!item.product.available || busy === item.productId} onPress={() => void move(item)} style={{ width: '100%', minHeight: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 9, paddingHorizontal: 16, backgroundColor: theme.colors.accent, borderRadius: 999, opacity: item.product.available ? 1 : 0.5 }}><ShoppingBag size={17} color="#FFFFFF" weight="regular" /><AppText variant="navLabel" numberOfLines={1} style={{ color: '#FFFFFF', fontSize: 13, flexShrink: 0 }}>{item.product.variantCount === 1 ? 'Move to Cart' : 'Choose Options'}</AppText></Pressable></View>
       </View>} />
   </View>;
 }

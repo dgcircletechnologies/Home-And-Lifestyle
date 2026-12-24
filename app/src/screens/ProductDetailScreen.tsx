@@ -127,19 +127,19 @@ export function ProductDetailScreen() {
   ] : [{ label: 'Product' }];
   const count = reviews?.summary.reviewCount ?? 0;
   return <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-    <BreadcrumbHeader title={product?.name ?? 'Product Details'} items={crumbs} />
+    <BreadcrumbHeader title={product?.name ?? 'Product Details'} items={crumbs} showTitle={false} />
     <View style={{ flex: 1 }}><AmbientBackdrop variant="quiet" />
       {loading && !product ? <LoadingState label="Opening the piece…" />
         : error && !product ? <ErrorState title="Piece unavailable" message={error} onRetry={() => { void loadProduct(); }} />
           : product ? <ScrollView ref={scroll} showsVerticalScrollIndicator={false}
             contentContainerStyle={{ paddingBottom: tabBarClearance + 80 }}>
             <ImageGallery productName={product.name} primaryImage={product.primaryImage ?? product.image}
-              secondaryImage={product.secondaryImage} videoUrl={product.videoUrl}
+              secondaryImage={product.secondaryImage} videoUrl={product.videoUrl} resetKey={variantId}
               overlay={<WishlistHeart productId={product.id} name={product.name} size={30} />} />
             <View onLayout={event => { summaryY.current = event.nativeEvent.layout.y; }}
-              style={{ paddingHorizontal: 16, paddingTop: 10 }}>
+              style={{ paddingHorizontal: 16, paddingTop: 8 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8,
-                minHeight: 31, marginBottom: 5 }}>
+                minHeight: 28, marginTop: 4, marginBottom: 8 }}>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }}
                   contentContainerStyle={{ alignItems: 'center', gap: 5 }}>
                   {(product.tags ?? []).map(tag => <View key={tag} style={{ borderRadius: theme.radii.pill,
@@ -155,8 +155,8 @@ export function ProductDetailScreen() {
                 </Pressable>
               </View>
               <AppText variant="pageHeading" accessibilityRole="header" style={{ fontFamily: theme.fonts.cormorantBold,
-                fontSize: 37, lineHeight: 41 }}>{product.name}</AppText>
-              <View style={{ marginTop: 10 }}><PriceDisplay price={selected?.effectivePricePaise ?? product.minPricePaise}
+                fontSize: 32, lineHeight: 36 }}>{product.name}</AppText>
+              <View style={{ marginTop: 6 }}><PriceDisplay price={selected?.effectivePricePaise ?? product.minPricePaise}
                 originalPrice={selected?.compareAtPricePaise ?? null} /></View>
               <ProductOfferCallout offer={selected?.offer ?? (selected ? null : product.offer)} />
               <VariantPriceSelector variants={product.variants} selectedId={variantId}
@@ -239,7 +239,7 @@ export function ProductDetailScreen() {
                     directionalLockEnabled
                     nestedScrollEnabled
                     scrollEventThrottle={16}
-                    contentContainerStyle={{ gap: 12, paddingRight: 4, paddingBottom: 4 }}
+                    contentContainerStyle={{ gap: 12, paddingHorizontal: 2, paddingVertical: 10 }}
                   >
                     {similarProducts.map(item => (
                       <ProductCard

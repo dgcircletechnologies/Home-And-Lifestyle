@@ -12,7 +12,7 @@ import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
 import { ProductCard } from '../components/ProductCard';
-import { BrowseToolbar } from '../components/BrowseToolbar';
+import { BrowseBottomBar, BrowseToolbar } from '../components/BrowseToolbar';
 import { FilterModal } from '../components/FilterModal';
 import { SortModal } from '../components/SortModal';
 import { PaginationControls } from '../components/PaginationControls';
@@ -186,7 +186,7 @@ export function CategoryProductsScreen() {
           : detail ? <FlatList data={products} keyExtractor={product => product.id} numColumns={2}
             showsVerticalScrollIndicator={false} columnWrapperStyle={{ gap: 12 }}
             ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
-            contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: tabBarClearance, flexGrow: 1 }}
+            contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: tabBarClearance + 64, flexGrow: 1 }}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { void load(true); }}
               tintColor={theme.colors.accent} colors={[theme.colors.accent]} />}
             ListEmptyComponent={<EmptyState title={Object.values(filters).some(Boolean) ? 'No products match these filters' : 'No pieces here yet.'}
@@ -198,6 +198,7 @@ export function CategoryProductsScreen() {
             renderItem={({ item }) => <ProductCard product={item} style={{ width: cardWidth }} />} />
             : <LoadingState label="Finding category…" />}
     </View>
+    {detail && !error ? <BrowseBottomBar filters={filters} sort={sort} onOpenFilters={() => setFilterOpen(true)} onOpenSort={() => setSortOpen(true)} /> : null}
     <FilterModal visible={filterOpen} value={filters} facets={facets} highestPricePaise={page?.highestPricePaise} lockedCategory={slug}
       categoryOptions={children.map(child => ({ value: child.slug, label: child.name }))}
       onApply={setFilters} onClose={() => setFilterOpen(false)} />
