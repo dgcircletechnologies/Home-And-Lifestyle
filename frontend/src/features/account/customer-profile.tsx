@@ -12,6 +12,8 @@ export function CustomerProfile() {
   return (
     <div className="store-account-page store-profile-page">
       <nav className="store-breadcrumb" aria-label="Breadcrumb">
+        <Link href="/">Home</Link>
+        <span aria-hidden="true">/</span>
         <Link href="/account">My Account</Link>
         <span aria-hidden="true">/</span>
         <span aria-current="page">Profile Details</span>

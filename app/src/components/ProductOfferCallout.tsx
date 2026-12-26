@@ -14,8 +14,10 @@ export function ProductOfferCallout({ offer }: ProductOfferCalloutProps) {
   const expiry = offer.endsAt ? new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric',
     timeZone: 'Asia/Kolkata' }).format(new Date(offer.endsAt)) : null;
   return <View style={{ marginTop: 13, paddingHorizontal: 14, paddingVertical: 12,
-    backgroundColor: theme.colors.backgroundAlt, borderRadius: theme.radii.md,
-    borderWidth: 1, borderColor: theme.colors.border }}>
+    backgroundColor: '#FFFFFF', borderRadius: 12,
+    borderWidth: 1, borderColor: '#D5BCA1',
+    borderLeftWidth: 4, borderLeftColor: '#8B5E3C',
+    shadowColor: '#25221F', shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 2 }}>
     <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 4, borderRadius: theme.radii.pill,
         backgroundColor: theme.colors.caramelBrown }}>

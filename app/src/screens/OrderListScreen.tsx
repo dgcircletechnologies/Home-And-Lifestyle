@@ -1,5 +1,6 @@
-import React, { useCallback, useState } from 'react';
-import { RefreshControl, ScrollView, View } from 'react-native';
+import React, { useCallback, useMemo, useState } from 'react';
+import { Modal, Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { ArrowsDownUp, CaretDown, Check, X } from 'phosphor-react-native';
 import { useFocusEffect, useNavigation, type NavigationProp } from '@react-navigation/native';
 import { theme } from '../config/theme';
 import type { StoreStackParams } from '../navigation';
@@ -21,11 +22,21 @@ import { RazorpayCheckoutModal } from '../components/RazorpayCheckoutModal';
 import { useTabBarClearance } from '../components/TabBar';
 import { EditorialHeading } from '../components/EditorialHeading';
 
+type OrderSortOption = 'newest' | 'oldest' | 'total_desc' | 'total_asc';
+const SORT_OPTIONS: { value: OrderSortOption; label: string }[] = [
+  { value: 'newest', label: 'Newest First' },
+  { value: 'oldest', label: 'Oldest First' },
+  { value: 'total_desc', label: 'Total: High to Low' },
+  { value: 'total_asc', label: 'Total: Low to High' },
+];
+
 export function OrderListScreen() {
   const tabBarClearance = useTabBarClearance();
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
   const auth = useAuth();
   const [orders, setOrders] = useState<Order[]>([]);
+  const [sortBy, setSortBy] = useState<OrderSortOption>('newest');
+  const [sortOpen, setSortOpen] = useState(false);
   const [returnsByOrder, setReturnsByOrder] = useState<Record<string, OrderReturns>>({});
   const [cancelOrder, setCancelOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
@@ -52,6 +63,20 @@ export function OrderListScreen() {
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Orders could not be loaded.'); }
     finally { setLoading(false); setRefreshing(false); }
   }, [customer]);
+  const sortedOrders = useMemo(() => {
+    const copy = [...orders];
+    if (sortBy === 'oldest') {
+      return copy.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime() || a.id.localeCompare(b.id));
+    }
+    if (sortBy === 'total_desc') {
+      return copy.sort((a, b) => b.totalPaise - a.totalPaise || new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    }
+    if (sortBy === 'total_asc') {
+      return copy.sort((a, b) => a.totalPaise - b.totalPaise || new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    }
+    return copy.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime() || b.id.localeCompare(a.id));
+  }, [orders, sortBy]);
+  const activeSortLabel = SORT_OPTIONS.find(option => option.value === sortBy)?.label ?? 'Newest First';
   useFocusEffect(useCallback(() => { void load(); }, [load]));
   return <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
     <BreadcrumbHeader title="My Orders" items={[
@@ -74,12 +99,22 @@ export function OrderListScreen() {
                     tintColor={theme.colors.accent} colors={[theme.colors.accent]} />}
                   contentContainerStyle={{ padding: 16, paddingBottom: tabBarClearance, flexGrow: 1 }}>
                   <EditorialHeading title="My Orders" />
-                  <AppText variant="body" style={{ fontSize: 14, marginBottom: 18 }}>
+                  <AppText variant="body" style={{ fontSize: 14, marginBottom: 12 }}>
                     See your pieces, payment progress, and delivery status together.</AppText>
+                  {orders.length ? <Pressable accessibilityRole="button" accessibilityLabel={`Sort orders: ${activeSortLabel}`}
+                    onPress={() => setSortOpen(true)} style={{ alignSelf: 'flex-start', flexDirection: 'row',
+                      alignItems: 'center', gap: 6, marginBottom: 16, paddingHorizontal: 12, paddingVertical: 8,
+                      borderRadius: 12, borderWidth: 1, borderColor: '#D5BCA1', backgroundColor: '#FFFFFF' }}>
+                    <ArrowsDownUp color="#734D30" size={14} weight="regular" />
+                    <AppText variant="navLabel" style={{ color: '#887D70', fontSize: 12 }}>Sort by:</AppText>
+                    <AppText variant="navLabel" style={{ color: '#25221F', fontSize: 12, fontFamily: theme.fonts.manropeSemiBold }}>
+                      {activeSortLabel}</AppText>
+                    <CaretDown color="#887D70" size={13} weight="regular" />
+                  </Pressable> : null}
                   {error || retry.error ? <AppText variant="navLabel" accessibilityRole="alert"
                     style={{ color: theme.colors.error, marginBottom: 10 }}>{retry.error || error}</AppText> : null}
-                  {orders.length ? <View style={{ gap: 14 }}>
-                    {orders.map(order => <OrderCard key={order.id} order={order}
+                  {sortedOrders.length ? <View style={{ gap: 14 }}>
+                    {sortedOrders.map(order => <OrderCard key={order.id} order={order}
                       onView={selected => navigation.navigate('OrderDetail', { orderId: selected.id })}
                       onRetry={selected => { void retry.retry(selected.id); }}
                       retryBusy={retry.busyId === order.id}
@@ -92,6 +127,36 @@ export function OrderListScreen() {
                 </ScrollView>}
     </View>
     <RazorpayCheckoutModal launch={retry.launch} onEvent={event => { void retry.onEvent(event); }} />
+    <Modal visible={sortOpen} transparent animationType="fade" onRequestClose={() => setSortOpen(false)}>
+      <Pressable onPress={() => setSortOpen(false)} style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(37, 34, 31, 0.45)' }}>
+        <Pressable onPress={event => event.stopPropagation()} style={{ backgroundColor: '#FFFFFF',
+          borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingHorizontal: 18, paddingTop: 16, paddingBottom: 28,
+          borderTopWidth: 1, borderColor: '#E5D6C4', gap: 6 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+            paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: '#E5D6C4', marginBottom: 4 }}>
+            <AppText variant="cardTitle" style={{ fontSize: 17 }}>Sort By</AppText>
+            <Pressable accessibilityRole="button" accessibilityLabel="Close sort picker" onPress={() => setSortOpen(false)}
+              style={{ width: 32, height: 32, borderRadius: 16, borderWidth: 1, borderColor: '#E5D6C4',
+                alignItems: 'center', justifyContent: 'center' }}>
+              <X color="#25221F" size={16} weight="regular" />
+            </Pressable>
+          </View>
+          {SORT_OPTIONS.map(option => {
+            const active = option.value === sortBy;
+            return <Pressable key={option.value} accessibilityRole="button"
+              onPress={() => { setSortBy(option.value); setSortOpen(false); }}
+              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+                paddingHorizontal: 12, paddingVertical: 12, borderRadius: 10,
+                backgroundColor: active ? '#FAF6F1' : 'transparent' }}>
+              <AppText variant="body" style={{ fontSize: 14, color: active ? '#4C341E' : '#25221F',
+                fontFamily: active ? theme.fonts.manropeSemiBold : theme.fonts.manropeRegular }}>
+                {option.label}</AppText>
+              {active ? <Check color="#4C341E" size={16} weight="bold" /> : null}
+            </Pressable>;
+          })}
+        </Pressable>
+      </Pressable>
+    </Modal>
     {cancelOrder ? <CancelOrderModal orderId={cancelOrder.id} paidPaise={cancelOrder.paidAmountPaise ?? 0}
       onClose={() => setCancelOrder(null)} onCancelled={async () => {
         setOrders(current => current.map(row => row.id === cancelOrder.id ? { ...row, status: 'CANCELLED', canCancel: false } : row));

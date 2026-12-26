@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { theme } from '../config/theme';
 import type { StoreStackParams } from '../navigation';
@@ -43,7 +43,7 @@ export function ProfileEditScreen() {
       setError(cause instanceof Error ? cause.message : 'Unable to save your name.');
     } finally { locked.current = false; setSaving(false); }
   };
-  return <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+  return <View style={{ flex: 1, backgroundColor: theme.colors.cream }}>
     <BreadcrumbHeader title="Profile Details" items={[
       { label: 'My Account', onPress: () => navigation.navigate('Main', { screen: 'Account' }) },
       { label: 'Profile Details' },
@@ -61,17 +61,18 @@ export function ProfileEditScreen() {
                 <AppText variant="pageHeading" accessibilityRole="header">Profile Details</AppText>
                 <AppText variant="body" style={{ fontSize: 14, marginBottom: 17 }}>
                   Keep your name and account details close at hand.</AppText>
-                <View style={{ padding: 19, borderRadius: theme.radii.xl,
-                  borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface,
-                  gap: 15, ...theme.shadows.card }}>
+                <View style={{ padding: 19, borderRadius: 16,
+                  borderWidth: 1, borderColor: theme.colors.softBeige, backgroundColor: theme.colors.surface,
+                  gap: 15, shadowColor: '#25221F', shadowOffset: { width: 0, height: 4 },
+                  shadowOpacity: 0.06, shadowRadius: 12, elevation: 3 }}>
                   <AppText variant="cardTitle">Your name</AppText>
                   <FormField label="Full Name" value={name} maxLength={100} autoComplete="name"
                     error={fieldError} onChangeText={text => { setName(text); setFieldError(''); setNotice(''); }} />
                   <View style={{ gap: 5 }}>
                     <AppText variant="navLabel" style={{ fontFamily: theme.fonts.manropeSemiBold }}>Email</AppText>
                     <AppText variant="body" selectable style={{ padding: 12,
-                      borderWidth: 1, borderColor: theme.colors.border,
-                      borderRadius: theme.radii.md, backgroundColor: theme.colors.backgroundAlt,
+                      borderWidth: 1, borderColor: theme.colors.softBeige,
+                      borderRadius: theme.radii.md, backgroundColor: theme.colors.cream,
                       fontSize: 14 }}>{auth.user.email}</AppText>
                   </View>
                   {error ? <AppText variant="navLabel" accessibilityRole="alert"
@@ -82,6 +83,11 @@ export function ProfileEditScreen() {
                     disabled={!name.trim() || name.trim() === auth.user.name}
                     onPress={() => { void save(); }}>Save Name</AppButton>
                 </View>
+                <Pressable accessibilityRole="link" onPress={() => navigation.navigate('Main', { screen: 'Account' })}
+                  style={{ marginTop: 16, alignSelf: 'flex-start', paddingVertical: 4 }}>
+                  <AppText variant="bodyMedium" style={{ fontSize: 14, color: theme.colors.accent }}>
+                    ← Back to My Account</AppText>
+                </Pressable>
               </ScrollView>
             </KeyboardAvoidingView>}
     </View>

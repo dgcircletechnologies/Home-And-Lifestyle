@@ -5,18 +5,23 @@ import { CopyValueButton } from '../../components/payment-status';
 import Link from 'next/link';
 import {
   ArrowRight,
+  ArrowUpDown,
   Calendar,
+  Check,
   CheckCircle2,
+  ChevronDown,
   Clock,
   IndianRupee,
   Package,
   PackageCheck,
   RotateCcw,
   ShoppingBag,
+  Sparkles,
   Truck,
+  X,
   XCircle,
 } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { rupees } from '../store/catalog';
 import { StorePhoto } from '../store/storefront-ui';
 import { StoreCTA } from '../store/store-cta';
@@ -25,9 +30,19 @@ import { effectivePaymentStatus, RetryPayment, StatusBadge } from './order-detai
 import { CancelOrderModal } from './cancel-order-modal';
 import { ReturnModal } from './return-modal';
 
+type OrderSortOption = 'newest' | 'oldest' | 'total_desc' | 'total_asc';
+
+const ORDER_SORT_OPTIONS: { value: OrderSortOption; label: string }[] = [
+  { value: 'newest', label: 'Newest First' },
+  { value: 'oldest', label: 'Oldest First' },
+  { value: 'total_desc', label: 'Total: High to Low' },
+  { value: 'total_asc', label: 'Total: Low to High' },
+];
+
 type StatusPillStyle = {
   bg: string;
   text: string;
+  border: string;
   Icon: typeof CheckCircle2;
   iconClass: string;
   label?: string;
@@ -36,33 +51,36 @@ type StatusPillStyle = {
 function getOrderStatusPillStyle(status: string): StatusPillStyle {
   const key = status.toUpperCase();
   if (key === 'DELIVERED') {
-    return { bg: 'bg-[#DCFCE7]', text: 'text-[#14532D]', Icon: CheckCircle2, iconClass: 'h-4 w-4 shrink-0 text-[#00A859]' };
+    return { bg: 'bg-[#DCFCE7]', text: 'text-[#14532D]', border: 'border border-[#BBF7D0]', Icon: CheckCircle2, iconClass: 'h-4 w-4 shrink-0 text-[#00A859]' };
   }
   if (['SHIPPED', 'IN_TRANSIT', 'OUT_FOR_DELIVERY'].includes(key)) {
-    return { bg: 'bg-[#E0E7FF]', text: 'text-[#312E81]', Icon: Truck, iconClass: 'h-4 w-4 shrink-0 text-[#4338CA]' };
+    return { bg: 'bg-[#E0E7FF]', text: 'text-[#312E81]', border: 'border border-[#C7D2FE]', Icon: Truck, iconClass: 'h-4 w-4 shrink-0 text-[#4338CA]' };
   }
-  if (['PENDING', 'PENDING_PAYMENT', 'AWAITING_PAYMENT', 'NEW', 'ON_HOLD'].includes(key)) {
-    return { bg: 'bg-[#FEF9C3]', text: 'text-[#713F12]', Icon: Clock, iconClass: 'h-4 w-4 shrink-0 text-[#92400E]' };
+  if (['PENDING', 'PENDING_PAYMENT', 'AWAITING_PAYMENT', 'ON_HOLD'].includes(key)) {
+    return { bg: 'bg-[#EEF2F7]', text: 'text-[#334155]', border: 'border border-[#CBD5E1]', Icon: Clock, iconClass: 'h-4 w-4 shrink-0 text-[#334155]' };
+  }
+  if (['NEW', 'ORDER_PLACED'].includes(key)) {
+    return { bg: 'bg-[#EBF5F7]', text: 'text-[#1E5F74]', border: 'border border-[#B8D8E0]', Icon: Sparkles, iconClass: 'h-4 w-4 shrink-0 text-[#1E5F74]' };
   }
   if (['CONFIRMED', 'ACCEPTED', 'PROCESSING', 'READY_TO_SHIP'].includes(key)) {
-    return { bg: 'bg-[#F3E6D6]', text: 'text-[#5A3B24]', Icon: PackageCheck, iconClass: 'h-4 w-4 shrink-0 text-[#734D30]' };
+    return { bg: 'bg-[#EBF5F7]', text: 'text-[#1E5F74]', border: 'border border-[#B8D8E0]', Icon: PackageCheck, iconClass: 'h-4 w-4 shrink-0 text-[#1E5F74]' };
   }
   if (['RETURNED', 'REFUNDED', 'PARTIALLY_REFUNDED'].includes(key)) {
-    return { bg: 'bg-[#E0F2FE]', text: 'text-[#0C4A6E]', Icon: RotateCcw, iconClass: 'h-4 w-4 shrink-0 text-[#0369A1]' };
+    return { bg: 'bg-[#E0F2FE]', text: 'text-[#0C4A6E]', border: 'border border-[#BAE6FD]', Icon: RotateCcw, iconClass: 'h-4 w-4 shrink-0 text-[#0369A1]' };
   }
   if (['CANCELLED', 'REJECTED', 'FAILED', 'EXCEPTION', 'PAYMENT_EXCEPTION'].includes(key)) {
-    return { bg: 'bg-[#FEE2E2]', text: 'text-[#991B1B]', Icon: XCircle, iconClass: 'h-4 w-4 shrink-0 text-[#DC2626]' };
+    return { bg: 'bg-[#FEE2E2]', text: 'text-[#991B1B]', border: 'border border-[#FECACA]', Icon: XCircle, iconClass: 'h-4 w-4 shrink-0 text-[#DC2626]' };
   }
-  return { bg: 'bg-[#F3E6D6]', text: 'text-[#5A3B24]', Icon: PackageCheck, iconClass: 'h-4 w-4 shrink-0 text-[#734D30]' };
+  return { bg: 'bg-[#EBF5F7]', text: 'text-[#1E5F74]', border: 'border border-[#B8D8E0]', Icon: PackageCheck, iconClass: 'h-4 w-4 shrink-0 text-[#1E5F74]' };
 }
 
 function OrderStatusPill({ value }: { value: string }) {
-  const { bg, text, Icon, iconClass } = getOrderStatusPillStyle(value);
+  const { bg, text, border, Icon, iconClass } = getOrderStatusPillStyle(value);
   const label = value.replaceAll('_', ' ').toLowerCase();
   return (
     <span
       data-status={value}
-      className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13.5px] font-semibold capitalize whitespace-nowrap sm:text-[14px] ${bg} ${text}`}
+      className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13.5px] font-semibold capitalize whitespace-nowrap sm:text-[14px] ${bg} ${text} ${border}`}
     >
       <Icon className={iconClass} aria-hidden="true" />
       <span>{label}</span>
@@ -72,11 +90,46 @@ function OrderStatusPill({ value }: { value: string }) {
 
 export function OrdersPage() {
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
+  const [sortBy, setSortBy] = useState<OrderSortOption>('newest');
+  const [sortOpen, setSortOpen] = useState(false);
+  const sortRef = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [returnsByOrder, setReturnsByOrder] = useState<Record<string, OrderReturnsResponse>>({});
   const [cancelOrder, setCancelOrder] = useState<CustomerOrder | null>(null);
   const [returnOrder, setReturnOrder] = useState<CustomerOrder | null>(null);
+
+  useEffect(() => {
+    if (!sortOpen) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (sortRef.current && !sortRef.current.contains(event.target as Node)) setSortOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSortOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [sortOpen]);
+
+  const sortedOrders = useMemo(() => {
+    const copy = [...orders];
+    if (sortBy === 'oldest') {
+      return copy.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime() || a.id.localeCompare(b.id));
+    }
+    if (sortBy === 'total_desc') {
+      return copy.sort((a, b) => b.totalPaise - a.totalPaise || new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    }
+    if (sortBy === 'total_asc') {
+      return copy.sort((a, b) => a.totalPaise - b.totalPaise || new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    }
+    return copy.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime() || b.id.localeCompare(a.id));
+  }, [orders, sortBy]);
+
+  const activeSortLabel = ORDER_SORT_OPTIONS.find(option => option.value === sortBy)?.label ?? 'Newest First';
 
   const load = useCallback(async () => {
     try {
@@ -106,18 +159,80 @@ export function OrdersPage() {
         <span aria-hidden="true">/</span>
         <span aria-current="page">My Orders</span>
       </nav>
-      <div className="store-flow-heading">
-        <p className="store-kicker">Your collection</p>
-        <h1 className="store-editorial-title">My <em>Orders</em></h1>
-        <p>See your pieces, payment progress, and delivery status together.</p>
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="store-flow-heading !mb-0">
+          <p className="store-kicker">Your collection</p>
+          <h1 className="store-editorial-title">My <em>Orders</em></h1>
+          <p>See your pieces, payment progress, and delivery status together.</p>
+        </div>
+        {orders.length > 0 && (
+          <div ref={sortRef} className="relative self-start sm:self-end">
+            <button
+              type="button"
+              aria-haspopup="listbox"
+              aria-expanded={sortOpen}
+              onClick={() => setSortOpen(open => !open)}
+              className="store-orders-sort-trigger inline-flex items-center gap-2 rounded-xl border border-[#D5BCA1] bg-white px-3.5 py-2 text-xs font-medium text-[#25221F] shadow-xs transition-colors hover:border-[#8B5E3C] sm:text-sm"
+            >
+              <ArrowUpDown className="h-3.5 w-3.5 shrink-0 text-[#734D30]" aria-hidden="true" />
+              <span className="text-[#887D70]">Sort by:</span>
+              <span className="font-semibold text-[#25221F]">{activeSortLabel}</span>
+              <ChevronDown className={`h-3.5 w-3.5 shrink-0 text-[#887D70] transition-transform ${sortOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+            </button>
+            {sortOpen && (
+              <>
+                <div
+                  className="fixed inset-0 z-30 bg-[#25221F]/45 md:hidden"
+                  aria-hidden="true"
+                  onClick={() => setSortOpen(false)}
+                />
+                <div
+                  role="listbox"
+                  aria-label="Sort orders"
+                  className="fixed inset-x-0 bottom-0 z-40 rounded-t-2xl border-t border-[#E5D6C4] bg-white p-4 shadow-[0_-12px_32px_rgba(37,34,31,0.16)] md:absolute md:inset-x-auto md:bottom-auto md:right-0 md:top-full md:mt-2 md:w-56 md:rounded-xl md:border md:p-1.5 md:shadow-[0_12px_32px_rgba(37,34,31,0.12)]"
+                >
+                  <div className="mb-3 flex items-center justify-between border-b border-[#E5D6C4]/70 pb-2.5 md:hidden">
+                    <span className="font-serif text-lg font-semibold text-[#25221F]">Sort By</span>
+                    <button
+                      type="button"
+                      aria-label="Close sort menu"
+                      onClick={() => setSortOpen(false)}
+                      className="store-orders-sort-close inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E5D6C4] bg-white text-[#25221F]"
+                    >
+                      <X className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                  <div className="grid gap-1">
+                    {ORDER_SORT_OPTIONS.map(option => {
+                      const active = option.value === sortBy;
+                      return (
+                        <button
+                          key={option.value}
+                          type="button"
+                          role="option"
+                          aria-selected={active}
+                          onClick={() => { setSortBy(option.value); setSortOpen(false); }}
+                          className={`store-orders-sort-option flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${active ? 'bg-[#FAF6F1] font-semibold text-[#4C341E]' : 'bg-transparent font-medium text-[#25221F] hover:bg-[#FAF6F1]'}`}
+                        >
+                          <span>{option.label}</span>
+                          {active && <Check className="h-4 w-4 shrink-0 text-[#4C341E]" aria-hidden="true" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+        )}
       </div>
       {loading ? (
         <p role="status">Loading your orders…</p>
       ) : error ? (
         <p role="alert" className="store-form-error">{error}</p>
-      ) : orders.length ? (
+      ) : sortedOrders.length ? (
         <div className="store-orders-list grid grid-cols-1 gap-5 md:gap-6">
-          {orders.map(order => {
+          {sortedOrders.map(order => {
             const firstLine = order.lines[0];
             const pieceCount = order.lines.reduce((total, line) => total + line.quantity, 0);
             const extraLines = Math.max(0, order.lines.length - 1);
@@ -183,7 +298,7 @@ export function OrdersPage() {
                         <StatusBadge value={payStatus} payment />
                       </>
                     )}
-                    {order.refundStatus === 'PENDING' && <span className="font-sans text-sm font-semibold text-[#9A6324]">Refund pending</span>}
+                    {order.refundStatus === 'PENDING' && <span className="font-sans text-sm font-semibold text-[#334155]">Refund pending</span>}
                     {order.refundStatus === 'PROCESSED' && <span className="font-sans text-sm font-semibold text-[#4A6343]">Refunded</span>}
                   </div>
                 </div>

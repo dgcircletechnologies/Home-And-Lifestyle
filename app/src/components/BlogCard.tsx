@@ -55,10 +55,10 @@ export function BlogCard({ post, onPress }: BlogCardProps) {
     </View>
     <View style={{ paddingHorizontal: 14, paddingTop: 14, paddingBottom: 16 }}>
       <AppText numberOfLines={2} style={{ fontFamily: theme.fonts.manropeSemiBold,
-        fontSize: 15, lineHeight: 20, color: theme.colors.charcoal }}>{post.title}</AppText>
-      {post.excerpt ? <AppText numberOfLines={2} style={{ marginTop: 8, fontFamily: theme.fonts.manropeRegular,
-        fontSize: 13, lineHeight: 20, color: theme.colors.inkSecondary }}>{post.excerpt}</AppText> : null}
-      {(dateLabel || hasReadTime) ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginTop: 14, borderTopWidth: 1, borderColor: theme.colors.softBeige, paddingTop: 10 }}>
+        fontSize: 15, lineHeight: 19, color: theme.colors.charcoal }}>{post.title}</AppText>
+      {post.excerpt ? <AppText numberOfLines={2} style={{ marginTop: 6, fontFamily: theme.fonts.manropeRegular,
+        fontSize: 13, lineHeight: 18, color: theme.colors.inkSecondary }}>{post.excerpt}</AppText> : null}
+      {(dateLabel || hasReadTime) ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginTop: 10, borderTopWidth: 1, borderColor: theme.colors.softBeige, paddingTop: 8 }}>
         {dateLabel ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
           <CalendarBlank size={14} color={theme.colors.warmTaupe} weight="regular" />
           <AppText style={{ fontFamily: theme.fonts.manropeRegular, color: theme.colors.inkSecondary,

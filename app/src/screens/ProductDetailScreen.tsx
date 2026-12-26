@@ -138,22 +138,20 @@ export function ProductDetailScreen() {
               overlay={<WishlistHeart productId={product.id} name={product.name} size={34} />} />
             <View onLayout={event => { summaryY.current = event.nativeEvent.layout.y; }}
               style={{ paddingHorizontal: 16, paddingTop: 8 }}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8,
+              {(product.tags?.length || count > 0) ? <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8,
                 minHeight: 28, marginTop: 4, marginBottom: 8 }}>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }}
-                  contentContainerStyle={{ alignItems: 'center', gap: 5 }}>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 5, flexShrink: 1 }}>
                   {(product.tags ?? []).map(tag => <View key={tag} style={{ borderRadius: theme.radii.pill,
                     paddingHorizontal: 8, paddingVertical: 4, backgroundColor: theme.colors.surfaceMuted }}>
-                    <AppText variant="navLabel" style={{ color: theme.colors.accent,
+                    <AppText variant="navLabel" style={{ color: theme.colors.charcoal,
                       fontSize: 10, lineHeight: 13 }}>{tag}</AppText>
                   </View>)}
-                </ScrollView>
-                <Pressable onPress={chooseReviews} accessibilityRole="button" accessibilityLabel={count
-                  ? `Rated ${reviews?.summary.averageRating?.toFixed(1) ?? '0'} out of 5 from ${count} reviews. Read reviews.`
-                  : 'No reviews yet. Read reviews.'}>
+                </View>
+                {count > 0 ? <Pressable onPress={chooseReviews} accessibilityRole="button"
+                  accessibilityLabel={`Rated ${reviews?.summary.averageRating?.toFixed(1) ?? '0'} out of 5 from ${count} reviews. Read reviews.`}>
                   <StarRating rating={reviews?.summary.averageRating ?? 0} count={count} size={15} />
-                </Pressable>
-              </View>
+                </Pressable> : null}
+              </View> : null}
               <AppText variant="pageHeading" accessibilityRole="header" style={{ fontFamily: theme.fonts.cormorantBold,
                 fontSize: 32, lineHeight: 36 }}>{product.name}</AppText>
               <View style={{ marginTop: 6 }}><PriceDisplay price={selected?.effectivePricePaise ?? product.minPricePaise}
@@ -192,7 +190,7 @@ export function ProductDetailScreen() {
                 );
               })() : null}
               {notice ? <AppText variant="navLabel" style={{ color: theme.colors.error, marginTop: 9 }}>{notice}</AppText> : null}
-              <View onLayout={event => { tabsY.current = summaryY.current + event.nativeEvent.layout.y; }} style={{ marginTop: 31 }}>
+              <View onLayout={event => { tabsY.current = summaryY.current + event.nativeEvent.layout.y; }} style={{ marginTop: 18 }}>
                 <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: theme.colors.borderStrong }}>
                   {(['about', 'reviews'] as const).map(value => <Pressable key={value} accessibilityRole="tab"
                     accessibilityState={{ selected: tab === value }} onPress={() => setTab(value)}
@@ -215,8 +213,8 @@ export function ProductDetailScreen() {
                     FROM THIS COLLECTION
                   </AppText>
                   <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 14 }}>
-                    <AppText variant="sectionHeading" style={{ fontFamily: theme.fonts.cormorantBold, fontStyle: 'normal', fontSize: 26, lineHeight: 30, color: theme.colors.ink }}>
-                      Similar <AppText variant="sectionHeading" style={{ fontFamily: theme.fonts.cormorantBoldItalic, fontSize: 26, lineHeight: 30, color: theme.colors.ink }}>Pieces</AppText>
+                    <AppText variant="sectionHeading" style={{ flexGrow: 1, flexShrink: 1, fontFamily: theme.fonts.cormorantBold, fontStyle: 'normal', fontSize: 22, lineHeight: 26, color: theme.colors.ink }}>
+                      Similar <AppText variant="sectionHeading" style={{ fontFamily: theme.fonts.cormorantBoldItalic, fontSize: 22, lineHeight: 26, color: theme.colors.ink }}>Pieces</AppText>
                     </AppText>
                     <Pressable
                       accessibilityRole="button"
@@ -224,13 +222,14 @@ export function ProductDetailScreen() {
                         slug: product.categories[0].slug,
                       })}
                       style={({ pressed }) => ({
+                        flexShrink: 0,
                         backgroundColor: pressed ? theme.colors.caramelPressed : theme.colors.caramelBrown,
                         borderRadius: theme.radii.pill,
                         paddingHorizontal: 14,
                         paddingVertical: 8,
                       })}
                     >
-                      <AppText variant="button" style={{ fontSize: 12, lineHeight: 16 }}>View all →</AppText>
+                      <AppText variant="button" style={{ fontSize: 12, lineHeight: 16 }}>View All</AppText>
                     </Pressable>
                   </View>
                   <ScrollView
@@ -238,13 +237,13 @@ export function ProductDetailScreen() {
                     showsHorizontalScrollIndicator={false}
                     directionalLockEnabled
                     nestedScrollEnabled
-                    scrollEventThrottle={16}
                     contentContainerStyle={{ gap: 12, paddingHorizontal: 2, paddingVertical: 10 }}
                   >
                     {similarProducts.map(item => (
                       <ProductCard
                         key={item.id}
                         product={item}
+                        similar
                         style={{ width: Math.min(Math.round(windowWidth * 0.46), 210) }}
                       />
                     ))}

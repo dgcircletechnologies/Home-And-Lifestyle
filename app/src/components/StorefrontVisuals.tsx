@@ -9,12 +9,12 @@ import { formatInr } from './PriceDisplay';
 
 export type CardProduct = Product | ShopProduct;
 
-export function StorefrontImage({ image, alt, style }: { image?: StoreImage | null; alt: string; style?: StyleProp<ViewStyle> }) {
+export function StorefrontImage({ image, alt, style, resizeMode = 'cover' }: { image?: StoreImage | null; alt: string; style?: StyleProp<ViewStyle>; resizeMode?: 'cover' | 'contain' }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [image?.url]);
   return <View style={[{ overflow: 'hidden', backgroundColor: theme.colors.backgroundAlt }, style]}>
     {image?.url && !failed ? <Image source={{ uri: image.url }} accessibilityLabel={image.altText || alt}
-      resizeMode="cover" onError={() => setFailed(true)} style={{ width: '100%', height: '100%' }} />
+      resizeMode={resizeMode} onError={() => setFailed(true)} style={{ width: '100%', height: '100%' }} />
       : <View accessibilityLabel={`No image for ${alt}`} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 12 }}>
         <Text style={{ color: theme.colors.inkMuted, fontFamily: theme.fonts.cormorantSemiBold, fontSize: 20, textAlign: 'center' }}>Home &amp; Lifestyle</Text>
       </View>}

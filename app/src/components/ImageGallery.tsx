@@ -16,7 +16,7 @@ export type ImageGalleryProps = {
 };
 
 export function ImageGallery({ productName, primaryImage, secondaryImage, videoUrl, resetKey, overlay }: ImageGalleryProps) {
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const reducedMotion = useReducedMotion();
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -86,8 +86,8 @@ export function ImageGallery({ productName, primaryImage, secondaryImage, videoU
         onMomentumScrollEnd={settled}
         getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
         renderItem={({ item, index }) => (
-          <View style={{ width, height: Math.round(Math.min(width * 0.72, 380)), backgroundColor: theme.colors.backgroundAlt }}>
-            <StorefrontImage image={item.image} alt={productName} style={{ flex: 1 }} />
+          <View style={{ width, height: Math.round(Math.min(width * 0.72, height * 0.44, 380)), backgroundColor: theme.colors.warmIvory }}>
+            <StorefrontImage image={item.image} alt={productName} resizeMode="contain" style={{ flex: 1, backgroundColor: theme.colors.warmIvory }} />
             {item.kind === 'video' && item.url ? (
               <MutedStoreVideo
                 url={item.url}

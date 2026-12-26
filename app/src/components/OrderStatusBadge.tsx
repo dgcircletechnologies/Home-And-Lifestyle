@@ -15,11 +15,11 @@ const payments: Record<string, string> = { PAID: 'Paid', SUCCEEDED: 'Paid', PEND
 export function OrderStatusBadge({ status, payment = false }: OrderStatusBadgeProps) {
   const label = (payment ? payments : orders)[status] ?? status.toLowerCase().replace(/_/g, ' ')
     .replace(/\b\w/g, character => character.toUpperCase());
-  const foreground = ['FAILED', 'CANCELLED', 'REJECTED'].includes(status) ? theme.colors.terracottaRed
+  const foreground = ['FAILED', 'CANCELLED', 'REJECTED', 'EXCEPTION', 'PAYMENT_EXCEPTION'].includes(status) ? theme.colors.terracottaRed
     : ['DELIVERED', 'PAID', 'SUCCEEDED'].includes(status) ? theme.colors.eucalyptus
-      : status === 'SHIPPED' ? theme.colors.slateBlue
-        : ['PENDING', 'PENDING_PAYMENT', 'ON_HOLD', 'EXCEPTION', 'PAYMENT_EXCEPTION'].includes(status) ? theme.colors.warmAmber
-          : theme.colors.caramelBrown;
+      : ['SHIPPED', 'IN_TRANSIT', 'OUT_FOR_DELIVERY'].includes(status) ? theme.colors.slateBlue
+        : ['PENDING', 'PENDING_PAYMENT', 'AWAITING_PAYMENT', 'ON_HOLD', 'UNPAID'].includes(status) ? '#334155'
+          : '#1E5F74';
   return <View style={{ alignSelf: 'flex-start', paddingVertical: 3 }}>
     <AppText variant="navLabel" style={{ color: foreground, fontFamily: theme.fonts.manropeSemiBold,
       fontSize: 14, lineHeight: 19 }}>{label}</AppText>

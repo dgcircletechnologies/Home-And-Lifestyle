@@ -4,18 +4,18 @@ import { theme } from '../config/theme';
 import { AppText } from './AppText';
 
 export type FormFieldProps = Omit<TextInputProps, 'value' | 'onChangeText'> & {
-  label: string; value: string; onChangeText: (value: string) => void; error?: string | null; hint?: string;
+  label: string; value: string; onChangeText: (value: string) => void; error?: string | null; hint?: string; compact?: boolean;
 };
-export function FormField({ label, value, onChangeText, error, hint, ...props }: FormFieldProps) {
+export function FormField({ label, value, onChangeText, error, hint, compact = false, ...props }: FormFieldProps) {
   const [focused, setFocused] = useState(false);
-  return <View style={{ gap: 6 }}>
+  return <View style={{ gap: compact ? 4 : 6 }}>
     <AppText variant="navLabel" style={{ fontFamily: theme.fonts.manropeSemiBold }}>{label}</AppText>
     <TextInput {...props} value={value} onChangeText={onChangeText}
       onFocus={event => { setFocused(true); props.onFocus?.(event); }}
       onBlur={event => { setFocused(false); props.onBlur?.(event); }}
       accessibilityLabel={label} placeholderTextColor={theme.colors.inkMuted}
       selectionColor={theme.colors.accent}
-      style={[{ minHeight: 48, paddingHorizontal: 13, paddingVertical: 10,
+      style={[{ minHeight: compact ? 42 : 48, paddingHorizontal: 13, paddingVertical: compact ? 7 : 10,
         borderRadius: theme.radii.md, borderWidth: 1, borderColor: error ? theme.colors.error
           : focused ? theme.colors.accent : theme.colors.borderStrong,
         backgroundColor: theme.colors.surface, color: theme.colors.ink,

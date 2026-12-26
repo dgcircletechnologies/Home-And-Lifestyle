@@ -167,7 +167,7 @@ export function ProfileDetailsCard() {
   return (
     <section
       aria-label="Profile Details"
-      className="mt-6 rounded-2xl border border-[#E5D6C4] bg-white p-5 shadow-[0_8px_28px_rgba(37,34,31,0.06)] sm:p-8"
+      className="mt-5 rounded-2xl border border-[#E5D6C4] bg-white p-5 shadow-[0_6px_24px_rgba(37,34,31,0.06)] sm:p-8"
     >
       <div className="mb-5 flex items-center justify-between gap-4">
         <div>

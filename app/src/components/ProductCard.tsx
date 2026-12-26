@@ -10,7 +10,7 @@ import { PriceDisplay } from './PriceDisplay';
 import { WishlistHeart } from './WishlistHeart';
 import { StorefrontImage, productOfferLabel, productPrice, useReducedMotion, type CardProduct } from './StorefrontVisuals';
 
-export type ProductCardProps = { product: CardProduct; style?: StyleProp<ViewStyle> };
+export type ProductCardProps = { product: CardProduct; style?: StyleProp<ViewStyle>; similar?: boolean };
 
 export function formatProductRating(product: Pick<CardProduct, 'averageRating' | 'rating' | 'avgRating' | 'reviewCount'>): string | null {
   const raw = product.averageRating ?? product.avgRating ?? product.rating;
@@ -105,7 +105,7 @@ export function ProductOfferRibbon({ label }: { label: string }) {
   </View>;
 }
 
-export function ProductCard({ product, style }: ProductCardProps) {
+export function ProductCard({ product, style, similar = false }: ProductCardProps) {
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
   const offerLabel = productOfferLabel(product);
   return <Pressable accessibilityRole="link" accessibilityLabel={`View ${product.name}`}
@@ -114,7 +114,7 @@ export function ProductCard({ product, style }: ProductCardProps) {
       borderWidth: 0, opacity: pressed ? 0.92 : 1,
       ...theme.shadows.card }, style]}>
     <View style={{ position: 'relative' }}>
-      <View style={{ aspectRatio: 4 / 3, width: '100%', position: 'relative', overflow: 'hidden',
+      <View style={{ aspectRatio: similar ? 3 / 2 : 4 / 3, width: '100%', position: 'relative', overflow: 'hidden',
         borderTopLeftRadius: theme.radii.lg, borderTopRightRadius: theme.radii.lg, backgroundColor: theme.colors.backgroundAlt }}>
         <StorefrontImage image={product.primaryImage ?? product.image} alt={product.name}
           style={{ flex: 1, borderTopLeftRadius: theme.radii.lg, borderTopRightRadius: theme.radii.lg }} />
@@ -123,9 +123,9 @@ export function ProductCard({ product, style }: ProductCardProps) {
       </View>
       <ProductRatingBadge product={product} />
     </View>
-    <View style={{ paddingHorizontal: 10, paddingTop: 14, paddingBottom: 10, minHeight: 62, gap: 4, borderBottomLeftRadius: theme.radii.lg, borderBottomRightRadius: theme.radii.lg }}>
-      <AppText variant="cardTitle" numberOfLines={1} ellipsizeMode="tail" style={{ fontSize: 13, lineHeight: 17 }}>{product.name}</AppText>
-      <View style={{ marginTop: 8, marginBottom: 8 }}><PriceDisplay {...productPrice(product)} compact /></View>
+    <View style={{ paddingHorizontal: 10, paddingTop: similar ? 10 : 14, paddingBottom: similar ? 8 : 10, minHeight: similar ? 0 : 62, gap: 4, borderBottomLeftRadius: theme.radii.lg, borderBottomRightRadius: theme.radii.lg }}>
+      <AppText variant="cardTitle" numberOfLines={1} ellipsizeMode="tail" style={{ fontSize: similar ? 12 : 13, lineHeight: similar ? 15 : 17, fontFamily: similar ? theme.fonts.manropeMedium : theme.fonts.manropeSemiBold }}>{product.name}</AppText>
+      <View style={{ marginTop: similar ? 4 : 8, marginBottom: similar ? 0 : 8 }}><PriceDisplay {...productPrice(product)} compact similar={similar} /></View>
     </View>
   </Pressable>;
 }

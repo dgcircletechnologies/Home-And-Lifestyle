@@ -5,14 +5,14 @@ import { theme } from '../config/theme';
 import { AppText } from './AppText';
 
 export type PasswordFieldProps = Omit<TextInputProps, 'value' | 'onChangeText' | 'secureTextEntry'> & {
-  label: string; value: string; onChangeText: (value: string) => void; error?: string | null; hint?: string;
+  label: string; value: string; onChangeText: (value: string) => void; error?: string | null; hint?: string; compact?: boolean;
 };
-export function PasswordField({ label, value, onChangeText, error, hint, ...props }: PasswordFieldProps) {
+export function PasswordField({ label, value, onChangeText, error, hint, compact = false, ...props }: PasswordFieldProps) {
   const [visible, setVisible] = useState(false);
   const [focused, setFocused] = useState(false);
-  return <View style={{ gap: 6 }}>
+  return <View style={{ gap: compact ? 4 : 6 }}>
     <AppText variant="navLabel" style={{ fontFamily: theme.fonts.manropeSemiBold }}>{label}</AppText>
-    <View style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center',
+    <View style={{ minHeight: compact ? 42 : 48, flexDirection: 'row', alignItems: 'center',
       borderRadius: theme.radii.md, borderWidth: 1, borderColor: error ? theme.colors.error
         : focused ? theme.colors.accent : theme.colors.borderStrong,
       backgroundColor: theme.colors.surface }}>
@@ -21,11 +21,11 @@ export function PasswordField({ label, value, onChangeText, error, hint, ...prop
         onBlur={event => { setFocused(false); props.onBlur?.(event); }}
         accessibilityLabel={label} placeholderTextColor={theme.colors.inkMuted}
         selectionColor={theme.colors.accent}
-        style={[{ flex: 1, minWidth: 0, minHeight: 46, paddingHorizontal: 13,
-          paddingVertical: 10, color: theme.colors.ink,
+        style={[{ flex: 1, minWidth: 0, minHeight: compact ? 40 : 46, paddingHorizontal: 13,
+          paddingVertical: compact ? 7 : 10, color: theme.colors.ink,
           fontFamily: theme.fonts.manropeRegular, fontSize: 15 }, props.style]} />
       <Pressable accessibilityRole="button" accessibilityLabel={`${visible ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
-        onPress={() => setVisible(current => !current)} style={{ minWidth: 48, minHeight: 44,
+        onPress={() => setVisible(current => !current)} style={{ minWidth: 44, minHeight: compact ? 40 : 44,
           alignItems: 'center', justifyContent: 'center', paddingRight: 7 }}>
         {visible ? <EyeSlash color={theme.colors.accent} size={20} weight="regular" />
           : <Eye color={theme.colors.accent} size={20} weight="regular" />}

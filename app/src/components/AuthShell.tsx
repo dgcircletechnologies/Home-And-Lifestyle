@@ -9,30 +9,31 @@ import { AmbientBackdrop } from './AmbientBackdrop';
 import { AnimatedIconButton } from './AnimatedIconButton';
 import { AppText } from './AppText';
 
-export type AuthShellProps = { title: ReactNode; intro: string; children: ReactNode; footer?: ReactNode; editorialTitle?: boolean };
-export function AuthShell({ title, intro, children, footer, editorialTitle = false }: AuthShellProps) {
+export type AuthShellProps = { title: ReactNode; intro: string; children: ReactNode; footer?: ReactNode; editorialTitle?: boolean; compact?: boolean };
+export function AuthShell({ title, intro, children, footer, editorialTitle = false, compact = false }: AuthShellProps) {
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
   return <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: theme.colors.background }}>
     <View style={{ flex: 1 }}><AmbientBackdrop variant="quiet" />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
         <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
           contentContainerStyle={{ flexGrow: 1, alignItems: 'center', paddingHorizontal: 20,
-            paddingTop: 14, paddingBottom: 30 }}>
+            paddingTop: compact ? 8 : 14, paddingBottom: compact ? 18 : 30 }}>
           <View style={{ width: '100%', maxWidth: 460 }}>
             <AnimatedIconButton onPress={() => navigation.canGoBack() ? navigation.goBack()
               : navigation.navigate('Main', { screen: 'Home' })} accessibilityRole="button"
-              accessibilityLabel="Go back" hitSlop={5} size={44} style={{ alignSelf: 'flex-start' }}>
+              accessibilityLabel="Go back" hitSlop={5} size={compact ? 40 : 44} style={{ alignSelf: 'flex-start' }}>
               <ArrowLeft color={theme.colors.ink} size={20} weight="regular" />
             </AnimatedIconButton>
-            <AppText variant="eyebrow" style={{ marginTop: 24 }}>HOME &amp; LIFESTYLE</AppText>
-            <AppText variant="pageHeading" accessibilityRole="header" style={{ marginTop: 7,
+            <AppText variant="eyebrow" style={{ marginTop: compact ? 10 : 24 }}>HOME &amp; LIFESTYLE</AppText>
+            <AppText variant="pageHeading" accessibilityRole="header" style={{ marginTop: compact ? 4 : 7,
               fontFamily: editorialTitle ? theme.fonts.cormorantRegular : theme.fonts.cormorantBoldItalic,
-              ...(editorialTitle && { lineHeight: 46, color: theme.colors.charcoal }) }}>{title}</AppText>
-            <AppText variant="body" style={{ marginTop: 5, fontSize: 15, lineHeight: 23 }}>{intro}</AppText>
-            <View style={{ marginTop: 24, padding: 20, borderRadius: theme.radii.xl,
+              ...(editorialTitle && { lineHeight: 46, color: theme.colors.charcoal }),
+              ...(compact && { fontSize: 32, lineHeight: 36 }) }}>{title}</AppText>
+            <AppText variant="body" style={{ marginTop: compact ? 3 : 5, fontSize: compact ? 14 : 15, lineHeight: compact ? 20 : 23 }}>{intro}</AppText>
+            <View style={{ marginTop: compact ? 14 : 24, padding: compact ? 16 : 20, borderRadius: theme.radii.xl,
               borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface,
               ...theme.shadows.card }}>{children}</View>
-            {footer ? <View style={{ paddingTop: 22, paddingBottom: 6 }}>{footer}</View> : null}
+            {footer ? <View style={{ paddingTop: compact ? 14 : 22, paddingBottom: compact ? 4 : 6 }}>{footer}</View> : null}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

@@ -66,7 +66,7 @@ export function RegisterScreen() {
     } catch (cause) { setResendMessage(cause instanceof Error ? cause.message : 'Could not request another activation email.'); }
     finally { setResending(false); }
   };
-  return <AuthShell title={result ? 'One More Step' : 'Make Yourself At Home'}
+  return <AuthShell compact={!result} title={result ? 'One More Step' : 'Make Yourself At Home'}
     intro={result ? 'Verify your email before signing in.'
       : 'Create your account to begin. We’ll email you an activation link before you sign in.'}
     footer={!result ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 5 }}>
@@ -97,19 +97,19 @@ export function RegisterScreen() {
         onPress={() => { void resend(); }}>Resend verification email</AppButton> : null}
       <AppButton variant="primary" onPress={() => navigation.navigate('Login',
         { returnTo: route.params?.returnTo })}>Go to Sign In</AppButton>
-    </View> : <View style={{ gap: 16 }}>
-      <FormField label="Full Name" value={name} onChangeText={value => { setName(value); setFieldErrors(previous => ({ ...previous, name: '' })); }}
+    </View> : <View style={{ gap: 11 }}>
+      <FormField compact label="Full Name" value={name} onChangeText={value => { setName(value); setFieldErrors(previous => ({ ...previous, name: '' })); }}
         error={fieldErrors.name} autoComplete="name" textContentType="name" maxLength={100}
         autoCapitalize="words" returnKeyType="next" />
-      <FormField label="Email" value={email} onChangeText={value => { setEmail(value); setFieldErrors(previous => ({ ...previous, email: '' })); }}
+      <FormField compact label="Email" value={email} onChangeText={value => { setEmail(value); setFieldErrors(previous => ({ ...previous, email: '' })); }}
         error={fieldErrors.email} keyboardType="email-address" autoCapitalize="none"
         autoComplete="email" textContentType="emailAddress" maxLength={254} returnKeyType="next" />
-      <PasswordField label="Password" value={password}
+      <PasswordField compact label="Password" value={password}
         onChangeText={value => { setPassword(value); setFieldErrors(previous => ({ ...previous, password: '' })); }}
         error={fieldErrors.password} autoComplete="new-password" textContentType="newPassword"
         maxLength={256} returnKeyType="next"
         hint="Use 8–128 characters. Spaces and Unicode are welcome." />
-      <PasswordField label="Confirm Password" value={confirm}
+      <PasswordField compact label="Confirm Password" value={confirm}
         onChangeText={value => { setConfirm(value); setFieldErrors(previous => ({ ...previous, confirm: '' })); }}
         error={fieldErrors.confirm} autoComplete="new-password" textContentType="newPassword"
         maxLength={256} returnKeyType="go" onSubmitEditing={() => { void submit(); }} />

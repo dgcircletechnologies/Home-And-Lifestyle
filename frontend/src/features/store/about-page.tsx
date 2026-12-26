@@ -352,11 +352,11 @@ export function AboutPage() {
 
       {/* 4. Visit & contact us. (3-Part Editorial Band) */}
       <section
-        className="overflow-hidden bg-store-ivory py-14 sm:py-20"
+        className="overflow-hidden bg-store-ivory py-12 lg:py-16"
         aria-labelledby="about-contact"
       >
-        <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-8 px-6 sm:px-10 md:px-16 lg:grid-cols-12 lg:px-20">
-          <div className="min-w-0 text-left lg:col-span-4">
+        <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-stretch gap-8 px-6 sm:px-10 md:px-16 lg:grid-cols-[1.05fr_1fr_0.95fr] lg:gap-12 lg:px-20">
+          <div className="flex min-w-0 flex-col items-start justify-center text-left">
             <p className="store-eyebrow-type m-0 text-store-charcoal">
               COME SAY HELLO
             </p>
@@ -383,19 +383,19 @@ export function AboutPage() {
             </Link>
           </div>
 
-          <div className="flex justify-center lg:col-span-4">
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-black/10 bg-store-beige shadow-sm lg:aspect-[4/4.2]">
+          <div className="flex items-center justify-center">
+            <div className="relative aspect-[4/5] w-full max-h-[500px] overflow-hidden rounded-2xl border border-black/10 bg-store-beige shadow-sm sm:aspect-[4/3] lg:aspect-auto lg:h-full lg:min-h-[420px]">
               <Image
                 src="/images/auth-interior.png"
                 alt="Warm tabletop home decor arrangement"
                 fill
                 sizes="(max-width: 1023px) 92vw, 33vw"
-                className="object-cover object-center"
+                className="h-full w-full object-cover object-center"
               />
             </div>
           </div>
 
-          <div className="min-w-0 lg:col-span-4" aria-live="polite">
+          <div className="flex min-w-0 flex-col justify-center" aria-live="polite">
             {loading ? (
               <p role="status" className="text-sm text-store-grey">
                 Loading store details…
@@ -415,7 +415,7 @@ export function AboutPage() {
               <div className="divide-y divide-black/10">
                 {address && (
                   <div className="py-4 first:pt-0 last:pb-0">
-                    <div className="flex items-end gap-2">
+                    <div className="flex items-center gap-2">
                       <MapPin size={16} strokeWidth={1.75} className="shrink-0 text-store-charcoal" aria-hidden="true" />
                       <h3 className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase leading-none tracking-[0.1em] text-store-grey">
                         OUR ADDRESS
@@ -428,7 +428,7 @@ export function AboutPage() {
                 )}
                 {email && (
                   <div className="py-4 first:pt-0 last:pb-0">
-                    <div className="flex items-end gap-2">
+                    <div className="flex items-center gap-2">
                       <Mail size={16} strokeWidth={1.75} className="shrink-0 text-store-charcoal" aria-hidden="true" />
                       <h3 className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase leading-none tracking-[0.1em] text-store-grey">
                         EMAIL US
@@ -444,7 +444,7 @@ export function AboutPage() {
                 )}
                 {phone && (
                   <div className="py-4 first:pt-0 last:pb-0">
-                    <div className="flex items-end gap-2">
+                    <div className="flex items-center gap-2">
                       <Phone size={16} strokeWidth={1.75} className="shrink-0 text-store-charcoal" aria-hidden="true" />
                       <h3 className="m-0 font-[family-name:var(--font-sans)] text-xs font-bold uppercase leading-none tracking-[0.1em] text-store-grey">
                         CALL US

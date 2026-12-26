@@ -51,6 +51,8 @@ export function AboutScreen() {
         <WhyShopWithUsSection settings={settings} />
         <View style={{ padding: 16, gap: 15 }}><AppText variant="eyebrow">VISIT & CONTACT US</AppText>
           <AppText variant="sectionHeading">Let’s keep in touch.</AppText>
+          <StorefrontImage image={env.webBaseUrl ? { url: `${env.webBaseUrl}/images/auth-interior.png`, altText: 'Warm tabletop home decor arrangement' } : null}
+            alt="Warm tabletop home decor arrangement" style={{ width: '100%', aspectRatio: 4 / 5, maxHeight: 360, borderRadius: 16 }} />
           <StoreContactDetails settings={settings} />
           <AppButton onPress={() => navigation.navigate('Contact')} style={{ alignSelf: 'flex-start' }}>Send a Message →</AppButton>
         </View>

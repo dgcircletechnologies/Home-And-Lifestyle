@@ -70,7 +70,7 @@ export function StorePrice({
 
 export function StorePhoto({url,alt,priority=false}:{url:string|null|undefined;alt:string;priority?:boolean}) { const [failed,setFailed]=useState(false); return url&&!failed?<img src={url} alt={alt} loading={priority?'eager':'lazy'} fetchPriority={priority?'high':undefined} onError={()=>setFailed(true)}/>:<div className="store-image-fallback" role="img" aria-label={`No image for ${alt}`}>Home &amp; Lifestyle</div>; }
 export function ProductImage({product,priority=false}:{product:StoreProduct;priority?:boolean}) { return <StorePhoto url={product.image?.url} alt={product.image?.altText||product.name} priority={priority}/>; }
-export function ProductCard({product,shop=false,video=false}:{product:StoreProduct;shop?:boolean;video?:boolean}) {
+export function ProductCard({product,shop=false,video=false,similar=false}:{product:StoreProduct;shop?:boolean;video?:boolean;similar?:boolean}) {
   const heart=<WishlistHeartButton productId={product.id} name={product.name} className="store-wishlist-heart-card" />;
   const [motionAllowed,setMotionAllowed]=useState(false); const videoRef=useRef<HTMLVideoElement>(null);
   useEffect(()=>{ if(!video)return; const media=window.matchMedia('(prefers-reduced-motion: reduce)'); const sync=()=>setMotionAllowed(!media.matches);sync();media.addEventListener('change',sync);return()=>media.removeEventListener('change',sync); },[video]);
@@ -89,7 +89,7 @@ export function ProductCard({product,shop=false,video=false}:{product:StoreProdu
       <div className="store-price store-product-price-row flex min-w-0 flex-nowrap items-baseline gap-1 whitespace-nowrap overflow-hidden tabular-nums md:gap-1.5"><StorePrice pricePaise={product.minPricePaise} compareAtPricePaise={savingPaise > 0 ? product.compareAtPricePaise : null} startsFrom={product.variantCount > 1} centered/></div>
     </div>
   </article>;
-  return <article className="store-product-card flex flex-col h-full overflow-hidden rounded-2xl bg-[#FFFFFF] p-0">
+  return <article className={`store-product-card flex flex-col h-full overflow-hidden rounded-2xl bg-[#FFFFFF] p-0${similar ? ' store-product-card-similar' : ''}`}>
     <div className="store-product-media relative w-full overflow-hidden rounded-t-2xl"><Link className="store-product-photo relative w-full overflow-hidden rounded-t-2xl bg-[#E5D6C4]" href={productHref(product)}>
       {video && product.videoUrl ? <><ProductImage product={product}/><video ref={videoRef} src={product.videoUrl} poster={product.primaryImage?.url ?? product.image?.url ?? undefined} autoPlay={motionAllowed} muted loop playsInline preload="metadata" aria-label={`${product.name} product video`} className="store-motion-video"/></> : <ProductImage product={product}/>}
       {offerRibbonLabel && <span className="store-offer-ribbon"><span className="store-offer-ribbon-surface">{offerRibbonLabel}</span></span>}
@@ -97,11 +97,11 @@ export function ProductCard({product,shop=false,video=false}:{product:StoreProdu
       {!video && (product.secondaryImage ?? product.images?.[1]) && <img className="store-product-alt" src={(product.secondaryImage ?? product.images[1]).url} alt="" loading="lazy"/>}
     </Link>{heart}<ProductRatingBadge product={product} /></div>
     <div className="store-product-copy flex flex-1 flex-col gap-1 px-2.5 py-3 md:p-4">
-      <p className="store-product-category text-[10px] md:text-[.775rem] leading-tight">{product.categories[0]?.name??'The collection'}</p>
+      {!similar && <p className="store-product-category text-[10px] md:text-[.775rem] leading-tight">{product.categories[0]?.name??'The collection'}</p>}
       <Link href={productHref(product)} className="store-product-name mt-0.5 mb-0.5 md:my-0 truncate block text-[13px] md:text-[1.125rem] font-semibold leading-tight md:leading-snug" title={product.name}>{product.name}</Link>
       <div className="store-price store-product-price-row flex min-w-0 flex-nowrap items-baseline gap-1 whitespace-nowrap overflow-hidden tabular-nums md:gap-1.5"><StorePrice pricePaise={product.minPricePaise} compareAtPricePaise={savingPaise > 0 ? product.compareAtPricePaise : null} startsFrom={product.variantCount > 1}/></div>
       {!product.available && <p className="store-product-unavailable text-[11px] md:text-sm leading-tight">Sold out</p>}
-      <Link className="store-product-view mt-auto pt-1 md:mt-2 md:pt-0 text-[11px] md:text-[.875rem] leading-tight" href={productHref(product)}>View piece <ArrowRight size={13} className="md:w-[15px] md:h-[15px]"/></Link>
+      {!similar && <Link className="store-product-view mt-auto pt-1 md:mt-2 md:pt-0 text-[11px] md:text-[.875rem] leading-tight" href={productHref(product)}>View piece <ArrowRight size={13} className="md:w-[15px] md:h-[15px]"/></Link>}
     </div>
   </article>;
 }

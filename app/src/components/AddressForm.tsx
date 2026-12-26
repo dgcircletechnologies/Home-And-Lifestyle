@@ -94,7 +94,7 @@ export function AddressForm({ initial, title = 'Add a new address', onSave, onCa
       </View>
     </View>
     <View style={{ flexDirection: 'row',
-        alignItems: 'center', justifyContent: 'space-between', minHeight: 48 }}>
+        alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 6, minHeight: 48 }}>
       <Pressable accessibilityRole="button" onPress={() => change('isDefault', !value.isDefault)} style={{ flex: 1 }}>
         <AppText variant="navLabel" style={{ fontFamily: theme.fonts.manropeSemiBold }}>
           Set as default address</AppText>

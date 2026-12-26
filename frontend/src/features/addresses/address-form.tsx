@@ -79,10 +79,10 @@ export function AddressForm({ initial, onSave, onCancel, title = 'Add New Addres
               <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E655B]" aria-hidden="true" />
             </div>
           </label>
-          <div className="pt-1 sm:col-span-2">
-            <label className="store-address-default !my-0 inline-flex cursor-pointer select-none items-center gap-3 text-[14.5px] font-medium text-[#25221F]">
-              <input type="checkbox" className="h-4 w-4 shrink-0 accent-[#8B5E3C]" checked={value.isDefault} onChange={event => change('isDefault', event.target.checked)} />
-              <span>Make this my default address</span>
+          <div className="my-1 pt-1 pb-2 sm:col-span-2">
+            <label className="store-address-default !my-0 inline-flex items-center gap-3 py-1.5 cursor-pointer select-none">
+              <input type="checkbox" className="h-4 w-4 shrink-0 m-0 rounded border-[#D5BCA1] accent-[#4C341E] cursor-pointer" checked={value.isDefault} onChange={event => change('isDefault', event.target.checked)} />
+              <span className="text-sm leading-snug text-[#25221F]">Make this my default address</span>
             </label>
           </div>
         </div>
@@ -107,5 +107,5 @@ export function AddressForm({ initial, onSave, onCancel, title = 'Add New Addres
     <label>State <span>*</span><input value={value.state} onChange={event => change('state', event.target.value)} autoComplete="address-level1" maxLength={100} aria-invalid={!!errors.state}/>{errors.state && <small role="alert">{errors.state}</small>}</label>
     <label>PIN code <span>*</span><input value={value.pinCode} onChange={event => change('pinCode', event.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="postal-code" maxLength={6} aria-invalid={!!errors.pinCode}/>{errors.pinCode && <small role="alert">{errors.pinCode}</small>}</label>
     <label>Save as <div className="relative mt-[7px]"><select className="!mt-0 appearance-none pl-4 pr-10" value={value.label ?? 'Other'} onChange={event => change('label', event.target.value as AddressInput['label'])}><option>Home</option><option>Office</option><option>Other</option></select><ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E655B]" aria-hidden="true" /></div></label>
-  </div><label className="store-address-default inline-flex cursor-pointer select-none items-center gap-3"><input type="checkbox" className="h-4 w-4 shrink-0 accent-[#8B5E3C]" checked={value.isDefault} onChange={event => change('isDefault', event.target.checked)}/><span>Make this my default address</span></label>{error && <p className="store-form-error" role="alert">{error}</p>}<div className="store-address-form-actions"><StoreCTA type="submit" className="btn-primary-gradient" disabled={busy}>{busy ? 'Saving…' : 'Save address'}</StoreCTA><StoreCTA variant="secondary" onClick={onCancel} disabled={busy}>Cancel</StoreCTA></div></form>;
+  </div><div className="my-2 pt-1 pb-2"><label className="store-address-default !my-0 inline-flex items-center gap-3 py-1.5 cursor-pointer select-none"><input type="checkbox" className="h-4 w-4 shrink-0 m-0 rounded border-[#D5BCA1] accent-[#4C341E] cursor-pointer" checked={value.isDefault} onChange={event => change('isDefault', event.target.checked)}/><span className="text-sm leading-snug text-[#25221F]">Make this my default address</span></label></div>{error && <p className="store-form-error" role="alert">{error}</p>}<div className="store-address-form-actions"><StoreCTA type="submit" className="btn-primary-gradient" disabled={busy}>{busy ? 'Saving…' : 'Save address'}</StoreCTA><StoreCTA variant="secondary" onClick={onCancel} disabled={busy}>Cancel</StoreCTA></div></form>;
 }
