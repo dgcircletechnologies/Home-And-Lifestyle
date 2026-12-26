@@ -1,36 +1,34 @@
 'use client';
 
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BrandedLoader } from './branded-loader';
+import { usePageLoad } from './page-load-context';
 
-const SHOW_DELAY_MS = 250;
 const EXIT_DURATION_MS = 200;
-const SAFETY_TIMEOUT_MS = 12000;
+const SETTLE_MS = 100;
+const SAFETY_TIMEOUT_MS = 7000;
 
 export function NavigationLoader() {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const route = `${pathname}?${searchParams.toString()}`;
+  const { isPageLoading } = usePageLoad();
   const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [pathnameCommitted, setPathnameCommitted] = useState(true);
   const mountedRef = useRef(false);
-  const destinationRef = useRef<string | null>(null);
-  const delayRef = useRef<number | null>(null);
+  const destinationPathnameRef = useRef<string | null>(null);
   const safetyRef = useRef<number | null>(null);
   const exitRef = useRef<number | null>(null);
   const enterRef = useRef<number | null>(null);
-  const observerRef = useRef<MutationObserver | null>(null);
+  const settleRef = useRef<number | null>(null);
 
   const stop = useCallback(() => {
-    destinationRef.current = null;
-    if (delayRef.current !== null) window.clearTimeout(delayRef.current);
+    destinationPathnameRef.current = null;
     if (safetyRef.current !== null) window.clearTimeout(safetyRef.current);
     if (enterRef.current !== null) window.cancelAnimationFrame(enterRef.current);
     if (exitRef.current !== null) window.clearTimeout(exitRef.current);
-    observerRef.current?.disconnect();
-    delayRef.current = safetyRef.current = exitRef.current = enterRef.current = null;
-    observerRef.current = null;
+    if (settleRef.current !== null) window.clearTimeout(settleRef.current);
+    safetyRef.current = exitRef.current = enterRef.current = settleRef.current = null;
     if (!mountedRef.current) return;
     setVisible(false);
     exitRef.current = window.setTimeout(() => {
@@ -41,12 +39,30 @@ export function NavigationLoader() {
   }, []);
 
   useEffect(() => {
-    stop();
-  }, [route, stop]);
+    setPathnameCommitted(true);
+  }, [pathname]);
 
   useEffect(() => {
-    const otherLoaderActive = () => Array.from(document.querySelectorAll('.branded-loader[data-popup-blocking="true"]'))
-      .some(node => !node.closest('[data-navigation-loader]'));
+    if (!mountedRef.current || !pathnameCommitted || isPageLoading) {
+      if (settleRef.current !== null) {
+        window.clearTimeout(settleRef.current);
+        settleRef.current = null;
+      }
+      return;
+    }
+    settleRef.current = window.setTimeout(() => {
+      stop();
+    }, SETTLE_MS);
+    return () => {
+      if (settleRef.current !== null) {
+        window.clearTimeout(settleRef.current);
+        settleRef.current = null;
+      }
+    };
+  }, [isPageLoading, pathnameCommitted, stop]);
+
+  useEffect(() => {
+    const splashActive = () => Boolean(document.querySelector('#initial-splash'));
 
     const onClick = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -57,21 +73,28 @@ export function NavigationLoader() {
       try { destination = new URL(anchor.href, window.location.href); } catch { return; }
       if (!['http:', 'https:'].includes(destination.protocol) || destination.origin !== window.location.origin) return;
       if (destination.pathname.startsWith('/admin') || window.location.pathname.startsWith('/admin')) return;
-      const nextRoute = destination.pathname + destination.search;
-      if (nextRoute === window.location.pathname + window.location.search || otherLoaderActive()) return;
 
-      stop();
-      destinationRef.current = nextRoute;
-      observerRef.current = new MutationObserver(() => {
-        if (destinationRef.current && otherLoaderActive()) stop();
-      });
-      observerRef.current.observe(document.body, { childList: true, subtree: true });
-      delayRef.current = window.setTimeout(() => {
-        if (destinationRef.current !== nextRoute || otherLoaderActive()) return;
-        mountedRef.current = true;
-        setMounted(true);
-        enterRef.current = window.requestAnimationFrame(() => setVisible(true));
-      }, SHOW_DELAY_MS);
+      const nextPathname = destination.pathname;
+      // Never trigger full-screen loader for same-route query/hash updates (?sort=, ?filter=, ?page=, #hash)
+      if (nextPathname === window.location.pathname || splashActive()) return;
+
+      if (exitRef.current !== null) {
+        window.clearTimeout(exitRef.current);
+        exitRef.current = null;
+      }
+      if (settleRef.current !== null) {
+        window.clearTimeout(settleRef.current);
+        settleRef.current = null;
+      }
+      if (safetyRef.current !== null) {
+        window.clearTimeout(safetyRef.current);
+      }
+
+      destinationPathnameRef.current = nextPathname;
+      setPathnameCommitted(false);
+      mountedRef.current = true;
+      setMounted(true);
+      enterRef.current = window.requestAnimationFrame(() => setVisible(true));
       safetyRef.current = window.setTimeout(stop, SAFETY_TIMEOUT_MS);
     };
 
@@ -87,7 +110,12 @@ export function NavigationLoader() {
   }, [stop]);
 
   if (!mounted) return null;
-  return <div data-navigation-loader className={`fixed inset-0 z-[9999] bg-[#F4EFE6] transition-opacity duration-200 ease-out ${visible ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'}`}>
-    <BrandedLoader />
-  </div>;
+  return (
+    <div
+      data-navigation-loader
+      className={`fixed inset-0 z-[99999] bg-[#FAF6F1] transition-opacity duration-200 ease-out ${visible ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'}`}
+    >
+      <BrandedLoader fullScreen visible={mounted} lockScroll={visible} />
+    </div>
+  );
 }

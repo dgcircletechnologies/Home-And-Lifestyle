@@ -32,10 +32,42 @@ const BUBBLE_CONFIG = [
   },
 ] as const;
 
-export function BrandedLoader({ visible = true }: { visible?: boolean } = {}) {
+let activeFullScreenLocks = 0;
+let savedHtmlOverflow = '';
+let savedBodyOverflow = '';
+
+export function BrandedLoader({
+  visible = true,
+  fullScreen = false,
+  lockScroll = true,
+}: {
+  visible?: boolean;
+  fullScreen?: boolean;
+  lockScroll?: boolean;
+} = {}) {
   const store = useStoreConfig();
   const [quoteIndex, setQuoteIndex] = useState(0);
   const [images, setImages] = useState<[string, string, string]>(() => [...FALLBACK_LOADING_IMAGES]);
+
+  useEffect(() => {
+    if (!fullScreen || !visible || !lockScroll) return;
+    const html = document.documentElement;
+    const body = document.body;
+    if (activeFullScreenLocks === 0) {
+      savedHtmlOverflow = html.style.overflow;
+      savedBodyOverflow = body.style.overflow;
+      html.style.overflow = 'hidden';
+      body.style.overflow = 'hidden';
+    }
+    activeFullScreenLocks += 1;
+    return () => {
+      activeFullScreenLocks = Math.max(0, activeFullScreenLocks - 1);
+      if (activeFullScreenLocks === 0) {
+        html.style.overflow = savedHtmlOverflow;
+        body.style.overflow = savedBodyOverflow;
+      }
+    };
+  }, [fullScreen, lockScroll, visible]);
 
   useEffect(() => {
     let active = true;
@@ -83,7 +115,11 @@ export function BrandedLoader({ visible = true }: { visible?: boolean } = {}) {
       aria-live="polite"
       aria-label={`Loading ${brand}`}
       data-popup-blocking="true"
-      className="branded-loader relative flex w-full flex-col items-center justify-center overflow-hidden px-6 py-8 text-center"
+      className={
+        fullScreen
+          ? 'branded-loader fixed inset-0 top-0 right-0 bottom-0 left-0 w-screen h-[100dvh] min-h-screen z-[99999] bg-[#FAF6F1] flex flex-col items-center justify-center overflow-hidden m-0 p-0 pointer-events-auto text-center'
+          : 'branded-loader relative flex w-full flex-col items-center justify-center overflow-hidden px-6 py-8 text-center'
+      }
     >
       {/* Subtle drifting ambient blobs */}
       <div
@@ -99,7 +135,7 @@ export function BrandedLoader({ visible = true }: { visible?: boolean } = {}) {
       <span className="pointer-events-none absolute -left-2 -top-6 h-56 w-44 rotate-12 text-store-taupe opacity-[0.12] sm:h-72 sm:w-56"><BotanicalLeafSvg /></span>
       <span className="pointer-events-none absolute -right-2 -bottom-6 h-56 w-44 -scale-x-100 -rotate-12 text-store-taupe opacity-[0.12] sm:h-72 sm:w-56"><BotanicalLeafSvg /></span>
 
-      <div className="relative flex flex-col items-center">
+      <div className="relative flex flex-col items-center px-6 py-8">
         {/* Constellation stage: 3 New Arrival bubbles behind (z-10) + Circular brand logo center (z-20) */}
         <div className="relative flex h-[276px] w-[286px] items-center justify-center sm:h-[336px] sm:w-[356px]">
           {BUBBLE_CONFIG.map((bubble, idx) => {
@@ -194,3 +230,5 @@ export function BrandedLoader({ visible = true }: { visible?: boolean } = {}) {
     </div>
   );
 }
+
+export const BrandLoader = BrandedLoader;

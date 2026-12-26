@@ -4,6 +4,7 @@ import { StoreItalicLastWord } from '../../components/editorial-heading';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { StoreBreadcrumb } from '../../components/store-breadcrumb';
+import { useReportPageLoading } from '../../components/page-load-context';
 import { catalog, uniqueCategoryRows, type StoreCategory, type StoreOffer } from './catalog';
 import { offerBadge } from './home-offers';
 import { CategoryTile } from './storefront-ui';
@@ -13,6 +14,7 @@ export function CategoriesPage() {
   const [offers, setOffers] = useState<StoreOffer[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  useReportPageLoading(loading);
 
   const load = useCallback(() => {
     setLoading(true);

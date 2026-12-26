@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 
 type InitialLoadContextValue = {
   initialReady: boolean;
@@ -14,6 +14,13 @@ export function InitialLoadProvider({ children }: { children: React.ReactNode })
   const [initialReady, setInitialReady] = useState(false);
   const markInitialReady = useCallback(() => {
     setInitialReady(true);
+  }, []);
+
+  useEffect(() => {
+    const safetyTimer = setTimeout(() => {
+      setInitialReady(true);
+    }, 8000);
+    return () => clearTimeout(safetyTimer);
   }, []);
 
   return (

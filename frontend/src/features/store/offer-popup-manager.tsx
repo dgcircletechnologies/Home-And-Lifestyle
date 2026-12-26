@@ -57,7 +57,7 @@ function PopupPhoto({ item }: { item: PopupItem }) {
     }
     return () => { live = false; };
   }, [item]);
-  return <div data-popup-panel="photo" className="relative h-[190px] w-full overflow-hidden bg-[#E5D6C4] md:h-full md:min-h-[360px]"><img src={photo.url} alt={photo.alt} onError={() => setPhoto({ url: fallbackPhoto, alt: 'A styled home interior with décor' })} className="offer-popup-photo absolute inset-0 h-full w-full object-cover"/><div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#25221F]/45 via-transparent to-transparent"/><span className="absolute bottom-3 left-4 font-[family-name:var(--font-display)] text-sm tracking-wide text-[#FFFFFF]/95">Home &amp; Lifestyle</span></div>;
+  return <div data-popup-panel="photo" className="relative h-[190px] w-full overflow-hidden bg-[#E5D6C4] md:h-full md:min-h-[360px]"><img src={photo.url} alt={photo.alt} onError={() => setPhoto({ url: fallbackPhoto, alt: 'A styled home interior with décor' })} className="offer-popup-photo absolute inset-0 h-full w-full object-cover"/><div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#25221F]/45 via-transparent to-transparent"/></div>;
 }
 
 function Popup({ item, guest, onDone }: { item: PopupItem; guest: boolean; onDone: () => void }) {

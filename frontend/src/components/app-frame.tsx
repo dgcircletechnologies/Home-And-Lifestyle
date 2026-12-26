@@ -6,6 +6,7 @@ import { Header } from './header';
 import { StoreFooter } from './store-footer';
 import { StorefrontAmbientBackdrop } from './storefront-ambient-backdrop';
 import { OfferPopupManager } from '../features/store/offer-popup-manager';
+import { NavigationLoader } from './navigation-loader';
 
 export function AppFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -22,6 +23,7 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
         {children}
       </main>
       {storePage ? <StoreFooter /> : <footer className="h-auto">Home &amp; Lifestyle · A little more you.</footer>}
+      <NavigationLoader />
       <OfferPopupManager />
     </div>
   );

@@ -13,6 +13,7 @@ import { HomeFaqSection } from './home-faq-section';
 import { EditorialSectionHeading } from './editorial-section-heading';
 import { SectionAmbientAccents } from '../../components/storefront-ambient-backdrop';
 import { BrandedLoader } from '../../components/branded-loader';
+import { useReportPageLoading } from '../../components/page-load-context';
 import { saveCachedArrivalImages } from './loading-arrivals-cache';
 
 let initialHomeLoaded = false;
@@ -20,11 +21,12 @@ let initialHomeLoaded = false;
 export function Homepage() {
   const [data,setData]=useState<StoreHome>(),[loading,setLoading]=useState(true),[error,setError]=useState('');
   const [showBrandedLoader,setShowBrandedLoader]=useState(!initialHomeLoaded);
+  useReportPageLoading(loading);
   const load=useCallback(()=>{setLoading(true);setError('');catalog.home().then(value=>{setData(value);saveCachedArrivalImages(value.latest.length?value.latest:value.featured)}).catch(()=>setError('The shop could not load. Please try again.')).finally(()=>{initialHomeLoaded=true;setLoading(false);setShowBrandedLoader(false)})},[]);
   useEffect(()=>{let live=true;catalog.home().then(value=>{if(live){setData(value);saveCachedArrivalImages(value.latest.length?value.latest:value.featured)}}).catch(()=>{if(live)setError('The shop could not load. Please try again.')}).finally(()=>{initialHomeLoaded=true;if(live){setLoading(false);setShowBrandedLoader(false)}});return()=>{live=false}},[]);
-  if(loading)return <div className="store-home store-home-loading" role="status"><BrandedLoader visible={showBrandedLoader}/><div className="store-hero-skeleton"/><div className="store-section"><p>Preparing the shop…</p></div></div>;
-  if(error)return <div className="store-home store-empty"><BrandedLoader visible={false}/><h1 className="store-editorial-title"><StoreItalicLastWord text="We Could Not Open The Shop."/></h1><p>{error}</p><button className="store-home-cta" onClick={load}>Try again</button></div>;
-  if(!data)return <BrandedLoader visible={false}/>;
+  if(loading)return <BrandedLoader visible={showBrandedLoader} fullScreen/>;
+  if(error)return <div className="store-home store-empty"><BrandedLoader visible={false} fullScreen/><h1 className="store-editorial-title"><StoreItalicLastWord text="We Could Not Open The Shop."/></h1><p>{error}</p><button className="store-home-cta" onClick={load}>Try again</button></div>;
+  if(!data)return <BrandedLoader visible={false} fullScreen/>;
   const categories=data.categories.filter(c=>!c.parentId).slice(0,6);
   const products=(data.featured.length?data.featured:data.latest).slice(0,4);
   const edit=data.collections.find(item=>!/gift/i.test(item.name));
@@ -49,7 +51,7 @@ export function Homepage() {
   if (hasEdit) currentTone = flipTone(currentTone);
   const categoryRowTones: BandTone[] = categoryRows.map(() => (currentTone = flipTone(currentTone)));
   const giftingTone: BandTone = giftProducts.length > 0 ? (currentTone = flipTone(currentTone)) : currentTone;
-  return <div className="store-home"><BrandedLoader visible={showBrandedLoader}/><HomeHeroCarousel products={data.heroProducts ?? data.latest.filter(product => product.primaryImage ?? product.image).slice(0,4)}/>
+  return <div className="store-home"><BrandedLoader visible={showBrandedLoader} fullScreen/><HomeHeroCarousel products={data.heroProducts ?? data.latest.filter(product => product.primaryImage ?? product.image).slice(0,4)}/>
     <HomeOffersStrip offers={offers}/>
     {hasCategories&&<section className={`${bandClass(categoriesTone)} relative w-full overflow-hidden`} aria-labelledby="categories-title"><SectionAmbientAccents variant={0}/><div className="store-section mx-auto w-full max-w-[1440px] px-3 sm:px-5 lg:px-8 store-categories relative z-10"><div className="mb-1"><p className="store-kicker">Find your corner</p></div><div className="store-section-heading flex flex-wrap items-center justify-between gap-x-3 gap-y-2"><div className="min-w-0 flex-1"><EditorialSectionHeading id="categories-title" lead="Shop By" emphasis="Category" /></div><Link href="/categories" className="store-text-link store-home-cta store-home-section-cta shrink-0 whitespace-nowrap"><span className="md:hidden">Explore</span><span className="hidden md:inline">Explore all categories</span> <ArrowRight size={17}/></Link></div><div className="store-category-grid" role="region" aria-label="Shop By Category cards" tabIndex={0}>{categories.map(category=><CategoryTile key={category.id} category={category} homeMobileGrid offerLabel={categoryOffers.get(category.id)?offerBadge(categoryOffers.get(category.id)!):undefined}/>)}</div></div></section>}
     {hasMotion&&<section className={`${bandClass(motionTone)} relative w-full overflow-hidden`} aria-labelledby="motion-title"><SectionAmbientAccents variant={1}/><div className="store-section mx-auto w-full max-w-[1440px] px-3 sm:px-5 lg:px-8 store-motion relative z-10"><div className="mb-1"><p className="store-kicker">See it in your space</p></div><div className="store-section-heading flex flex-wrap items-center justify-between gap-x-3 gap-y-2"><div className="min-w-0 flex-1"><EditorialSectionHeading id="motion-title" lead="Shop In" emphasis="Motion" /></div><Link href="/shop" className="store-text-link store-home-cta store-home-section-cta shrink-0 whitespace-nowrap">Shop All <ArrowRight size={17}/></Link></div><div className="store-product-grid" role="region" aria-label="Shop In Motion products" tabIndex={0}>{data.videoProducts!.map(product=><ProductCard key={product.id} product={product} video/>)}</div></div></section>}

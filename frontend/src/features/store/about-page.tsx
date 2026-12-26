@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../../lib/api';
+import { useReportPageLoading } from '../../components/page-load-context';
 import { BotanicalLeafSvg } from '../../components/storefront-ambient-backdrop';
 import type { PublicStoreConfig } from './use-store-config';
 
@@ -101,6 +102,7 @@ export function AboutPage() {
   const [store, setStore] = useState<PublicStoreConfig>();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  useReportPageLoading(loading);
 
   const load = useCallback(() => {
     setLoading(true);

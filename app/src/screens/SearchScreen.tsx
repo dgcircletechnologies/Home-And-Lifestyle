@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { FlatList, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import { ArrowRight, MagnifyingGlass } from 'phosphor-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, type NavigationProp, type RouteProp } from '@react-navigation/native';
@@ -174,25 +174,53 @@ export function SearchScreen() {
         onOpenSort={() => setSortOpen(true)} onRemoveFilter={(key, value) => {
           const next = removeBrowseFilter(filters, key, value); setFilters(next); void search(searched, next, sort);
         }} onClearAll={() => { setFilters({}); void search(searched, {}, sort); }} /> : null}
-      {!searched ? <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 24, paddingBottom: tabBarClearance }}>
+      {!searched ? <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 16, paddingTop: 24, paddingBottom: tabBarClearance }}>
         {liveTerm.length >= 2 ? <>
           <AppText variant="bodyMedium" style={{ color: theme.colors.ink, marginBottom: 10 }}>Keyword Suggestions</AppText>
           {keywords.map((value, index) => <Pressable key={value} onPress={() => { setQuery(value); void search(value, {}, 'newest'); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 999, backgroundColor: index === 0 ? '#EFE5D8' : 'transparent' }}><MagnifyingGlass size={16} color={theme.colors.inkSecondary} weight="regular"/><AppText variant="body" style={{ color: theme.colors.inkSecondary }}>{value}</AppText></Pressable>)}
-          <AppText variant="bodyMedium" style={{ color: theme.colors.ink, marginTop: 18, marginBottom: 10 }}>Suggested Products</AppText>
-          {suggestionsLoading ? <AppText variant="body" style={{ color: theme.colors.inkSecondary }}>Searching…</AppText> : suggestionsError ? <AppText variant="body" style={{ color: theme.colors.inkSecondary }}>Suggestions are unavailable. Try the full search.</AppText> : suggestions.length ? suggestions.map(product => <Pressable key={product.id} accessibilityRole="link" onPress={() => navigation.navigate('ProductDetail', { slug: product.slug })} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 8, borderRadius: 12, backgroundColor: pressed ? theme.colors.softBeige : theme.colors.surface, marginBottom: 8 })}>
-            <StorefrontImage image={product.primaryImage ?? product.image} alt={product.name} style={{ width: 64, height: 64, borderRadius: 12, backgroundColor: '#EFE5D8' }} />
-            <View style={{ flex: 1 }}><AppText variant="bodyMedium" numberOfLines={1} style={{ color: theme.colors.ink }}>{product.name}</AppText><AppText variant="navLabel" numberOfLines={1} style={{ color: theme.colors.inkSecondary }}>{product.categories[0]?.name ?? 'Home & Lifestyle'}</AppText><AppText variant="bodyMedium" style={{ color: theme.colors.accent, fontVariant: ['tabular-nums', 'lining-nums'] }}>{product.minPricePaise !== null ? formatInr(product.minPricePaise) : 'View piece'}</AppText></View>
-            <Pressable accessibilityRole="button" accessibilityLabel={`Add ${product.name} to cart`} onPress={event => {
-              event.stopPropagation();
-              const variants = product.variants.filter(item => item.available);
-              if (variants.length !== 1) { navigation.navigate('ProductDetail', { slug: product.slug }); return; }
-              void cart.addItem(variants[0].id).then(() => setCartMessage(`${product.name} added to cart.`))
-                .catch(cause => setCartMessage(cause instanceof Error ? cause.message : 'Could not add this piece.'));
-            }} style={{ borderRadius: 999, overflow: 'hidden' }}>
-              <LinearGradient colors={['#25221F', '#5A3B24', '#8B5E3C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
-                style={{ paddingHorizontal: 10, paddingVertical: 9, borderRadius: 999 }}><AppText style={{ color: theme.colors.white, fontSize: 11, fontFamily: theme.fonts.manropeBold }}>Add to Cart</AppText></LinearGradient>
-            </Pressable>
-          </Pressable>) : <AppText variant="body" style={{ color: theme.colors.inkSecondary }}>No products found for “{liveTerm}”.</AppText>}
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 18, marginBottom: 10 }}>
+            <AppText variant="bodyMedium" style={{ color: theme.colors.ink }}>Suggested Products</AppText>
+            {suggestionsLoading ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <ActivityIndicator size="small" color={theme.colors.caramelBrown} />
+                <AppText variant="navLabel" style={{ color: theme.colors.caramelBrown }}>Searching…</AppText>
+              </View>
+            ) : null}
+          </View>
+          <View style={{ minHeight: 248 }}>
+            {suggestionsLoading ? [0, 1, 2].map(idx => (
+              <View key={idx} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 8, borderRadius: 12, backgroundColor: theme.colors.surface, marginBottom: 8 }}>
+                <View style={{ width: 64, height: 64, borderRadius: 12, backgroundColor: '#EFE5D8' }} />
+                <View style={{ flex: 1, gap: 6 }}>
+                  <View style={{ height: 14, width: '75%', borderRadius: 6, backgroundColor: '#EFE5D8' }} />
+                  <View style={{ height: 11, width: '48%', borderRadius: 6, backgroundColor: '#F4EFE6' }} />
+                  <View style={{ height: 13, width: '32%', borderRadius: 6, backgroundColor: '#EFE5D8' }} />
+                </View>
+                <View style={{ width: 84, height: 32, borderRadius: 999, backgroundColor: '#EFE5D8' }} />
+              </View>
+            )) : suggestionsError ? (
+              <View style={{ minHeight: 240, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 16 }}>
+                <AppText variant="body" style={{ color: theme.colors.inkSecondary, textAlign: 'center' }}>Suggestions are unavailable. Try the full search.</AppText>
+              </View>
+            ) : suggestions.length ? suggestions.map(product => <Pressable key={product.id} accessibilityRole="link" onPress={() => navigation.navigate('ProductDetail', { slug: product.slug })} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 8, borderRadius: 12, backgroundColor: pressed ? theme.colors.softBeige : theme.colors.surface, marginBottom: 8 })}>
+              <StorefrontImage image={product.primaryImage ?? product.image} alt={product.name} style={{ width: 64, height: 64, borderRadius: 12, backgroundColor: '#EFE5D8' }} />
+              <View style={{ flex: 1 }}><AppText variant="bodyMedium" numberOfLines={1} style={{ color: theme.colors.ink }}>{product.name}</AppText><AppText variant="navLabel" numberOfLines={1} style={{ color: theme.colors.inkSecondary }}>{product.categories[0]?.name ?? 'Home & Lifestyle'}</AppText><AppText variant="bodyMedium" style={{ color: theme.colors.accent, fontVariant: ['tabular-nums', 'lining-nums'] }}>{product.minPricePaise !== null ? formatInr(product.minPricePaise) : 'View piece'}</AppText></View>
+              <Pressable accessibilityRole="button" accessibilityLabel={`Add ${product.name} to cart`} onPress={event => {
+                event.stopPropagation();
+                const variants = product.variants.filter(item => item.available);
+                if (variants.length !== 1) { navigation.navigate('ProductDetail', { slug: product.slug }); return; }
+                void cart.addItem(variants[0].id).then(() => setCartMessage(`${product.name} added to cart.`))
+                  .catch(cause => setCartMessage(cause instanceof Error ? cause.message : 'Could not add this piece.'));
+              }} style={{ borderRadius: 999, overflow: 'hidden' }}>
+                <LinearGradient colors={['#25221F', '#5A3B24', '#8B5E3C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
+                  style={{ paddingHorizontal: 10, paddingVertical: 9, borderRadius: 999 }}><AppText style={{ color: theme.colors.white, fontSize: 11, fontFamily: theme.fonts.manropeBold }}>Add to Cart</AppText></LinearGradient>
+              </Pressable>
+            </Pressable>) : (
+              <View style={{ minHeight: 240, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 16 }}>
+                <AppText variant="body" style={{ color: theme.colors.inkSecondary, textAlign: 'center' }}>No pieces found for “{liveTerm}”.</AppText>
+              </View>
+            )}
+          </View>
           {cartMessage ? <AppText accessibilityRole="alert" style={{ color: theme.colors.eucalyptus, marginTop: 6 }}>{cartMessage}</AppText> : null}
           <AppButton variant="primary" style={{ marginTop: 12 }} onPress={submit}>See all products</AppButton>
         </> : null}

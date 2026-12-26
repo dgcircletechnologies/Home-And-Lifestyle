@@ -4,6 +4,7 @@ import { StoreItalicLastWord } from '../../components/editorial-heading';
 import { StoreBreadcrumb } from '../../components/store-breadcrumb';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { useReportPageLoading } from '../../components/page-load-context';
 import { ArrowDownUp, ArrowUpDown, Check, ChevronDown, SlidersHorizontal, X } from 'lucide-react';
 import { DrawerAmbientAccents } from '../../components/storefront-ambient-backdrop';
 import { catalog, type ShopPage } from './catalog';
@@ -64,6 +65,7 @@ export function ShopAllPage({ categorySlug, collectionSlug }: { categorySlug?: s
   const [loadedQuery, setLoadedQuery] = useState<string | null>(null);
   const data = loadedQuery === query ? responseData : null;
   const [error, setError] = useState(false), [loading, setLoading] = useState(true), [retry, setRetry] = useState(0);
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   const [drawer, setDrawer] = useState<'closed' | 'open' | 'closing'>('closed');
   const [draft, setDraft] = useState<Draft>(applied), [priceError, setPriceError] = useState('');
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set(['price']));
@@ -215,6 +217,13 @@ export function ShopAllPage({ categorySlug, collectionSlug }: { categorySlug?: s
   const submittedSearch = current.get('search')?.trim() ?? '';
   const pageTitle = categorySlug ? categoryDetail?.name ?? 'Category' : collectionSlug ? collectionDetail?.name ?? formatSlugTitle(collectionSlug) : submittedSearch ? `Results for “${submittedSearch}”` : applied.collection === 'new-arrivals' ? 'New Arrivals' : 'Shop All';
   const loadingResults = loading || loadedQuery !== query;
+  useReportPageLoading(!hasLoadedOnce && loadingResults);
+
+  useEffect(() => {
+    if (!loading && (loadedQuery !== null || error)) {
+      setHasLoadedOnce(true);
+    }
+  }, [error, loadedQuery, loading]);
   const highestPrice = Math.ceil((data?.highestPricePaise ?? 0) / 100);
   const priceLimit = Math.max(1, highestPrice);
   const minimumPrice = Math.min(priceLimit, Math.max(0, Number(draft.min) || 0));

@@ -1,5 +1,9 @@
 # Expo storefront parity update — 26 December 2026
 
+Search live suggestions height & loading skeletons, 26 December 2026 (CAT-01, UX-01): `SearchScreen` gives the suggestions `ScrollView` `flex: 1` / `flexGrow: 1` and wraps `Suggested Products` in a `minHeight: 248` container with 3 warm `#EFE5D8` / `#F4EFE6` skeleton rows, a Caramel `#8B5E3C` `ActivityIndicator` + `Searching…` status, and a centered empty state (`minHeight: 240`) so the results area never shrinks or jumps while typing. Matches web `StoreSearchOverlay` (`md:h-[min(576px,80dvh)]`).
+
+Full-screen loading experience parity, 26 December 2026 (UX-01, ENG-01): `BrandedLoader` uses `StyleSheet.absoluteFill`, `flex: 1`, solid `#FAF6F1`, `zIndex: 9999`, and `elevation: 9999` with `margin: 0` / `padding: 0` on the outer container so initial app boot covers 100% of the viewport (including headers and tab bars), paired with an 8000ms safety timeout in `InitialLoadContext` so the loader cannot get stuck. Matches web `BrandedLoader` (`fullScreen`) across initial load and route transitions.
+
 About screen Visit & Contact Us photo, 26 December 2026 (UX-01): `AboutScreen` adds the warm interior photo (`aspectRatio: 4 / 5`, `maxHeight: 360`, `borderRadius: 16`) in the `Visit & Contact Us` section above `StoreContactDetails`.
 
 Address form default toggle spacing, 26 December 2026 (ORD-01, UX-01): `AddressForm` adds explicit `gap: 12` and `paddingVertical: 6` on the `Set as default address` row for clean horizontal separation and vertical alignment.

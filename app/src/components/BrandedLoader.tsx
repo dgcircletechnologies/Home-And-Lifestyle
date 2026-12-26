@@ -284,11 +284,14 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
       style={[
         StyleSheet.absoluteFill,
         {
+          flex: 1,
           zIndex: 9999,
           elevation: 9999,
-          backgroundColor: theme.colors.background,
+          backgroundColor: '#FAF6F1',
           alignItems: 'center',
           justifyContent: 'center',
+          margin: 0,
+          padding: 0,
           paddingHorizontal: 24,
           opacity: containerOpacity,
           transform: [{ scale: containerScale }],

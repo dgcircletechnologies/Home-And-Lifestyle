@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
   Check,
+  Loader2,
   Package,
   Search,
   ShoppingCart,
@@ -30,6 +31,7 @@ export function StoreSearchOverlay({ open, onClose }: { open: boolean; onClose: 
   const [addingId, setAddingId] = useState<string | null>(null);
   const [addedId, setAddedId] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
+  const requestIdRef = useRef(0);
   const term = query.trim().replace(/\s+/gu, ' ');
 
   const suggestions = useMemo(() => {
@@ -71,12 +73,26 @@ export function StoreSearchOverlay({ open, onClose }: { open: boolean; onClose: 
   useEffect(() => {
     if (!open || term.length < 2) return;
     const controller = new AbortController();
+    const reqId = ++requestIdRef.current;
     const timer = window.setTimeout(() => {
       setLoading(true); setFailed(false);
       void catalog.shop(new URLSearchParams({ search: term, page: '1', pageSize: '4' }), controller.signal)
-        .then(result => { if (!controller.signal.aborted) setProducts(result.items.slice(0, 4)); })
-        .catch(() => { if (!controller.signal.aborted) { setFailed(true); setProducts([]); } })
-        .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+        .then(result => {
+          if (!controller.signal.aborted && reqId === requestIdRef.current) {
+            setProducts(result.items.slice(0, 4));
+          }
+        })
+        .catch(() => {
+          if (!controller.signal.aborted && reqId === requestIdRef.current) {
+            setFailed(true);
+            setProducts([]);
+          }
+        })
+        .finally(() => {
+          if (!controller.signal.aborted && reqId === requestIdRef.current) {
+            setLoading(false);
+          }
+        });
     }, 250);
     return () => { window.clearTimeout(timer); controller.abort(); };
   }, [open, term]);
@@ -135,13 +151,13 @@ export function StoreSearchOverlay({ open, onClose }: { open: boolean; onClose: 
           <X className="w-5 h-5 md:stroke-[1.75] md:group-hover:rotate-90 md:transition-transform md:duration-200" aria-hidden="true" />
         </button>
       <section
-        className="store-search-panel relative w-full h-full md:h-auto md:rounded-[28px] bg-[#FAF6F1] md:border md:border-[#E5D6C4] md:shadow-[0_24px_64px_rgba(37,34,31,0.18)] px-4 py-4 md:p-6 max-h-[100dvh] md:max-h-[85vh] overflow-y-auto"
+        className="store-search-panel relative flex flex-col w-full h-full md:h-[min(576px,80dvh)] md:rounded-[28px] bg-[#FAF6F1] md:border md:border-[#E5D6C4] md:shadow-[0_24px_64px_rgba(37,34,31,0.18)] px-4 py-4 md:p-6 max-h-[100dvh] md:max-h-[85vh] overflow-hidden"
         role="dialog"
         aria-modal="true"
         aria-label="Search products"
       >
         <form
-          className="h-[52px] md:h-14 mr-12 md:mr-0 rounded-full bg-[#FFFCF7] border-[1.5px] border-[#8B5E3C] px-5 flex items-center gap-3 focus-within:ring-2 focus-within:ring-[#8B5E3C]/20"
+          className="shrink-0 h-[52px] md:h-14 mr-12 md:mr-0 rounded-full bg-[#FFFCF7] border-[1.5px] border-[#8B5E3C] px-5 flex items-center gap-3 focus-within:ring-2 focus-within:ring-[#8B5E3C]/20"
           role="search"
           onSubmit={event => { event.preventDefault(); navigate(); }}
         >
@@ -185,14 +201,14 @@ export function StoreSearchOverlay({ open, onClose }: { open: boolean; onClose: 
           )}
         </form>
 
-        <div className="mt-5 grid grid-cols-1 md:grid-cols-[30%_1fr] gap-6 md:gap-8">
+        <div className="mt-5 flex-1 min-h-0 overflow-y-auto grid grid-cols-1 md:grid-cols-[30%_1fr] gap-6 md:gap-8 pr-0.5">
           <div className="contents md:flex md:flex-col">
             <div className="order-1">
               <h2 className="flex items-center gap-2 text-[15px] font-semibold text-[#25221F] mb-2.5">
                 <Zap className="w-4 h-4 fill-[#734D30] text-[#734D30] shrink-0" aria-hidden="true" />
                 <span>Keyword Suggestions</span>
               </h2>
-              <div className="flex flex-col gap-1">
+              <div className={`flex flex-col gap-1 transition-opacity duration-150 ${term.length >= 2 && loading ? 'opacity-65' : 'opacity-100'}`}>
                 {suggestions.map((value, idx) => (
                   <button
                     type="button"
@@ -215,11 +231,19 @@ export function StoreSearchOverlay({ open, onClose }: { open: boolean; onClose: 
           </div>
 
           <div className="order-2 md:order-none flex flex-col min-w-0">
-            <div className="flex items-center justify-between mb-3.5">
-              <h2 className="flex items-center gap-2 text-[15px] font-semibold text-[#25221F]">
-                <Package className="w-4 h-4 text-[#734D30] shrink-0" aria-hidden="true" />
-                <span>Suggested Products</span>
-              </h2>
+            <div className="flex items-center justify-between mb-3.5 gap-2">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <h2 className="flex items-center gap-2 text-[15px] font-semibold text-[#25221F]">
+                  <Package className="w-4 h-4 text-[#734D30] shrink-0" aria-hidden="true" />
+                  <span>Suggested Products</span>
+                </h2>
+                {term.length >= 2 && loading && (
+                  <span role="status" className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#8B5E3C]">
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-[#8B5E3C]" aria-hidden="true" />
+                    <span>Searching...</span>
+                  </span>
+                )}
+              </div>
               <Link
                 href={seeAllHref}
                 onClick={onClose}
@@ -231,9 +255,27 @@ export function StoreSearchOverlay({ open, onClose }: { open: boolean; onClose: 
             </div>
 
             {term.length >= 2 && loading ? (
-              <p className="text-[14px] text-[#887D70] py-6" role="status">Searching…</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4" aria-busy="true" aria-label="Loading search suggestions">
+                {[0, 1].map(idx => (
+                  <div
+                    key={idx}
+                    className="rounded-2xl bg-white border border-[#E5D6C4]/85 p-3 shadow-[0_2px_10px_rgba(37,34,31,0.04)] flex flex-col min-w-0"
+                  >
+                    <div className="aspect-[4/3] w-full rounded-xl bg-[#EFE5D8] animate-pulse mb-3" />
+                    <div className="h-4 w-3/4 rounded-md bg-[#EFE5D8] animate-pulse mb-2" />
+                    <div className="h-3 w-1/2 rounded-md bg-[#F4EFE6] animate-pulse mb-3" />
+                    <div className="mt-auto flex items-center justify-between gap-2">
+                      <div className="h-5 w-16 rounded-md bg-[#EFE5D8] animate-pulse" />
+                      <div className="h-9 w-28 rounded-full bg-[#EFE5D8] animate-pulse" />
+                    </div>
+                  </div>
+                ))}
+              </div>
             ) : term.length >= 2 && failed ? (
-              <p className="text-[14px] text-[#887D70] py-6">Suggestions are unavailable. Try See All.</p>
+              <div className="flex flex-1 min-h-[220px] flex-col items-center justify-center rounded-2xl border border-[#E5D6C4]/70 bg-[#F4EFE6]/60 px-6 py-8 text-center">
+                <p className="text-[14.5px] font-medium text-[#25221F]">Suggestions are unavailable right now.</p>
+                <p className="mt-1 text-[13px] text-[#887D70]">Try pressing Enter or clicking See All.</p>
+              </div>
             ) : displayedProducts.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {displayedProducts.map(product => {
@@ -294,25 +336,29 @@ export function StoreSearchOverlay({ open, onClose }: { open: boolean; onClose: 
                 })}
               </div>
             ) : (
-              <p className="text-[14px] text-[#887D70] py-6">No products found for “{term}”.</p>
-            )}
-
-            <Link
-              href="/shop"
-              onClick={onClose}
-              className="mt-4 rounded-2xl bg-gradient-to-r from-[#8B5E3C] via-[#A97B55] to-[#D5BCA1] px-5 py-4 flex items-center justify-between gap-4 shadow-[0_6px_18px_rgba(139,94,60,0.18)] hover:brightness-[1.03] transition-all no-underline"
-            >
-              <Tag className="w-7 h-7 text-white shrink-0 -rotate-12" aria-hidden="true" />
-              <div className="min-w-0 flex-1">
-                <p className="text-white font-semibold text-[16px] leading-snug m-0">Find Your Perfect Decor</p>
-                <p className="text-[#FAF6F1]/90 text-[12.5px] leading-snug m-0">Discover pieces that make your space feel like home</p>
+              <div className="flex flex-1 min-h-[220px] flex-col items-center justify-center rounded-2xl border border-[#E5D6C4]/70 bg-[#F4EFE6]/60 px-6 py-8 text-center">
+                <Search className="w-6 h-6 text-[#8B5E3C] mb-2" aria-hidden="true" />
+                <p className="text-[15px] font-medium text-[#25221F]">No pieces found for “{term}”</p>
+                <p className="mt-1 text-[13px] text-[#887D70]">Try another keyword or browse all pieces below.</p>
               </div>
-              <span className="w-9 h-9 rounded-full bg-white text-[#25221F] flex items-center justify-center shrink-0 shadow-sm">
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </span>
-            </Link>
+            )}
           </div>
         </div>
+
+        <Link
+          href="/shop"
+          onClick={onClose}
+          className="mt-4 shrink-0 rounded-2xl bg-gradient-to-r from-[#8B5E3C] via-[#A97B55] to-[#D5BCA1] px-5 py-4 flex items-center justify-between gap-4 shadow-[0_6px_18px_rgba(139,94,60,0.18)] hover:brightness-[1.03] transition-all no-underline"
+        >
+          <Tag className="w-7 h-7 text-white shrink-0 -rotate-12" aria-hidden="true" />
+          <div className="min-w-0 flex-1">
+            <p className="text-white font-semibold text-[16px] leading-snug m-0">Find Your Perfect Decor</p>
+            <p className="text-[#FAF6F1]/90 text-[12.5px] leading-snug m-0">Discover pieces that make your space feel like home</p>
+          </div>
+          <span className="w-9 h-9 rounded-full bg-white text-[#25221F] flex items-center justify-center shrink-0 shadow-sm">
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </span>
+        </Link>
       </section>
       </div>
     </div>,

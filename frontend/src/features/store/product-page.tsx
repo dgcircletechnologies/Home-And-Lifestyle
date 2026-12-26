@@ -2,6 +2,7 @@
 import { StoreItalicLastWord } from '../../components/editorial-heading';
 import Link from 'next/link';
 import { StoreBreadcrumb } from '../../components/store-breadcrumb';
+import { useReportPageLoading } from '../../components/page-load-context';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ShoppingBag, Play } from 'lucide-react';
 import { catalog, rupees, type StoreProduct, type StoreReviews, type StoreVariant } from './catalog';
@@ -19,6 +20,7 @@ export function ProductPage({ slug }: { slug: string }) {
   const [product, setProduct] = useState<StoreProduct>();
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  useReportPageLoading(loading);
   const [variantId, setVariantId] = useState('');
   const [image, setImage] = useState(0);
   const [tab, setTab] = useState<Tab>('about');
