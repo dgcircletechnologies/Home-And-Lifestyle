@@ -88,6 +88,6 @@ export function NavigationLoader() {
 
   if (!mounted) return null;
   return <div data-navigation-loader className={`fixed inset-0 z-[9999] bg-[#F4EFE6] transition-opacity duration-200 ease-out ${visible ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'}`}>
-    <BrandedLoader visible />
+    <BrandedLoader />
   </div>;
 }

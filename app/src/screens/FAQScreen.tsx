@@ -17,7 +17,7 @@ export const faqGroups: { title: string; items: [string, string][] }[] = [
     ['When will my order arrive?', 'Timing depends on the product and destination. Exact standard dispatch and delivery windows are under review; use the estimate shown for your order when available.'],
   ] },
   { title: 'Cancellations, Returns & Refunds', items: [
-    ['Can I cancel an order?', 'Contact support promptly with your order number. There is no self-service cancellation action, and packed or dispatched orders may no longer be cancellable. The exact cut-off is under review.'],
+    ['Can I cancel an order?', 'Open My Orders and use Cancel where the order is eligible before dispatch. Once an order has shipped, contact support with your order number for help.'],
     ['What if something arrives damaged or incorrect?', 'Keep the product and packaging, then contact us with your order number and clear photos. An unboxing video is helpful for fragile pieces. Eligibility and replacement arrangements are being finalised.'],
     ['How are approved refunds paid?', 'Approved refunds are intended to go back to the original online payment method through Razorpay. The processing timeline is being finalised.'],
   ] },

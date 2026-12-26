@@ -46,7 +46,7 @@ export function CancelOrderModal({ orderId, paidPaise, onClose, onCancelled }: {
         <label className="grid gap-2 text-sm font-semibold" style={{ display: 'grid' }}>Additional note (optional)<textarea value={note} maxLength={500} onChange={event => setNote(event.target.value)} rows={3} className="w-full rounded-xl border border-[#D5BCA1] bg-white p-3 text-[#25221F]"/></label>
         <p className="rounded-xl bg-[#E5D6C4]/50 p-3 text-sm">{paidPaise > 0 ? `Refund of ${rupees(paidPaise)} will be marked pending for processing to your original payment method.` : 'No payment charge applies to this order.'}</p>
         {error && <p role="alert" className="text-sm text-[#A63D32]">{error}</p>}
-        <div className="flex flex-wrap justify-end gap-3"><button type="button" onClick={onClose} disabled={busy} className="rounded-full border border-[#D5BCA1] px-5 py-3">Keep Order</button><button type="submit" disabled={busy} className="btn-primary-gradient rounded-full px-6 py-3 font-sans font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'Cancelling…' : 'Confirm Cancellation'}</button></div>
+        <div className="flex flex-wrap justify-end gap-3"><button type="button" onClick={onClose} disabled={busy} className="rounded-full border border-[#D5BCA1] px-5 py-3">Keep Order</button><button type="submit" disabled={busy} className="btn-primary-gradient rounded-full px-6 py-3 font-sans font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'Cancelling…' : 'Confirm Cancel'}</button></div>
       </form>
     </div>
   </div>, document.body);

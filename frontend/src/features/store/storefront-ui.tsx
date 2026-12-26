@@ -99,7 +99,7 @@ export function ProductCard({product,shop=false,video=false}:{product:StoreProdu
     <div className="store-product-copy flex flex-1 flex-col gap-1 px-2.5 py-3 md:p-4">
       <p className="store-product-category text-[10px] md:text-[.775rem] leading-tight">{product.categories[0]?.name??'The collection'}</p>
       <Link href={productHref(product)} className="store-product-name mt-0.5 mb-0.5 md:my-0 truncate block text-[13px] md:text-[1.125rem] font-semibold leading-tight md:leading-snug" title={product.name}>{product.name}</Link>
-      <div className="store-price store-product-price-row mb-0.5 md:mb-0 flex min-w-0 flex-nowrap items-baseline gap-1 whitespace-nowrap overflow-hidden tabular-nums md:gap-1.5"><StorePrice pricePaise={product.minPricePaise} compareAtPricePaise={savingPaise > 0 ? product.compareAtPricePaise : null} startsFrom={product.variantCount > 1}/></div>
+      <div className="store-price store-product-price-row flex min-w-0 flex-nowrap items-baseline gap-1 whitespace-nowrap overflow-hidden tabular-nums md:gap-1.5"><StorePrice pricePaise={product.minPricePaise} compareAtPricePaise={savingPaise > 0 ? product.compareAtPricePaise : null} startsFrom={product.variantCount > 1}/></div>
       {!product.available && <p className="store-product-unavailable text-[11px] md:text-sm leading-tight">Sold out</p>}
       <Link className="store-product-view mt-auto pt-1 md:mt-2 md:pt-0 text-[11px] md:text-[.875rem] leading-tight" href={productHref(product)}>View piece <ArrowRight size={13} className="md:w-[15px] md:h-[15px]"/></Link>
     </div>

@@ -32,9 +32,8 @@ const BUBBLE_CONFIG = [
   },
 ] as const;
 
-export function BrandedLoader({ visible }: { visible: boolean }) {
+export function BrandedLoader({ visible = true }: { visible?: boolean } = {}) {
   const store = useStoreConfig();
-  const [dismissed, setDismissed] = useState(!visible);
   const [quoteIndex, setQuoteIndex] = useState(0);
   const [images, setImages] = useState<[string, string, string]>(() => [...FALLBACK_LOADING_IMAGES]);
 
@@ -59,28 +58,13 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
 
   useEffect(() => {
     if (!visible) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, [visible]);
-
-  useEffect(() => {
-    if (visible || dismissed) return;
-    const timer = window.setTimeout(() => setDismissed(true), 380);
-    return () => window.clearTimeout(timer);
-  }, [dismissed, visible]);
-
-  useEffect(() => {
-    if (!visible) return;
     const interval = window.setInterval(() => {
       setQuoteIndex((prev) => (prev + 1) % QUOTES.length);
     }, 2600);
     return () => window.clearInterval(interval);
   }, [visible]);
 
-  if (!visible && dismissed) return null;
+  if (!visible) return null;
 
   const brand = store?.storeName?.trim() || 'Home & Lifestyle';
 
@@ -98,10 +82,8 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
       role="status"
       aria-live="polite"
       aria-label={`Loading ${brand}`}
-      data-popup-blocking={visible ? 'true' : 'false'}
-      className={`branded-loader fixed inset-0 z-[9999] flex h-[100dvh] w-screen flex-col items-center justify-center overflow-hidden bg-store-ivory px-6 text-center transition-[opacity,transform] duration-[380ms] ease-out ${
-        visible ? 'scale-100 opacity-100' : 'pointer-events-none scale-[1.02] opacity-0'
-      }`}
+      data-popup-blocking="true"
+      className="branded-loader relative flex w-full flex-col items-center justify-center overflow-hidden px-6 py-8 text-center"
     >
       {/* Subtle drifting ambient blobs */}
       <div

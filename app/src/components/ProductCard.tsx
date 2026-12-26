@@ -118,14 +118,14 @@ export function ProductCard({ product, style }: ProductCardProps) {
         borderTopLeftRadius: theme.radii.lg, borderTopRightRadius: theme.radii.lg, backgroundColor: theme.colors.backgroundAlt }}>
         <StorefrontImage image={product.primaryImage ?? product.image} alt={product.name}
           style={{ flex: 1, borderTopLeftRadius: theme.radii.lg, borderTopRightRadius: theme.radii.lg }} />
-        <View style={{ position: 'absolute', top: 10, right: 10, zIndex: 4 }}><WishlistHeart productId={product.id} name={product.name} size={21} /></View>
+        <View style={{ position: 'absolute', top: 10, right: 10, zIndex: 4 }}><WishlistHeart productId={product.id} name={product.name} size={25} /></View>
         {offerLabel ? <ProductOfferRibbon label={offerLabel} /> : null}
       </View>
       <ProductRatingBadge product={product} />
     </View>
     <View style={{ paddingHorizontal: 10, paddingTop: 14, paddingBottom: 10, minHeight: 62, gap: 4, borderBottomLeftRadius: theme.radii.lg, borderBottomRightRadius: theme.radii.lg }}>
       <AppText variant="cardTitle" numberOfLines={1} ellipsizeMode="tail" style={{ fontSize: 13, lineHeight: 17 }}>{product.name}</AppText>
-      <PriceDisplay {...productPrice(product)} compact />
+      <View style={{ marginTop: 8, marginBottom: 8 }}><PriceDisplay {...productPrice(product)} compact /></View>
     </View>
   </Pressable>;
 }

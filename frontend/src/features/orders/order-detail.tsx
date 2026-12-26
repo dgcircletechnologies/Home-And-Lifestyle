@@ -9,7 +9,7 @@ import { rupees } from '../store/catalog';
 import { StorePhoto } from '../store/storefront-ui';
 import { StoreCTA } from '../store/store-cta';
 import { openPayment } from './razorpay-checkout';
-import { ordersApi, type CustomerOrder, type OrderReturnsResponse } from './orders-api';
+import { canStartReturn, ordersApi, type CustomerOrder, type OrderReturnsResponse } from './orders-api';
 import { ReturnModal } from './return-modal';
 import { OrderReturnsSection } from './return-status-card';
 import { CancelOrderModal, cancelReasons } from './cancel-order-modal';
@@ -150,7 +150,7 @@ export function OrderDetails({ id, result = false }: { id: string; result?: bool
   useEffect(() => { if (!result || !['PENDING', 'FAILED'].includes(order?.paymentStatus ?? '')) return; const timer = window.setInterval(() => { void ordersApi.detail(id).then(setOrder).catch(() => undefined); }, 4000); return () => window.clearInterval(timer); }, [id, order?.paymentStatus, result]);
   if (loading) return <div className="store-order-page" role="status">Loading your order…</div>;
   if (!order) return <div className="store-order-page"><h1 className="store-editorial-title"><StoreItalicLastWord text="We Couldn’t Find This Order."/></h1><p role="alert">{error}</p><Link href="/account/orders" className="btn-primary-gradient inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 py-2.5 text-sm font-semibold">View My Orders</Link></div>;
-  const canReturn = Boolean(returnsData?.eligible && returnsData.returnableItems.some(item => item.returnableQuantity > 0));
+  const canReturn = canStartReturn(returnsData);
   return <div className="store-order-page"><nav className="store-breadcrumb" aria-label="Breadcrumb"><Link href="/account/orders">My Orders</Link><span aria-hidden="true">/</span><span aria-current="page" className="tabular-nums">{order.orderNumber}</span></nav><PaymentFeedback order={order} result={result} onError={setError} />
     {!result && <div className="store-flow-heading"><p className="store-kicker">Your order</p><h1 className="store-editorial-title tabular-nums"><span className="inline-flex w-full min-w-0 items-center gap-2 align-middle sm:w-auto sm:max-w-full"><span className="min-w-0 truncate" title={order.orderNumber}>{order.orderNumber}</span><CopyValueButton label="Order ID" value={order.orderNumber}/></span></h1><p>Placed {new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</p></div>}
     <div className="store-order-meta"><div><small>Order status</small><StatusBadge value={order.status}/></div><div><small>Payment status</small><StatusBadge value={effectivePaymentStatus(order)} payment/></div><div><small>Order total</small><strong className="tabular-nums">{rupees(order.totalPaise)}</strong></div></div>

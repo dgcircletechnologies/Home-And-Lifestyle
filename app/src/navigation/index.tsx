@@ -59,7 +59,7 @@ export type StoreStackParams = {
     reason?: string;
   };
   OrderList: undefined;
-  OrderDetail: { orderId: string };
+  OrderDetail: { orderId: string; openReturn?: boolean };
   AddressList: undefined;
   AddressForm: { addressId?: string };
   ProfileEdit: undefined;

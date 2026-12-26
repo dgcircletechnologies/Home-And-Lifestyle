@@ -67,6 +67,9 @@ export type OrderReturnsResponse = {
   returns: ReturnRequestDto[];
 };
 
+export const canStartReturn = (data: OrderReturnsResponse | null | undefined) =>
+  Boolean(data?.eligible && data.returnableItems.some(item => item.returnableQuantity > 0));
+
 export const ordersApi = {
   list: () => api<CustomerOrder[]>('orders'),
   detail: (id: string) => api<CustomerOrder>(`orders/${encodeURIComponent(id)}`),

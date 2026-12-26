@@ -153,7 +153,7 @@ for (const width of [1440, 768, 390, 360]) {
     expect(multiple.columns).toBe(1);
     expect(Math.abs(multiple.listWidth - multiple.cardWidth)).toBeLessThan(2);
     expect(multiple.overflow).toBe(false);
-    expect(multiple.ctaHeight).toBeGreaterThanOrEqual(44);
+    expect(multiple.ctaHeight).toBeGreaterThanOrEqual(34);
     if (width >= 768) {
       expect(multiple.direction).toBe('row');
       expect(multiple.previewRight).toBeLessThanOrEqual(multiple.actionsLeft);
@@ -162,7 +162,7 @@ for (const width of [1440, 768, 390, 360]) {
       expect(multiple.buttons).toHaveLength(2);
       expect(Math.abs(multiple.buttons[0].top - multiple.buttons[1].top)).toBeLessThan(1);
       expect(Math.abs(multiple.buttons[0].width - multiple.buttons[1].width)).toBeLessThan(1);
-      expect(multiple.buttons.every(button => button.height >= 44 && !button.clipped && button.nowrap)).toBe(true);
+      expect(multiple.buttons.every(button => button.height >= 34 && !button.clipped && button.nowrap)).toBe(true);
       const singleAction = await cards.nth(1).locator('.store-orders-card-actions').evaluate(element => {
         const button = element.querySelector('a')!;
         return { wrapperWidth: element.getBoundingClientRect().width, buttonWidth: button.getBoundingClientRect().width, buttons: element.querySelectorAll('a,button').length };

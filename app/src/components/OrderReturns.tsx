@@ -1,10 +1,10 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import * as ImagePicker from 'expo-image-picker';
 import { theme } from '../config/theme';
-import { returnsApi, type OrderReturns as OrderReturnsData } from '../services/returnsApi';
+import { canStartReturn, returnsApi, type OrderReturns as OrderReturnsData } from '../services/returnsApi';
 import { AppButton } from './AppButton';
 import { AppText } from './AppText';
 import { formatInr } from './PriceDisplay';
@@ -14,7 +14,9 @@ const reasons = [
   ['SIZE_OR_COLOR_MISMATCH', 'Size or colour mismatch'], ['NOT_AS_EXPECTED', 'Not as expected'], ['OTHER', 'Other'],
 ] as const;
 const steps = ['REQUESTED', 'APPROVED', 'PICKUP_SCHEDULED', 'ITEM_RECEIVED', 'COMPLETED'];
-export function OrderReturns({ orderId, orderTotalPaise }: { orderId: string; orderTotalPaise: number }) {
+export function OrderReturns({ orderId, orderTotalPaise, initialOpen = false, onSubmitted }: {
+  orderId: string; orderTotalPaise: number; initialOpen?: boolean; onSubmitted?: () => void;
+}) {
   const [data, setData] = useState<OrderReturnsData | null>(null);
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<Record<string, number>>({});
@@ -24,8 +26,19 @@ export function OrderReturns({ orderId, orderTotalPaise }: { orderId: string; or
   const [proof, setProof] = useState<{ uri: string; fileName?: string | null; mimeType?: string | null }[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const load = useCallback(() => returnsApi.list(orderId).then(setData).catch(cause => setError(cause instanceof Error ? cause.message : 'Returns could not be loaded.')), [orderId]);
-  useFocusEffect(useCallback(() => { void load(); }, [load]));
+  const initialOpenHandled = useRef(false);
+  const load = useCallback(async () => {
+    try { const next = await returnsApi.list(orderId); setData(next); setError(''); return next; }
+    catch (cause) { setError(cause instanceof Error ? cause.message : 'Returns could not be loaded.'); return null; }
+  }, [orderId]);
+  useFocusEffect(useCallback(() => {
+    void load().then(next => {
+      if (initialOpen && !initialOpenHandled.current && canStartReturn(next)) {
+        initialOpenHandled.current = true;
+        setOpen(true);
+      }
+    });
+  }, [initialOpen, load]));
   const rawEstimate = data?.returnableItems.reduce((sum, item) => sum + Math.round(
     (item.effectiveLinePaidPaise * (selected[item.orderItemId] ?? 0)) / Math.max(1, item.orderedQuantity)), 0) ?? 0;
   const committed = data?.returns.filter(item => !['REJECTED', 'CANCELLED'].includes(item.status))
@@ -48,7 +61,7 @@ export function OrderReturns({ orderId, orderTotalPaise }: { orderId: string; or
       const images = await Promise.all(proof.map(asset => returnsApi.upload(orderId, asset).then(result => result.url)));
       await returnsApi.create(orderId, { items, reason, preferredResolution: resolution,
         ...(details.trim() ? { description: details.trim() } : {}), ...(images.length ? { images } : {}) });
-      setOpen(false); setSelected({}); setProof([]); await load();
+      setOpen(false); setSelected({}); setProof([]); await load(); onSubmitted?.();
     }
     catch (cause) { setError(cause instanceof Error ? cause.message : 'Return request could not be submitted.'); }
     finally { setBusy(false); }
@@ -61,7 +74,7 @@ export function OrderReturns({ orderId, orderTotalPaise }: { orderId: string; or
   };
   return <View style={{ gap: 12 }}>
     <Pressable accessibilityRole="button" onPress={() => { void load(); }} style={{ alignSelf: 'flex-end', paddingVertical: 5 }}><AppText variant="navLabel" style={{ color: theme.colors.caramelBrown }}>Refresh returns</AppText></Pressable>
-    {data?.eligible ? <AppButton onPress={() => setOpen(true)}>Return Items</AppButton> : data?.reasonIfIneligible ? <AppText variant="navLabel" style={{ color: theme.colors.softGrey }}>{data.reasonIfIneligible}</AppText> : null}
+    {canStartReturn(data) ? <AppButton onPress={() => setOpen(true)}>Return Items</AppButton> : data?.reasonIfIneligible ? <AppText variant="navLabel" style={{ color: theme.colors.softGrey }}>{data.reasonIfIneligible}</AppText> : null}
     {data?.returns.map(request => <View key={request.id} style={{ padding: 16, borderRadius: 18, backgroundColor: theme.colors.white,
       borderWidth: 1, borderColor: theme.colors.softBeige, gap: 8 }}>
       <AppText style={{ fontFamily: theme.fonts.manropeBold, color: theme.colors.charcoal }}>Return {request.returnNumber}</AppText>

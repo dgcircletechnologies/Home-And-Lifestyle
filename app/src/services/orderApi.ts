@@ -4,6 +4,7 @@ import type { CheckoutInput, Order, PaymentLaunch, PaymentResult } from '../type
 export const orderApi = {
   list: () => apiClient<Order[]>('orders'),
   detail: (id: string) => apiClient<Order>(`orders/${encodeURIComponent(id)}`),
+  cancel: (id: string, body: { reason: string; note?: string }) => apiClient(`orders/${encodeURIComponent(id)}/cancel`, { method: 'POST', body }),
   checkout: (body: CheckoutInput) => apiClient<PaymentLaunch>('orders/checkout', { method: 'POST', body }),
   retry: (id: string) => apiClient<PaymentLaunch>(`orders/${encodeURIComponent(id)}/retry-payment`, { method: 'POST' }),
   verify: (body: { orderId: string; razorpayOrderId: string; razorpayPaymentId: string; razorpaySignature: string }) => apiClient<PaymentResult>('payments/razorpay/verify', { method: 'POST', body }),

@@ -21,6 +21,7 @@ import { formatInr, PriceDisplay } from '../components/PriceDisplay';
 import { RazorpayCheckoutModal } from '../components/RazorpayCheckoutModal';
 import { StorefrontImage } from '../components/StorefrontVisuals';
 import { OrderReturns } from '../components/OrderReturns';
+import { CancelOrderModal } from '../components/CancelOrderModal';
 import { EditorialHeading } from '../components/EditorialHeading';
 
 const card = { backgroundColor: theme.colors.surface, padding: 16, borderRadius: theme.radii.xl,
@@ -57,6 +58,7 @@ export function OrderDetailScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
+  const [cancelOpen, setCancelOpen] = useState(false);
   const customer = auth.user?.role === 'CUSTOMER';
   const load = useCallback(async (refresh = false) => {
     if (!customer) return;
@@ -114,6 +116,7 @@ export function OrderDetailScreen() {
                   {canRetryPayment(order) ? <AppButton variant="accent"
                     loading={retry.busyId === order.id}
                     onPress={() => { void retry.retry(order.id); }}>Retry Payment</AppButton> : null}
+                  {order.canCancel ? <AppButton variant="outline" onPress={() => setCancelOpen(true)}>Cancel Order</AppButton> : null}
                   <OrderStatusTimeline order={order} />
                   {tracking.map(shipment => <View key={shipment.id} style={{ ...card,
                     backgroundColor: theme.colors.surfaceMuted }}>
@@ -165,7 +168,9 @@ export function OrderDetailScreen() {
                       </View> : null}
                     </View>)}
                   </View>
-                  <OrderReturns orderId={order.id} orderTotalPaise={order.totalPaise} />
+                  <OrderReturns orderId={order.id} orderTotalPaise={order.totalPaise}
+                    initialOpen={route.params.openReturn}
+                    onSubmitted={route.params.openReturn ? () => navigation.navigate('OrderList') : undefined} />
                   <AddressBlock title="Shipping Address" snapshot={order.shippingAddress} />
                   <AddressBlock title="Billing Address" snapshot={order.billingAddress} />
                   <View style={card}>
@@ -198,5 +203,7 @@ export function OrderDetailScreen() {
                 </ScrollView> : null}
     </View>
     <RazorpayCheckoutModal launch={retry.launch} onEvent={event => { void retry.onEvent(event); }} />
+    {cancelOpen && order ? <CancelOrderModal orderId={order.id} paidPaise={order.paidAmountPaise ?? 0}
+      onClose={() => setCancelOpen(false)} onCancelled={async () => { await load(true); }} /> : null}
   </View>;
 }

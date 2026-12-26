@@ -10,8 +10,11 @@ import { OrderStatusBadge } from './OrderStatusBadge';
 import { canRetryPayment, formatIst } from './orderDisplay';
 
 export type OrderCardProps = { order: Order; onView: (order: Order) => void;
-  onRetry?: (order: Order) => void; retryBusy?: boolean };
-export function OrderCard({ order, onView, onRetry, retryBusy = false }: OrderCardProps) {
+  onRetry?: (order: Order) => void; retryBusy?: boolean;
+  canReturn?: boolean; onCancel?: (order: Order) => void; onReturn?: (order: Order) => void };
+const actionContent = { minHeight: 34, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 9 };
+const actionText = { fontSize: 12, lineHeight: 16, fontFamily: theme.fonts.manropeSemiBold };
+export function OrderCard({ order, onView, onRetry, retryBusy = false, canReturn = false, onCancel, onReturn }: OrderCardProps) {
   return <View style={{ backgroundColor: theme.colors.surface, overflow: 'hidden',
     borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radii.xl,
     ...theme.shadows.card }}>
@@ -48,10 +51,17 @@ export function OrderCard({ order, onView, onRetry, retryBusy = false }: OrderCa
       <OrderStatusBadge status={order.status} />
       <OrderStatusBadge status={order.paymentStatus} payment />
     </View>
-    <View style={{ flexDirection: 'row', gap: 9, marginTop: 15 }}>
-      <AppButton variant="outline" size="sm" style={{ flex: 1 }} onPress={() => onView(order)}>View Details →</AppButton>
-      {onRetry && canRetryPayment(order) ? <AppButton variant="accent" size="sm" style={{ flex: 1 }}
+    <View style={{ flexDirection: 'row', gap: 8, marginTop: 15 }}>
+      <AppButton variant="outline" size="sm" style={{ flex: 1 }} contentStyle={actionContent} textStyle={actionText}
+        onPress={() => onView(order)}>View Details</AppButton>
+      {onRetry && canRetryPayment(order) ? <AppButton variant="accent" size="sm" style={{ flex: order.canCancel ? 1.16 : 1 }} contentStyle={actionContent} textStyle={actionText}
         loading={retryBusy} onPress={() => onRetry(order)}>Retry Payment</AppButton> : null}
+      {order.canCancel && onCancel ? <AppButton variant="outline" size="sm" style={{ flex: onRetry && canRetryPayment(order) ? 0.84 : 1 }}
+        contentStyle={{ ...actionContent, borderColor: 'rgba(229,72,77,0.5)', backgroundColor: theme.colors.white }}
+        textStyle={{ ...actionText, color: '#DC2626' }} onPress={() => onCancel(order)}>Cancel</AppButton> : null}
+      {canReturn && onReturn ? <AppButton variant="outline" size="sm" style={{ flex: 1 }}
+        contentStyle={{ ...actionContent, borderColor: theme.colors.sand, backgroundColor: theme.colors.cream }}
+        textStyle={{ ...actionText, color: '#4C341E' }} onPress={() => onReturn(order)}>Return</AppButton> : null}
     </View>
     </View>
   </View>;

@@ -1,14 +1,15 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { Animated, Pressable, type GestureResponderEvent } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { useWishlist } from '../state/WishlistContext';
 import { useReducedMotion } from './StorefrontVisuals';
 
-const heartPath = 'M12 21.35 10.55 20.03C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35Z';
+const heartPath = 'M12 21.2L3.5 12.7C1.5 10.7 1.5 7.4 3.5 5.4C5.5 3.4 8.8 3.4 10.8 5.4L12 6.6L13.2 5.4C15.2 3.4 18.5 3.4 20.5 5.4C22.5 7.4 22.5 10.7 20.5 12.7L12 21.2Z';
 
-export function WishlistHeart({ productId, name, size = 18 }: { productId: string; name: string; size?: number }) {
+export function WishlistHeart({ productId, name, size = 22 }: { productId: string; name: string; size?: number }) {
   const wishlist = useWishlist();
   const saved = wishlist.has(productId);
+  const gradientId = `heart-saved-${useId().replace(/[^a-zA-Z0-9-_]/g, '')}`;
   const scale = useRef(new Animated.Value(1)).current;
   const reduced = useReducedMotion();
   const press = (event: GestureResponderEvent) => {
@@ -22,21 +23,19 @@ export function WishlistHeart({ productId, name, size = 18 }: { productId: strin
   useEffect(() => () => scale.stopAnimation(), [scale]);
   return <Pressable accessibilityRole="button" accessibilityLabel={`${saved ? 'Remove' : 'Save'} ${name} ${saved ? 'from' : 'to'} wishlist`}
     accessibilityState={{ selected: saved }} onPress={press} hitSlop={6}
-    style={{ width: size >= 28 ? 44 : 36, height: size >= 28 ? 44 : 36, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' }}>
-    <Animated.View style={{ transform: [{ scale }], shadowColor: '#141414', shadowOpacity: 0.5,
-      shadowOffset: { width: 0, height: 3 }, shadowRadius: 3, elevation: 3 }}>
+    style={{ width: size >= 30 ? 48 : 40, height: size >= 30 ? 48 : 40, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' }}>
+    <Animated.View style={{ transform: [{ scale }] }}>
       <Svg width={size + 4} height={size + 4} viewBox="0 0 24 24">
         <Defs>
-          <LinearGradient id="heartSmoke" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor="#505050" stopOpacity="0.65" />
-            <Stop offset="1" stopColor="#141414" stopOpacity="0.86" />
-          </LinearGradient>
-          <LinearGradient id="heartRed" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor="#FF7777" /><Stop offset="0.42" stopColor="#DC2626" /><Stop offset="1" stopColor="#A8131B" />
+          <LinearGradient id={gradientId} gradientUnits="userSpaceOnUse" x1="2" y1="6" x2="22" y2="18">
+            <Stop offset="0%" stopColor="#FF002A" />
+            <Stop offset="38%" stopColor="#FF0A14" />
+            <Stop offset="72%" stopColor="#FF4500" />
+            <Stop offset="100%" stopColor="#FF6A00" />
           </LinearGradient>
         </Defs>
-        <Path d={heartPath} fill={saved ? 'url(#heartRed)' : 'url(#heartSmoke)'} stroke="#FFFFFF" strokeWidth="1.5" strokeLinejoin="round" />
-        <Path d="M5.6 6.2c1.2-1.7 3.2-1.5 4.3-.4" fill="none" stroke="#FFFFFF" strokeOpacity="0.6" strokeWidth="0.8" strokeLinecap="round" />
+        <Path d={heartPath} fill={saved ? `url(#${gradientId})` : '#000000'} fillOpacity={saved ? 1 : 0.25}
+          stroke={saved ? 'none' : '#FFFFFF'} strokeWidth={saved ? 0 : 1.5} strokeLinejoin="round" />
       </Svg>
     </Animated.View>
   </Pressable>;

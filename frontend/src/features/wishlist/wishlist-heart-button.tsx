@@ -7,15 +7,14 @@ const HEART_PATH =
 
 export function WishlistHeartIcon({
   saved,
-  size = 24,
+  size = 28,
   strokeWidth = 1.75,
 }: {
   saved: boolean;
   size?: number;
   strokeWidth?: number;
 }) {
-  const rawId = useId().replace(/:/g, '');
-  const unsavedGradId = `heart-unsaved-${rawId}`;
+  const rawId = useId().replace(/[^a-zA-Z0-9-_]/g, '');
   const savedGradId = `heart-saved-${rawId}`;
 
   return (
@@ -24,26 +23,20 @@ export function WishlistHeartIcon({
       viewBox="0 0 24 24"
       width={size}
       height={size}
-      className={`relative shrink-0 will-change-transform transition-[transform,filter] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-        saved
-          ? 'drop-shadow-[0_3px_6px_rgba(255,35,0,0.28)] group-hover/heart:drop-shadow-[0_6px_10px_rgba(255,35,0,0.38)]'
-          : 'drop-shadow-[0_2px_4px_rgba(0,0,0,0.34)] group-hover/heart:drop-shadow-[0_5px_8px_rgba(0,0,0,0.42)]'
-      } group-hover/heart:[transform:translateY(-2px)_scale(1.15)] group-active/heart:[transform:scale(0.92)_translateY(0)] motion-reduce:transition-none motion-reduce:[transform:none]`}
+      className="relative shrink-0 will-change-transform transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/heart:[transform:translateY(-2px)_scale(1.15)] motion-reduce:transition-none motion-reduce:[transform:none]"
     >
       <defs>
-        <linearGradient id={unsavedGradId} x1="20%" y1="15%" x2="85%" y2="85%">
-          <stop offset="0%" stopColor="rgba(32, 32, 32, 0.40)" />
-          <stop offset="100%" stopColor="rgba(10, 10, 10, 0.58)" />
-        </linearGradient>
-        <linearGradient id={savedGradId} x1="20%" y1="15%" x2="85%" y2="85%">
-          <stop offset="0%" stopColor="#FF002B" />
-          <stop offset="50%" stopColor="#FF1A1A" />
-          <stop offset="100%" stopColor="#FF5500" />
+        <linearGradient id={savedGradId} gradientUnits="userSpaceOnUse" x1="2" y1="6" x2="22" y2="18">
+          <stop offset="0%" stopColor="#FF002A" />
+          <stop offset="38%" stopColor="#FF0A14" />
+          <stop offset="72%" stopColor="#FF4500" />
+          <stop offset="100%" stopColor="#FF6A00" />
         </linearGradient>
       </defs>
       <path
         d={HEART_PATH}
-        fill={saved ? `url(#${savedGradId})` : `url(#${unsavedGradId})`}
+        fill={saved ? `url(#${savedGradId})` : '#000000'}
+        fillOpacity={saved ? 1 : 0.25}
         stroke={saved ? 'none' : '#FFFFFF'}
         strokeWidth={saved ? 0 : strokeWidth}
         strokeLinejoin="round"
@@ -56,7 +49,7 @@ export function WishlistHeartButton({
   productId,
   name,
   className = '',
-  iconSize = 24,
+  iconSize = 28,
   strokeWidth = 1.75,
 }: {
   productId: string;

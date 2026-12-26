@@ -16,12 +16,14 @@ import {
   Truck,
   XCircle,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { rupees } from '../store/catalog';
 import { StorePhoto } from '../store/storefront-ui';
 import { StoreCTA } from '../store/store-cta';
-import { ordersApi, type CustomerOrder } from './orders-api';
+import { canStartReturn, ordersApi, type CustomerOrder, type OrderReturnsResponse } from './orders-api';
 import { effectivePaymentStatus, RetryPayment, StatusBadge } from './order-detail';
+import { CancelOrderModal } from './cancel-order-modal';
+import { ReturnModal } from './return-modal';
 
 type StatusPillStyle = {
   bg: string;
@@ -72,15 +74,30 @@ export function OrdersPage() {
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [returnsByOrder, setReturnsByOrder] = useState<Record<string, OrderReturnsResponse>>({});
+  const [cancelOrder, setCancelOrder] = useState<CustomerOrder | null>(null);
+  const [returnOrder, setReturnOrder] = useState<CustomerOrder | null>(null);
 
-  useEffect(() => {
-    let live = true;
-    ordersApi.list()
-      .then(rows => { if (live) setOrders(rows); })
-      .catch(reason => { if (live) setError(reason instanceof Error ? reason.message : 'Orders could not be loaded.'); })
-      .finally(() => { if (live) setLoading(false); });
-    return () => { live = false; };
+  const load = useCallback(async () => {
+    try {
+      const rows = await ordersApi.list();
+      setOrders(rows);
+      setError('');
+      setLoading(false);
+      const delivered = rows.filter(order => order.status === 'DELIVERED');
+      const results = await Promise.allSettled(delivered.map(order => ordersApi.getReturns(order.id)));
+      const next: Record<string, OrderReturnsResponse> = {};
+      results.forEach((result, index) => {
+        if (result.status === 'fulfilled') next[delivered[index].id] = result.value;
+      });
+      setReturnsByOrder(next);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Orders could not be loaded.');
+    } finally {
+      setLoading(false);
+    }
   }, []);
+  useEffect(() => { void load(); }, [load]);
 
   return (
     <div className="store-order-page store-orders-page mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
@@ -197,10 +214,12 @@ export function OrdersPage() {
                   </div>
 
                   <div className="store-orders-card-actions">
-                    <Link href={`/account/orders/${order.id}`} className="btn-primary-gradient store-orders-view-details inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 font-semibold">
-                      View Details <ArrowRight size={16} aria-hidden="true" />
+                    <Link href={`/account/orders/${order.id}`} className="btn-primary-gradient store-orders-view-details inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold">
+                      View Details <ArrowRight size={14} aria-hidden="true" className="hidden sm:block" />
                     </Link>
-                    <RetryPayment order={order} onError={setError} />
+                    <RetryPayment order={order} onError={setError} className="store-orders-retry" />
+                    {order.canCancel && <button type="button" className="store-orders-cancel" onClick={() => setCancelOrder(order)}>Cancel</button>}
+                    {canStartReturn(returnsByOrder[order.id]) && <button type="button" className="store-orders-return" onClick={() => setReturnOrder(order)}>Return</button>}
                   </div>
                 </div>
               </article>
@@ -214,6 +233,11 @@ export function OrdersPage() {
           <StoreCTA href="/shop">Shop All</StoreCTA>
         </div>
       )}
+      {cancelOrder && <CancelOrderModal orderId={cancelOrder.id} paidPaise={cancelOrder.paidAmountPaise ?? 0} onClose={() => setCancelOrder(null)} onCancelled={async () => {
+        setOrders(current => current.map(row => row.id === cancelOrder.id ? { ...row, status: 'CANCELLED', canCancel: false } : row));
+        await load();
+      }} />}
+      {returnOrder && returnsByOrder[returnOrder.id] && <ReturnModal orderId={returnOrder.id} items={returnsByOrder[returnOrder.id].returnableItems} uploadsEnabled={returnsByOrder[returnOrder.id].uploadsEnabled} onClose={() => setReturnOrder(null)} onSubmitted={load} />}
     </div>
   );
 }
