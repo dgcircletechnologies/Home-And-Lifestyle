@@ -12,6 +12,7 @@ import { AppText } from '../components/AppText';
 import { BreadcrumbHeader } from '../components/BreadcrumbHeader';
 import { FormField } from '../components/FormField';
 import { LoadingState } from '../components/LoadingState';
+import { ProfileSkeleton } from '../components/Skeletons';
 import { useTabBarClearance } from '../components/TabBar';
 
 export function ProfileEditScreen() {
@@ -49,7 +50,7 @@ export function ProfileEditScreen() {
       { label: 'Profile Details' },
     ]} />
     <View style={{ flex: 1 }}><AmbientBackdrop variant="quiet" />
-      {auth.isRestoring ? <LoadingState label="Loading your profile…" />
+      {auth.isRestoring ? <ProfileSkeleton />
         : auth.user?.role !== 'CUSTOMER' ? <View style={{ padding: 16, gap: 12 }}>
             <AppText variant="sectionHeading">Sign in to see your profile</AppText>
             <AppButton variant="primary" onPress={() => navigation.navigate('Login',

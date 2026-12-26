@@ -14,6 +14,7 @@ import { BreadcrumbHeader } from '../components/BreadcrumbHeader';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
+import { AddressListSkeleton } from '../components/Skeletons';
 import { useTabBarClearance } from '../components/TabBar';
 import { EditorialHeading } from '../components/EditorialHeading';
 
@@ -52,13 +53,13 @@ export function AddressListScreen() {
       { label: 'Addresses' },
     ]} />
     <View style={{ flex: 1 }}><AmbientBackdrop variant="quiet" />
-      {isRestoring ? <LoadingState label="Checking your account…" />
+      {isRestoring ? <AddressListSkeleton count={3} />
         : !isAuthenticated ? <View style={{ padding: 16, flex: 1 }}>
             <EmptyState title="Sign in to manage addresses"
               message="Save your delivery details for a smoother checkout."
               actionLabel="Sign In" onAction={login} />
           </View>
-          : loading && !addresses.length ? <LoadingState label="Loading addresses…" />
+          : loading && !addresses.length ? <AddressListSkeleton count={3} />
             : error && !addresses.length ? <ErrorState title="Unable to load addresses" message={error}
                 onRetry={() => { void load(); }} />
               : <ScrollView showsVerticalScrollIndicator={false}

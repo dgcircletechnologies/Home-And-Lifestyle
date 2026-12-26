@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom';
 import { AddressForm } from './address-form';
 import { addressesApi, addressLines, type Address } from './addresses-api';
 import { StoreCTA } from '../store/store-cta';
+import { AddressGridSkeleton } from '../../components/Skeletons';
 
 export function AddressesPage() {
   const [addresses, setAddresses] = useState<Address[]>([]);
@@ -49,7 +50,7 @@ export function AddressesPage() {
     </div>
     {notice && <p role="status" className="store-form-success">{notice}</p>}
     {error && <p role="alert" className="store-form-error">{error} <button type="button" onClick={() => void load()}>Retry</button></p>}
-    {loading ? <p role="status">Loading your addresses…</p> : <>
+    {loading ? <AddressGridSkeleton count={3} /> : <>
       {addresses.length > 0 ? <div className="store-address-list">{addresses.map(address => <article key={address.id} className="store-address-card" data-default={address.isDefault}>
         <div className="store-address-card-content"><div className="store-address-card-top"><span>{address.label ?? 'Address'}</span>{address.isDefault && <strong>Default</strong>}</div><h2>{address.fullName}</h2>{addressLines(address).map(line => <p key={line}>{line}</p>)}<p>+91 {address.phone}</p></div>
         <div className="store-address-card-actions mt-auto flex flex-wrap items-center gap-2.5 border-t border-[#E5D6C4]/70 pt-4">

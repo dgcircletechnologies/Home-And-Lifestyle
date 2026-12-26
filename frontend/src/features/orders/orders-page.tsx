@@ -2,6 +2,8 @@
 
 import { StoreItalicLastWord } from '../../components/editorial-heading';
 import { CopyValueButton } from '../../components/payment-status';
+import { OrderListSkeleton } from '../../components/Skeletons';
+import { useReportPageLoading } from '../../components/page-load-context';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -94,6 +96,8 @@ export function OrdersPage() {
   const [sortOpen, setSortOpen] = useState(false);
   const sortRef = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  useReportPageLoading(loading && orders.length === 0);
   const [error, setError] = useState('');
   const [returnsByOrder, setReturnsByOrder] = useState<Record<string, OrderReturnsResponse>>({});
   const [cancelOrder, setCancelOrder] = useState<CustomerOrder | null>(null);
@@ -131,7 +135,8 @@ export function OrdersPage() {
 
   const activeSortLabel = ORDER_SORT_OPTIONS.find(option => option.value === sortBy)?.label ?? 'Newest First';
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (isRefresh = false) => {
+    if (isRefresh) setRefreshing(true);
     try {
       const rows = await ordersApi.list();
       setOrders(rows);
@@ -148,6 +153,7 @@ export function OrdersPage() {
       setError(reason instanceof Error ? reason.message : 'Orders could not be loaded.');
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   }, []);
   useEffect(() => { void load(); }, [load]);
@@ -227,11 +233,11 @@ export function OrdersPage() {
         )}
       </div>
       {loading ? (
-        <p role="status">Loading your orders…</p>
+        <OrderListSkeleton count={3} />
       ) : error ? (
         <p role="alert" className="store-form-error">{error}</p>
       ) : sortedOrders.length ? (
-        <div className="store-orders-list grid grid-cols-1 gap-5 md:gap-6">
+        <div className={`store-orders-list grid grid-cols-1 gap-5 md:gap-6 transition-opacity duration-200 ${refreshing ? 'opacity-65 pointer-events-none' : ''}`}>
           {sortedOrders.map(order => {
             const firstLine = order.lines[0];
             const pieceCount = order.lines.reduce((total, line) => total + line.quantity, 0);
@@ -350,9 +356,9 @@ export function OrdersPage() {
       )}
       {cancelOrder && <CancelOrderModal orderId={cancelOrder.id} paidPaise={cancelOrder.paidAmountPaise ?? 0} onClose={() => setCancelOrder(null)} onCancelled={async () => {
         setOrders(current => current.map(row => row.id === cancelOrder.id ? { ...row, status: 'CANCELLED', canCancel: false } : row));
-        await load();
+        await load(true);
       }} />}
-      {returnOrder && returnsByOrder[returnOrder.id] && <ReturnModal orderId={returnOrder.id} items={returnsByOrder[returnOrder.id].returnableItems} uploadsEnabled={returnsByOrder[returnOrder.id].uploadsEnabled} onClose={() => setReturnOrder(null)} onSubmitted={load} />}
+      {returnOrder && returnsByOrder[returnOrder.id] && <ReturnModal orderId={returnOrder.id} items={returnsByOrder[returnOrder.id].returnableItems} uploadsEnabled={returnsByOrder[returnOrder.id].uploadsEnabled} onClose={() => setReturnOrder(null)} onSubmitted={() => load(true)} />}
     </div>
   );
 }

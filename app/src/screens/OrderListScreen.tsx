@@ -16,6 +16,7 @@ import { BreadcrumbHeader } from '../components/BreadcrumbHeader';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
+import { OrderListSkeleton } from '../components/Skeletons';
 import { OrderCard } from '../components/OrderCard';
 import { CancelOrderModal } from '../components/CancelOrderModal';
 import { RazorpayCheckoutModal } from '../components/RazorpayCheckoutModal';
@@ -84,14 +85,14 @@ export function OrderListScreen() {
       { label: 'My Orders' },
     ]} />
     <View style={{ flex: 1 }}><AmbientBackdrop variant="quiet" />
-      {auth.isRestoring ? <LoadingState label="Loading your orders…" />
+      {auth.isRestoring ? <OrderListSkeleton count={3} />
         : !customer ? <View style={{ flex: 1, padding: 16 }}>
             <EmptyState title="Sign in to see your orders"
               message="Your purchases and delivery progress live here."
               actionLabel="Sign In" onAction={() => navigation.navigate('Login',
                 { returnTo: { screen: 'OrderList' } })} />
           </View>
-          : loading && !orders.length ? <LoadingState label="Loading your orders…" />
+          : loading && !orders.length ? <OrderListSkeleton count={3} />
             : error && !orders.length ? <ErrorState title="Unable to load orders"
                 message={error} onRetry={() => { void load(); }} />
               : <ScrollView showsVerticalScrollIndicator={false}

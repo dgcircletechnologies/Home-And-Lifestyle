@@ -1996,8 +1996,19 @@ small, [role=alert] { color: #a12f26; }
 .branded-loader-title { opacity: 0; animation: branded-title-rise 550ms cubic-bezier(0.16, 1, 0.3, 1) 60ms both; }
 .branded-loader-quote-wrap { opacity: 0; animation: branded-quote-in 500ms cubic-bezier(0.16, 1, 0.3, 1) 220ms both; }
 .branded-loader-shimmer { animation: branded-shimmer 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+@keyframes skeleton-shimmer-sweep {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.skeleton-shimmer {
+  background-color: #EFE5D8;
+  background-image: linear-gradient(90deg, #EFE5D8 0%, #FAF6F1 50%, #EFE5D8 100%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer-sweep 1.5s ease-in-out infinite;
+}
 @media (prefers-reduced-motion: reduce) {
   .branded-loader { transition: none !important; }
+  .skeleton-shimmer { animation: none !important; background-image: none !important; background-color: #EFE5D8 !important; }
   .branded-blob-1, .branded-blob-2, .branded-blob-3, .branded-bubble-1, .branded-bubble-2, .branded-bubble-3, .branded-loader-pulse, .branded-loader-arc-outer, .branded-loader-arc-inner, .branded-loader-title, .branded-loader-quote-wrap, .branded-loader-shimmer { animation: none !important; opacity: 1 !important; transform: none !important; }
   .branded-bubble-3 { transform: translateX(-50%) !important; }
 }

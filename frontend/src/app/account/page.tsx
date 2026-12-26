@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Avatar } from '../../components/avatar';
 import { useAuth } from '../../features/auth/provider';
+import { ProfileCardSkeleton } from '../../components/Skeletons';
 
 const sections = [
   { href: '/account/profile', title: 'Profile Details', description: 'Personal info, phone, gender, date of birth & photo.', Icon: UserRound },
@@ -28,7 +29,7 @@ export default function Account() {
     catch { setError('Sign out could not reach the server. Please try again.'); }
     finally { setBusy(false); }
   };
-  if (!auth.user) return <div className="store-account-page store-account-hub max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12"><p role="status">Loading your account…</p></div>;
+  if (!auth.user) return <div className="store-account-page store-account-hub max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12"><ProfileCardSkeleton /></div>;
   return (
     <div className="store-account-page store-account-hub max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
       <nav className="store-breadcrumb" aria-label="Breadcrumb">

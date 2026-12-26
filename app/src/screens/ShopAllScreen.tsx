@@ -13,6 +13,7 @@ import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { FilterModal } from '../components/FilterModal';
 import { LoadingState } from '../components/LoadingState';
+import { ProductGridSkeleton } from '../components/Skeletons';
 import { PaginationControls } from '../components/PaginationControls';
 import { ProductCard } from '../components/ProductCard';
 import { SortModal } from '../components/SortModal';
@@ -54,7 +55,7 @@ export function ShopAllScreen() {
         onOpenSort={() => setSortOpen(true)} scopeLabel={scope.collection ? `Collection: ${title}` : undefined}
         onRemoveFilter={(key, value) => browse.setFilters(previous => removeBrowseFilter(previous, key, value))}
         onClearAll={() => browse.setFilters({})} />
-      {browse.loading && !browse.page ? <LoadingState label="Finding pieces…" />
+      {browse.loading && !browse.refreshing ? <ProductGridSkeleton count={6} />
         : browse.error && !browse.page ? <ErrorState title="Couldn’t load the catalogue" message={browse.error}
           onRetry={() => { void browse.reload(); }} />
           : <FlatList data={browse.items} keyExtractor={item => item.id} numColumns={2}

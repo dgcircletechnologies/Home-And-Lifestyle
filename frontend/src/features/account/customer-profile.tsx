@@ -4,10 +4,11 @@ import Link from 'next/link';
 import { StoreItalicLastWord } from '../../components/editorial-heading';
 import { useAuth } from '../auth/provider';
 import { ProfileDetailsCard } from './profile-details-card';
+import { ProfileCardSkeleton } from '../../components/Skeletons';
 
 export function CustomerProfile() {
   const auth = useAuth();
-  if (!auth.user) return <div className="store-account-page"><p role="status">Loading your profile…</p></div>;
+  if (!auth.user) return <div className="store-account-page store-profile-page"><ProfileCardSkeleton /></div>;
 
   return (
     <div className="store-account-page store-profile-page">

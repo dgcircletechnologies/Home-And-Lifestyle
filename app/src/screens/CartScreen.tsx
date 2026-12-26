@@ -12,6 +12,7 @@ import { CouponOffersSheet } from '../components/CouponOffersSheet';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
+import { CartPageSkeleton } from '../components/Skeletons';
 import { OrderSummaryCard } from '../components/OrderSummaryCard';
 import { useTabBarClearance } from '../components/TabBar';
 import { useCart } from '../state/CartContext';
@@ -60,7 +61,7 @@ export function CartScreen() {
     <View style={{ flex: 1 }}>
       <AmbientBackdrop variant="quiet" />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        {cart.isLoading && !cart.summary ? <LoadingState label="Reviewing your cart…" />
+        {cart.isLoading && !cart.summary ? <CartPageSkeleton />
           : cart.error && !cart.summary ? <ErrorState title="Unable to load your cart" message={cart.error}
               onRetry={() => { void cart.refresh(); }} />
             : <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}

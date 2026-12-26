@@ -4,6 +4,7 @@ import { StoreItalicLastWord } from '../../components/editorial-heading';
 import { StoreBreadcrumb } from '../../components/store-breadcrumb';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { ProductGridSkeleton } from '../../components/Skeletons';
 import { useReportPageLoading } from '../../components/page-load-context';
 import { ArrowDownUp, ArrowUpDown, Check, ChevronDown, SlidersHorizontal, X } from 'lucide-react';
 import { DrawerAmbientAccents } from '../../components/storefront-ambient-backdrop';
@@ -303,7 +304,7 @@ export function ShopAllPage({ categorySlug, collectionSlug }: { categorySlug?: s
       </div>
     )}
     {categoryError || (error && loadedQuery === query) ? <div className="store-empty" role="alert"><h2 className="store-section-emphasis"><StoreItalicLastWord text={`Couldn’t load ${categorySlug ? 'this category' : 'the catalogue'}`}/></h2><button onClick={() => { setCategoryError(false); setRetry(n => n + 1); }}>Try again</button><button onClick={() => router.push('/shop')}>Reset view</button></div>
-      : loadingResults && !data ? <div className="store-product-grid relative z-0" aria-label="Loading products">{Array.from({ length: 8 }, (_, i) => <div className="shop-skeleton" key={i}><div/><span/><span/></div>)}</div>
+      : loadingResults && !data ? <ProductGridSkeleton count={8} />
       : data?.items.length ? <><div className="store-product-grid relative z-0" aria-busy={loadingResults}>{data.items.map(product => <ProductCard key={product.id} product={product} shop/>)}</div>{data.totalPages > 1 && <nav className="shop-pagination" aria-label="Product pages"><button disabled={displayPage === 1} onClick={() => { scrollOnLoad.current = true; navigate(next => next.set('page', String(displayPage - 1))); }}>Previous</button>{pageNumbers(displayPage, data.totalPages).map((number, index, list) => <span key={number}>{index > 0 && number - list[index - 1] > 1 && <span aria-hidden="true">…</span>}<button aria-current={number === displayPage ? 'page' : undefined} aria-label={`Page ${number}`} onClick={() => { scrollOnLoad.current = true; navigate(next => next.set('page', String(number))); }}>{number}</button></span>)}<button disabled={displayPage === data.totalPages} onClick={() => { scrollOnLoad.current = true; navigate(next => next.set('page', String(displayPage + 1))); }}>Next</button></nav>}</>
         : <div className="store-empty"><h2 className="store-section-emphasis"><StoreItalicLastWord text={submittedSearch ? `No products found for “${submittedSearch}”` : active ? 'No products match these filters' : 'No products yet'}/></h2><p>{submittedSearch ? 'Try another product name, category, tag, or SKU.' : active ? 'Try clearing a filter to see more pieces.' : 'The public catalogue is empty right now.'}</p>{active && <button onClick={clear}>Clear filters</button>}{submittedSearch && <button type="button" onClick={() => router.push('/shop')}>Browse all products</button>}</div>}
     {drawer !== 'closed' && <div className={`shop-filter-layer ${drawer === 'open' ? 'is-open' : 'is-closing'}`} onTransitionEnd={event => { if (drawer === 'closing' && event.target === event.currentTarget) setDrawer('closed'); }}>

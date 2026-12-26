@@ -11,6 +11,7 @@ import { BreadcrumbHeader } from '../components/BreadcrumbHeader';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
+import { ProductGridSkeleton } from '../components/Skeletons';
 import { ProductCard } from '../components/ProductCard';
 import { BrowseBottomBar, BrowseToolbar } from '../components/BrowseToolbar';
 import { FilterModal } from '../components/FilterModal';
@@ -181,7 +182,7 @@ export function CategoryProductsScreen() {
         onOpenSort={() => setSortOpen(true)}
         onRemoveFilter={(key, value) => setFilters(previous => removeBrowseFilter(previous, key, value))}
         onClearAll={() => setFilters({})} /> : null}
-      {loading && !detail ? <LoadingState label="Finding pieces…" />
+      {loading && !refreshing ? <ProductGridSkeleton count={6} />
         : error ? <ErrorState title="Unable to load category" message={error} onRetry={() => { void load(); }} />
           : detail ? <FlatList data={products} keyExtractor={product => product.id} numColumns={2}
             showsVerticalScrollIndicator={false} columnWrapperStyle={{ gap: 12 }}
@@ -196,7 +197,7 @@ export function CategoryProductsScreen() {
             ListFooterComponent={<PaginationControls page={page?.page ?? 1} totalPages={page?.totalPages ?? 0}
               loading={loadingMore} error={moreError} onLoadMore={() => { void loadMore(); }} />}
             renderItem={({ item }) => <ProductCard product={item} style={{ width: cardWidth }} />} />
-            : <LoadingState label="Finding category…" />}
+            : <ProductGridSkeleton count={6} />}
     </View>
     {detail && !error ? <BrowseBottomBar filters={filters} sort={sort} onOpenFilters={() => setFilterOpen(true)} onOpenSort={() => setSortOpen(true)} /> : null}
     <FilterModal visible={filterOpen} value={filters} facets={facets} highestPricePaise={page?.highestPricePaise} lockedCategory={slug}
