@@ -6,7 +6,7 @@ import { theme } from '../config/theme';
 import type { StoreStackParams } from '../navigation';
 import type { Product } from '../types';
 import { AppText } from './AppText';
-import { PriceDisplay } from './PriceDisplay';
+import { ProductCardPriceRow } from './ProductCard';
 import { MutedStoreVideo, StorefrontImage, productPrice, useReducedMotion } from './StorefrontVisuals';
 
 export type ReelVideoCardProps = {
@@ -45,7 +45,7 @@ export function ReelVideoCard({ product, active = false, style }: ReelVideoCardP
     </View>
     <View style={{ alignItems: 'center', paddingHorizontal: 12, paddingTop: 5, paddingBottom: 11, gap: 2 }}>
       <AppText variant="cardTitle" numberOfLines={1} ellipsizeMode="tail" style={{ textAlign: 'center', width: '100%' }}>{product.name}</AppText>
-      <PriceDisplay {...productPrice(product)} style={{ justifyContent: 'center' }} />
+      <ProductCardPriceRow {...productPrice(product)} />
     </View>
   </Pressable>;
 }

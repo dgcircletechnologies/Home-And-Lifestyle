@@ -58,6 +58,17 @@ export function DrawerAmbientAccents() {
   );
 }
 
+export function StorePageCornerLeaves() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none md:hidden">
+      <span className="absolute -left-5 -top-5 h-40 w-32 rotate-12 text-store-taupe opacity-[0.11]"><BotanicalLeafSvg /></span>
+      <span className="absolute -right-5 -top-5 h-40 w-32 -scale-x-100 -rotate-12 text-store-taupe opacity-[0.11]"><BotanicalLeafSvg /></span>
+      <span className="absolute -bottom-5 -left-5 h-40 w-32 -scale-y-100 -rotate-12 text-store-taupe opacity-[0.11]"><BotanicalLeafSvg /></span>
+      <span className="absolute -bottom-5 -right-5 h-40 w-32 -scale-x-100 -scale-y-100 rotate-12 text-store-taupe opacity-[0.11]"><BotanicalLeafSvg /></span>
+    </div>
+  );
+}
+
 export function DropdownAmbientAccent() {
   return (
     <div

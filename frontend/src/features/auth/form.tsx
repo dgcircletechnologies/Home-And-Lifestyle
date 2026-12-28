@@ -47,11 +47,11 @@ export function AuthForm({ register = false }: { register?: boolean }) {
     { label: 'One special character (!@#$...)', met: /[^A-Za-z0-9]/.test(passwordValue) },
   ];
   const allPasswordRulesMet = passwordRules.every((rule) => rule.met);
-  const showPasswordSuggestions = register && isPasswordFocused && passwordValue.length > 0 && !allPasswordRulesMet;
+  const showPasswordSuggestions = register && isPasswordFocused && !allPasswordRulesMet;
   const passwordsMatch = confirmValue === passwordValue;
   const showConfirmMatch = register && confirmValue.length > 0 && (isConfirmFocused || confirmValue !== passwordValue);
-  return <AuthShell compact={register} title={register ? 'Make Yourself At Home.' : 'Welcome Back'} editorialTitle={!register} intro={register ? 'Create your account to begin. We’ll email you an activation link before you sign in.' : 'Sign in to continue making yourself at home.'}>
-    <form className={register ? 'grid gap-2.5' : 'grid gap-5'} noValidate onSubmit={submit}>
+  return <AuthShell compact={register} signup={register} title={register ? 'Make Yourself At Home.' : 'Welcome Back'} editorialTitle={!register} intro={register ? 'Create your account to begin. We’ll email you an activation link before you sign in.' : 'Sign in to continue making yourself at home.'}>
+    <form className={register ? 'signup-form grid gap-[clamp(0.4rem,1.25dvh,0.8rem)]' : 'grid gap-5'} noValidate onSubmit={submit}>
       {register && <FormField id="name" name="name" label="Full name" type="text" required maxLength={100} autoComplete="name" error={fields.name?.join(' ')} />}
       <FormField id="email" name="email" label="Email address" type="email" required maxLength={254} autoComplete="email" inputMode="email" error={fields.email?.join(' ')} />
       {register ? (
@@ -88,7 +88,7 @@ export function AuthForm({ register = false }: { register?: boolean }) {
           {showPasswordSuggestions && (
             <div
               aria-live="polite"
-              className="mt-2 grid grid-cols-1 gap-x-3 gap-y-1 rounded-xl border border-[#E5D6C4]/70 bg-[#FAF6F1] px-3 py-2 text-[12px] sm:grid-cols-2"
+              className="signup-password-rules mt-2 grid grid-cols-1 gap-x-3 gap-y-1 rounded-xl border border-[#E5D6C4]/70 bg-[#FAF6F1] px-3 py-2 text-[12px] sm:grid-cols-2"
             >
               {passwordRules.map((rule) => (
                 <div key={rule.label} className="flex items-center gap-1.5">
@@ -134,8 +134,8 @@ export function AuthForm({ register = false }: { register?: boolean }) {
       {error && <div ref={errorSummary} tabIndex={-1} className="outline-none"><StatusMessage>{error.message}</StatusMessage></div>}
       {error?.code === 'EMAIL_NOT_VERIFIED' && <Link className="-mt-2 text-sm font-semibold text-[var(--hl-primary)]" href="/check-email">Resend activation email</Link>}
       {error?.code === 'EMAIL_ALREADY_REGISTERED' && <Link className="text-sm font-semibold text-[var(--hl-primary)]" href="/check-email">Need a verification email?</Link>}
-      <Button type="submit" busy={busy} className={register ? 'mt-0.5 min-h-10 h-10 w-full' : 'mt-1 w-full'}>{busy ? (register ? 'Creating account…' : 'Signing in…') : (register ? 'Create account' : 'Sign in')}</Button>
+      <Button type="submit" busy={busy} className={register ? 'mt-0.5 w-full' : 'mt-1 w-full'}>{busy ? (register ? 'Creating account…' : 'Signing in…') : (register ? 'Create account' : 'Sign in')}</Button>
     </form>
-    <p className={`${register ? 'mt-3.5 pt-3' : 'mt-8 pt-6'} border-t border-[var(--hl-border)] text-sm text-[var(--hl-muted)]`}>{register ? 'Already have an account?' : 'New to Home & Lifestyle?'} <Link className="font-semibold text-[var(--hl-primary)]" href={(register ? '/login' : '/register') + returnQuery}>{register ? 'Sign in' : 'Create an account'}</Link></p>
+    <p className={`${register ? 'signup-login-row mt-3.5 pt-3' : 'mt-8 pt-6'} border-t border-[var(--hl-border)] text-sm text-[var(--hl-muted)]`}>{register ? 'Already have an account?' : 'New to Home & Lifestyle?'} <Link className="font-semibold text-[var(--hl-primary)]" href={(register ? '/login' : '/register') + returnQuery}>{register ? 'Sign in' : 'Create an account'}</Link></p>
   </AuthShell>;
 }

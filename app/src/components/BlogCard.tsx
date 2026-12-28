@@ -21,17 +21,17 @@ function BlogTopicBadge({ topic }: { topic: string }) {
     return () => sheen.stop();
   }, [progress, reducedMotion]);
   const sheenX = progress.interpolate({ inputRange: [0, 1], outputRange: [-32, width + 32] });
-  return <LinearGradient pointerEvents="none" colors={['#E5D6C4', '#D5BCA1', '#C6A989']}
+  return <LinearGradient pointerEvents="none" colors={['#E8DBC9', '#DFCEB8', '#D5BCA1']}
     locations={[0, 0.55, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
     onLayout={event => { const next = event.nativeEvent.layout.width; if (next !== width) setWidth(next); }}
     style={{ position: 'absolute', top: 12, left: 12, maxWidth: '85%', overflow: 'hidden',
-      borderRadius: 6, borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)',
-      paddingHorizontal: 10, paddingVertical: 4, elevation: 4 }}>
+      borderRadius: 6, borderWidth: 0,
+      paddingHorizontal: 10, paddingVertical: 4 }}>
     {!reducedMotion && <Animated.View style={{ position: 'absolute', top: -10, bottom: -10,
       width: 20, backgroundColor: 'rgba(255,255,255,0.22)',
       transform: [{ translateX: sheenX }, { rotate: '20deg' }] }} />}
     <AppText numberOfLines={1} style={{ fontFamily: theme.fonts.manropeBold, fontSize: 11,
-      lineHeight: 14, color: '#25221F' }}>{topic}</AppText>
+      lineHeight: 14, color: '#B91C1C' }}>{topic}</AppText>
   </LinearGradient>;
 }
 export function BlogCard({ post, onPress }: BlogCardProps) {

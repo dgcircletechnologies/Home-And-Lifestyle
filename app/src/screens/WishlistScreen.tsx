@@ -8,11 +8,10 @@ import { useWishlist } from '../state/WishlistContext';
 import { useCart } from '../state/CartContext';
 import { AppText } from '../components/AppText';
 import { BreadcrumbHeader } from '../components/BreadcrumbHeader';
-import { PriceDisplay } from '../components/PriceDisplay';
 import { StorefrontImage } from '../components/StorefrontVisuals';
 import { WishlistHeart } from '../components/WishlistHeart';
 import { WishlistGridSkeleton } from '../components/Skeletons';
-import { ProductOfferRibbon, ProductRatingBadge } from '../components/ProductCard';
+import { ProductCardPriceRow, ProductOfferRibbon, ProductRatingBadge } from '../components/ProductCard';
 import { useTabBarClearance } from '../components/TabBar';
 import { EditorialHeading } from '../components/EditorialHeading';
 
@@ -50,7 +49,7 @@ export function WishlistScreen() {
           </Pressable>
           <ProductRatingBadge product={item.product} />
         </View>
-        <View style={{ paddingHorizontal: 12, paddingTop: 14, paddingBottom: 12, gap: 6 }}><AppText variant="cardTitle" numberOfLines={1} ellipsizeMode="tail" style={{ fontSize: 13, lineHeight: 17 }}>{item.product.name}</AppText><View style={{ marginTop: 8, marginBottom: 8 }}><PriceDisplay price={item.product.minPricePaise} originalPrice={item.product.compareAtPricePaise} hasMultipleVariants={item.product.variantCount > 1} compact /></View>
+        <View style={{ paddingHorizontal: 12, paddingTop: 14, paddingBottom: 12, gap: 6 }}><AppText variant="cardTitle" numberOfLines={1} ellipsizeMode="tail" style={{ fontSize: 13, lineHeight: 17 }}>{item.product.name}</AppText><View style={{ marginTop: 8, marginBottom: 8 }}><ProductCardPriceRow price={item.product.minPricePaise} originalPrice={item.product.compareAtPricePaise} /></View>
           <Pressable accessibilityRole="button" accessibilityLabel={item.product.variantCount === 1 ? 'Move to cart' : 'Choose options'} disabled={!item.product.available || busy === item.productId} onPress={() => void move(item)} style={{ width: '100%', minHeight: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 9, paddingHorizontal: 16, backgroundColor: theme.colors.accent, borderRadius: 999, opacity: item.product.available ? 1 : 0.5 }}><ShoppingBag size={17} color="#FFFFFF" weight="regular" /><AppText variant="navLabel" numberOfLines={1} style={{ color: '#FFFFFF', fontSize: 13, flexShrink: 0 }}>{item.product.variantCount === 1 ? 'Move to Cart' : 'Choose Options'}</AppText></Pressable></View>
       </View>} />
   </View>;

@@ -47,23 +47,18 @@ export function StorePrice({
     return <span className={variant === 'card' ? 'text-sm font-medium' : undefined}>Price on request</span>;
   }
   const hasDiscount = compareAtPricePaise !== null && compareAtPricePaise !== undefined && compareAtPricePaise > pricePaise;
-  const prefixClass = variant === 'hero'
-    ? 'store-price-prefix text-sm sm:text-base font-normal text-store-ivory/80'
-    : 'store-price-prefix min-w-0 truncate whitespace-nowrap text-[11px] md:text-[12.5px] leading-none tracking-tight font-normal text-[#887D70]';
-  const amountClass = variant === 'hero'
-    ? 'store-price-amount text-xl sm:text-2xl font-semibold tabular-nums text-store-ivory whitespace-nowrap'
-    : 'store-price-amount shrink-0 whitespace-nowrap text-[13px] md:text-[18px] lg:text-[20px] font-bold leading-none tabular-nums text-store-caramel';
-  const delClass = variant === 'hero'
-    ? 'shrink-0 tabular-nums whitespace-nowrap'
-    : 'shrink-0 whitespace-nowrap text-[11px] md:text-[13px] leading-none font-medium tabular-nums';
+  if (variant === 'card') return <>
+    <span className="store-price-amount shrink-0 text-[15px] sm:text-base font-bold tracking-tight text-[#4C341E] tabular-nums leading-none">{rupees(pricePaise)}</span>
+    {hasDiscount && <del className="shrink-0 text-[11px] sm:text-xs font-medium text-[#DC2626]/85 line-through tabular-nums leading-none">{rupees(compareAtPricePaise)}</del>}
+  </>;
 
   return (
     <>
-      <span className={`inline-flex items-baseline ${variant === 'card' ? 'min-w-0 flex-nowrap gap-1 whitespace-nowrap sm:gap-1.5' : 'flex-wrap gap-1.5'}${centered ? ' justify-center' : ''}`}>
-        {startsFrom && <span className={prefixClass}>Starts from</span>}
-        <span className={amountClass}>{rupees(pricePaise)}</span>
+      <span className={`inline-flex items-baseline flex-wrap gap-1.5${centered ? ' justify-center' : ''}`}>
+        {startsFrom && <span className="store-price-prefix text-sm sm:text-base font-normal text-store-ivory/80">Starts from</span>}
+        <span className="store-price-amount text-xl sm:text-2xl font-semibold tabular-nums text-store-ivory whitespace-nowrap">{rupees(pricePaise)}</span>
       </span>
-      {hasDiscount && <del className={delClass}>{rupees(compareAtPricePaise)}</del>}
+      {hasDiscount && <del className="shrink-0 tabular-nums whitespace-nowrap">{rupees(compareAtPricePaise)}</del>}
     </>
   );
 }
@@ -86,7 +81,7 @@ export function ProductCard({product,shop=false,video=false,similar=false}:{prod
     <Link className="store-motion-thumb" href={productHref(product)} aria-label={`View ${product.name}`}><StorePhoto url={product.primaryImage?.url ?? product.image?.url} alt=""/></Link>
     <div className="store-motion-copy flex flex-col gap-0.5">
       <Link href={productHref(product)} className="store-product-name truncate block text-[13px] md:text-[1.125rem] font-semibold leading-tight md:leading-snug" title={product.name}>{product.name}</Link>
-      <div className="store-price store-product-price-row flex min-w-0 flex-nowrap items-baseline gap-1 whitespace-nowrap overflow-hidden tabular-nums md:gap-1.5"><StorePrice pricePaise={product.minPricePaise} compareAtPricePaise={savingPaise > 0 ? product.compareAtPricePaise : null} startsFrom={product.variantCount > 1} centered/></div>
+      <div className="store-price store-product-price-row flex flex-nowrap items-baseline gap-2 whitespace-nowrap min-w-0 overflow-hidden tabular-nums"><StorePrice pricePaise={product.minPricePaise} compareAtPricePaise={savingPaise > 0 ? product.compareAtPricePaise : null}/></div>
     </div>
   </article>;
   return <article className={`store-product-card flex flex-col h-full overflow-hidden rounded-2xl bg-[#FFFFFF] p-0${similar ? ' store-product-card-similar' : ''}`}>
@@ -99,7 +94,7 @@ export function ProductCard({product,shop=false,video=false,similar=false}:{prod
     <div className="store-product-copy flex flex-1 flex-col gap-1 px-2.5 py-3 md:p-4">
       {!similar && <p className="store-product-category text-[10px] md:text-[.775rem] leading-tight">{product.categories[0]?.name??'The collection'}</p>}
       <Link href={productHref(product)} className="store-product-name mt-0.5 mb-0.5 md:my-0 truncate block text-[13px] md:text-[1.125rem] font-semibold leading-tight md:leading-snug" title={product.name}>{product.name}</Link>
-      <div className="store-price store-product-price-row flex min-w-0 flex-nowrap items-baseline gap-1 whitespace-nowrap overflow-hidden tabular-nums md:gap-1.5"><StorePrice pricePaise={product.minPricePaise} compareAtPricePaise={savingPaise > 0 ? product.compareAtPricePaise : null} startsFrom={product.variantCount > 1}/></div>
+      <div className="store-price store-product-price-row flex flex-nowrap items-baseline gap-2 whitespace-nowrap min-w-0 overflow-hidden tabular-nums"><StorePrice pricePaise={product.minPricePaise} compareAtPricePaise={savingPaise > 0 ? product.compareAtPricePaise : null}/></div>
       {!product.available && <p className="store-product-unavailable text-[11px] md:text-sm leading-tight">Sold out</p>}
       {!similar && <Link className="store-product-view mt-auto pt-1 md:mt-2 md:pt-0 text-[11px] md:text-[.875rem] leading-tight" href={productHref(product)}>View piece <ArrowRight size={13} className="md:w-[15px] md:h-[15px]"/></Link>}
     </div>

@@ -46,9 +46,9 @@ export function BlogDetailScreen() {
       <ScrollView refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void load(true)} tintColor={theme.colors.accent} />}
         contentContainerStyle={{ alignItems: 'stretch', paddingBottom: tabBarClearance }}>
         <View style={{ padding: 16, paddingBottom: 28, alignItems: 'flex-start' }}>
-        {post.category ? <LinearGradient colors={['#E5D6C4', '#D5BCA1', '#C6A989']} locations={[0, 0.55, 1]}
+        {post.category ? <LinearGradient colors={['#E8DBC9', '#DFCEB8', '#D5BCA1']} locations={[0, 0.55, 1]}
           start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-          style={{ borderRadius: 6, borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)',
+          style={{ borderRadius: 6, borderWidth: 0,
             paddingHorizontal: 10, paddingVertical: 4, marginBottom: 10 }}>
           <AppText style={{ fontFamily: theme.fonts.manropeBold, fontSize: 11, lineHeight: 14,
             color: '#B91C1C', textTransform: 'uppercase', letterSpacing: 0.5 }}>{post.category}</AppText>

@@ -6,11 +6,19 @@ import { Star } from 'phosphor-react-native';
 import { theme } from '../config/theme';
 import type { StoreStackParams } from '../navigation';
 import { AppText } from './AppText';
-import { PriceDisplay } from './PriceDisplay';
+import { formatInr } from './PriceDisplay';
 import { WishlistHeart } from './WishlistHeart';
 import { StorefrontImage, productOfferLabel, productPrice, useReducedMotion, type CardProduct } from './StorefrontVisuals';
 
 export type ProductCardProps = { product: CardProduct; style?: StyleProp<ViewStyle>; similar?: boolean };
+
+export function ProductCardPriceRow({ price, originalPrice }: { price: number | null; originalPrice?: number | null }) {
+  if (price === null) return <AppText variant="bodyMedium" style={{ fontSize: 12, color: theme.colors.inkSecondary }}>Price on request</AppText>;
+  return <View style={{ flexDirection: 'row', alignItems: 'baseline', flexWrap: 'nowrap', gap: 8, minWidth: 0 }}>
+    <AppText numberOfLines={1} style={{ flexShrink: 0, fontSize: 15, lineHeight: 18, fontFamily: theme.fonts.manropeBold, fontWeight: '700', color: '#4C341E', fontVariant: ['tabular-nums', 'lining-nums'] }}>{formatInr(price)}</AppText>
+    {originalPrice !== null && originalPrice !== undefined && originalPrice > price && <AppText numberOfLines={1} style={{ flexShrink: 0, fontSize: 11.5, lineHeight: 15, fontFamily: theme.fonts.manropeMedium, fontWeight: '500', color: '#DC2626', textDecorationLine: 'line-through', opacity: 0.85, fontVariant: ['tabular-nums', 'lining-nums'] }}>{formatInr(originalPrice)}</AppText>}
+  </View>;
+}
 
 export function formatProductRating(product: Pick<CardProduct, 'averageRating' | 'rating' | 'avgRating' | 'reviewCount'>): string | null {
   const raw = product.averageRating ?? product.avgRating ?? product.rating;
@@ -125,7 +133,7 @@ export function ProductCard({ product, style, similar = false }: ProductCardProp
     </View>
     <View style={{ paddingHorizontal: 10, paddingTop: similar ? 10 : 14, paddingBottom: similar ? 8 : 10, minHeight: similar ? 0 : 62, gap: 4, borderBottomLeftRadius: theme.radii.lg, borderBottomRightRadius: theme.radii.lg }}>
       <AppText variant="cardTitle" numberOfLines={1} ellipsizeMode="tail" style={{ fontSize: similar ? 12 : 13, lineHeight: similar ? 15 : 17, fontFamily: similar ? theme.fonts.manropeMedium : theme.fonts.manropeSemiBold }}>{product.name}</AppText>
-      <View style={{ marginTop: similar ? 4 : 8, marginBottom: similar ? 0 : 8 }}><PriceDisplay {...productPrice(product)} compact similar={similar} /></View>
+      <View style={{ marginTop: similar ? 4 : 8, marginBottom: similar ? 0 : 8 }}><ProductCardPriceRow {...productPrice(product)} /></View>
     </View>
   </Pressable>;
 }

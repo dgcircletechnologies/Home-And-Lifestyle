@@ -65,7 +65,7 @@ export const authService = {
 export function homeFor(user: User) { return user.role === 'ADMIN' ? '/admin' : '/account'; }
 export function safeCustomerReturn(value: string | null) {
   if (!value || !value.startsWith('/') || value.startsWith('//') || /[\\\r\n]/.test(value)) return '/account';
-  if (/^\/(admin|login|register|activate|check-email|access-denied)(\/|\?|$)/.test(value)) return '/account';
+  if (/^\/(admin|login|register|signup|activate|check-email|access-denied)(\/|\?|$)/.test(value)) return '/account';
   return value;
 }
 export function safeReturn(value: string | null, user: User) { return user.role === 'ADMIN' ? homeFor(user) : safeCustomerReturn(value); }

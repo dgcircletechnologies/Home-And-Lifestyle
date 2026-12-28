@@ -131,7 +131,7 @@ export function BlogListPage() {
       </div>
 
       {categories.length > 0 && (
-        <div className="relative mb-6 md:mb-8">
+        <div className="relative mb-4 md:mb-5">
           <nav
             aria-label="Blog topics"
             className="-mx-4 flex flex-nowrap items-center justify-start gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:py-0"

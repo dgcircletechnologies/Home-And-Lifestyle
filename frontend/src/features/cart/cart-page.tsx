@@ -11,6 +11,7 @@ import { useCart, type CartLine } from './cart-provider';
 import { GiftOptionsControl } from '../store/gift-options-control';
 import { StoreCTA } from '../store/store-cta';
 import { StoreBreadcrumb } from '../../components/store-breadcrumb';
+import { StorePageCornerLeaves } from '../../components/storefront-ambient-backdrop';
 import { CartPageSkeleton } from '../../components/Skeletons';
 import { CouponAppliedPopup, type AppliedCoupon } from './coupon-applied-popup';
 import { CouponsOffersCard } from './coupons-offers-card';
@@ -90,7 +91,10 @@ export function CartPage() {
     void cart.clearCoupon();
   };
   const summaryBusy = Boolean(busy || busyCouponCode);
-  return <div className="store-cart-page">
+  const empty = !cart.loading && !summary?.items.length;
+  return <div className={`store-cart-page store-cart-viewport relative flex min-h-[calc(100dvh-65px+16px)] flex-col bg-[#F4EFE6] md:static md:min-h-[calc(100dvh-178px+16px)]${empty ? ' store-cart-page-empty' : ''}`}>
+    <StorePageCornerLeaves />
+    <div className="relative z-10 flex flex-1 flex-col md:contents">
     <StoreBreadcrumb current="Cart"/>
     {cart.mergeNotes.length > 0 && <div className="store-cart-merge-notes" role="status">{cart.mergeNotes.map((message, index) => <p key={index}>{message}</p>)}</div>}
     {cart.loading && !summary ? <CartPageSkeleton /> : !summary?.items.length ? <div className="store-cart-empty"><span className="mb-2 inline-flex rounded-2xl bg-store-beige p-4 text-store-charcoal" aria-hidden="true"><ShoppingBag size={32} strokeWidth={1.6}/></span><h2 className="store-major-heading"><StoreItalicLastWord text="Your Cart Is Waiting For A Little Inspiration."/></h2><p>Discover something lovely for your home.</p><Link className="store-cart-cta" href="/shop">Explore Shop All</Link></div> : <div className="store-cart-layout">
@@ -124,6 +128,7 @@ export function CartPage() {
       </aside>
     </div>}
     {(notice || cart.error) && <p className="store-cart-page-notice" role="status">{notice || cart.error}</p>}
+    </div>
     {appliedCoupon && <CouponAppliedPopup key={appliedCoupon.code} coupon={appliedCoupon} onClose={closeCouponPopup} />}
     <CouponsOffersDrawer
       open={drawerOpen}

@@ -48,12 +48,14 @@ export function BlogListScreen() {
     <BreadcrumbHeader title="The Journal" items={[{ label: 'Blog' }]} />
     <FlatList data={data?.items ?? []} keyExtractor={item => item.id} contentContainerStyle={{ flexGrow: 1, paddingBottom: tabBarClearance }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void load(1, true)} tintColor={theme.colors.accent} />}
-      ListHeaderComponent={<View style={{ alignItems: 'flex-start', gap: 11, padding: 16, marginBottom: 5 }}>
+      ListHeaderComponent={<View style={{ alignItems: 'flex-start', gap: 8, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 12 }}>
+        <View style={{ gap: 11 }}>
         <AppText variant="pageHeading" style={{ fontFamily: theme.fonts.cormorantSemiBold, fontSize: 38,
           lineHeight: 46, color: theme.colors.ink }}>The <AppText style={{ fontFamily: theme.fonts.cormorantSemiBoldItalic,
           fontSize: 38, lineHeight: 46, color: theme.colors.ink }}>Journal</AppText></AppText>
         <AppText variant="body" style={{ fontFamily: theme.fonts.manropeRegular,
           color: theme.colors.inkSecondary }}>Notes on warm interiors, everyday rituals, and caring for crafted pieces.</AppText>
+        </View>
         <BlogTopicFilter topics={topics} selected={topic} onSelect={setTopic} />
       </View>}
       renderItem={({ item }) => <View style={{ paddingHorizontal: 16, paddingBottom: 16 }}><BlogCard post={item} onPress={open} /></View>}

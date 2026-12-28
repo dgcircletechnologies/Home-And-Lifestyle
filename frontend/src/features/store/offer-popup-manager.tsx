@@ -13,7 +13,7 @@ import { offerHref } from './home-offers';
 type PopupCoupon = { id: string; code: string; title: string; discountType: 'FIXED' | 'PERCENTAGE'; discountValue: number; minOrderAmount: number | null; expiresAt: string | null };
 type PopupItem = { type: 'coupon'; data: PopupCoupon } | { type: 'offer'; data: StoreOffer };
 const seenKey = (item: PopupItem) => `hl_popup_seen_${item.type}_${item.data.id}`;
-const blocked = (path: string) => path === '/admin' || path.startsWith('/admin/') || ['/checkout', '/cart', '/login', '/register', '/newsletter/unsubscribe'].some(route => path === route || path.startsWith(`${route}/`));
+const blocked = (path: string) => path === '/admin' || path.startsWith('/admin/') || ['/checkout', '/cart', '/login', '/register', '/signup', '/newsletter/unsubscribe'].some(route => path === route || path.startsWith(`${route}/`));
 const discount = (item: PopupItem) => item.data.discountType === 'FIXED' ? `₹${new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(item.data.discountValue)}` : `${item.data.discountValue}%`;
 const expires = (item: PopupItem) => item.type === 'coupon' ? item.data.expiresAt : item.data.endDate;
 const isValid = (item: PopupItem) => !expires(item) || new Date(expires(item)!).getTime() > Date.now();

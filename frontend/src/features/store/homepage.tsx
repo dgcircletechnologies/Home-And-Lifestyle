@@ -64,7 +64,7 @@ export function Homepage() {
               <div className="min-w-0 flex-1"><EditorialSectionHeading id="edit-title" lead="Shop The" emphasis="Edit" /></div>
               <Link className="btn-primary-gradient store-cta store-home-cta store-home-section-cta store-edit-cta-mobile shrink-0" href={`/collections/${edit.slug}`} aria-label="Explore the collections">Explore <ArrowRight size={18} /></Link>
             </div>
-            <p className="mt-3">Quiet shapes and vivid accents for a room that feels unmistakably yours.</p>
+            <p className="mt-2.5 md:mt-3">Quiet shapes and vivid accents for a room that feels unmistakably yours.</p>
             <Link className="btn-primary-gradient store-cta store-home-cta store-edit-cta-desktop" href={`/collections/${edit.slug}`} aria-label="Explore the collections">Explore <ArrowRight size={18} /></Link>
           </div>
         </div>
