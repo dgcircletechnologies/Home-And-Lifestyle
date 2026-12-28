@@ -17,7 +17,7 @@ const blocked = (path: string) => path === '/admin' || path.startsWith('/admin/'
 const discount = (item: PopupItem) => item.data.discountType === 'FIXED' ? `₹${new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(item.data.discountValue)}` : `${item.data.discountValue}%`;
 const expires = (item: PopupItem) => item.type === 'coupon' ? item.data.expiresAt : item.data.endDate;
 const isValid = (item: PopupItem) => !expires(item) || new Date(expires(item)!).getTime() > Date.now();
-const isClear = () => !document.querySelector('[data-popup-blocking="true"], .store-search-layer, .store-drawer.is-open');
+const isClear = () => !document.querySelector('[data-popup-blocking="true"], .store-search-layer, .store-drawer.is-open, #initial-splash, .branded-loader.fixed');
 
 function Countdown({ end }: { end: string | null | undefined }) {
   const [remaining, setRemaining] = useState(() => end ? Math.max(0, new Date(end).getTime() - Date.now()) : 0);

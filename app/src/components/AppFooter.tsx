@@ -16,8 +16,7 @@ const dividerLine = 'rgba(244, 239, 230, 0.14)';
 
 const accountLinks = [
   ['My Account', 'Account'],
-  ['Order History', 'OrderList'],
-  ['Track Orders', 'OrderList'],
+  ['Orders & Tracking', 'OrderList'],
   ['Shipping', 'shipping'],
   ['Returns & Cancellation', 'returns'],
 ] as const;

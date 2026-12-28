@@ -20,13 +20,13 @@ const exploreLinks = [
   ['Categories', '/categories'],
   ['New Arrivals', '/shop?collection=new-arrivals'],
 ] as const;
-const shopLinks = [
+const accountLinks = [
   ['My Account', '/account'],
+  ['Profile Details', '/account/profile'],
   ['Wishlist', '/wishlist'],
   ['Cart', '/cart'],
   ['Checkout', '/checkout'],
-  ['Order History', '/account/orders'],
-  ['Track Orders', '/account/orders'],
+  ['Orders & Tracking', '/account/orders'],
   ['Manage Addresses', '/account/addresses'],
 ] as const;
 const connectLinks = [
@@ -66,8 +66,8 @@ export function StoreFooter() {
           <FooterLinks links={exploreLinks} />
         </nav>
         <nav aria-label="My Account footer links" className="store-footer-links store-footer-divided">
-          <h2>Shop</h2>
-          <FooterLinks links={shopLinks} />
+          <h2>My Account</h2>
+          <FooterLinks links={accountLinks} />
         </nav>
         <div className="store-footer-connect store-footer-divided">
           <nav aria-label="Connect footer links" className="store-footer-links">
