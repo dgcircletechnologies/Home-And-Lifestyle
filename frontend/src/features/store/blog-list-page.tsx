@@ -131,37 +131,46 @@ export function BlogListPage() {
       </div>
 
       {categories.length > 0 && (
-        <nav aria-label="Blog topics" className="mb-8 flex flex-wrap items-center justify-start gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              setCategory('');
-              setPage(1);
-            }}
-            aria-pressed={!category}
-            className={`store-blog-filter rounded-full px-4 py-1.5 text-sm outline-none ring-0 transition-colors focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 ${
-              !category ? 'font-semibold' : 'font-medium'
-            }`}
+        <div className="relative mb-6 md:mb-8">
+          <nav
+            aria-label="Blog topics"
+            className="-mx-4 flex flex-nowrap items-center justify-start gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:py-0"
           >
-            All Stories
-          </button>
-          {categories.map(cat => (
             <button
-              key={cat}
               type="button"
               onClick={() => {
-                setCategory(cat);
+                setCategory('');
                 setPage(1);
               }}
-              aria-pressed={category === cat}
-              className={`store-blog-filter rounded-full px-4 py-1.5 text-sm outline-none ring-0 transition-colors focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 ${
-                category === cat ? 'font-semibold' : 'font-medium'
+              aria-pressed={!category}
+              className={`store-blog-filter shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs outline-none ring-0 transition-colors focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 md:px-4 md:py-1.5 md:text-sm ${
+                !category ? 'font-semibold' : 'font-medium'
               }`}
             >
-              {cat}
+              All Stories
             </button>
-          ))}
-        </nav>
+            {categories.map(cat => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => {
+                  setCategory(cat);
+                  setPage(1);
+                }}
+                aria-pressed={category === cat}
+                className={`store-blog-filter shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs outline-none ring-0 transition-colors focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 md:px-4 md:py-1.5 md:text-sm ${
+                  category === cat ? 'font-semibold' : 'font-medium'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </nav>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 -right-4 w-8 bg-gradient-to-l from-[#FAF6F1] to-transparent md:hidden"
+          />
+        </div>
       )}
 
       {loading ? (

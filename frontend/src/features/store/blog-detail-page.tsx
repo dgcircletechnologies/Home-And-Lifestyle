@@ -63,7 +63,7 @@ export function BlogDetailPage({ slug }: { slug: string }) {
 
         <header className="text-left">
           {post.category && (
-            <span className="inline-block rounded-full border border-black/10 bg-store-ivory px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-store-charcoal">
+            <span className="store-blog-topic relative inline-block rounded-md px-2.5 py-1 text-[10px] min-[701px]:text-[11px] font-bold uppercase tracking-[0.04em] leading-none text-[#B91C1C]">
               {post.category}
             </span>
           )}
@@ -93,10 +93,10 @@ export function BlogDetailPage({ slug }: { slug: string }) {
         <MarkdownContent content={post.content} />
       </div>
 
-      <div className="mt-10 flex max-w-3xl flex-wrap items-center justify-start gap-3 border-t border-black/10 pt-6">
+      <div className="mt-6 flex max-w-3xl flex-wrap items-center justify-start gap-3 border-t border-black/10 pt-5">
         <Link
           href="/shop"
-          className="store-blog-cta-primary inline-flex min-h-11 items-center gap-2 rounded-full px-6 text-sm font-semibold no-underline"
+          className="store-blog-cta-primary inline-flex min-h-11 items-center gap-2 rounded-full border-0 px-6 text-sm font-semibold no-underline outline-none"
         >
           Shop All <ArrowRight size={16} />
         </Link>
@@ -109,10 +109,10 @@ export function BlogDetailPage({ slug }: { slug: string }) {
       </div>
 
       {related.length > 0 && (
-        <section className="mt-16 border-t border-black/10 pt-12 text-left" aria-labelledby="more-to-read">
+        <section className="mt-6 border-t border-black/10 pt-6 text-left" aria-labelledby="more-to-read">
           <h2
             id="more-to-read"
-            className="store-section-emphasis mb-6 font-[family-name:var(--font-display)] text-3xl font-bold not-italic text-store-charcoal"
+            className="store-section-emphasis mb-5 font-[family-name:var(--font-display)] text-3xl font-bold not-italic text-store-charcoal"
           >
             More to <em>Read</em>
           </h2>

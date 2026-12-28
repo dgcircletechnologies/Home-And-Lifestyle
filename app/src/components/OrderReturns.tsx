@@ -129,7 +129,10 @@ export function OrderReturns({ orderId, orderTotalPaise, initialOpen = false, on
           <AppText style={{ fontFamily: theme.fonts.manropeBold, fontVariant: ['tabular-nums', 'lining-nums'] }}>Estimated refund {formatInr(estimated)}</AppText>
           {error ? <AppText accessibilityRole="alert" style={{ color: theme.colors.error }}>{error}</AppText> : null}
         </ScrollView>
-        <View style={{ padding: 16, backgroundColor: theme.colors.white }}><AppButton loading={busy} onPress={() => { void submit(); }}>Submit Return Request</AppButton></View>
+        <View style={{ flexDirection: 'row', gap: 10, padding: 16, backgroundColor: theme.colors.white }}>
+          <AppButton variant="outline" size="sm" disabled={busy} style={{ flex: 1 }} contentStyle={{ height: 44, minHeight: 44, paddingHorizontal: 12, paddingVertical: 0, borderRadius: 999 }} onPress={close}>Cancel</AppButton>
+          <AppButton variant="primary" size="sm" loading={busy} style={{ flex: 1 }} contentStyle={{ height: 44, minHeight: 44, paddingHorizontal: 12, paddingVertical: 0, borderRadius: 999 }} onPress={() => { void submit(); }}>Submit Return</AppButton>
+        </View>
       </SafeAreaView>
     </Modal>
   </View>;

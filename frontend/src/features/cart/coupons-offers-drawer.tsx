@@ -215,7 +215,7 @@ export function CouponsOffersDrawer({
           <div>
             <form
               onSubmit={submitManual}
-              className="flex items-center gap-3 rounded-xl border border-[#D5BCA1] bg-white px-4 py-2.5"
+              className="flex items-center gap-3 rounded-xl border border-[#D5BCA1] bg-white px-4 py-2.5 transition-colors focus-within:border-[#8B5E3C] focus-within:ring-2 focus-within:ring-[#8B5E3C]/20"
             >
               <input
                 type="text"

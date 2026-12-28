@@ -4,8 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 import { BrandedLoader } from './branded-loader';
 import { usePageLoad } from './page-load-context';
 
-const SESSION_KEY = 'hl_initial_load_done';
-
 export function InitialSplashLoader() {
   const { isPageLoading } = usePageLoad();
   const [phase, setPhase] = useState<'active' | 'leaving' | 'done'>('active');
@@ -16,13 +14,6 @@ export function InitialSplashLoader() {
   const safetyTriggeredRef = useRef(false);
 
   useEffect(() => {
-    try {
-      if (sessionStorage.getItem(SESSION_KEY) === '1') {
-        setPhase('done');
-        return;
-      }
-    } catch { /* Storage can be unavailable in private browsing. */ }
-
     let ready = document.readyState === 'complete';
     let minimumElapsed = false;
     const maybeMarkReady = () => {
@@ -51,7 +42,6 @@ export function InitialSplashLoader() {
     const startLeave = () => {
       if (leavingRef.current) return;
       leavingRef.current = true;
-      try { sessionStorage.setItem(SESSION_KEY, '1'); } catch { /* Continue without persistence. */ }
       setPhase('leaving');
       exitTimerRef.current = window.setTimeout(() => {
         document.documentElement.dataset.hlSplashSeen = 'true';

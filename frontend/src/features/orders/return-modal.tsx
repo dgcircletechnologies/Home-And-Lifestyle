@@ -330,21 +330,21 @@ export function ReturnModal({
             </p>
           )}
 
-          <div className="flex flex-wrap items-center justify-end gap-3 pt-1">
+          <div className="mt-5 grid w-full grid-cols-2 gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="rounded-full border border-[#D5BCA1] bg-white px-5 py-2.5 text-sm font-semibold text-[#25221F] hover:bg-[#F4EFE6]"
+              className="inline-flex h-11 w-full items-center justify-center whitespace-nowrap rounded-full border border-[#D5BCA1] bg-white px-3 text-xs font-semibold text-[#25221F] hover:bg-[#F4EFE6] sm:text-sm"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting || uploading}
-              className="btn-primary-gradient inline-flex items-center justify-center rounded-full px-6 py-2.5 text-sm font-semibold disabled:opacity-60"
+              className="btn-primary-gradient inline-flex h-11 w-full items-center justify-center whitespace-nowrap rounded-full border-0 px-3 text-xs font-semibold text-white outline-none disabled:opacity-60 sm:text-sm"
             >
-              {submitting ? 'Submitting…' : 'Submit Return Request'}
+              {submitting ? 'Submitting…' : 'Submit Return'}
             </button>
           </div>
         </form>

@@ -197,7 +197,7 @@ export function NewsletterSection() {
                   <input id="newsletter-email" type="email" inputMode="email" autoComplete="email" value={email} disabled={submitting}
                     onChange={(event) => { setEmail(event.target.value); if (error) setError(''); }} placeholder="Enter your email"
                     aria-invalid={Boolean(error)} aria-describedby={error ? 'newsletter-error' : undefined}
-                    className="min-w-0 flex-1 border-0 bg-transparent !p-0 font-sans !text-[15px] text-[#25221F] placeholder:text-[#7A7168] outline-none focus:border-0 focus:outline-none focus:ring-0 focus-visible:outline-none disabled:opacity-60" />
+                    className="min-w-0 flex-1 border-0 bg-transparent !p-0 font-sans !text-[15px] text-[#25221F] placeholder:text-[#7A7168] !outline-none focus:border-0 focus:!outline-none focus:ring-0 focus-visible:!outline-none focus-visible:!ring-0 disabled:opacity-60" />
                   <button type="submit" disabled={submitting} className="btn-primary-gradient store-newsletter-desktop-submit inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-7 py-3 font-sans text-[15px] font-medium text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25221F] disabled:cursor-not-allowed disabled:opacity-70">
                     {submitting ? <><Loader2 size={16} className="animate-spin" aria-hidden="true" /><span>Subscribing…</span></> : <><span>Subscribe</span><ArrowRight size={16} aria-hidden="true" /></>}
                   </button>

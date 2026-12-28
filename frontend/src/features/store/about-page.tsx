@@ -282,20 +282,21 @@ export function AboutPage() {
           <p className="store-eyebrow-type m-0 text-store-charcoal">
             A LITTLE MORE TO LOVE
           </p>
-          <div className="mt-2 flex items-start justify-between gap-3 md:items-center">
+          <div className="mt-2 flex items-center justify-between gap-3">
             <div className="min-w-0 flex-1 text-left">
               <h2
                 id="about-values-title"
-                className="store-major-heading m-0 font-[family-name:var(--font-display)] text-3xl font-bold leading-[1.15] text-store-charcoal sm:text-4xl lg:text-[44px]"
+                className="store-major-heading m-0 font-[family-name:var(--font-display)] text-[20px] font-bold leading-[1.2] text-store-charcoal sm:text-2xl md:text-3xl lg:text-[44px]"
               >
-                <StoreItalicLastWord text={`Why Shop With ${storeName}?`}/>
+                Why Shop With<br className="md:hidden" />{' '}
+                <StoreItalicLastWord text={`${storeName}?`} />
               </h2>
             </div>
             <Link
               href="/shop"
-              className="store-about-pill inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-store-caramel px-5 py-2.5 text-sm font-semibold text-white no-underline transition-colors hover:bg-store-caramel-hover"
+              className="store-about-pill inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap self-center rounded-full bg-store-caramel px-3.5 py-2 text-xs font-semibold text-white no-underline transition-colors hover:bg-store-caramel-hover md:min-h-11 md:gap-2 md:px-5 md:py-2.5 md:text-sm"
             >
-              Shop Now <ArrowRight size={16} />
+              Shop Now <ArrowRight size={15} className="md:h-4 md:w-4" />
             </Link>
           </div>
           <p className="mt-3 mb-0 font-[family-name:var(--font-sans)] text-sm leading-relaxed text-store-grey sm:text-base">

@@ -29,7 +29,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return <html lang="en-IN" suppressHydrationWarning className={`${manrope.variable} ${cormorantGaramond.variable}`}>
     <head>
       <style dangerouslySetInnerHTML={{ __html: 'html[data-hl-splash-seen="true"] #initial-splash{display:none!important}html:not([data-hl-splash-seen="true"]) body:has(#initial-splash:not(.is-leaving)){overflow:hidden!important}' }} />
-      <script dangerouslySetInnerHTML={{ __html: "try{if(sessionStorage.getItem('hl_initial_load_done')==='1')document.documentElement.dataset.hlSplashSeen='true'}catch(e){}setTimeout(function(){if(!document.documentElement.dataset.hlSplashSeen){document.documentElement.dataset.hlSplashSeen='true';try{sessionStorage.setItem('hl_initial_load_done','1')}catch(e){}}},6000)" }} />
+      <script dangerouslySetInnerHTML={{ __html: "setTimeout(function(){if(!document.documentElement.dataset.hlSplashSeen){document.documentElement.dataset.hlSplashSeen='true'}},7500)" }} />
     </head>
     <body><PageLoadProvider><InitialSplashLoader /><AuthProvider><CartProvider><WishlistProvider><a className="skip" href="#main">Skip to content</a><AppFrame>{children}</AppFrame></WishlistProvider></CartProvider></AuthProvider></PageLoadProvider></body>
   </html>;

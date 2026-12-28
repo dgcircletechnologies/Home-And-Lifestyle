@@ -56,9 +56,9 @@ export function CancelOrderModal({ orderId, paidPaise, onClose, onCancelled }: {
             : 'No payment charge applies to this order.'}</AppText>
         </View>
         {error ? <AppText accessibilityRole="alert" style={{ color: theme.colors.error }}>{error}</AppText> : null}
-        <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
-          <AppButton variant="outline" size="sm" disabled={busy} style={{ flex: 1 }} onPress={onClose}>Keep Order</AppButton>
-          <AppButton variant="primary" size="sm" loading={busy} style={{ flex: 1 }} onPress={() => { void submit(); }}>Confirm Cancel</AppButton>
+        <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
+          <AppButton variant="outline" size="sm" disabled={busy} style={{ flex: 1 }} contentStyle={{ height: 44, minHeight: 44, paddingHorizontal: 12, paddingVertical: 0, borderRadius: 999 }} onPress={onClose}>Keep Order</AppButton>
+          <AppButton variant="primary" size="sm" loading={busy} style={{ flex: 1 }} contentStyle={{ height: 44, minHeight: 44, paddingHorizontal: 12, paddingVertical: 0, borderRadius: 999 }} onPress={() => { void submit(); }}>Confirm Cancel</AppButton>
         </View>
       </ScrollView>
     </SafeAreaView>

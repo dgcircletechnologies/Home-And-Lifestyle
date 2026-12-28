@@ -1,0 +1,196 @@
+[
+  {
+    "route": "/",
+    "dropdown": {
+      "bg": "rgb(255, 255, 255)",
+      "filter": "none"
+    }
+  },
+  {
+    "route": "/",
+    "heroClearance": {
+      "barBottom": 178,
+      "copyTop": 268.71875
+    }
+  },
+  {
+    "route": "/",
+    "theme": "01-espresso-charcoal",
+    "top": {
+      "bg": "rgb(37, 34, 31)",
+      "filter": "none",
+      "border": "rgb(58, 52, 46)",
+      "compact": false
+    },
+    "scrolled": {
+      "bg": "rgb(37, 34, 31)",
+      "filter": "none",
+      "border": "rgb(58, 52, 46)"
+    }
+  },
+  {
+    "route": "/",
+    "theme": "02-warm-soft-beige",
+    "top": {
+      "bg": "rgb(229, 214, 196)",
+      "filter": "none",
+      "border": "rgb(213, 188, 161)",
+      "compact": false
+    },
+    "scrolled": {
+      "bg": "rgb(229, 214, 196)",
+      "filter": "none",
+      "border": "rgb(213, 188, 161)"
+    }
+  },
+  {
+    "route": "/",
+    "theme": "03-caramel-cocoa",
+    "top": {
+      "bg": "rgb(107, 74, 50)",
+      "filter": "none",
+      "border": "rgb(90, 59, 36)",
+      "compact": false
+    },
+    "scrolled": {
+      "bg": "rgb(107, 74, 50)",
+      "filter": "none",
+      "border": "rgb(90, 59, 36)"
+    }
+  },
+  {
+    "route": "/",
+    "theme": "04-eucalyptus-sage",
+    "top": {
+      "bg": "rgb(94, 113, 87)",
+      "filter": "none",
+      "border": "rgb(77, 94, 71)",
+      "compact": false
+    },
+    "scrolled": {
+      "bg": "rgb(94, 113, 87)",
+      "filter": "none",
+      "border": "rgb(77, 94, 71)"
+    }
+  },
+  {
+    "route": "/shop",
+    "theme": "01-espresso-charcoal",
+    "top": {
+      "bg": "rgb(37, 34, 31)",
+      "filter": "none",
+      "border": "rgb(58, 52, 46)",
+      "compact": false
+    },
+    "scrolled": {
+      "bg": "rgb(37, 34, 31)",
+      "filter": "none",
+      "border": "rgb(58, 52, 46)"
+    }
+  },
+  {
+    "route": "/shop",
+    "theme": "02-warm-soft-beige",
+    "top": {
+      "bg": "rgb(229, 214, 196)",
+      "filter": "none",
+      "border": "rgb(213, 188, 161)",
+      "compact": false
+    },
+    "scrolled": {
+      "bg": "rgb(229, 214, 196)",
+      "filter": "none",
+      "border": "rgb(213, 188, 161)"
+    }
+  },
+  {
+    "route": "/shop",
+    "theme": "03-caramel-cocoa",
+    "top": {
+      "bg": "rgb(107, 74, 50)",
+      "filter": "none",
+      "border": "rgb(90, 59, 36)",
+      "compact": false
+    },
+    "scrolled": {
+      "bg": "rgb(107, 74, 50)",
+      "filter": "none",
+      "border": "rgb(90, 59, 36)"
+    }
+  },
+  {
+    "route": "/shop",
+    "theme": "04-eucalyptus-sage",
+    "top": {
+      "bg": "rgb(94, 113, 87)",
+      "filter": "none",
+      "border": "rgb(77, 94, 71)",
+      "compact": false
+    },
+    "scrolled": {
+      "bg": "rgb(94, 113, 87)",
+      "filter": "none",
+      "border": "rgb(77, 94, 71)"
+    }
+  },
+  {
+    "route": "/categories",
+    "theme": "01-espresso-charcoal",
+    "top": {
+      "bg": "rgb(37, 34, 31)",
+      "filter": "none",
+      "border": "rgb(58, 52, 46)",
+      "compact": false
+    },
+    "scrolled": {
+      "bg": "rgb(37, 34, 31)",
+      "filter": "none",
+      "border": "rgb(58, 52, 46)"
+    }
+  },
+  {
+    "route": "/products/terracotta-vase",
+    "theme": "01-espresso-charcoal",
+    "top": {
+      "bg": "rgb(37, 34, 31)",
+      "filter": "none",
+      "border": "rgb(58, 52, 46)",
+      "compact": false
+    },
+    "scrolled": {
+      "bg": "rgb(37, 34, 31)",
+      "filter": "none",
+      "border": "rgb(58, 52, 46)"
+    }
+  },
+  {
+    "route": "/cart",
+    "theme": "01-espresso-charcoal",
+    "top": {
+      "bg": "rgb(37, 34, 31)",
+      "filter": "none",
+      "border": "rgb(58, 52, 46)",
+      "compact": false
+    },
+    "scrolled": {
+      "bg": "rgb(37, 34, 31)",
+      "filter": "none",
+      "border": "rgb(58, 52, 46)"
+    }
+  },
+  {
+    "route": "/wishlist",
+    "theme": "01-espresso-charcoal",
+    "top": {
+      "bg": "rgb(37, 34, 31)",
+      "filter": "none",
+      "border": "rgb(58, 52, 46)",
+      "compact": false
+    },
+    "scrolled": {
+      "bg": "rgb(37, 34, 31)",
+      "filter": "none",
+      "border": "rgb(58, 52, 46)"
+    }
+  }
+]

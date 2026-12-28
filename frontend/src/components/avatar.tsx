@@ -6,5 +6,5 @@ export function Avatar({ name, url, size = 'md', className = '' }: { name: strin
 }
 function AvatarContents({ name, url }: { name: string; url?: string | null }) {
   const [broken, setBroken] = useState(false);
-  return url && !broken ? <img src={url} alt="" className="h-full w-full object-cover" onError={() => setBroken(true)} /> : name.trim().slice(0, 1).toUpperCase() || '•';
+  return url && !broken ? <img src={url} alt="" className="block !h-full !w-full rounded-full object-cover object-center" onError={() => setBroken(true)} /> : name.trim().slice(0, 1).toUpperCase() || '•';
 }

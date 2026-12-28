@@ -6,6 +6,7 @@ import type { StoreStackParams } from '../navigation';
 import type { StoreSettings } from '../types';
 import { AppButton } from './AppButton';
 import { AppText } from './AppText';
+import { EditorialHeading } from './EditorialHeading';
 export function WhyShopWithUsSection({ settings }: { settings: StoreSettings | null }) {
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
   const cards = [
@@ -16,9 +17,21 @@ export function WhyShopWithUsSection({ settings }: { settings: StoreSettings | n
   ];
   const width = Math.min(Dimensions.get('window').width * 0.72, 280);
   return <View style={{ paddingVertical: 25, backgroundColor: theme.colors.backgroundAlt }}>
-    <View style={{ paddingHorizontal: 16, gap: 9 }}><AppText variant="eyebrow">THE LITTLE EXTRAS</AppText>
-      <AppText variant="sectionHeading">Why Shop With {settings?.storeName || 'Us'}?</AppText>
-      <AppButton onPress={() => navigation.navigate('Main', { screen: 'Shop' })} style={{ alignSelf: 'flex-start' }}>Shop Now →</AppButton>
+    <View style={{ paddingHorizontal: 16, gap: 8 }}>
+      <AppText variant="eyebrow">THE LITTLE EXTRAS</AppText>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <EditorialHeading title={`Why Shop With\n${settings?.storeName || 'Us'}?`} size={20} />
+        </View>
+        <AppButton
+          size="sm"
+          onPress={() => navigation.navigate('Main', { screen: 'Shop' })}
+          style={{ flexShrink: 0, alignSelf: 'center' }}
+          textStyle={{ fontSize: 12 }}
+        >
+          Shop Now →
+        </AppButton>
+      </View>
     </View>
     <ScrollView horizontal directionalLockEnabled={true} nestedScrollEnabled={true} scrollEventThrottle={16}
       showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 18, gap: 12 }}>

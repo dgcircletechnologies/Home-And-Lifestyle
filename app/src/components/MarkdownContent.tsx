@@ -82,9 +82,9 @@ export function MarkdownContent({ content }: MarkdownContentProps) {
           fontSize: block.kind === 'heading2' ? 29 : 24,
           lineHeight: block.kind === 'heading2' ? 34 : 29, marginTop: 8 }}>
         {inline(block.text, `h-${block.index}`)}</AppText>;
-      if (block.kind === 'quote') return <View key={block.index} style={{ padding: 13,
-        backgroundColor: theme.colors.surfaceMuted, borderLeftWidth: 3,
-        borderLeftColor: theme.colors.accent, borderRadius: theme.radii.sm }}>
+      if (block.kind === 'quote') return <View key={block.index} style={{ paddingVertical: 14,
+        paddingHorizontal: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5D6C4',
+        borderLeftWidth: 4, borderLeftColor: '#8B5E3C', borderRadius: 14, ...theme.shadows.card }}>
         <AppText variant="body" style={{ lineHeight: 25 }}>{inline(block.text, `q-${block.index}`)}</AppText>
       </View>;
       if (block.kind === 'bullet' || block.kind === 'number') {
