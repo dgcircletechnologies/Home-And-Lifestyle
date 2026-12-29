@@ -2595,4 +2595,9 @@ small, [role=alert] { color: #a12f26; }
   .store-home .store-offer-item svg { width:12px; height:12px; }
   .store-home > section > .store-section.store-categories { padding-top:26px; }
   .store-home .store-categories .store-section-heading { margin-bottom:26px; }
+  .store-product-media .store-wishlist-heart-card { top:8px; right:8px; }
+  .store-product-media .store-wishlist-heart-card>svg { width:26px; height:26px; }
+  .public-shell .store-gifting > div:first-child p:not(.store-kicker) { font-size:12.5px; line-height:1.35; }
+  .public-shell .store-gifting-pieces a { font-size:13px; }
+  .public-shell .store-gifting-pieces span { margin-top:8px; line-height:1.25; }
 }

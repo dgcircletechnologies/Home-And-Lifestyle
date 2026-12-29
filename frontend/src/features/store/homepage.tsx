@@ -55,18 +55,27 @@ export function Homepage() {
     {hasCategories&&<section className={`${bandClass(categoriesTone)} relative w-full overflow-hidden`} aria-labelledby="categories-title"><SectionAmbientAccents variant={0}/><div className="store-section mx-auto w-full max-w-[1440px] px-3 sm:px-5 lg:px-8 store-categories relative z-10"><div className="mb-1"><p className="store-kicker">Find your corner</p></div><div className="store-section-heading flex flex-wrap items-center justify-between gap-x-3 gap-y-2"><div className="min-w-0 flex-1"><EditorialSectionHeading id="categories-title" lead="Shop By" emphasis="Category" /></div><Link href="/categories" className="store-text-link store-home-cta store-home-section-cta shrink-0 whitespace-nowrap"><span className="md:hidden">Explore</span><span className="hidden md:inline">Explore all categories</span> <ArrowRight size={17}/></Link></div><div className="store-category-grid" role="region" aria-label="Shop By Category cards" tabIndex={0}>{categories.map(category=><CategoryTile key={category.id} category={category} homeMobileGrid offerLabel={categoryOffers.get(category.id)?offerBadge(categoryOffers.get(category.id)!):undefined}/>)}</div></div></section>}
     {hasMotion&&<section className={`${bandClass(motionTone)} relative w-full overflow-hidden`} aria-labelledby="motion-title"><SectionAmbientAccents variant={1}/><div className="store-section mx-auto w-full max-w-[1440px] px-3 sm:px-5 lg:px-8 store-motion relative z-10"><div className="mb-1"><p className="store-kicker">See it in your space</p></div><div className="store-section-heading flex flex-wrap items-center justify-between gap-x-3 gap-y-2"><div className="min-w-0 flex-1"><EditorialSectionHeading id="motion-title" lead="Shop In" emphasis="Motion" /></div><Link href="/shop" className="store-text-link store-home-cta store-home-section-cta shrink-0 whitespace-nowrap">Shop All <ArrowRight size={17}/></Link></div><div className="store-product-grid" role="region" aria-label="Shop In Motion products" tabIndex={0}>{data.videoProducts!.map(product=><ProductCard key={product.id} product={product} video/>)}</div></div></section>}
     <HomeProductSection id="arrivals-title" className="store-arrivals" kicker="The current edit" lead="Featured" emphasis="Pieces" ctaHref="/shop" ctaLabel="Shop Featured" products={products} accentVariant={2} bandTone={featuredTone} emptyMessage="Pieces are on their way. Browse the categories above for inspiration."/>
-    {edit && editProduct?.image && <section className="relative w-full overflow-hidden bg-[#FFFFFF]" aria-labelledby="edit-title">
-      <div className="store-section mx-auto w-full max-w-[1440px] px-3 sm:px-5 lg:px-8 store-edit relative z-10">
-        <div className="store-edit-card">
-          <div className="store-edit-art"><ProductImage product={editProduct} /></div>
-          <div className="store-edit-copy flex flex-col items-start justify-center">
-            <p className="store-kicker mb-1">{edit.name}</p>
-            <div className="store-section-heading store-edit-heading-row flex w-full items-center justify-between gap-3">
-              <div className="min-w-0 flex-1"><EditorialSectionHeading id="edit-title" lead="Shop The" emphasis="Edit" /></div>
-              <Link className="btn-primary-gradient store-cta store-home-cta store-home-section-cta store-edit-cta-mobile shrink-0" href={`/collections/${edit.slug}`} aria-label="Explore the collections">Explore <ArrowRight size={18} /></Link>
-            </div>
-            <p className="mt-2.5 md:mt-3">Quiet shapes and vivid accents for a room that feels unmistakably yours.</p>
-            <Link className="btn-primary-gradient store-cta store-home-cta store-edit-cta-desktop" href={`/collections/${edit.slug}`} aria-label="Explore the collections">Explore <ArrowRight size={18} /></Link>
+    {edit && editProduct?.image && <section className="relative w-full overflow-hidden bg-[#FAF6F1] px-4 py-6 md:px-6 md:py-10 lg:px-8 lg:py-12" aria-labelledby="edit-title">
+      <div className="mx-auto w-full max-w-[1440px]">
+        <div className="group relative h-[320px] w-full overflow-hidden rounded-2xl shadow-[0_8px_28px_rgba(37,34,31,0.10)] sm:h-[340px] md:h-[420px] md:rounded-3xl lg:h-[480px]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/home-hero-placeholder.png"
+            alt="A sunlit living room with a sculptural lamp, cushions, and a ceramic vase"
+            className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+          />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#25221F]/80 via-[#25221F]/35 to-transparent md:bg-gradient-to-r md:from-[#25221F]/78 md:via-[#25221F]/32 md:to-transparent" />
+          <div className="relative z-10 flex h-full flex-col justify-end p-5 md:max-w-2xl md:justify-center md:p-10 lg:p-12">
+            <p className="m-0 font-sans text-[10px] font-semibold uppercase tracking-[0.2em] text-[#E5D6C4] md:text-[11px]">{edit.name}</p>
+            <EditorialSectionHeading id="edit-title" lead="Shop The" emphasis="Edit" className="!m-0 !mt-1 !text-2xl !leading-tight !text-white md:!text-4xl lg:!text-[42px]" />
+            <p className="m-0 mt-1.5 max-w-[260px] font-sans !text-[12px] !leading-[1.35] text-white/90 md:mt-2.5 md:max-w-[440px] md:!text-[13.5px] md:!leading-[1.45]">Quiet shapes and vivid accents for a room that feels unmistakably yours.</p>
+            <Link
+              className="mt-3.5 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#FAF6F1] px-4 py-2 text-xs font-semibold text-[#25221F] shadow-sm transition-colors hover:bg-white md:mt-5 md:px-5 md:py-2.5 md:text-sm"
+              href={`/collections/${edit.slug}`}
+              aria-label="Explore the collections"
+            >
+              Explore <ArrowRight size={15} className="shrink-0" aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </div>

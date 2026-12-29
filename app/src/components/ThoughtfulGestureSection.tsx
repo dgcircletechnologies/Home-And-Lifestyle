@@ -34,7 +34,7 @@ export function ThoughtfulGestureSection({ products, giftingCollection }: Though
         GIFTABLE FINDS
       </AppText>
       <EditorialSectionHeading lead="A Thoughtful" emphasis="Gesture" style={{ fontSize: 26, lineHeight: 32 }} />
-      <AppText variant="body" style={{ marginTop: 9, fontSize: 14, lineHeight: 21 }}>
+      <AppText variant="body" style={{ marginTop: 9, fontSize: 12, lineHeight: 16 }}>
         A good gift feels personal. Discover pieces selected for giving, from small accents to everyday favorites.
       </AppText>
       <AppButton variant="primary" size="sm" style={{ marginTop: 20 }}
@@ -54,7 +54,7 @@ export function ThoughtfulGestureSection({ products, giftingCollection }: Though
           <LinearGradient pointerEvents="none" colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.62)']}
             style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '46%' }} />
           <AppText variant="cardTitle" numberOfLines={1} style={{ position: 'absolute', bottom: 12,
-            left: 12, right: 12, color: theme.colors.white, fontSize: 13 }}>
+            left: 12, right: 12, color: theme.colors.white, fontSize: 12, lineHeight: 15 }}>
             {product.name}
           </AppText>
         </Pressable></Animated.View>)}

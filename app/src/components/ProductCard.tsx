@@ -126,7 +126,7 @@ export function ProductCard({ product, style, similar = false }: ProductCardProp
         borderTopLeftRadius: theme.radii.lg, borderTopRightRadius: theme.radii.lg, backgroundColor: theme.colors.backgroundAlt }}>
         <StorefrontImage image={product.primaryImage ?? product.image} alt={product.name}
           style={{ flex: 1, borderTopLeftRadius: theme.radii.lg, borderTopRightRadius: theme.radii.lg }} />
-        <View style={{ position: 'absolute', top: 10, right: 10, zIndex: 4 }}><WishlistHeart productId={product.id} name={product.name} size={25} /></View>
+        <View style={{ position: 'absolute', top: 8, right: 8, zIndex: 4 }}><WishlistHeart productId={product.id} name={product.name} size={21} /></View>
         {offerLabel ? <ProductOfferRibbon label={offerLabel} /> : null}
       </View>
       <ProductRatingBadge product={product} />
