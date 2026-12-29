@@ -13,11 +13,11 @@ export function ShopByCategorySection({ categories, offers }: ShopByCategorySect
   const { width } = useWindowDimensions();
   if (!categories.length) return null;
   const cardWidth = (width - 32 - 12) / 2;
-  return <HomeSectionFrame>
+  return <HomeSectionFrame topPadding={26}>
     <HomeSectionHeader eyebrow="FIND YOUR CORNER" lead="Shop by" emphasis="Category"
       action="Explore" onAction={() => navigation.navigate('Categories')} />
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'stretch',
-      rowGap: 18, columnGap: 12, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 16 }}>
+      rowGap: 18, columnGap: 12, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 16 }}>
       {categories.map(category => <CategoryCard key={category.id} category={category} homeGrid
         offer={offers.find(offer => offer.targetType === 'CATEGORY' && offer.targetId === category.id)}
         style={{ width: cardWidth }} />)}

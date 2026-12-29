@@ -19,8 +19,8 @@ function offerText(offer: Promotion) {
 
 function OfferIcon({ offer }: { offer: Promotion }) {
   return offer.discountType === 'PERCENTAGE'
-    ? <Sparkle size={18} weight="regular" color={theme.colors.ink} />
-    : <Tag size={18} weight="regular" color={theme.colors.ink} />;
+    ? <Sparkle size={12} weight="regular" color={theme.colors.ink} />
+    : <Tag size={12} weight="regular" color={theme.colors.ink} />;
 }
 
 function OffersBand({ offers }: { offers: Promotion[] }) {
@@ -61,24 +61,24 @@ function OffersBand({ offers }: { offers: Promotion[] }) {
       accessibilityLabel={offerText(offer)} accessible={!duplicate}
       onPress={() => navigation.navigate(offer.targetType === 'PRODUCT' ? 'ProductDetail' : 'CategoryProducts',
         { slug: offer.targetSlug })}
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4,
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 2,
         opacity: pressed ? 0.72 : 1 })}>
       <OfferIcon offer={offer} />
       <AppText variant="navLabel" numberOfLines={1} style={{ color: theme.colors.charcoal,
-        fontFamily: theme.fonts.manropeMedium, fontVariant: ['tabular-nums', 'lining-nums'], fontSize: 15, lineHeight: 20 }}>
+        fontFamily: theme.fonts.manropeMedium, fontVariant: ['tabular-nums', 'lining-nums'], fontSize: 12, lineHeight: 16 }}>
         {offerText(offer)}
       </AppText>
     </Pressable>)}
   </View>;
 
-  return <View style={{ flexDirection: 'column', marginTop: -StyleSheet.hairlineWidth, paddingVertical: 13, gap: 8, overflow: 'hidden',
+  return <View style={{ flexDirection: 'column', marginTop: -StyleSheet.hairlineWidth, paddingVertical: 8, gap: 4, overflow: 'hidden',
     borderTopWidth: 0, borderBottomWidth: 0, backgroundColor: theme.colors.sand }}>
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 14 }}>
       <Animated.View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: theme.colors.ink,
         opacity: reducedMotion ? 1 : dotOpacity,
         transform: [{ scale: reducedMotion ? 1 : dotScale }] }} />
       <EditorialSectionHeading lead="Offers Live" emphasis="Now"
-        style={{ color: theme.colors.ink, fontSize: 18, lineHeight: 22 }} />
+        style={{ color: theme.colors.ink, fontSize: 16, lineHeight: 20 }} />
     </View>
     {reducedMotion ? <ScrollView horizontal directionalLockEnabled={true} nestedScrollEnabled={true} scrollEventThrottle={16}
       showsHorizontalScrollIndicator={false} style={{ width: '100%' }} contentContainerStyle={{ alignItems: 'center', paddingHorizontal: 14 }}>{chips(false)}</ScrollView>

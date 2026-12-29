@@ -23,9 +23,9 @@ import { MutedStoreVideo, SplitEditorialTitle, StorefrontImage, productPrice, us
 
 const IMAGE_BEAT_MS = 2500;
 const VIDEO_SLIDE_MS = 5000;
-const MAX_TITLE_WORDS = 18;
-const EDITORIAL_EASE = Easing.bezier(0.16, 1, 0.3, 1);
-const KEN_BURNS_EASE = Easing.out(Easing.ease);
+export const MAX_TITLE_WORDS = 18;
+export const EDITORIAL_EASE = Easing.bezier(0.16, 1, 0.3, 1);
+export const KEN_BURNS_EASE = Easing.out(Easing.ease);
 
 type HeroMediaPanelProps = {
   product: Product;
@@ -39,7 +39,7 @@ type HeroMediaPanelProps = {
   reducedMotion: boolean;
 };
 
-function HeroPaginationDot({
+export function HeroPaginationDot({
   active,
   label,
   onPress,
@@ -59,7 +59,7 @@ function HeroPaginationDot({
     }).start();
   }, [active, anim]);
 
-  const dotWidth = anim.interpolate({ inputRange: [0, 1], outputRange: [10, 24] });
+  const dotWidth = anim.interpolate({ inputRange: [0, 1], outputRange: [6, 16] });
   const dotOpacity = anim.interpolate({ inputRange: [0, 1], outputRange: [0.45, 1] });
 
   return (
@@ -73,8 +73,8 @@ function HeroPaginationDot({
       <Animated.View
         style={{
           width: dotWidth,
-          height: 10,
-          borderRadius: 5,
+          height: 6,
+          borderRadius: 3,
           borderWidth: 1,
           borderColor: theme.colors.creamText,
           backgroundColor: theme.colors.creamText,
@@ -306,7 +306,7 @@ function HeroCopyOverlay({
     words,
   ]);
 
-  const titleSize = Math.min(42, Math.max(32, width * 0.095));
+  const titleSize = Math.min(30, Math.max(23, width * 0.064));
   const fallbackFont = Platform.select({ ios: 'Georgia', android: 'serif', default: 'serif' });
   const uprightFont = fontsAvailable ? theme.fonts.cormorantBold : fallbackFont;
   const italicFont = fontsAvailable ? theme.fonts.cormorantBoldItalic : fallbackFont;
@@ -314,38 +314,39 @@ function HeroCopyOverlay({
   return (
     <View
       pointerEvents="box-none"
-      style={{ position: 'absolute', left: 22, right: 22, bottom: 54, alignItems: 'flex-start' }}
+      style={{ position: 'absolute', left: 18, right: 18, bottom: 38, alignItems: 'flex-start' }}
     >
       <Animated.View
         style={{
           flexDirection: 'row',
           flexWrap: 'wrap',
-          gap: 7,
-          marginBottom: 9,
+          gap: 5,
+          marginBottom: 8,
           opacity: tagsOpacity,
           transform: [{ translateY: tagsY }],
         }}
       >
         {(product.tags?.length ? product.tags.slice(0, 2) : ['NEW']).map((tag) => (
-          <View
+          <LinearGradient
             key={tag}
+            colors={['#E8DBC9', '#DFCEB8', '#D5BCA1']}
+            locations={[0, 0.55, 1]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
             style={{
-              minHeight: 24,
-              paddingHorizontal: 10,
-              paddingVertical: 5,
+              minHeight: 20,
+              paddingHorizontal: 9,
+              paddingVertical: 3,
               borderRadius: theme.radii.pill,
-              backgroundColor: theme.colors.ink,
-              borderWidth: 1,
-              borderColor: 'rgba(244,239,230,0.18)',
             }}
           >
             <AppText
               variant="eyebrow"
-              style={{ color: theme.colors.creamText, fontSize: 10, lineHeight: 13, letterSpacing: 1 }}
+              style={{ color: '#B91C1C', fontFamily: theme.fonts.manropeBold, fontSize: 9.5, lineHeight: 12, letterSpacing: 1 }}
             >
               {tag}
             </AppText>
-          </View>
+          </LinearGradient>
         ))}
       </Animated.View>
 
@@ -388,10 +389,10 @@ function HeroCopyOverlay({
           numberOfLines={2}
           style={{
             color: 'rgba(255,255,255,0.92)',
-            fontSize: 14,
-            lineHeight: 19,
-            marginTop: 8,
-            marginBottom: 10,
+            fontSize: 12,
+            lineHeight: 15,
+            marginTop: 5,
+            marginBottom: 0,
             maxWidth: 500,
           }}
         >
@@ -399,14 +400,14 @@ function HeroCopyOverlay({
         </AppText>
       </Animated.View>
 
-      <Animated.View style={{ opacity: priceOpacity, transform: [{ translateY: priceY }] }}>
-        <PriceDisplay {...productPrice(product)} color="hero" style={{ marginBottom: 14 }} />
+      <Animated.View style={{ opacity: priceOpacity, transform: [{ translateY: priceY }], marginTop: 8 }}>
+        <PriceDisplay {...productPrice(product)} color="hero" compact style={{ marginBottom: 10 }} />
       </Animated.View>
 
       <Animated.View style={{ opacity: ctaOpacity, transform: [{ translateY: ctaY }] }}>
         <AppButton
           variant="hero"
-          size="md"
+          size="sm"
           style={{ shadowColor: '#000000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.22, shadowRadius: 12, elevation: 5 }}
           onPress={onShop}
           accessibilityLabel={`Shop ${product.name}`}
@@ -425,7 +426,7 @@ export function HomeHeroCarousel({ heroProducts }: HomeHeroCarouselProps) {
   const focused = useIsFocused();
   const reducedMotion = useReducedMotion();
   const { width, height: screenHeight } = useWindowDimensions();
-  const heroHeight = Math.round(Math.min(680, Math.max(420, screenHeight * 0.74)));
+  const heroHeight = Math.round(Math.min(320, Math.max(290, screenHeight * 0.365)));
   const slides = useMemo(() => {
     const pictured = heroProducts.filter((product) => (product.primaryImage ?? product.image)?.url);
     const curated = pictured.filter((product) => product.showInHeroCarousel);
@@ -553,7 +554,7 @@ export function HomeHeroCarousel({ heroProducts }: HomeHeroCarouselProps) {
           title="A little more you in every room."
           color={theme.colors.ink}
           weight="bold"
-          size={40}
+          size={26}
           style={{ marginVertical: 12 }}
         />
         <AppText variant="body">Color, character, and useful details for the spaces you make your own.</AppText>
@@ -619,7 +620,7 @@ export function HomeHeroCarousel({ heroProducts }: HomeHeroCarouselProps) {
         <View
           style={{
             position: 'absolute',
-            bottom: 16,
+            bottom: 10,
             left: 0,
             right: 0,
             alignItems: 'center',

@@ -6,7 +6,8 @@ export type Product = { id: string; name: string; slug: string; description: str
 export type Promotion = { id: string; title: string; discountType: 'FIXED' | 'PERCENTAGE'; discountValue: number; targetType: 'PRODUCT' | 'CATEGORY'; targetId: string; targetName: string; targetSlug: string };
 export type StoreCollection = { name: string; slug: string; description: string | null; products?: Product[] };
 export type StoreMenu = { categories: Category[]; directory: Category[]; collections: StoreCollection[] };
-export type StoreHome = { heroProducts?: Product[]; videoProducts?: Product[]; categories: Category[]; featured: Product[]; latest: Product[]; giftable: Product[]; collections: StoreCollection[]; categoryRows: { slug: string; products: ShopProduct[] }[]; offers: Promotion[] };
+export type HeroSlide = { id: string; title: string; tag: string | null; pricePaise: number | null; description: string | null; imageUrl: string; mobileImageUrl: string | null; ctaLabel: string; ctaHref: string };
+export type StoreHome = { heroSlides?: HeroSlide[]; heroProducts?: Product[]; videoProducts?: Product[]; categories: Category[]; featured: Product[]; latest: Product[]; giftable: Product[]; collections: StoreCollection[]; categoryRows: { slug: string; products: ShopProduct[] }[]; offers: Promotion[] };
 export type ProductPage = { items: Product[]; total: number; page: number; pageSize: number };
 export type ShopProduct = Pick<Product, 'id' | 'name' | 'slug' | 'image' | 'primaryImage' | 'secondaryImage' | 'images' | 'minPricePaise' | 'maxPricePaise' | 'compareAtPricePaise' | 'discountLabel' | 'variantCount' | 'available' | 'categories' | 'averageRating' | 'rating' | 'avgRating' | 'reviewCount'> & {
   createdAt: string;

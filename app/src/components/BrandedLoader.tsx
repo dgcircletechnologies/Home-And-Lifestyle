@@ -21,7 +21,7 @@ const FALLBACK_ASSETS: readonly [ImageSourcePropType, ImageSourcePropType, Image
 
 const BUBBLE_SPECS = [
   {
-    size: 84,
+    size: 68,
     haloColor: theme.colors.backgroundAlt,
     basePos: { top: 10, left: 8 },
     drift: {
@@ -31,7 +31,7 @@ const BUBBLE_SPECS = [
     },
   },
   {
-    size: 88,
+    size: 70,
     haloColor: theme.colors.sand,
     basePos: { top: 24, right: 6 },
     drift: {
@@ -41,9 +41,9 @@ const BUBBLE_SPECS = [
     },
   },
   {
-    size: 80,
+    size: 64,
     haloColor: theme.colors.softBeige,
-    basePos: { bottom: 8, left: 103 },
+    basePos: { bottom: 8, left: 83 },
     drift: {
       x: [0, 6, 0, -6, 0],
       y: [0, 7, -30, -5, 0],
@@ -101,7 +101,7 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
   const quoteFade = useRef(new Animated.Value(1)).current;
 
   // Shimmering pill progress bar
-  const shimmerX = useRef(new Animated.Value(-56)).current;
+  const shimmerX = useRef(new Animated.Value(-44)).current;
 
   useEffect(() => {
     let active = true;
@@ -226,12 +226,12 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
     const shimmerLoop = Animated.loop(
       Animated.sequence([
         Animated.timing(shimmerX, {
-          toValue: 140,
+          toValue: 116,
           duration: 1500,
           easing: Easing.bezier(0.4, 0, 0.2, 1),
           useNativeDriver: true,
         }),
-        Animated.timing(shimmerX, { toValue: -56, duration: 0, useNativeDriver: true }),
+        Animated.timing(shimmerX, { toValue: -44, duration: 0, useNativeDriver: true }),
       ]),
     );
 
@@ -368,7 +368,7 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
 
       <View style={{ alignItems: 'center' }}>
         {/* Constellation stage: 3 New Arrival bubbles behind (zIndex 10) + Circular brand logo center (zIndex 20) */}
-        <View style={{ width: 286, height: 276, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: 236, height: 228, alignItems: 'center', justifyContent: 'center' }}>
           {BUBBLE_SPECS.map((spec, index) => {
             const haloSize = Math.round(spec.size * 1.45);
             const outerGlowSize = Math.round(spec.size * 1.72);
@@ -436,13 +436,13 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
             );
           })}
 
-          {/* Center Anchor (zIndex 20): 96x96 Circular Halo-framed logo + counter-rotating dual rings */}
+          {/* Center Anchor (zIndex 20): 76x76 Circular Halo-framed logo + counter-rotating dual rings */}
           <View
             style={{
               zIndex: 20,
-              width: 96,
-              height: 96,
-              borderRadius: 48,
+              width: 76,
+              height: 76,
+              borderRadius: 38,
               backgroundColor: 'rgba(244, 239, 230, 0.95)',
               alignItems: 'center',
               justifyContent: 'center',
@@ -456,14 +456,14 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
             <Animated.View
               style={{
                 position: 'absolute',
-                width: 96,
-                height: 96,
+                width: 76,
+                height: 76,
                 alignItems: 'center',
                 justifyContent: 'center',
                 transform: [{ rotate: reducedMotion ? '0deg' : cwRotate }],
               }}
             >
-              <Svg width={96} height={96} viewBox="0 0 96 96">
+              <Svg width={76} height={76} viewBox="0 0 96 96">
                 <Circle
                   cx="48"
                   cy="48"
@@ -480,14 +480,14 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
             <Animated.View
               style={{
                 position: 'absolute',
-                width: 84,
-                height: 84,
+                width: 68,
+                height: 68,
                 alignItems: 'center',
                 justifyContent: 'center',
                 transform: [{ rotate: reducedMotion ? '0deg' : ccwRotate }],
               }}
             >
-              <Svg width={84} height={84} viewBox="0 0 84 84">
+              <Svg width={68} height={68} viewBox="0 0 84 84">
                 <Circle
                   cx="42"
                   cy="42"
@@ -503,9 +503,9 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
 
             <Animated.View
               style={{
-                width: 64,
-                height: 64,
-                borderRadius: 32,
+                width: 52,
+                height: 52,
+                borderRadius: 26,
                 borderWidth: 1,
                 borderColor: 'rgba(213, 188, 161, 0.55)',
                 backgroundColor: 'rgba(229, 214, 196, 0.65)',
@@ -515,8 +515,8 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
                 transform: [{ scale: pulseScale }],
               }}
             >
-              <View style={{ width: 36, height: 36, aspectRatio: 1, alignItems: 'center', justifyContent: 'center' }}>
-                <BotanicalMark size={36} color={theme.colors.ink} />
+              <View style={{ width: 30, height: 30, aspectRatio: 1, alignItems: 'center', justifyContent: 'center' }}>
+                <BotanicalMark size={30} color={theme.colors.ink} />
               </View>
             </Animated.View>
           </View>
@@ -529,8 +529,8 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
               style={{
                 fontFamily: headingFont,
                 fontWeight: '600',
-                fontSize: 32,
-                lineHeight: 39,
+                fontSize: 26,
+                lineHeight: 32,
                 letterSpacing: 0.6,
                 paddingRight: 4,
                 color: theme.colors.ink,
@@ -557,8 +557,8 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
               fontFamily: italicFont,
               fontWeight: '600',
               fontStyle: fontsAvailable ? 'normal' : 'italic',
-              fontSize: 16,
-              lineHeight: 20,
+              fontSize: 14,
+              lineHeight: 18,
               paddingRight: 4,
               color: theme.colors.softGrey,
               textAlign: 'center',
@@ -572,7 +572,7 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
         <View
           style={{
             marginTop: 22,
-            width: 140,
+            width: 116,
             height: 4,
             borderRadius: 999,
             backgroundColor: theme.colors.sand,
@@ -581,13 +581,13 @@ export function BrandedLoader({ visible }: { visible: boolean }) {
         >
           <Animated.View
             style={{
-              width: 56,
+              width: 44,
               height: 4,
               borderRadius: 999,
               backgroundColor: theme.colors.caramelBrown,
               flexDirection: 'row',
               overflow: 'hidden',
-              transform: [{ translateX: reducedMotion ? 42 : shimmerX }],
+              transform: [{ translateX: reducedMotion ? 36 : shimmerX }],
             }}
           >
             <View style={{ flex: 2, backgroundColor: theme.colors.caramelBrown }} />

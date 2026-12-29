@@ -13,10 +13,12 @@ export function HomeSectionFrame({
   children,
   alternate = false,
   tone,
+  topPadding,
 }: {
   children: ReactNode;
   alternate?: boolean;
   tone?: HomeSectionTone;
+  topPadding?: number;
 }) {
   const { width } = useWindowDimensions();
   const resolvedTone: HomeSectionTone = tone ?? (alternate ? 'peach' : 'cream');
@@ -27,7 +29,7 @@ export function HomeSectionFrame({
         ? theme.colors.sectionSage
         : theme.colors.background;
 
-  return <View style={{ position: 'relative', paddingVertical: homeSectionVerticalPadding(width), backgroundColor }}>
+  return <View style={{ position: 'relative', paddingVertical: homeSectionVerticalPadding(width), ...(topPadding === undefined ? {} : { paddingTop: topPadding }), backgroundColor }}>
     <AmbientBackdrop variant="quiet" />
     <View style={{ position: 'relative' }}>{children}</View>
   </View>;

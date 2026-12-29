@@ -5,12 +5,13 @@ import { theme } from '../config/theme';
 import { catalogApi } from '../services/catalogApi';
 import { blogApi } from '../services/blogApi';
 import { saveCachedArrivalImages } from '../services/loadingArrivalsCache';
-import type { BlogPost, Category, Product, Promotion, ShopProduct, StoreCollection } from '../types';
+import type { BlogPost, Category, HeroSlide, Product, Promotion, ShopProduct, StoreCollection } from '../types';
 import type { StoreStackParams } from '../navigation';
 import { AppHeader } from '../components/AppHeader';
 import { CategoryProductRow } from '../components/CategoryProductRow';
 import { FeaturedPiecesSection } from '../components/FeaturedPiecesSection';
 import { HomeHeroCarousel } from '../components/HomeHeroCarousel';
+import { EditorialHeroCarousel } from '../components/EditorialHeroCarousel';
 import { OffersMarqueeStrip } from '../components/OffersMarqueeStrip';
 import { ShopByCategorySection } from '../components/ShopByCategorySection';
 import { ShopInMotionReelsSection } from '../components/ShopInMotionReelsSection';
@@ -28,6 +29,7 @@ import { useInitialLoad } from '../state/InitialLoadContext';
 
 type CategoryRow = { category: Category; products: ShopProduct[] };
 type HomeContent = {
+  heroSlides: HeroSlide[];
   heroProducts: Product[];
   offers: Promotion[];
   categories: Category[];
@@ -124,6 +126,7 @@ export function HomeScreen() {
     const giftingCollection = collections.find(collection => /gift/i.test(collection.name)) ?? null;
 
     setContent({
+      heroSlides: home.heroSlides ?? [],
       heroProducts: home.heroProducts?.length ? home.heroProducts : home.latest.filter(product => product.primaryImage ?? product.image).slice(0, 4),
       offers,
       categories,
@@ -152,7 +155,7 @@ export function HomeScreen() {
         contentContainerStyle={{ paddingBottom: tabBarClearance }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { void load(true); void loadJournal(); }}
           tintColor={theme.colors.accent} colors={[theme.colors.accent]} />}>
-        <HomeHeroCarousel heroProducts={content.heroProducts} />
+        {content.heroSlides.length ? <EditorialHeroCarousel slides={content.heroSlides} /> : <HomeHeroCarousel heroProducts={content.heroProducts} />}
         <OffersMarqueeStrip offers={content.offers} />
         <ShopByCategorySection categories={content.categories} offers={content.offers} />
         <ShopInMotionReelsSection products={content.videoProducts} />

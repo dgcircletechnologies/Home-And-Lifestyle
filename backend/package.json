@@ -18,6 +18,7 @@
     "seed:demo": "npm run build && node dist/src/seed-demo.js",
     "seed:demo:prod": "node dist/src/seed-demo.js",
     "seed:dashboard": "npm run build && node dist/src/seed-admin-dashboard.js",
+    "seed:hero-slides": "npm run build && node dist/src/seed-hero-slides.js",
     "test": "npm run build && node --test tests/*.test.cjs",
     "prisma:test:auth": "node prisma/tests/auth-upgrade.test.mjs"
   },

@@ -11,7 +11,7 @@ import { productHref, type StoreProduct } from './catalog';
 const IMAGE_BEAT_MS = 2500;
 const VIDEO_SLIDE_MS = 5000;
 
-function HeroRevealTitle({
+export function HeroRevealTitle({
   text,
   as: Tag,
   id,

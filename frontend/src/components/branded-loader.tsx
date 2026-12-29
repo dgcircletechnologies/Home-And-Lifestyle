@@ -14,19 +14,19 @@ const QUOTES = [
 const BUBBLE_CONFIG = [
   {
     wrapperClass: 'branded-bubble-1 left-2 top-3 sm:left-3 sm:top-2',
-    sizeClass: 'h-[86px] w-[86px] sm:h-[112px] sm:w-[112px]',
+    sizeClass: 'h-[68px] w-[68px] sm:h-[90px] sm:w-[90px] md:h-[112px] md:w-[112px]',
     haloClass: 'bg-store-beige/85',
     alt: 'New arrival home decor accent',
   },
   {
     wrapperClass: 'branded-bubble-2 right-1 top-8 sm:right-2 sm:top-7',
-    sizeClass: 'h-[90px] w-[90px] sm:h-[118px] sm:w-[118px]',
+    sizeClass: 'h-[72px] w-[72px] sm:h-[94px] sm:w-[94px] md:h-[118px] md:w-[118px]',
     haloClass: 'bg-store-sand/85',
     alt: 'New arrival lighting and craft piece',
   },
   {
     wrapperClass: 'branded-bubble-3 bottom-2 left-1/2 -translate-x-1/2 sm:bottom-1',
-    sizeClass: 'h-[82px] w-[82px] sm:h-[108px] sm:w-[108px]',
+    sizeClass: 'h-[66px] w-[66px] sm:h-[86px] sm:w-[86px] md:h-[108px] md:w-[108px]',
     haloClass: 'bg-store-sand/85',
     alt: 'New arrival stoneware and table accent',
   },
@@ -137,7 +137,7 @@ export function BrandedLoader({
 
       <div className="relative flex flex-col items-center px-6 py-8">
         {/* Constellation stage: 3 New Arrival bubbles behind (z-10) + Circular brand logo center (z-20) */}
-        <div className="relative flex h-[276px] w-[286px] items-center justify-center sm:h-[336px] sm:w-[356px]">
+        <div className="relative flex h-[228px] w-[236px] items-center justify-center sm:h-[276px] sm:w-[286px] md:h-[336px] md:w-[356px]">
           {BUBBLE_CONFIG.map((bubble, idx) => {
             const index = idx as 0 | 1 | 2;
             return (
@@ -163,10 +163,10 @@ export function BrandedLoader({
           })}
 
           {/* Center Anchor (z-20): Existing 1:1 Circular Halo-framed brand logo */}
-          <div className="relative z-20 flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-store-ivory/95 shadow-[0_10px_30px_-6px_rgba(170,160,147,0.18)]">
+          <div className="relative z-20 flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-full bg-store-ivory/95 shadow-[0_10px_30px_-6px_rgba(170,160,147,0.18)] md:h-24 md:w-24">
             <svg
               viewBox="0 0 96 96"
-              className="branded-loader-arc-outer absolute inset-0 h-24 w-24"
+              className="branded-loader-arc-outer absolute inset-0 h-[76px] w-[76px] md:h-24 md:w-24"
               aria-hidden="true"
             >
               <circle
@@ -182,7 +182,7 @@ export function BrandedLoader({
             </svg>
             <svg
               viewBox="0 0 84 84"
-              className="branded-loader-arc-inner absolute h-[84px] w-[84px]"
+              className="branded-loader-arc-inner absolute h-[68px] w-[68px] md:h-[84px] md:w-[84px]"
               aria-hidden="true"
             >
               <circle
@@ -196,8 +196,8 @@ export function BrandedLoader({
                 strokeDasharray="40 30 18 150"
               />
             </svg>
-            <div className="branded-loader-pulse flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-store-sand/55 bg-store-beige/65">
-              <div className="flex h-9 w-9 aspect-square shrink-0 items-center justify-center">
+            <div className="branded-loader-pulse flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full border border-store-sand/55 bg-store-beige/65 md:h-16 md:w-16">
+              <div className="flex h-[30px] w-[30px] aspect-square shrink-0 items-center justify-center md:h-9 md:w-9">
                 <span className="h-full w-full object-contain text-store-charcoal"><BotanicalLeafSvg /></span>
               </div>
             </div>
@@ -206,7 +206,7 @@ export function BrandedLoader({
 
         {/* Brand name, quote & progress below (z-20) */}
         <div className="relative z-20 mt-2 overflow-hidden">
-          <p className="branded-loader-title pr-1 font-[family-name:var(--font-display)] text-[32px] font-semibold leading-[1.2] tracking-wide text-store-charcoal sm:text-[36px]">
+          <p className="branded-loader-title pr-1 font-[family-name:var(--font-display)] text-[26px] font-semibold leading-[1.2] tracking-wide text-store-charcoal sm:text-[29px] md:text-[36px]">
             {brand}
           </p>
         </div>
@@ -214,7 +214,7 @@ export function BrandedLoader({
         <div className="branded-loader-quote-wrap relative z-20 mt-2.5 flex min-h-[2.75rem] max-w-xs items-center justify-center">
           <p
             key={quoteIndex}
-            className="branded-loader-quote pr-1 font-[family-name:var(--font-display)] text-[19px] font-semibold italic leading-[1.2] text-store-grey sm:text-[20px]"
+            className="branded-loader-quote pr-1 font-[family-name:var(--font-display)] text-[16px] font-semibold italic leading-[1.2] text-store-grey sm:text-[17px] md:text-[20px]"
           >
             {QUOTES[quoteIndex]}
           </p>
@@ -222,9 +222,9 @@ export function BrandedLoader({
 
         <div
           aria-hidden="true"
-          className="relative z-20 mt-6 h-1 w-36 overflow-hidden rounded-full bg-store-sand"
+          className="relative z-20 mt-6 h-1 w-[116px] overflow-hidden rounded-full bg-store-sand sm:w-[120px] md:w-36"
         >
-          <div className="branded-loader-shimmer h-full w-14 rounded-full bg-gradient-to-r from-store-caramel via-store-caramel to-store-sand" />
+          <div className="branded-loader-shimmer h-full w-11 rounded-full bg-gradient-to-r from-store-caramel via-store-caramel to-store-sand md:w-14" />
         </div>
       </div>
     </div>
