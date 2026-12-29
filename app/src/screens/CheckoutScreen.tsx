@@ -173,11 +173,15 @@ export function CheckoutScreen() {
       {auth.isRestoring ? <LoadingState label="Preparing checkout…" />
         : !customer ? <View style={{ padding: 16 }}>
             <View style={{ padding: 20, backgroundColor: theme.colors.surface, borderRadius: theme.radii.xl,
-              borderWidth: 1, borderColor: theme.colors.border, gap: 13, ...theme.shadows.card }}>
-              <AppText variant="pageHeading">Make yourself at home.</AppText>
-              <AppText variant="body">Sign in or create an account to continue to checkout. Your selected pieces will be here when you return.</AppText>
-              <AppButton variant="primary" onPress={() => navigation.navigate('Login', { returnTo })}>Sign In</AppButton>
-              <AppButton variant="outline" onPress={() => navigation.navigate('Register', { returnTo })}>Create Account</AppButton>
+              borderWidth: 1, borderColor: theme.colors.border, gap: 10, ...theme.shadows.card }}>
+              <AppText variant="eyebrow" style={{ fontSize: 10, lineHeight: 14, letterSpacing: 1.8, color: '#8B5E3C' }}>ONE LITTLE STEP</AppText>
+              <AppText variant="pageHeading" style={{ fontSize: 26, lineHeight: 30, color: '#25221F' }}>Make yourself at home.</AppText>
+              <AppText variant="body" style={{ fontSize: 13.5, lineHeight: 20, color: '#6B6258' }}>Sign in or create an account to continue to checkout. Your selected pieces will be here when you return.</AppText>
+              <View style={{ gap: 10, marginTop: 6 }}>
+                <AppButton variant="primary" onPress={() => navigation.navigate('Login', { returnTo })}>Sign In</AppButton>
+                <AppButton variant="outline" onPress={() => navigation.navigate('Register', { returnTo })}>Create Account</AppButton>
+              </View>
+              <AppText style={{ fontFamily: theme.fonts.manropeRegular, fontSize: 11.5, lineHeight: 16, color: '#887D70', marginTop: 2 }}>New accounts need email verification before sign in.</AppText>
             </View>
           </View>
           : loading && !summary ? <LoadingState label="Preparing your order…" />

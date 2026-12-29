@@ -198,7 +198,7 @@ export function OrdersPage() {
                   className="fixed inset-x-0 bottom-0 z-40 rounded-t-2xl border-t border-[#E5D6C4] bg-white p-4 shadow-[0_-12px_32px_rgba(37,34,31,0.16)] md:absolute md:inset-x-auto md:bottom-auto md:right-0 md:top-full md:mt-2 md:w-56 md:rounded-xl md:border md:p-1.5 md:shadow-[0_12px_32px_rgba(37,34,31,0.12)]"
                 >
                   <div className="mb-3 flex items-center justify-between border-b border-[#E5D6C4]/70 pb-2.5 md:hidden">
-                    <span className="font-serif text-lg font-semibold text-[#25221F]">Sort By</span>
+                    <span className="font-serif text-[17px] font-semibold tracking-tight text-[#25221F]">Sort By</span>
                     <button
                       type="button"
                       aria-label="Close sort menu"
@@ -218,7 +218,7 @@ export function OrdersPage() {
                           role="option"
                           aria-selected={active}
                           onClick={() => { setSortBy(option.value); setSortOpen(false); }}
-                          className={`store-orders-sort-option flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${active ? 'bg-[#FAF6F1] font-semibold text-[#4C341E]' : 'bg-transparent font-medium text-[#25221F] hover:bg-[#FAF6F1]'}`}
+                          className={`store-orders-sort-option flex min-h-[44px] w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-[13.5px] transition-colors ${active ? 'bg-[#FAF6F1] font-medium text-[#4C341E]' : 'bg-transparent font-normal text-[#25221F] hover:bg-[#FAF6F1]'}`}
                         >
                           <span>{option.label}</span>
                           {active && <Check className="h-4 w-4 shrink-0 text-[#4C341E]" aria-hidden="true" />}

@@ -13,7 +13,7 @@ export function AuthShell({ children, eyebrow = 'Home & Lifestyle', title, intro
       </aside>
       <section className={`flex min-w-0 justify-center ${signup ? 'flex-col items-center justify-center py-[clamp(0.5rem,1.8dvh,1.5rem)] px-5 sm:px-8 lg:px-10 xl:px-16' : compact ? 'items-center px-5 py-4 sm:px-8 sm:py-5 lg:px-10 lg:py-4 xl:px-16' : 'items-start px-5 py-5 sm:px-8 sm:py-6 lg:px-12 xl:px-20'}`} aria-labelledby="auth-title">
         <div className={`w-full ${compact ? 'max-w-[30rem]' : 'max-w-[28rem]'}${signup ? ' signup-card p-[clamp(0.9rem,2.4dvh,1.75rem)]' : ''}`}>
-          <Link href="/" className={`${compact ? 'mb-1.5 text-lg' : 'mb-3 text-xl'}${signup ? ' signup-brand' : ''} inline-block font-serif font-semibold tracking-tight text-[#25221F] transition-colors hover:text-[#8B5E3C] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8B5E3C]`}>{eyebrow}</Link>
+          <Link href="/" className={`${compact ? 'mb-1.5 text-lg' : 'mb-3 text-xl'}${signup ? ' signup-brand' : ''} hidden md:inline-block font-serif font-semibold tracking-tight text-[#25221F] transition-colors hover:text-[#8B5E3C] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8B5E3C]`}>{eyebrow}</Link>
           <h1 id="auth-title" className={`store-editorial-title m-0 tracking-tight text-[#25221F] ${compact ? 'auth-compact-title' : ''}`}>{typeof title === 'string' ? <StoreItalicLastWord text={title}/> : title}</h1>
           <p className={compact ? 'mt-1.5 max-w-md text-[14px] leading-5 text-[var(--hl-muted)]' : 'mt-2.5 max-w-md text-[16px] leading-6 text-[var(--hl-muted)]'}>{intro}</p>
           <div className={compact ? 'mt-3.5' : 'mt-5'}>{children}</div>

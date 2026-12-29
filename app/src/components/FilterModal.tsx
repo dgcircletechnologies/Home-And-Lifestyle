@@ -81,12 +81,10 @@ export function FilterModal({ visible, value, facets = {}, lockedCategory, locke
     onClose();
   };
   const clear = () => { setDraft({}); setMinimum(''); setMaximum(''); setPriceError(''); };
-  return <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
-    <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0, 0, 0, 0.45)' }}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Dismiss filters" onPress={onClose} style={{ flex: 1 }} />
-      <SafeAreaView edges={['bottom']} style={{ height: '82%', backgroundColor: 'transparent',
-        borderTopLeftRadius: theme.radii.xl, borderTopRightRadius: theme.radii.xl, overflow: 'hidden',
-        borderWidth: 1, borderBottomWidth: 0, borderColor: border }}>
+  return <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
+    <View style={{ flex: 1, flexDirection: 'row', backgroundColor: 'rgba(0, 0, 0, 0.45)' }}>
+      <SafeAreaView edges={['top', 'bottom']} style={{ width: '70%', height: '100%', backgroundColor: 'transparent',
+        overflow: 'hidden', borderRightWidth: 1, borderColor: border }}>
         <BlurView intensity={65} tint="dark" experimentalBlurMethod="dimezisBlurView"
           style={{ flex: 1, backgroundColor: 'rgba(20, 20, 20, 0.72)' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20,
@@ -193,6 +191,7 @@ export function FilterModal({ visible, value, facets = {}, lockedCategory, locke
           </View>
         </BlurView>
       </SafeAreaView>
+      <Pressable accessibilityRole="button" accessibilityLabel="Dismiss filters" onPress={onClose} style={{ flex: 1 }} />
     </View>
   </Modal>;
 }

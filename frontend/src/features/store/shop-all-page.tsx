@@ -3,7 +3,7 @@ import { StoreItalicLastWord } from '../../components/editorial-heading';
 
 import { StoreBreadcrumb } from '../../components/store-breadcrumb';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ProductGridSkeleton } from '../../components/Skeletons';
 import { useReportPageLoading } from '../../components/page-load-context';
 import { ArrowDownUp, ArrowUpDown, Check, ChevronDown, SlidersHorizontal, X } from 'lucide-react';
@@ -181,6 +181,14 @@ export function ShopAllPage({ categorySlug, collectionSlug }: { categorySlug?: s
     document.addEventListener('pointerdown', outside); document.addEventListener('keydown', onKey);
     return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', onKey); };
   }, [sortOpen]);
+  const chipsScrollRef = useRef<HTMLDivElement>(null);
+  const [chipsOverflowRight, setChipsOverflowRight] = useState(false);
+  const updateChipsFade = useCallback(() => {
+    const el = chipsScrollRef.current;
+    if (!el) { setChipsOverflowRight(false); return; }
+    setChipsOverflowRight(el.scrollWidth > el.clientWidth + 1 && el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+  }, []);
+
   const sortKey = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
@@ -215,6 +223,14 @@ export function ShopAllPage({ categorySlug, collectionSlug }: { categorySlug?: s
   if (applied.stock) filterSummaries.push({ key: 'stock', label: 'In Stock' });
   if (applied.sale) filterSummaries.push({ key: 'sale', label: 'On Sale' });
   const active = count(applied), total = data?.total ?? 0, displayPage = data?.page ?? 1, pageSize = data?.pageSize ?? 20;
+  useEffect(() => {
+    const raf = window.requestAnimationFrame(updateChipsFade);
+    window.addEventListener('resize', updateChipsFade);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener('resize', updateChipsFade);
+    };
+  }, [active, collectionSlug, filterSummaries.length, updateChipsFade]);
   const submittedSearch = current.get('search')?.trim() ?? '';
   const pageTitle = categorySlug ? categoryDetail?.name ?? 'Category' : collectionSlug ? collectionDetail?.name ?? formatSlugTitle(collectionSlug) : submittedSearch ? `Results for “${submittedSearch}”` : applied.collection === 'new-arrivals' ? 'New Arrivals' : 'Shop All';
   const loadingResults = loading || loadedQuery !== query;
@@ -273,29 +289,52 @@ export function ShopAllPage({ categorySlug, collectionSlug }: { categorySlug?: s
           {sortOpen && <div role="listbox" aria-label="Sort products" className="shop-sort-menu z-40 hidden md:block">{sorts.map(option => <button key={option.value} type="button" role="option" aria-selected={sort === option.value} onClick={() => { navigate(next => { next.set('sort', option.value); next.delete('page'); }); setSortOpen(false); }}><span>{option.label}</span>{sort === option.value && <Check size={17}/>}</button>)}</div>}
         </div>
       </div>
-      <div className="shop-count-row"><p className="store-result-count tabular-nums" role="status" aria-live="polite">{loadingResults && data ? 'Updating results… ' : ''}{data ? total ? `Showing ${(displayPage - 1) * pageSize + 1}–${Math.min(displayPage * pageSize, total)} of ${total} products` : 'Showing 0 products' : 'Finding pieces…'}</p></div>
+      <div className="shop-count-row flex w-full items-center justify-between gap-2">
+        <p className="store-result-count text-xs text-[#887D70] whitespace-nowrap tabular-nums" role="status" aria-live="polite">{loadingResults && data ? 'Updating results… ' : ''}{data ? total ? `Showing ${(displayPage - 1) * pageSize + 1}–${Math.min(displayPage * pageSize, total)} of ${total} products` : 'Showing 0 products' : 'Finding pieces…'}</p>
+        {active > 0 && (
+          <button
+            type="button"
+            className="shop-mobile-clear md:hidden !min-h-0 !border-0 !bg-transparent !p-0 text-xs font-medium !text-[#4C341E] underline underline-offset-4 whitespace-nowrap shrink-0"
+            onClick={clear}
+          >
+            Clear all
+          </button>
+        )}
+      </div>
     </div>
     {(active > 0 || collectionSlug) && (
-      <div className="shop-chips-row mt-3 mb-6 flex flex-wrap items-center justify-between gap-3 md:mb-8" aria-label="Applied filters">
-        <div className="shop-chips flex flex-wrap items-center gap-2">
-          {collectionSlug && <span className="shop-scope-chip rounded-full px-3.5 py-1.5 text-[15px] sm:text-sm font-semibold text-store-charcoal max-w-full">Collection: {pageTitle}</span>}
-          {filterSummaries.map(filter => (
-            <button
-              key={`${filter.key}:${filter.value ?? ''}`}
-              type="button"
-              onClick={() => removeFilter(filter.key, filter.value)}
-              aria-label={`Remove ${filter.label} filter`}
-              className="shop-filter-chip group inline-flex items-center gap-1.5 rounded-full border border-[#DCCBB6] bg-[#F0E7DA] px-3.5 py-1.5 text-[13px] font-medium text-[#25221F] whitespace-nowrap transition-colors hover:bg-[#E9DDCC]"
-            >
-              <span className="min-w-0 break-words">{filter.label}</span>
-              <X size={14} className="h-3.5 w-3.5 shrink-0 text-[#5A3B24] transition-colors group-hover:text-[#25221F]" aria-hidden="true" />
-            </button>
-          ))}
+      <div className="shop-chips-row mt-2.5 mb-4 flex items-center justify-between gap-3 md:mt-3 md:mb-6" aria-label="Applied filters">
+        <div className="relative min-w-0 flex-1">
+          <div
+            ref={chipsScrollRef}
+            onScroll={updateChipsFade}
+            className="shop-chips flex flex-nowrap items-center gap-2 overflow-x-auto py-1 -mx-4 px-4 md:mx-0 md:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {collectionSlug && <span className="shop-scope-chip shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs sm:text-sm font-semibold text-store-charcoal">Collection: {pageTitle}</span>}
+            {filterSummaries.map(filter => (
+              <button
+                key={`${filter.key}:${filter.value ?? ''}`}
+                type="button"
+                onClick={() => removeFilter(filter.key, filter.value)}
+                aria-label={`Remove ${filter.label} filter`}
+                className="shop-filter-chip group inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#DCCBB6] bg-[#F0E7DA] px-3 py-1.5 text-xs font-medium text-[#25221F] whitespace-nowrap transition-colors hover:bg-[#E9DDCC]"
+              >
+                <span className="whitespace-nowrap">{filter.label}</span>
+                <X size={13} className="h-3.5 w-3.5 shrink-0 text-[#5A3B24] transition-colors group-hover:text-[#25221F]" aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+          {chipsOverflowRight && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#F4EFE6] to-transparent"
+            />
+          )}
         </div>
         {active > 0 && (
           <button
             type="button"
-            className="shop-clear shrink-0 whitespace-nowrap text-[13.5px] font-medium text-[#734D30] underline underline-offset-4 transition-colors hover:text-[#25221F]"
+            className="shop-clear hidden md:inline-flex shrink-0 whitespace-nowrap text-[13.5px] font-medium text-[#734D30] underline underline-offset-4 transition-colors hover:text-[#25221F]"
             onClick={clear}
           >
             Clear all
@@ -306,7 +345,7 @@ export function ShopAllPage({ categorySlug, collectionSlug }: { categorySlug?: s
     {categoryError || (error && loadedQuery === query) ? <div className="store-empty" role="alert"><h2 className="store-section-emphasis"><StoreItalicLastWord text={`Couldn’t load ${categorySlug ? 'this category' : 'the catalogue'}`}/></h2><button onClick={() => { setCategoryError(false); setRetry(n => n + 1); }}>Try again</button><button onClick={() => router.push('/shop')}>Reset view</button></div>
       : loadingResults && !data ? <ProductGridSkeleton count={8} />
       : data?.items.length ? <><div className="store-product-grid relative z-0" aria-busy={loadingResults}>{data.items.map(product => <ProductCard key={product.id} product={product} shop/>)}</div>{data.totalPages > 1 && <nav className="shop-pagination" aria-label="Product pages"><button disabled={displayPage === 1} onClick={() => { scrollOnLoad.current = true; navigate(next => next.set('page', String(displayPage - 1))); }}>Previous</button>{pageNumbers(displayPage, data.totalPages).map((number, index, list) => <span key={number}>{index > 0 && number - list[index - 1] > 1 && <span aria-hidden="true">…</span>}<button aria-current={number === displayPage ? 'page' : undefined} aria-label={`Page ${number}`} onClick={() => { scrollOnLoad.current = true; navigate(next => next.set('page', String(number))); }}>{number}</button></span>)}<button disabled={displayPage === data.totalPages} onClick={() => { scrollOnLoad.current = true; navigate(next => next.set('page', String(displayPage + 1))); }}>Next</button></nav>}</>
-        : <div className="store-empty"><h2 className="store-section-emphasis"><StoreItalicLastWord text={submittedSearch ? `No products found for “${submittedSearch}”` : active ? 'No products match these filters' : 'No products yet'}/></h2><p>{submittedSearch ? 'Try another product name, category, tag, or SKU.' : active ? 'Try clearing a filter to see more pieces.' : 'The public catalogue is empty right now.'}</p>{active && <button onClick={clear}>Clear filters</button>}{submittedSearch && <button type="button" onClick={() => router.push('/shop')}>Browse all products</button>}</div>}
+        : <div className="store-empty"><h2 className="store-section-emphasis"><StoreItalicLastWord text={submittedSearch ? `No products found for “${submittedSearch}”` : active ? 'No products match these filters' : 'No products yet'}/></h2><p>{submittedSearch ? 'Try another product name, category, tag, or SKU.' : active ? 'Try clearing a filter to see more pieces.' : 'The public catalogue is empty right now.'}</p>{active && <button type="button" className="btn-primary-gradient" onClick={clear}>Clear filters</button>}{submittedSearch && <button type="button" className="btn-primary-gradient" onClick={() => router.push('/shop')}>Browse all products</button>}</div>}
     {drawer !== 'closed' && <div className={`shop-filter-layer ${drawer === 'open' ? 'is-open' : 'is-closing'}`} onTransitionEnd={event => { if (drawer === 'closing' && event.target === event.currentTarget) setDrawer('closed'); }}>
       <button className="shop-filter-backdrop" aria-label="Dismiss filter panel" onClick={closeDrawer}/>
       <div ref={filterPanel} role="dialog" aria-modal="true" aria-labelledby="shop-filter-title" className="shop-filter-drawer overflow-hidden">
@@ -368,7 +407,7 @@ export function ShopAllPage({ categorySlug, collectionSlug }: { categorySlug?: s
         >
           <div className="w-10 h-1 rounded-full bg-[#D5BCA1] mx-auto mt-2.5 mb-2" aria-hidden="true" />
           <div className="px-5 py-2.5 border-b border-[#EFE5D8] flex items-center justify-between">
-            <span className="text-[14px] font-semibold text-[#25221F]">Sort By</span>
+            <span className="text-[17px] font-semibold tracking-tight text-[#25221F]">Sort By</span>
             <button
               type="button"
               aria-label="Close sort options"
@@ -391,7 +430,7 @@ export function ShopAllPage({ categorySlug, collectionSlug }: { categorySlug?: s
                     navigate(next => { next.set('sort', option.value); next.delete('page'); });
                     setSortOpen(false);
                   }}
-                  className={`shop-sort-option px-5 py-3 flex w-full items-center justify-between text-[13px] transition-colors ${selected ? 'bg-[#FAF6F1] font-semibold text-[#4C341E]' : 'font-medium text-[#25221F] active:bg-[#FAF6F1]'}`}
+                  className={`shop-sort-option px-4 py-2.5 flex min-h-[44px] w-full items-center justify-between text-[13.5px] transition-colors ${selected ? 'bg-[#FAF6F1] font-medium text-[#4C341E]' : 'font-normal text-[#25221F] active:bg-[#FAF6F1]'}`}
                 >
                   <span>{option.label}</span>
                   {selected && <Check className="w-4 h-4 text-[#4C341E] shrink-0" aria-hidden="true" />}

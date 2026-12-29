@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { ArrowsDownUp, SlidersHorizontal, X } from 'phosphor-react-native';
 import { theme } from '../config/theme';
 import type { ShopPage } from '../types';
@@ -28,27 +28,30 @@ export function BrowseToolbar({ filters, sort, facets = {}, shown, total, showFi
         {total ? `Showing ${number.format(shown)} of ${number.format(total)} products` : 'Showing 0 products'}
       </AppText>
       {active > 0 && onClearAll ? <Pressable accessibilityRole="button" accessibilityLabel="Clear all filters" onPress={onClearAll} hitSlop={8}>
-        <AppText variant="navLabel" style={{ fontSize: 13, fontFamily: theme.fonts.manropeSemiBold, color: theme.colors.caramelBrown }}>Clear all</AppText>
+        <AppText variant="navLabel" style={{ fontSize: 12, fontFamily: theme.fonts.manropeSemiBold, color: theme.colors.caramelBrown }}>Clear all</AppText>
       </Pressable> : null}
     </View>
-    {(scopeLabel || chips.length > 0 && onRemoveFilter) ? <View
-      style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingHorizontal: 16, marginTop: 12 }}>
+    {(scopeLabel || chips.length > 0 && onRemoveFilter) ? <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={{ marginTop: 10 }}
+      contentContainerStyle={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingRight: 28 }}>
       {scopeLabel ? <View style={{ justifyContent: 'center', borderRadius: theme.radii.pill,
         backgroundColor: theme.colors.white, paddingHorizontal: 14, paddingVertical: 6, borderWidth: 1,
-        borderColor: theme.colors.borderSubtle, maxWidth: '100%' }}>
-        <AppText variant="navLabel" style={{ fontSize: 13, lineHeight: 18, fontFamily: theme.fonts.manropeSemiBold,
-          color: theme.colors.charcoal, flexShrink: 1 }}>{scopeLabel}</AppText>
+        borderColor: theme.colors.borderSubtle }}>
+        <AppText variant="navLabel" style={{ fontSize: 12, lineHeight: 16, fontFamily: theme.fonts.manropeSemiBold,
+          color: theme.colors.charcoal }}>{scopeLabel}</AppText>
       </View> : null}
       {onRemoveFilter && chips.map(({ key, value, label }) => <Pressable key={`${key}:${value ?? ''}`} accessibilityRole="button"
         accessibilityLabel={`Remove ${label} filter`} onPress={() => onRemoveFilter(key, value)} hitSlop={6}
         style={{ flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: theme.radii.pill,
-          backgroundColor: '#F0E7DA', paddingVertical: 8, paddingHorizontal: 14,
-          borderWidth: 1, borderColor: '#DCCBB6', maxWidth: '100%' }}>
-        <AppText variant="navLabel" style={{ fontSize: 13, lineHeight: 18, fontFamily: theme.fonts.manropeSemiBold,
-          color: theme.colors.charcoal, flexShrink: 1 }}>{label}</AppText>
-        <View style={{ flexShrink: 0 }}><X color={theme.colors.charcoal} size={14} weight="bold" /></View>
+          backgroundColor: '#F0E7DA', paddingVertical: 6, paddingHorizontal: 12,
+          borderWidth: 1, borderColor: '#DCCBB6' }}>
+        <AppText variant="navLabel" style={{ fontSize: 12, lineHeight: 16, fontFamily: theme.fonts.manropeSemiBold,
+          color: theme.colors.charcoal }}>{label}</AppText>
+        <View style={{ flexShrink: 0 }}><X color={theme.colors.charcoal} size={13} weight="bold" /></View>
       </Pressable>)}
-    </View> : null}
+    </ScrollView> : null}
   </View>;
 }
 
