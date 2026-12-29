@@ -54,18 +54,24 @@ export function GiftWrapOption({ item, disabled = false, onChange, registerFlush
     catch (cause) { setError(cause instanceof Error ? cause.message : 'Gift options could not be saved.'); }
     finally { setSaving(false); }
   };
-  return <View style={{ marginTop: 15, paddingTop: 13, borderTopWidth: 1, borderTopColor: theme.colors.border }}>
+  return <View style={{ marginTop: 12, paddingVertical: 8 }}>
     <Pressable accessibilityRole="switch" accessibilityState={{ checked: item.giftWrapSelected, disabled: disabled || saving }}
-      onPress={() => { void toggle(); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 9, minHeight: 34 }}>
-      <View style={{ width: 35, height: 21, borderRadius: theme.radii.pill,
-        backgroundColor: item.giftWrapSelected ? theme.colors.accent : theme.colors.borderStrong,
-        justifyContent: 'center', paddingHorizontal: 2 }}>
-        <View style={{ width: 17, height: 17, borderRadius: theme.radii.pill,
-          backgroundColor: theme.colors.white, alignSelf: item.giftWrapSelected ? 'flex-end' : 'flex-start' }} />
+      onPress={() => { void toggle(); }} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, minHeight: 34 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9, flex: 1, minWidth: 0 }}>
+        <View style={{ width: 35, height: 21, borderRadius: theme.radii.pill,
+          backgroundColor: item.giftWrapSelected ? theme.colors.accent : theme.colors.borderStrong,
+          justifyContent: 'center', paddingHorizontal: 2 }}>
+          <View style={{ width: 17, height: 17, borderRadius: theme.radii.pill,
+            backgroundColor: theme.colors.white, alignSelf: item.giftWrapSelected ? 'flex-end' : 'flex-start' }} />
+        </View>
+        <Gift color={item.giftWrapSelected ? theme.colors.accent : theme.colors.inkSecondary} size={16} weight="regular" />
+        <AppText variant="navLabel" numberOfLines={1} style={{ flexShrink: 1, fontFamily: theme.fonts.manropeSemiBold, fontSize: 12.5, lineHeight: 17 }}>
+          Add gift wrapping
+        </AppText>
       </View>
-      <Gift color={item.giftWrapSelected ? theme.colors.accent : theme.colors.inkSecondary} size={16} weight="regular" />
-      <AppText variant="navLabel" style={{ flex: 1, fontFamily: theme.fonts.manropeSemiBold }}>
-        Add gift wrapping ({item.giftWrapPricePaise === 0 ? 'Free' : `+${formatInr(item.giftWrapPricePaise)}${item.quantity > 1 ? ' each' : ''}`})
+      <AppText style={{ flexShrink: 0, fontFamily: theme.fonts.manropeSemiBold, fontSize: 12, lineHeight: 17,
+        color: theme.colors.price, fontVariant: ['tabular-nums', 'lining-nums'] }}>
+        {item.giftWrapPricePaise === 0 ? 'Free' : `+${formatInr(item.giftWrapPricePaise)}${item.quantity > 1 ? ' each' : ''}`}
       </AppText>
     </Pressable>
     {item.giftWrapSelected && item.allowGiftMessage ? <View style={{ marginTop: 11 }}>

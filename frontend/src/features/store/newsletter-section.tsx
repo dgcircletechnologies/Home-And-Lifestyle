@@ -17,12 +17,13 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function NewsletterEnvelopeArt() {
   return <>
     <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 360 230" preserveAspectRatio="xMidYMid slice" fill="none">
-      <path d="M180 53C124 47 65 65 16 112M180 53C236 47 295 65 344 112" stroke="rgba(255,255,255,.35)" strokeWidth="1.4" />
-      <path d="M180 42C103 34 43 51 -18 95M180 42C257 34 317 51 378 95" stroke="rgba(244,239,230,.35)" strokeWidth="1.2" />
-      <path d="M180 31C86 18 24 31 -35 69M180 31C274 18 336 31 395 69" stroke="rgba(255,255,255,.35)" strokeWidth="1" />
-      <circle cx="45" cy="83" r="2" fill="rgba(255,255,255,.6)" /><circle cx="315" cy="83" r="2" fill="rgba(255,255,255,.6)" />
+      <path className="store-newsletter-arch store-newsletter-arch-1" d="M180 53C124 47 65 65 16 112M180 53C236 47 295 65 344 112" stroke="rgba(255,255,255,.35)" strokeWidth="1.4" />
+      <path className="store-newsletter-arch store-newsletter-arch-2" d="M180 42C103 34 43 51 -18 95M180 42C257 34 317 51 378 95" stroke="rgba(244,239,230,.35)" strokeWidth="1.2" />
+      <path className="store-newsletter-arch store-newsletter-arch-3" d="M180 31C86 18 24 31 -35 69M180 31C274 18 336 31 395 69" stroke="rgba(255,255,255,.35)" strokeWidth="1" />
+      <circle className="store-newsletter-dot store-newsletter-dot-1" cx="45" cy="83" r="2" fill="rgba(255,255,255,.6)" />
+      <circle className="store-newsletter-dot store-newsletter-dot-2" cx="315" cy="83" r="2" fill="rgba(255,255,255,.6)" />
     </svg>
-    <svg aria-hidden="true" className="relative mx-auto block w-[210px] drop-shadow-[0_8px_15px_rgba(37,34,31,0.08)]" viewBox="0 0 220 180" fill="none">
+    <svg aria-hidden="true" className="store-newsletter-envelope relative mx-auto block w-[210px] drop-shadow-[0_8px_15px_rgba(37,34,31,0.08)]" viewBox="0 0 220 180" fill="none">
       <path d="M25 77L110 18L195 77V150H25V77Z" fill="#FFFFFF" stroke="#E5D6C4" strokeWidth="1.5" />
       <rect x="48" y="53" width="112" height="95" rx="5" fill="#E5D6C4" transform="rotate(-6 48 53)" />
       <rect x="60" y="43" width="112" height="100" rx="5" fill="#F4EFE6" transform="rotate(5 60 43)" />
@@ -141,7 +142,7 @@ export function NewsletterSection() {
 
       <div className="relative z-10 mx-auto w-full max-w-[1440px] px-3 sm:px-5 lg:px-8">
         <div className="store-newsletter-mobile-card mx-auto max-w-[360px] overflow-hidden rounded-3xl border border-store-taupe/20 bg-white shadow-[0_14px_38px_rgba(37,34,31,0.10)] md:hidden">
-          <div className="store-newsletter-mobile-hero relative pt-10 pb-2">
+          <div className="store-newsletter-mobile-hero relative overflow-hidden pt-10 pb-2">
             <NewsletterEnvelopeArt />
             <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-white via-white/85 to-transparent" />
           </div>

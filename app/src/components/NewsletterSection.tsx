@@ -29,37 +29,146 @@ function LeafSilhouette({ flip = false }: { flip?: boolean }) {
   );
 }
 
-function NewsletterEnvelopeHero() {
-  return <Svg width="100%" height={225} viewBox="0 0 360 225" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-    <Defs>
-      <RadialGradient id="newsletterGlow" gradientUnits="userSpaceOnUse" cx="180" cy="0" r="290">
-        <Stop offset="0" stopColor="#8B5E3C" />
-        <Stop offset="0.38" stopColor="#C8A986" />
-        <Stop offset="0.65" stopColor="#E5D6C4" />
-        <Stop offset="1" stopColor="#FFFFFF" />
-      </RadialGradient>
-      <LinearGradient id="newsletterFade" x1="0" y1="135" x2="0" y2="225" gradientUnits="userSpaceOnUse">
-        <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0" />
-        <Stop offset="0.65" stopColor="#FFFFFF" stopOpacity="0.85" />
-        <Stop offset="1" stopColor="#FFFFFF" />
-      </LinearGradient>
-    </Defs>
-    <Rect width="360" height="225" fill="url(#newsletterGlow)" />
-    <Path d="M180 53C124 47 65 65 16 112M180 53C236 47 295 65 344 112" stroke="rgba(255,255,255,0.35)" strokeWidth="1.4" fill="none" />
-    <Path d="M180 42C103 34 43 51 -18 95M180 42C257 34 317 51 378 95" stroke="rgba(244,239,230,0.35)" strokeWidth="1.2" fill="none" />
-    <Path d="M180 31C86 18 24 31 -35 69M180 31C274 18 336 31 395 69" stroke="rgba(255,255,255,0.35)" fill="none" />
-    <Circle cx="45" cy="83" r="2" fill="rgba(255,255,255,0.6)" /><Circle cx="315" cy="83" r="2" fill="rgba(255,255,255,0.6)" />
-    <Path d="M95 112L180 53L265 112V185H95V112Z" fill="#FFFFFF" stroke="#E5D6C4" strokeWidth="1.5" />
-    <Rect x="119" y="88" width="112" height="95" rx="5" fill="#E5D6C4" rotation="-6" origin="119,88" />
-    <Rect x="130" y="78" width="112" height="100" rx="5" fill="#F4EFE6" rotation="5" origin="130,78" />
-    <Rect x="122" y="83" width="116" height="101" rx="5" fill="#F4EFE6" stroke="#E5D6C4" />
-    <Circle cx="145" cy="107" r="7" fill="#D5BCA1" opacity="0.7" />
-    <Path d="M161 107H215M138 129H221M138 142H209M138 155H216" stroke="#AAA093" strokeOpacity="0.3" strokeWidth="2" strokeLinecap="round" />
-    <Path d="M95 113L180 166L265 113V186C265 190 262 193 258 193H102C98 193 95 190 95 186V113Z" fill="rgba(37,34,31,0.08)" />
-    <Path d="M95 112L180 165L265 112V185C265 189 262 192 258 192H102C98 192 95 189 95 185V112Z" fill="#FFFFFF" stroke="#E5D6C4" strokeWidth="1.5" />
-    <Path d="M95 187L180 136L265 187" fill="#FFFFFF" stroke="#E5D6C4" strokeWidth="1.5" strokeLinejoin="round" />
-    <Rect x="0" y="135" width="360" height="90" fill="url(#newsletterFade)" />
-  </Svg>;
+const ARCH_PATHS = [
+  { d: 'M180 53C124 47 65 65 16 112M180 53C236 47 295 65 344 112', stroke: 'rgba(255,255,255,0.45)', strokeWidth: 1.4, delay: 0 },
+  { d: 'M180 42C103 34 43 51 -18 95M180 42C257 34 317 51 378 95', stroke: 'rgba(244,239,230,0.45)', strokeWidth: 1.2, delay: 550 },
+  { d: 'M180 31C86 18 24 31 -35 69M180 31C274 18 336 31 395 69', stroke: 'rgba(255,255,255,0.45)', strokeWidth: 1, delay: 1100 },
+];
+
+function NewsletterEnvelopeHero({ reducedMotion }: { reducedMotion: boolean }) {
+  const archProgress = useRef(ARCH_PATHS.map(() => new Animated.Value(0))).current;
+  const dotProgress = useRef([new Animated.Value(0), new Animated.Value(0)]).current;
+  const envProgress = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (reducedMotion) {
+      archProgress.forEach((v) => v.setValue(0.5));
+      dotProgress.forEach((v) => v.setValue(0.5));
+      envProgress.setValue(0);
+      return;
+    }
+
+    const anims: Animated.CompositeAnimation[] = [];
+
+    ARCH_PATHS.forEach((arch, idx) => {
+      const val = archProgress[idx];
+      val.setValue(0);
+      const loop = Animated.loop(
+        Animated.sequence([
+          Animated.timing(val, { toValue: 1, duration: 2000, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+          Animated.timing(val, { toValue: 0, duration: 2000, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        ]),
+      );
+      const timer = setTimeout(() => loop.start(), arch.delay);
+      anims.push({ start: () => undefined, stop: () => { clearTimeout(timer); loop.stop(); }, reset: () => undefined } as Animated.CompositeAnimation);
+    });
+
+    dotProgress.forEach((val, idx) => {
+      val.setValue(0);
+      const half = idx === 0 ? 1700 : 1900;
+      const delay = idx === 0 ? 200 : 1400;
+      const loop = Animated.loop(
+        Animated.sequence([
+          Animated.timing(val, { toValue: 1, duration: half, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+          Animated.timing(val, { toValue: 0, duration: half, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        ]),
+      );
+      const timer = setTimeout(() => loop.start(), delay);
+      anims.push({ start: () => undefined, stop: () => { clearTimeout(timer); loop.stop(); }, reset: () => undefined } as Animated.CompositeAnimation);
+    });
+
+    envProgress.setValue(0);
+    const envLoop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(envProgress, { toValue: 1, duration: 2400, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        Animated.timing(envProgress, { toValue: 0, duration: 2400, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      ]),
+    );
+    envLoop.start();
+    anims.push(envLoop);
+
+    return () => anims.forEach((a) => a.stop());
+  }, [archProgress, dotProgress, envProgress, reducedMotion]);
+
+  const envY = envProgress.interpolate({ inputRange: [0, 1], outputRange: [0, -3] });
+
+  return (
+    <View
+      style={{ width: '100%', height: 225, overflow: 'hidden', position: 'relative' }}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <Svg width="100%" height={225} viewBox="0 0 360 225" style={StyleSheet.absoluteFill}>
+        <Defs>
+          <RadialGradient id="newsletterGlow" gradientUnits="userSpaceOnUse" cx="180" cy="0" r="290">
+            <Stop offset="0" stopColor="#8B5E3C" />
+            <Stop offset="0.38" stopColor="#C8A986" />
+            <Stop offset="0.65" stopColor="#E5D6C4" />
+            <Stop offset="1" stopColor="#FFFFFF" />
+          </RadialGradient>
+        </Defs>
+        <Rect width="360" height="225" fill="url(#newsletterGlow)" />
+      </Svg>
+
+      {ARCH_PATHS.map((arch, idx) => {
+        const opacity = archProgress[idx].interpolate({ inputRange: [0, 1], outputRange: [0.35, 0.9] });
+        const translateY = archProgress[idx].interpolate({ inputRange: [0, 1], outputRange: [0, -3] });
+        const scaleY = archProgress[idx].interpolate({ inputRange: [0, 1], outputRange: [1, 1.035] });
+        return (
+          <Animated.View
+            key={idx}
+            pointerEvents="none"
+            style={[StyleSheet.absoluteFill, { opacity, transform: [{ translateY }, { scaleY }] }]}
+          >
+            <Svg width="100%" height={225} viewBox="0 0 360 225">
+              <Path d={arch.d} stroke={arch.stroke} strokeWidth={arch.strokeWidth} fill="none" />
+            </Svg>
+          </Animated.View>
+        );
+      })}
+
+      {[45, 315].map((cx, idx) => {
+        const opacity = dotProgress[idx].interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] });
+        const translateY = dotProgress[idx].interpolate({ inputRange: [0, 1], outputRange: [0, -4] });
+        return (
+          <Animated.View
+            key={cx}
+            pointerEvents="none"
+            style={[StyleSheet.absoluteFill, { opacity, transform: [{ translateY }] }]}
+          >
+            <Svg width="100%" height={225} viewBox="0 0 360 225">
+              <Circle cx={cx} cy="83" r="2" fill="rgba(255,255,255,0.85)" />
+            </Svg>
+          </Animated.View>
+        );
+      })}
+
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { transform: [{ translateY: envY }] }]}>
+        <Svg width="100%" height={225} viewBox="0 0 360 225">
+          <Path d="M95 112L180 53L265 112V185H95V112Z" fill="#FFFFFF" stroke="#E5D6C4" strokeWidth="1.5" />
+          <Rect x="119" y="88" width="112" height="95" rx="5" fill="#E5D6C4" rotation="-6" origin="119,88" />
+          <Rect x="130" y="78" width="112" height="100" rx="5" fill="#F4EFE6" rotation="5" origin="130,78" />
+          <Rect x="122" y="83" width="116" height="101" rx="5" fill="#F4EFE6" stroke="#E5D6C4" />
+          <Circle cx="145" cy="107" r="7" fill="#D5BCA1" opacity="0.7" />
+          <Path d="M161 107H215M138 129H221M138 142H209M138 155H216" stroke="#AAA093" strokeOpacity="0.3" strokeWidth="2" strokeLinecap="round" />
+          <Path d="M95 113L180 166L265 113V186C265 190 262 193 258 193H102C98 193 95 190 95 186V113Z" fill="rgba(37,34,31,0.08)" />
+          <Path d="M95 112L180 165L265 112V185C265 189 262 192 258 192H102C98 192 95 189 95 185V112Z" fill="#FFFFFF" stroke="#E5D6C4" strokeWidth="1.5" />
+          <Path d="M95 187L180 136L265 187" fill="#FFFFFF" stroke="#E5D6C4" strokeWidth="1.5" strokeLinejoin="round" />
+        </Svg>
+      </Animated.View>
+
+      <Svg width="100%" height={225} viewBox="0 0 360 225" style={StyleSheet.absoluteFill} pointerEvents="none">
+        <Defs>
+          <LinearGradient id="newsletterFade" x1="0" y1="135" x2="0" y2="225" gradientUnits="userSpaceOnUse">
+            <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0" />
+            <Stop offset="0.65" stopColor="#FFFFFF" stopOpacity="0.85" />
+            <Stop offset="1" stopColor="#FFFFFF" />
+          </LinearGradient>
+        </Defs>
+        <Rect x="0" y="135" width="360" height="90" fill="url(#newsletterFade)" />
+      </Svg>
+    </View>
+  );
 }
 
 export function NewsletterSection() {
@@ -202,7 +311,7 @@ export function NewsletterSection() {
       >
         <View style={{ overflow: 'hidden', borderRadius: 24, borderWidth: 1,
           borderColor: 'rgba(170, 160, 147, 0.2)', backgroundColor: theme.colors.white }}>
-        <NewsletterEnvelopeHero />
+        <NewsletterEnvelopeHero reducedMotion={reducedMotion} />
         <View style={{ position: 'relative', marginTop: -40, paddingHorizontal: 24, paddingBottom: 28, alignItems: 'center' }}>
         <Animated.View style={revealStyle(headlineAnim)}>
           <EditorialSectionHeading lead="The Studio" emphasis="Note"
