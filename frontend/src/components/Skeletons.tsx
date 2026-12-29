@@ -178,12 +178,12 @@ export function WishlistCardSkeleton() {
       aria-hidden="true"
       className="flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-[0_4px_14px_rgba(37,34,31,0.08)] md:shadow-sm"
     >
-      <div className="skeleton-shimmer aspect-[21/20] w-full rounded-t-2xl md:aspect-square" />
-      <div className="flex flex-1 flex-col gap-2 px-3 py-3 md:p-4">
-        <div className="skeleton-shimmer h-4 w-4/5 rounded" />
-        <div className="skeleton-shimmer my-1.5 h-4 w-1/2 rounded" />
-        <div className="mt-auto pt-2">
-          <div className="skeleton-shimmer h-[38px] w-full rounded-full md:h-[42px]" />
+      <div className="skeleton-shimmer aspect-square w-full rounded-t-2xl" />
+      <div className="flex flex-1 flex-col gap-1.5 p-2.5 md:gap-2 md:p-4">
+        <div className="skeleton-shimmer h-3.5 w-4/5 rounded md:h-4" />
+        <div className="skeleton-shimmer my-1 h-3.5 w-1/2 rounded md:my-1.5 md:h-4" />
+        <div className="mt-auto pt-1.5 md:pt-2">
+          <div className="skeleton-shimmer h-8 w-full rounded-full md:h-[42px]" />
         </div>
       </div>
     </article>
@@ -193,7 +193,7 @@ export function WishlistCardSkeleton() {
 export function WishlistGridSkeleton({ count = 4 }: { count?: number }) {
   return (
     <div
-      className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-5 lg:grid-cols-4"
+      className="mt-5 grid grid-cols-2 gap-3 md:mt-8 md:grid-cols-3 md:gap-5 lg:grid-cols-4"
       role="status"
       aria-live="polite"
       aria-label="Loading wishlist"

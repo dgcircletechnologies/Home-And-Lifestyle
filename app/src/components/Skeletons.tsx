@@ -189,31 +189,34 @@ export function CartPageSkeleton() {
   );
 }
 
-export function WishlistCardSkeleton() {
+export function WishlistCardSkeleton({ width }: { width?: number }) {
   return (
     <View
       style={{
+        width: width ?? '48%',
         backgroundColor: theme.colors.surface,
         borderRadius: 16,
         overflow: 'hidden',
         ...theme.shadows.card,
       }}
     >
-      <SkeletonBox style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: 0 }} />
-      <View style={{ paddingHorizontal: 12, paddingTop: 14, paddingBottom: 12, gap: 10 }}>
+      <SkeletonBox style={{ width: '100%', aspectRatio: 1, borderRadius: 0 }} />
+      <View style={{ paddingHorizontal: 10, paddingTop: 10, paddingBottom: 10, gap: 8 }}>
         <SkeletonBox style={{ height: 14, width: '78%' }} />
-        <SkeletonBox style={{ height: 14, width: '42%', marginVertical: 4 }} />
-        <SkeletonBox style={{ height: 40, width: '100%', borderRadius: 999 }} />
+        <SkeletonBox style={{ height: 13, width: '44%', marginVertical: 2 }} />
+        <SkeletonBox style={{ height: 34, width: '100%', borderRadius: 999 }} />
       </View>
     </View>
   );
 }
 
-export function WishlistGridSkeleton({ count = 3 }: { count?: number }) {
+export function WishlistGridSkeleton({ count = 4 }: { count?: number }) {
+  const { width } = useWindowDimensions();
+  const cardWidth = Math.floor((width - 28 - 12) / 2);
   return (
-    <View style={{ paddingHorizontal: 16, gap: 16, flex: 1 }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
       {Array.from({ length: count }, (_, idx) => (
-        <WishlistCardSkeleton key={idx} />
+        <WishlistCardSkeleton key={idx} width={cardWidth} />
       ))}
     </View>
   );
