@@ -333,10 +333,28 @@ export function OrdersPage() {
 
                   <div className="store-orders-card-actions">
                     <div className="store-orders-primary-actions">
-                      <Link href={`/account/orders/${order.id}`} className="btn-primary-gradient store-orders-view-details inline-flex h-9 items-center justify-center gap-1 whitespace-nowrap rounded-full px-4 text-[12.5px] font-medium md:text-[13px]">
-                        View Details <ArrowRight size={14} aria-hidden="true" className="hidden sm:block" />
-                      </Link>
-                      <RetryPayment order={order} onError={setError} className="store-orders-retry" />
+                      {['PENDING', 'FAILED'].includes(order.paymentStatus) && order.status === 'PENDING_PAYMENT' ? (
+                        <>
+                          <RetryPayment
+                            order={order}
+                            onError={setError}
+                            className="btn-primary-gradient store-orders-retry-primary"
+                          />
+                          <Link
+                            href={`/account/orders/${order.id}`}
+                            className="store-orders-view-secondary inline-flex h-9 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#D5BCA1] bg-[#FFFFFF] px-4 text-[12.5px] font-medium text-[#4C341E] transition-colors hover:border-[#8B5E3C] hover:bg-[#FAF6F1] md:text-[13px]"
+                          >
+                            View Details <ArrowRight size={14} aria-hidden="true" className="hidden sm:block" />
+                          </Link>
+                        </>
+                      ) : (
+                        <Link
+                          href={`/account/orders/${order.id}`}
+                          className="btn-primary-gradient store-orders-view-details inline-flex h-9 items-center justify-center gap-1 whitespace-nowrap rounded-full px-4 text-[12.5px] font-medium md:text-[13px]"
+                        >
+                          View Details <ArrowRight size={14} aria-hidden="true" className="hidden sm:block" />
+                        </Link>
+                      )}
                     </div>
                     {hasSecondaryLinks && (
                       <div className="store-orders-secondary-links">

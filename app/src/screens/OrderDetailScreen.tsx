@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
-import { Linking, RefreshControl, ScrollView, View } from 'react-native';
-import { Gift } from 'phosphor-react-native';
+import { Linking, Modal, Pressable, RefreshControl, ScrollView, Share, View } from 'react-native';
+import { DownloadSimple, Gift, X } from 'phosphor-react-native';
 import { useFocusEffect, useNavigation, useRoute, type NavigationProp, type RouteProp } from '@react-navigation/native';
 import { theme } from '../config/theme';
 import type { StoreStackParams } from '../navigation';
@@ -61,6 +61,7 @@ export function OrderDetailScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [invoiceOpen, setInvoiceOpen] = useState(false);
   const customer = auth.user?.role === 'CUSTOMER';
   const load = useCallback(async (refresh = false) => {
     if (!customer) return;
@@ -77,6 +78,30 @@ export function OrderDetailScreen() {
   });
   const tracking = order?.shipments?.filter(shipment => shipment.carrier || shipment.trackingNumber
     || shipment.trackingUrl) ?? [];
+  const canDownloadInvoice = Boolean(order && (order.paymentStatus === 'PAID'
+    || ['CONFIRMED', 'ACCEPTED', 'PROCESSING', 'READY_TO_SHIP', 'SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED'].includes(order.status)));
+  const shareInvoice = async () => {
+    if (!order) return;
+    const linesText = order.lines
+      .map(l => `• ${l.productName} (Qty ${l.quantity}) — ${formatInr(l.effectiveUnitPricePaise * l.quantity)}`)
+      .join('\n');
+    const summary = [
+      `Home & Lifestyle India — Order Invoice`,
+      `Order ID: ${order.orderNumber}`,
+      `Date: ${formatIst(order.createdAt)}`,
+      `Payment: ${order.paymentStatus}`,
+      '',
+      linesText,
+      '',
+      `Item Total: ${formatInr(order.subtotalPaise)}`,
+      order.automaticDiscountPaise > 0 ? `Product Discount: −${formatInr(order.automaticDiscountPaise)}` : null,
+      order.couponDiscountPaise > 0 ? `Coupon${order.couponCode ? ` (${order.couponCode})` : ''}: −${formatInr(order.couponDiscountPaise)}` : null,
+      order.giftFeePaise > 0 ? `Gift Wrapping: ${formatInr(order.giftFeePaise)}` : null,
+      `Shipping: ${order.shippingPaise > 0 ? formatInr(order.shippingPaise) : 'Free'}`,
+      `${order.paymentStatus === 'PAID' ? 'Total Paid' : 'Order Total'}: ${formatInr(order.totalPaise)}`,
+    ].filter(Boolean).join('\n');
+    try { await Share.share({ message: summary, title: `Invoice ${order.orderNumber}` }); } catch {}
+  };
   return <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
     <BreadcrumbHeader title="Order Details" items={[
       { label: 'My Orders', onPress: () => navigation.navigate('OrderList') },
@@ -98,14 +123,41 @@ export function OrderDetailScreen() {
                     tintColor={theme.colors.accent} colors={[theme.colors.accent]} />}
                   contentContainerStyle={{ padding: 16, paddingBottom: tabBarClearance, gap: 15 }}>
                   <View>
-                    <AppText variant="eyebrow">YOUR ORDER</AppText>
-                    <EditorialHeading title="Order Details" />
-                    <AppText variant="pageHeading" selectable accessibilityRole="header"
-                      style={{ flexShrink: 1, minWidth: 0, fontFamily: theme.fonts.manropeBold,
-                        fontSize: 19, lineHeight: 25, fontVariant: ['tabular-nums', 'lining-nums'] }}>
-                      {order.orderNumber}</AppText>
-                    <AppText variant="navLabel" style={{ color: theme.colors.inkMuted,
-                      fontVariant: ['tabular-nums', 'lining-nums'] }}>Placed {formatIst(order.createdAt)}</AppText>
+                    <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
+                      <View style={{ flex: 1, minWidth: 0 }}>
+                        <AppText variant="eyebrow">YOUR ORDER</AppText>
+                        <EditorialHeading title="Order Details" />
+                        <AppText variant="pageHeading" selectable accessibilityRole="header"
+                          style={{ flexShrink: 1, minWidth: 0, fontFamily: theme.fonts.manropeBold,
+                            fontSize: 19, lineHeight: 25, fontVariant: ['tabular-nums', 'lining-nums'] }}>
+                          {order.orderNumber}</AppText>
+                        <AppText variant="navLabel" style={{ color: theme.colors.inkMuted,
+                          fontVariant: ['tabular-nums', 'lining-nums'] }}>Placed {formatIst(order.createdAt)}</AppText>
+                      </View>
+                      {canDownloadInvoice ? (
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel="Download Invoice"
+                          onPress={() => setInvoiceOpen(true)}
+                          style={({ pressed }) => ({
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: 6,
+                            height: 32,
+                            paddingHorizontal: 12,
+                            borderRadius: 999,
+                            borderWidth: 1,
+                            borderColor: pressed ? '#8B5E3C' : '#D5BCA1',
+                            backgroundColor: pressed ? '#FAF6F1' : '#FFFFFF',
+                            flexShrink: 0,
+                            transform: [{ scale: pressed ? 0.97 : 1 }],
+                          })}
+                        >
+                          <DownloadSimple size={14} color="#4C341E" weight="regular" />
+                          <AppText style={{ fontSize: 12.5, fontWeight: '500', color: '#4C341E' }}>Invoice</AppText>
+                        </Pressable>
+                      ) : null}
+                    </View>
                     <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginTop: 14 }}>
                       <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
                         <AppText variant="navLabel" style={{ fontSize: 11, lineHeight: 14, color: theme.colors.softGrey }}>
@@ -128,10 +180,14 @@ export function OrderDetailScreen() {
                   </View>
                   {error || retry.error ? <AppText variant="navLabel" accessibilityRole="alert"
                     style={{ color: theme.colors.error }}>{retry.error || error}</AppText> : null}
-                  {canRetryPayment(order) ? <AppButton variant="accent"
+                  {canRetryPayment(order) ? <AppButton variant="primary"
                     loading={retry.busyId === order.id}
                     onPress={() => { void retry.retry(order.id); }}>Retry Payment</AppButton> : null}
-                  {order.canCancel ? <AppButton variant="outline" onPress={() => setCancelOpen(true)}>Cancel Order</AppButton> : null}
+                  {order.canCancel ? <Pressable accessibilityRole="button" onPress={() => setCancelOpen(true)}
+                    style={{ alignSelf: 'center', paddingVertical: 4 }}>
+                    <AppText style={{ fontFamily: theme.fonts.manropeMedium, fontSize: 12.5, color: '#DC2626',
+                      textDecorationLine: 'underline' }}>Cancel Order</AppText>
+                  </Pressable> : null}
                   <OrderStatusTimeline order={order} />
                   {tracking.map(shipment => <View key={shipment.id} style={{ ...card,
                     backgroundColor: '#FFFFFF', borderColor: '#DFD0BC' }}>
@@ -241,11 +297,48 @@ export function OrderDetailScreen() {
                           fontVariant: ['tabular-nums', 'lining-nums'] }}>
                           {order.payments.find(payment => payment.providerPaymentId)?.providerPaymentId}</AppText>
                       </View> : null}
-                  <AppButton onPress={() => navigation.navigate('OrderList')}>View My Orders</AppButton>
                 </ScrollView> : null}
     </View>
     <RazorpayCheckoutModal launch={retry.launch} onEvent={event => { void retry.onEvent(event); }} />
     {cancelOpen && order ? <CancelOrderModal orderId={order.id} paidPaise={order.paidAmountPaise ?? 0}
       onClose={() => setCancelOpen(false)} onCancelled={async () => { await load(true); }} /> : null}
+    <Modal visible={invoiceOpen && Boolean(order)} transparent animationType="fade" onRequestClose={() => setInvoiceOpen(false)}>
+      <View style={{ flex: 1, backgroundColor: 'rgba(37, 34, 31, 0.45)', justifyContent: 'center', padding: 18 }}>
+        <View style={{ ...card, maxHeight: '85%', padding: 18 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+            <View>
+              <AppText variant="eyebrow">ORDER INVOICE</AppText>
+              <AppText variant="cardTitle" style={{ fontSize: 16 }}>{order?.orderNumber}</AppText>
+            </View>
+            <Pressable accessibilityRole="button" accessibilityLabel="Close invoice" onPress={() => setInvoiceOpen(false)}
+              style={{ width: 32, height: 32, borderRadius: 16, borderWidth: 1, borderColor: '#E5D6C4', alignItems: 'center', justifyContent: 'center' }}>
+              <X size={16} color="#25221F" />
+            </Pressable>
+          </View>
+          {order ? (
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingBottom: 12 }}>
+              <AppText variant="navLabel" style={{ color: theme.colors.inkMuted, marginBottom: 6 }}>
+                Placed {formatIst(order.createdAt)} · Payment: {order.paymentStatus}
+              </AppText>
+              {order.lines.map(line => (
+                <DetailRow key={line.id} label={`${line.productName} × ${line.quantity}`}
+                  value={formatInr(line.effectiveUnitPricePaise * line.quantity)} />
+              ))}
+              <View style={{ borderTopWidth: 1, borderTopColor: '#E5D6C4', marginTop: 8, paddingTop: 8 }}>
+                <DetailRow label="Item Total" value={formatInr(order.subtotalPaise)} />
+                {order.automaticDiscountPaise > 0 ? <DetailRow label="Product Discount" value={`−${formatInr(order.automaticDiscountPaise)}`} saving /> : null}
+                {order.couponDiscountPaise > 0 ? <DetailRow label={order.couponCode ? `Coupon (${order.couponCode})` : 'Coupon'} value={`−${formatInr(order.couponDiscountPaise)}`} saving /> : null}
+                {order.giftFeePaise > 0 ? <DetailRow label="Gift Wrapping" value={formatInr(order.giftFeePaise)} /> : null}
+                <DetailRow label="Shipping" value={order.shippingPaise > 0 ? formatInr(order.shippingPaise) : 'Free'} />
+                <View style={{ borderTopWidth: 1, borderTopColor: '#E5D6C4', marginTop: 6, paddingTop: 8 }}>
+                  <DetailRow label={order.paymentStatus === 'PAID' ? 'Total Paid' : 'Order Total'} value={formatInr(order.totalPaise)} />
+                </View>
+              </View>
+            </ScrollView>
+          ) : null}
+          <AppButton variant="primary" onPress={() => { void shareInvoice(); }}>Share / Save Invoice</AppButton>
+        </View>
+      </View>
+    </Modal>
   </View>;
 }

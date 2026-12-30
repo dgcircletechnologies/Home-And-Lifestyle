@@ -1218,6 +1218,9 @@ small, [role=alert] { color: #a12f26; }
 .store-account-section>span:last-child { color:var(--store-plum); font-size:1.4rem; }
 .store-profile-card { max-width:790px!important; padding:30px; border-radius:16px; }
 .public-shell button.store-profile-avatar-btn { padding:0; border:0; background:transparent; border-radius:9999px; color:inherit; }
+.public-shell button.store-profile-edit-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; height:32px; min-height:32px; padding:0 12px; border:1px solid #D5BCA1; border-radius:9999px; background:#FFFFFF; color:#4C341E; font-size:12.5px; font-weight:500; line-height:1; white-space:nowrap; flex-shrink:0; transition:border-color 200ms ease,background-color 200ms ease,color 200ms ease,transform 150ms ease; }
+.public-shell button.store-profile-edit-btn:hover:not(:disabled) { border-color:#8B5E3C; background:#FAF6F1; color:#25221F; }
+.public-shell button.store-profile-edit-btn:active:not(:disabled) { transform:scale(0.97); }
 .store-profile-identity { padding-bottom:25px; border-bottom:1px solid var(--store-line); }
 .store-profile-identity strong { display:block; margin-bottom:5px; font:400 1.675rem var(--font-display,Georgia,'Times New Roman',serif); overflow-wrap:anywhere; }
 .store-profile-form,.store-profile-photo { display:grid; gap:10px; padding-top:26px; }
@@ -1384,16 +1387,14 @@ small, [role=alert] { color: #a12f26; }
 .store-order-summary>div:not(.store-order-actions)>span:first-child { min-width:0; overflow-wrap:anywhere; word-break:break-word; text-align:left; }
 .store-order-summary>div:not(.store-order-actions)>strong,.store-order-summary>div:not(.store-order-actions)>span:last-child { flex:none; margin-left:auto; text-align:right; white-space:nowrap; font-variant-numeric:lining-nums tabular-nums; }
 .store-order-summary .store-order-total { padding-top:16px; border-top:1px solid var(--store-line); font-weight:800; }
-.store-order-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding-top:12px; min-width:0; }
-.store-order-actions .store-flow-cta,
-.store-order-actions a,
-.store-order-actions button { width:100%; min-width:0; min-height:0!important; height:38px!important; padding:0 14px!important; font-size:12.5px!important; font-weight:500!important; border-radius:9999px!important; white-space:nowrap; }
-@media (min-width:768px) {
-  .store-order-actions .store-flow-cta,
-  .store-order-actions a,
-  .store-order-actions button { height:40px!important; font-size:13px!important; }
-}
-.store-order-actions > :last-child:nth-child(odd) { grid-column:1 / -1; }
+.store-order-actions { display:flex; flex-direction:column; align-items:center; gap:10px; padding-top:12px; min-width:0; }
+.store-order-actions .btn-primary-gradient { width:100%; min-width:0; min-height:40px!important; height:40px!important; padding:0 16px!important; font-size:13px!important; font-weight:600!important; border-radius:9999px!important; white-space:nowrap; }
+.public-shell button.store-order-text-link { display:inline-flex; min-height:0!important; height:auto!important; padding:2px 4px!important; border:0!important; border-radius:0!important; background:transparent!important; color:#6E6459!important; font:500 12.5px/1.2 var(--font-sans)!important; text-decoration:underline; text-underline-offset:4px; white-space:nowrap; }
+.public-shell button.store-order-text-link:hover { color:#25221F!important; }
+.public-shell button.store-order-text-link-danger { color:rgba(220,38,38,.9)!important; }
+.public-shell button.store-order-text-link-danger:hover { color:#DC2626!important; }
+.public-shell a.store-order-invoice-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; height:32px; min-height:32px; padding:0 12px; border:1px solid #D5BCA1; border-radius:9999px; background:#FFFFFF; color:#4C341E; font-size:12.5px; font-weight:500; line-height:1; white-space:nowrap; flex-shrink:0; text-decoration:none!important; transition:border-color 200ms ease,background-color 200ms ease,color 200ms ease; }
+.public-shell a.store-order-invoice-btn:hover { border-color:#8B5E3C; background:#FAF6F1; color:#25221F; }
 .store-payment-banner { margin:25px 0; padding:37px; background:#e6f1e8; min-width:0; }
 .store-payment-banner[data-result=failed],.store-payment-banner[data-result=exception] { background:#fae8e4; }
 .store-payment-banner[data-result=pending] { background:#f3ecdd; }
@@ -1873,10 +1874,10 @@ small, [role=alert] { color: #a12f26; }
 .store-orders-page .store-orders-primary-actions { display:flex; flex-wrap:nowrap; align-items:center; gap:8px; }
 .public-shell .store-orders-page .store-orders-primary-actions :is(a,button) { display:inline-flex; height:36px!important; min-height:36px!important; align-items:center; justify-content:center; gap:5px; padding:0 16px!important; border-radius:9999px!important; font:500 12.5px/1 var(--font-sans)!important; white-space:nowrap; }
 @media (min-width:768px) { .public-shell .store-orders-page .store-orders-primary-actions :is(a,button) { font-size:13px!important; } }
-.public-shell .store-orders-page .store-orders-primary-actions .store-orders-retry { border:1px solid #8B5E3C!important; background:#FFFFFF!important; color:#4C341E!important; }
-.public-shell .store-orders-page .store-orders-primary-actions .store-orders-retry:hover { background:#FAF6F1!important; }
+.public-shell .store-orders-page .store-orders-primary-actions .store-orders-view-secondary { border:1px solid #D5BCA1!important; background:#FFFFFF!important; color:#4C341E!important; text-decoration:none!important; }
+.public-shell .store-orders-page .store-orders-primary-actions .store-orders-view-secondary:hover { border-color:#8B5E3C!important; background:#FAF6F1!important; color:#25221F!important; }
 .store-orders-page .store-orders-secondary-links { display:flex; flex-wrap:wrap; align-items:center; gap:16px; }
-.public-shell .store-orders-page button.store-orders-text-link { display:inline-flex; min-height:0!important; height:auto!important; padding:0!important; border:0!important; border-radius:0!important; background:transparent!important; color:#887D70!important; font:500 12.5px/1.2 var(--font-sans)!important; text-decoration:underline; text-underline-offset:4px; white-space:nowrap; }
+.public-shell .store-orders-page button.store-orders-text-link { display:inline-flex; min-height:0!important; height:auto!important; padding:0!important; border:0!important; border-radius:0!important; background:transparent!important; color:#887D70!important; font:500 12px/1.2 var(--font-sans)!important; text-decoration:underline; text-underline-offset:4px; white-space:nowrap; }
 .public-shell .store-orders-page button.store-orders-text-link:hover { color:#25221F!important; }
 .public-shell .store-orders-page button.store-orders-text-link-danger { color:rgba(220,38,38,.9)!important; }
 .public-shell .store-orders-page button.store-orders-text-link-danger:hover { color:#DC2626!important; }

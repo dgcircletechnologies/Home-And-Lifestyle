@@ -203,29 +203,42 @@ export function OrderCard({
         )}
 
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
-          <AppButton
-            variant="primary"
-            size="sm"
-            style={{ flex: 1 }}
-            contentStyle={actionContent}
-            textStyle={{ ...actionText, color: theme.colors.white }}
-            onPress={() => onView(order)}
-          >
-            View Details
-          </AppButton>
           {showRetry ? (
+            <>
+              <AppButton
+                variant="primary"
+                size="sm"
+                style={{ flex: 1 }}
+                contentStyle={actionContent}
+                textStyle={{ ...actionText, color: theme.colors.white }}
+                loading={retryBusy}
+                onPress={() => onRetry?.(order)}
+              >
+                Retry Payment
+              </AppButton>
+              <AppButton
+                variant="outline"
+                size="sm"
+                style={{ flex: 1 }}
+                contentStyle={{ ...actionContent, borderColor: '#D5BCA1', backgroundColor: '#FFFFFF' }}
+                textStyle={{ ...actionText, color: '#4C341E' }}
+                onPress={() => onView(order)}
+              >
+                View Details
+              </AppButton>
+            </>
+          ) : (
             <AppButton
-              variant="outline"
+              variant="primary"
               size="sm"
               style={{ flex: 1 }}
               contentStyle={actionContent}
-              textStyle={actionText}
-              loading={retryBusy}
-              onPress={() => onRetry?.(order)}
+              textStyle={{ ...actionText, color: theme.colors.white }}
+              onPress={() => onView(order)}
             >
-              Retry Payment
+              View Details
             </AppButton>
-          ) : null}
+          )}
         </View>
 
         {showCancel || showReturn ? (
