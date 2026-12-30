@@ -1,4 +1,5 @@
 'use client';
+import { useBodyScrollLock } from '../../lib/scroll-lock';
 
 import { useCallback, useEffect, useState } from 'react';
 import { ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react';
@@ -73,7 +74,8 @@ export function SocialLinksPage() {
           setLoading(false);
         }
       });
-    return () => {
+    useBodyScrollLock(modalOpen || confirmDelete !== null);
+  return () => {
       live = false;
     };
   }, []);

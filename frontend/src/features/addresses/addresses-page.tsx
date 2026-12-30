@@ -1,4 +1,5 @@
 'use client';
+import { useBodyScrollLock } from '../../lib/scroll-lock';
 import { StoreItalicLastWord } from '../../components/editorial-heading';
 import { Pencil, Trash2, X } from 'lucide-react';
 import Link from 'next/link';
@@ -28,8 +29,6 @@ export function AddressesPage() {
   const remove = async (address: Address) => { if (!window.confirm(`Delete the address for ${address.fullName}?`)) return; setBusyId(address.id); setError(''); try { await addressesApi.remove(address.id); await load(); setNotice('Address removed.'); } catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not remove this address.'); } finally { setBusyId(''); } };
   useEffect(() => {
     if (!editing) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -38,10 +37,10 @@ export function AddressesPage() {
     };
     document.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [editing]);
+  useBodyScrollLock(Boolean(editing));
   return <div className="store-address-page">
     <nav className="store-breadcrumb" aria-label="Breadcrumb"><Link href="/account">My Account</Link><span aria-hidden="true">/</span><span aria-current="page">Manage addresses</span></nav>
     <div className="store-address-header">

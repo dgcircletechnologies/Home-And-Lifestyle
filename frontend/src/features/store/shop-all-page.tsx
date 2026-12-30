@@ -1,4 +1,5 @@
 'use client';
+import { useBodyScrollLock } from '../../lib/scroll-lock';
 import { StoreItalicLastWord } from '../../components/editorial-heading';
 
 import { StoreBreadcrumb } from '../../components/store-breadcrumb';
@@ -150,8 +151,7 @@ export function ShopAllPage({ categorySlug, collectionSlug }: { categorySlug?: s
 
   useEffect(() => {
     if (drawer === 'closed') return;
-    const originalOverflow = document.body.style.overflow, restoreTo = drawerReturnFocus.current ?? filterTrigger.current;
-    document.body.style.overflow = 'hidden';
+    const restoreTo = drawerReturnFocus.current ?? filterTrigger.current;
     const groupButton = pendingGroup.current ? filterPanel.current?.querySelector<HTMLElement>(`[data-filter-group="${pendingGroup.current}"]`) : null;
     (groupButton ?? filterPanel.current?.querySelector<HTMLElement>('button'))?.focus();
     groupButton?.scrollIntoView({ block: 'nearest' });
@@ -165,10 +165,11 @@ export function ShopAllPage({ categorySlug, collectionSlug }: { categorySlug?: s
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     };
     document.addEventListener('keydown', onKey);
-    return () => { document.body.style.overflow = originalOverflow; document.removeEventListener('keydown', onKey); restoreTo?.focus(); };
+    return () => { document.removeEventListener('keydown', onKey); restoreTo?.focus(); };
   // Focus and scroll lock persist through the closing transition.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [drawer === 'closed']);
+  useBodyScrollLock(drawer !== 'closed' || sortOpen);
   useEffect(() => () => { if (closeTimer.current) clearTimeout(closeTimer.current); }, []);
   useEffect(() => {
     if (!sortOpen) return;

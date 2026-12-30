@@ -1,5 +1,6 @@
 'use client';
 
+import { useBodyScrollLock } from '../../../lib/scroll-lock';
 import { ArrowDown, ArrowUp, Check, ChevronDown, ImagePlus, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { heroSlidesService, type AdminHeroSlide } from '../../../features/admin/hero-slides';
@@ -49,13 +50,12 @@ export default function HeroSlidesPage() {
   useEffect(() => () => { if (desktopPreview) URL.revokeObjectURL(desktopPreview); if (mobilePreview) URL.revokeObjectURL(mobilePreview); }, [desktopPreview, mobilePreview]);
   useEffect(() => {
     if (!open) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     const focus = window.setTimeout(() => dialog.current?.focus(), 30);
     const keydown = (event: KeyboardEvent) => { if (event.key === 'Escape' && !busy) setOpen(false); };
     window.addEventListener('keydown', keydown);
-    return () => { document.body.style.overflow = previous; window.clearTimeout(focus); window.removeEventListener('keydown', keydown); };
+    return () => { window.clearTimeout(focus); window.removeEventListener('keydown', keydown); };
   }, [open, busy]);
+  useBodyScrollLock(open);
   const start = (slide: AdminHeroSlide | null) => {
     setSelected(slide);
     setDraft(slide ? { title: slide.title, tag: slide.tag ?? '', pricePaise: slide.pricePaise, description: slide.description ?? '', ctaLabel: slide.ctaLabel, ctaHref: slide.ctaHref, position: slide.position, isActive: slide.isActive } : { ...blank, position: Math.max(-1, ...slides.map(item => item.position)) + 1 });

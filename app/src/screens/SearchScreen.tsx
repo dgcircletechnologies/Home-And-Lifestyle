@@ -163,9 +163,9 @@ export function SearchScreen() {
   const cardWidth = (width - 44) / 2;
   return <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.colors.cream }}>
     <View style={{ flex: 1 }}>
-      <View style={{ paddingHorizontal: 16, paddingTop: 17, paddingBottom: 14,
+      <View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8,
         borderBottomWidth: 1, borderBottomColor: theme.colors.softBeige, backgroundColor: theme.colors.cream }}>
-        <AppText variant="pageHeading" accessibilityRole="header" style={{ marginBottom: 12 }}>Search</AppText>
+        <AppText variant="pageHeading" accessibilityRole="header" style={{ marginBottom: 8, lineHeight: 44 }}>Search</AppText>
         <SearchBar value={query} onChangeText={updateQuery} onClear={clearSearch}
           onSubmitEditing={submit} onSearch={submit} testID="storefront-search-input" />
       </View>

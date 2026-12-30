@@ -1,5 +1,6 @@
 'use client';
 
+import { useBodyScrollLock } from '../../lib/scroll-lock';
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, Minus, Plus, Upload, X } from 'lucide-react';
@@ -52,17 +53,15 @@ export function ReturnModal({
   const [error, setError] = useState('');
 
   useEffect(() => {
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !submitting) onClose();
     };
     document.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = prev;
       document.removeEventListener('keydown', onKey);
     };
   }, [onClose, submitting]);
+  useBodyScrollLock(true);
 
   const toggleItem = (item: ReturnableItemDto) => {
     setSelected(prev => {

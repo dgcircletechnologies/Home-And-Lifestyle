@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { BotanicalLeafSvg } from './storefront-ambient-backdrop';
 import { useStoreConfig } from '../features/store/use-store-config';
 import { FALLBACK_LOADING_IMAGES, readCachedArrivalImages } from '../features/store/loading-arrivals-cache';
+import { useBodyScrollLock } from '../lib/scroll-lock';
 
 const QUOTES = [
   'Thoughtfully curated pieces for everyday living.',
@@ -32,10 +33,6 @@ const BUBBLE_CONFIG = [
   },
 ] as const;
 
-let activeFullScreenLocks = 0;
-let savedHtmlOverflow = '';
-let savedBodyOverflow = '';
-
 export function BrandedLoader({
   visible = true,
   fullScreen = false,
@@ -49,25 +46,7 @@ export function BrandedLoader({
   const [quoteIndex, setQuoteIndex] = useState(0);
   const [images, setImages] = useState<[string, string, string]>(() => [...FALLBACK_LOADING_IMAGES]);
 
-  useEffect(() => {
-    if (!fullScreen || !visible || !lockScroll) return;
-    const html = document.documentElement;
-    const body = document.body;
-    if (activeFullScreenLocks === 0) {
-      savedHtmlOverflow = html.style.overflow;
-      savedBodyOverflow = body.style.overflow;
-      html.style.overflow = 'hidden';
-      body.style.overflow = 'hidden';
-    }
-    activeFullScreenLocks += 1;
-    return () => {
-      activeFullScreenLocks = Math.max(0, activeFullScreenLocks - 1);
-      if (activeFullScreenLocks === 0) {
-        html.style.overflow = savedHtmlOverflow;
-        body.style.overflow = savedBodyOverflow;
-      }
-    };
-  }, [fullScreen, lockScroll, visible]);
+  useBodyScrollLock(fullScreen && visible && lockScroll);
 
   useEffect(() => {
     let active = true;
@@ -117,7 +96,7 @@ export function BrandedLoader({
       data-popup-blocking="true"
       className={
         fullScreen
-          ? 'branded-loader fixed inset-0 top-0 right-0 bottom-0 left-0 w-screen h-[100dvh] min-h-screen z-[99999] bg-[#FAF6F1] flex flex-col items-center justify-center overflow-hidden m-0 p-0 pointer-events-auto text-center'
+          ? `branded-loader fixed inset-0 top-0 right-0 bottom-0 left-0 w-screen h-[100dvh] min-h-screen z-[99999] bg-[#FAF6F1] flex flex-col items-center justify-center overflow-hidden m-0 p-0 ${lockScroll ? 'pointer-events-auto' : 'pointer-events-none'} text-center`
           : 'branded-loader relative flex w-full flex-col items-center justify-center overflow-hidden px-6 py-8 text-center'
       }
     >

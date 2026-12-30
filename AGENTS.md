@@ -67,6 +67,8 @@ Status: discovery baseline, 16 November 2026. Sources: the owner's project brief
 
 ## ENG-01 Schema ownership and repository review
 
+- Mobile listing heading spacing, 30 December 2026 (CAT-01, UX-01, ENG-01): below `md`, web Shop, category detail, collection, and search/offer filtered listing headers use tighter breadcrumb-to-heading and heading-to-count spacing with 1.15 heading line-height. Expo Shop, Category, Collection, and Search match the compact rhythm. Desktop web listing layout and catalogue/filter behavior remain unchanged.
+
 - Mobile Hero and Expo offer popup, 29 December 2026 (UX-01, MKT-01, ENG-01): mobile web and Expo Home Hero height increases another 10% to a `351–387px` viewport-responsive range, preserving desktop web Hero sizing. Web automatic offer popup initial delay increases from 10,000ms to 25,000ms; Expo gains the matching 25,000ms automatic Home offer popup. Existing 45,000ms sequential cooldown and manual coupon controls are unchanged.
 
 - Mobile Home first-row fold calibration, 29 December 2026 (UX-01, CAT-01, MKT-01, ENG-01): below `md`, web and Expo use a 260–290px viewport-responsive Hero, a slimmer Offers Live Now strip with 12px offer labels and icons, and 16px category-section top padding. The first two full category cards and their labels fit above the fold at 390×844 and 375×812 without changing card dimensions. Desktop web Hero, offers, and category layout remain unchanged.

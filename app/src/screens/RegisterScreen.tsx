@@ -18,18 +18,13 @@ const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min)
 export function RegisterScreen() {
   const { height: h } = useWindowDimensions();
   const signupSizing = {
-    outerPadding: clamp(h * 0.018, 8, 24), cardPadding: clamp(h * 0.024, 14, 28),
+    outerPadding: clamp(h * 0.018, 14, 24), cardPadding: 16,
     brandMargin: clamp(h * 0.009, 4, 12), brandSize: clamp(h * 0.016, 11, 13), headingSize: clamp(h * 0.032, 21, 31),
-    subtitleSize: clamp(h * 0.016, 12, 14), sectionGap: clamp(h * 0.0125, 6, 13),
-    footerGap: clamp(h * 0.014, 8, 16),
+    subtitleSize: 14, sectionGap: 20,
+    footerGap: 20,
   };
-  const fieldHeight = clamp(h * 0.052, 38, 46);
-  const labelFontSize = clamp(h * 0.0145, 11.2, 13);
-  const inputFontSize = clamp(h * 0.017, 13, 15);
-  const fieldSizing = { fieldHeight, labelFontSize, inputFontSize, labelGap: clamp(h * 0.005, 3, 5) };
-  const formGap = clamp(h * 0.0125, 6.4, 13);
-  const buttonHeight = clamp(h * 0.052, 38, 46);
-  const buttonFontSize = clamp(h * 0.017, 13, 15);
+  const fieldSizing = { fieldHeight: 44, labelFontSize: 13, inputFontSize: 14, labelGap: 6, labelWeight: 'medium' as const };
+  const formGap = 14;
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
   const route = useRoute<RouteProp<StoreStackParams, 'Register'>>();
   const { register } = useAuth();
@@ -123,7 +118,8 @@ export function RegisterScreen() {
         onPress={() => { void resend(); }}>Resend verification email</AppButton> : null}
       <AppButton variant="primary" onPress={() => navigation.navigate('Login',
         { returnTo: route.params?.returnTo })}>Go to Sign In</AppButton>
-    </View> : <View style={{ gap: formGap }}>
+    </View> : <View>
+      <View style={{ gap: formGap }}>
       <FormField compact {...fieldSizing} label="Full Name" value={name} onChangeText={value => { setName(value); setFieldErrors(previous => ({ ...previous, name: '' })); }}
         error={fieldErrors.name} autoComplete="name" textContentType="name" maxLength={100}
         autoCapitalize="words" returnKeyType="next" />
@@ -140,7 +136,8 @@ export function RegisterScreen() {
         onFocus={() => setIsConfirmFocused(true)} onBlur={() => setIsConfirmFocused(false)}
         error={fieldErrors.confirm} autoComplete="new-password" textContentType="newPassword"
         maxLength={256} returnKeyType="go" onSubmitEditing={() => { void submit(); }} />
-      {showPasswordRules ? <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 3, borderWidth: 1,
+      </View>
+      {showPasswordRules ? <View accessibilityLiveRegion="polite" style={{ marginTop: 8, flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 3, borderWidth: 1,
         borderColor: theme.colors.border, borderRadius: 12, backgroundColor: theme.colors.background,
         paddingHorizontal: 10, paddingVertical: clamp(h * 0.007, 4, 7) }}>
         {passwordRules.map(rule => <View key={rule.label} style={{ width: '48%', flexDirection: 'row', alignItems: 'center', gap: 5 }}>
@@ -149,21 +146,21 @@ export function RegisterScreen() {
             color: rule.met ? '#4A6343' : theme.colors.inkSecondary }}>{rule.label}</AppText>
         </View>)}
       </View> : null}
-      {showConfirmMatch ? <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+      {showConfirmMatch ? <View accessibilityLiveRegion="polite" style={{ marginTop: 8, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         {confirm === password ? <Check size={13} color="#4A6343" /> : <X size={13} color="#DC2626" />}
         <AppText variant="navLabel" style={{ fontSize: clamp(h * 0.0145, 11.2, 12), lineHeight: 15,
           color: confirm === password ? '#4A6343' : '#DC2626' }}>{confirm === password ? 'Passwords match' : 'Passwords do not match'}</AppText>
       </View> : null}
-      {error ? <AppText variant="navLabel" accessibilityRole="alert" style={{ color: theme.colors.error }}>{error}</AppText> : null}
-      {errorCode === 'EMAIL_ALREADY_REGISTERED' ? <View style={{ gap: 8 }}>
+      {error ? <AppText variant="navLabel" accessibilityRole="alert" style={{ marginTop: 8, color: theme.colors.error }}>{error}</AppText> : null}
+      {errorCode === 'EMAIL_ALREADY_REGISTERED' ? <View style={{ marginTop: 8, gap: 8 }}>
         <AppText variant="navLabel">If your account is not active yet, request another verification link.</AppText>
         <AppButton variant="outline" loading={resending} onPress={() => { void resend(); }}>
           Request verification email
         </AppButton>
         {resendMessage ? <AppText variant="navLabel" style={{ color: theme.colors.inkSecondary }}>{resendMessage}</AppText> : null}
       </View> : null}
-      <AppButton variant="primary" loading={isSubmitting} contentStyle={{ height: buttonHeight, minHeight: buttonHeight, paddingVertical: 0 }}
-        textStyle={{ fontSize: buttonFontSize }} onPress={() => { void submit(); }}>Create Account</AppButton>
+      <AppButton variant="primary" loading={isSubmitting} style={{ marginTop: 20 }} contentStyle={{ height: 44, minHeight: 44, paddingVertical: 0 }}
+        textStyle={{ fontSize: 14 }} onPress={() => { void submit(); }}>Create Account</AppButton>
     </View>}
   </AuthShell>;
 }

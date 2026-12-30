@@ -1,5 +1,5 @@
 import { BrandedLoader } from '../components/branded-loader';
 
 export default function Loading() {
-  return <BrandedLoader fullScreen />;
+  return <div className="flex min-h-[50dvh] items-center justify-center"><BrandedLoader /></div>;
 }

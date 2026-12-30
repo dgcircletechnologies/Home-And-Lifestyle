@@ -13,27 +13,47 @@ export function AddedToCartModal({ visible, onClose, onViewCart, productName, sk
   const opacity = useRef(new Animated.Value(0)).current;
   const scale = useRef(new Animated.Value(0.85)).current;
   const closing = useRef(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const requestClose = useCallback((viewCart = false) => {
     if (closing.current) return;
     closing.current = true;
-    Animated.parallel([
-      Animated.timing(opacity, { toValue: 0, duration: 190, useNativeDriver: true }),
-      Animated.timing(scale, { toValue: 0.85, duration: 190, useNativeDriver: true }),
-    ]).start(() => {
+    const finish = () => {
+      if (!closing.current) return;
+      if (closeTimer.current) clearTimeout(closeTimer.current);
+      closeTimer.current = null;
       setMounted(false);
       closing.current = false;
       onClose();
       if (viewCart) onViewCart?.();
+    };
+    closeTimer.current = setTimeout(finish, 300);
+    Animated.parallel([
+      Animated.timing(opacity, { toValue: 0, duration: 190, useNativeDriver: true }),
+      Animated.timing(scale, { toValue: 0.85, duration: 190, useNativeDriver: true }),
+    ]).start(({ finished }) => {
+      if (finished) finish();
     });
   }, [opacity, scale, onClose, onViewCart]);
   useEffect(() => {
-    if (!visible) return;
+    if (!visible) {
+      opacity.stopAnimation(); scale.stopAnimation();
+      if (closeTimer.current) clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+      closing.current = false;
+      setMounted(false);
+      return;
+    }
     closing.current = false;
     opacity.setValue(0); scale.setValue(0.85); setMounted(true);
     Animated.parallel([
       Animated.timing(opacity, { toValue: 1, duration: 230, useNativeDriver: true }),
       Animated.timing(scale, { toValue: 1, duration: 230, useNativeDriver: true }),
     ]).start();
+    return () => {
+      opacity.stopAnimation(); scale.stopAnimation();
+      if (closeTimer.current) clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+    };
   }, [visible, opacity, scale]);
   return <Modal transparent visible={mounted} animationType="none" statusBarTranslucent
     onRequestClose={() => requestClose()}>

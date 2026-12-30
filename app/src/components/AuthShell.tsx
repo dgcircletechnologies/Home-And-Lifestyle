@@ -33,8 +33,8 @@ export function AuthShell({ title, intro, children, footer, editorialTitle = fal
             <AppText variant="body" style={{ marginTop: compact ? 3 : 5, fontSize: signupSizing?.subtitleSize ?? (compact ? 14 : 15), lineHeight: signupSizing ? signupSizing.subtitleSize * 1.35 : compact ? 20 : 23 }}>{intro}</AppText>
             <View style={{ marginTop: signupSizing?.sectionGap ?? (compact ? 14 : 24), padding: signupSizing?.cardPadding ?? (compact ? 16 : 20), borderRadius: theme.radii.xl,
               borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface,
-              ...theme.shadows.card }}>{children}</View>
-            {footer ? <View style={{ paddingTop: signupSizing?.footerGap ?? (compact ? 14 : 22), paddingBottom: compact ? 4 : 6 }}>{footer}</View> : null}
+              ...theme.shadows.card }}>{children}{footer && signupSizing ? <View style={{ marginTop: signupSizing.footerGap, paddingTop: 16, borderTopWidth: 1, borderColor: theme.colors.softBeige }}>{footer}</View> : null}</View>
+            {footer && !signupSizing ? <View style={{ paddingTop: compact ? 14 : 22, paddingBottom: compact ? 4 : 6 }}>{footer}</View> : null}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

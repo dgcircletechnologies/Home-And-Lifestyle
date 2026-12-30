@@ -18,6 +18,7 @@ import type { HeroSlide } from '../types';
 import { env } from '../config/env';
 import { theme } from '../config/theme';
 import { AppButton } from './AppButton';
+import { CategoryOfferBadge } from './CategoryOfferBadge';
 import { AppText, FontAvailabilityContext } from './AppText';
 import { EDITORIAL_EASE, HeroPaginationDot, KEN_BURNS_EASE, MAX_TITLE_WORDS } from './HomeHeroCarousel';
 import { formatInr } from './PriceDisplay';
@@ -228,25 +229,7 @@ function EditorialCopyOverlay({
           transform: [{ translateY: tagsY }],
         }}
       >
-        <LinearGradient
-          colors={['#E8DBC9', '#DFCEB8', '#D5BCA1']}
-          locations={[0, 0.55, 1]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={{
-            minHeight: 20,
-            paddingHorizontal: 9,
-            paddingVertical: 3,
-            borderRadius: theme.radii.pill,
-          }}
-        >
-          <AppText
-            variant="eyebrow"
-            style={{ color: '#B91C1C', fontFamily: theme.fonts.manropeBold, fontSize: 9.5, lineHeight: 12, letterSpacing: 1 }}
-          >
-            {slide.tag || 'THE HOME & LIFESTYLE EDIT'}
-          </AppText>
-        </LinearGradient>
+        <CategoryOfferBadge label={slide.tag || 'THE HOME & LIFESTYLE EDIT'} homeGrid inline />
       </Animated.View>
 
       <View
@@ -311,9 +294,8 @@ function EditorialCopyOverlay({
 
       <Animated.View style={{ opacity: ctaOpacity, transform: [{ translateY: ctaY }], marginTop: slide.pricePaise === null ? 10 : 0 }}>
         <AppButton
-          variant="hero"
+          variant="primary"
           size="sm"
-          style={{ shadowColor: '#000000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.22, shadowRadius: 12, elevation: 5 }}
           textStyle={{ fontSize: 12 }}
           onPress={onPress}
         >

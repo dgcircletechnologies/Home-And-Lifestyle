@@ -5,12 +5,12 @@ import { AppText } from './AppText';
 
 export type FormFieldProps = Omit<TextInputProps, 'value' | 'onChangeText'> & {
   label: string; value: string; onChangeText: (value: string) => void; error?: string | null; hint?: string; compact?: boolean;
-  fieldHeight?: number; labelFontSize?: number; inputFontSize?: number; labelGap?: number;
+  fieldHeight?: number; labelFontSize?: number; inputFontSize?: number; labelGap?: number; labelWeight?: 'medium' | 'semibold';
 };
-export function FormField({ label, value, onChangeText, error, hint, compact = false, fieldHeight, labelFontSize, inputFontSize, labelGap, ...props }: FormFieldProps) {
+export function FormField({ label, value, onChangeText, error, hint, compact = false, fieldHeight, labelFontSize, inputFontSize, labelGap, labelWeight = 'semibold', ...props }: FormFieldProps) {
   const [focused, setFocused] = useState(false);
   return <View style={{ gap: labelGap ?? (compact ? 4 : 6) }}>
-    <AppText variant="navLabel" style={{ fontFamily: theme.fonts.manropeSemiBold, ...(labelFontSize && { fontSize: labelFontSize, lineHeight: labelFontSize * 1.2 }) }}>{label}</AppText>
+    <AppText variant="navLabel" style={{ fontFamily: labelWeight === 'medium' ? theme.fonts.manropeMedium : theme.fonts.manropeSemiBold, ...(labelFontSize && { fontSize: labelFontSize, lineHeight: labelFontSize * 1.2 }) }}>{label}</AppText>
     <TextInput {...props} value={value} onChangeText={onChangeText}
       onFocus={event => { setFocused(true); props.onFocus?.(event); }}
       onBlur={event => { setFocused(false); props.onBlur?.(event); }}

@@ -1,4 +1,5 @@
 'use client';
+import { useBodyScrollLock } from '../../lib/scroll-lock';
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
@@ -105,6 +106,7 @@ export function ReturnDetailPage({ id }: { id: string }) {
     ret.cancelledAt ? { label: 'Cancelled by customer', at: ret.cancelledAt } : null,
   ].filter((m): m is { label: string; at: string } => Boolean(m));
 
+  useBodyScrollLock(modalAction !== null);
   return (
     <section className="min-w-0">
       <Link href="/admin/returns" className="text-sm font-semibold text-[var(--hl-primary)]">

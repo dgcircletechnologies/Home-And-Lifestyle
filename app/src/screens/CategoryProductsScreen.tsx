@@ -153,11 +153,11 @@ export function CategoryProductsScreen() {
   ] : [{ label: 'Category' }];
 
   return <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-    <BreadcrumbHeader title={detail?.name ?? 'Category'} items={crumbs} />
+    <BreadcrumbHeader title={detail?.name ?? 'Category'} items={crumbs} compact />
     <View style={{ flex: 1, position: 'relative' }}>
       <AmbientBackdrop variant="quiet" />
-      {detail && !error ? <View style={{ paddingHorizontal: 16, paddingTop: 7, paddingBottom: 13 }}>
-        <AppText variant="pageHeading" accessibilityRole="header" style={{ fontFamily: theme.fonts.cormorantBoldItalic }}>{detail.name}</AppText>
+      {detail && !error ? <View style={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 2 }}>
+        <AppText variant="pageHeading" accessibilityRole="header" style={{ fontFamily: theme.fonts.cormorantBoldItalic, lineHeight: 44 }}>{detail.name}</AppText>
         {detail.description ? <AppText variant="body" numberOfLines={2}
           style={{ fontSize: 14, lineHeight: 21, marginTop: 2 }}>{detail.description}</AppText> : null}
         {offer ? <AppText variant="navLabel" style={{ alignSelf: 'flex-start', marginTop: 9, paddingHorizontal: 9,

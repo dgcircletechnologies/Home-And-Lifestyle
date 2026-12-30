@@ -51,12 +51,12 @@ export function AuthForm({ register = false }: { register?: boolean }) {
   const passwordsMatch = confirmValue === passwordValue;
   const showConfirmMatch = register && confirmValue.length > 0 && (isConfirmFocused || confirmValue !== passwordValue);
   return <AuthShell compact={register} signup={register} title={register ? 'Make Yourself At Home.' : 'Welcome Back'} editorialTitle={!register} intro={register ? 'Create your account to begin. We’ll email you an activation link before you sign in.' : 'Sign in to continue making yourself at home.'}>
-    <form className={register ? 'signup-form grid gap-[clamp(0.4rem,1.25dvh,0.8rem)]' : 'grid gap-5'} noValidate onSubmit={submit}>
-      {register && <FormField id="name" name="name" label="Full name" type="text" required maxLength={100} autoComplete="name" error={fields.name?.join(' ')} />}
-      <FormField id="email" name="email" label="Email address" type="email" required maxLength={254} autoComplete="email" inputMode="email" error={fields.email?.join(' ')} />
+    <form className={register ? 'signup-form' : 'grid gap-5'} noValidate onSubmit={submit}>
       {register ? (
-        <div>
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <>
+          <div className="signup-fields flex flex-col gap-3.5">
+            <FormField id="name" name="name" label="Full name" type="text" required maxLength={100} autoComplete="name" error={fields.name?.join(' ')} />
+            <FormField id="email" name="email" label="Email address" type="email" required maxLength={254} autoComplete="email" inputMode="email" error={fields.email?.join(' ')} />
             <PasswordField
               id="password"
               name="password"
@@ -119,23 +119,26 @@ export function AuthForm({ register = false }: { register?: boolean }) {
               )}
             </div>
           )}
-        </div>
+        </>
       ) : (
-        <PasswordField
-          id="password"
-          name="password"
-          label="Password"
-          required
-          maxLength={256}
-          autoComplete="current-password"
-          error={fields.password?.join(' ')}
-        />
+        <>
+          <FormField id="email" name="email" label="Email address" type="email" required maxLength={254} autoComplete="email" inputMode="email" error={fields.email?.join(' ')} />
+          <PasswordField
+            id="password"
+            name="password"
+            label="Password"
+            required
+            maxLength={256}
+            autoComplete="current-password"
+            error={fields.password?.join(' ')}
+          />
+        </>
       )}
       {error && <div ref={errorSummary} tabIndex={-1} className="outline-none"><StatusMessage>{error.message}</StatusMessage></div>}
       {error?.code === 'EMAIL_NOT_VERIFIED' && <Link className="-mt-2 text-sm font-semibold text-[var(--hl-primary)]" href="/check-email">Resend activation email</Link>}
       {error?.code === 'EMAIL_ALREADY_REGISTERED' && <Link className="text-sm font-semibold text-[var(--hl-primary)]" href="/check-email">Need a verification email?</Link>}
-      <Button type="submit" busy={busy} className={register ? 'mt-0.5 w-full' : 'mt-1 w-full'}>{busy ? (register ? 'Creating account…' : 'Signing in…') : (register ? 'Create account' : 'Sign in')}</Button>
+      <Button type="submit" busy={busy} className={register ? 'w-full' : 'mt-1 w-full'}>{busy ? (register ? 'Creating account…' : 'Signing in…') : (register ? 'Create account' : 'Sign in')}</Button>
     </form>
-    <p className={`${register ? 'signup-login-row mt-3.5 pt-3' : 'mt-8 pt-6'} border-t border-[var(--hl-border)] text-sm text-[var(--hl-muted)]`}>{register ? 'Already have an account?' : 'New to Home & Lifestyle?'} <Link className="font-semibold text-[var(--hl-primary)]" href={(register ? '/login' : '/register') + returnQuery}>{register ? 'Sign in' : 'Create an account'}</Link></p>
+    <p className={`${register ? 'signup-login-row' : 'mt-8 pt-6'} border-t border-[var(--hl-border)] text-sm text-[var(--hl-muted)]`}>{register ? 'Already have an account?' : 'New to Home & Lifestyle?'} <Link className="font-semibold text-[var(--hl-primary)]" href={(register ? '/login' : '/register') + returnQuery}>{register ? 'Sign in' : 'Create an account'}</Link></p>
   </AuthShell>;
 }

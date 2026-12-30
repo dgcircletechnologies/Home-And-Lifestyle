@@ -1,4 +1,5 @@
 'use client';
+import { useBodyScrollLock } from '../../lib/scroll-lock';
 
 import { useState } from 'react';
 import { ApiError } from '../../lib/api';
@@ -10,6 +11,7 @@ export function CancellationRefundPanel({ order, refresh }: { order: OrderDetail
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  useBodyScrollLock(open);
   async function submit() {
     setBusy(true); setError('');
     try {

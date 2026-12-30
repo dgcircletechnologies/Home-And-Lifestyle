@@ -1,5 +1,6 @@
 'use client';
 
+import { useBodyScrollLock } from '../../lib/scroll-lock';
 import { Camera, ChevronDown, LoaderCircle, Pencil, Trash2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -51,8 +52,6 @@ export function ProfileDetailsCard() {
 
   useEffect(() => {
     if (!modalOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -61,10 +60,10 @@ export function ProfileDetailsCard() {
     };
     document.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [modalOpen]);
+  useBodyScrollLock(modalOpen);
 
   if (!user) return null;
 

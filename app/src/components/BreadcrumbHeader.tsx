@@ -9,9 +9,9 @@ import { AnimatedIconButton } from './AnimatedIconButton';
 import { AppText } from './AppText';
 
 export type BreadcrumbItem = { label: string; onPress?: () => void };
-export type BreadcrumbHeaderProps = { title: string; items: BreadcrumbItem[]; showTitle?: boolean };
+export type BreadcrumbHeaderProps = { title: string; items: BreadcrumbItem[]; showTitle?: boolean; compact?: boolean };
 
-export function BreadcrumbHeader({ title, items, showTitle = true }: BreadcrumbHeaderProps) {
+export function BreadcrumbHeader({ title, items, showTitle = true, compact = false }: BreadcrumbHeaderProps) {
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
   const back = () => navigation.canGoBack() ? navigation.goBack() : navigation.navigate('Main', { screen: 'Home' });
   const crumbs: BreadcrumbItem[] = [
@@ -28,7 +28,7 @@ export function BreadcrumbHeader({ title, items, showTitle = true }: BreadcrumbH
         fontFamily: theme.fonts.manropeSemiBold, fontSize: 14, flex: 1 }}>{title}</AppText> : null}
     </View>
     <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'nowrap', paddingHorizontal: 16,
-      paddingTop: 6, paddingBottom: 4, overflow: 'hidden' }} accessibilityLabel="Breadcrumb">
+      paddingTop: compact ? 4 : 6, paddingBottom: compact ? 2 : 4, overflow: 'hidden' }} accessibilityLabel="Breadcrumb">
       {crumbs.map((crumb, index) => <React.Fragment key={`${crumb.label}-${index}`}>
         {index > 0 ? <AppText variant="navLabel" style={{ color: theme.colors.inkMuted, fontSize: 11, lineHeight: 15, marginHorizontal: 5, flexShrink: 0 }}>/</AppText> : null}
         {crumb.onPress ? <Pressable onPress={crumb.onPress} accessibilityRole="link" accessibilityLabel={crumb.label}

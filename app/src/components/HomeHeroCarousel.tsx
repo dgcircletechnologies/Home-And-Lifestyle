@@ -12,6 +12,7 @@ import {
   type NativeSyntheticEvent,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { CategoryOfferBadge } from './CategoryOfferBadge';
 import { useIsFocused, useNavigation, type NavigationProp } from '@react-navigation/native';
 import { theme } from '../config/theme';
 import type { StoreStackParams } from '../navigation';
@@ -327,26 +328,7 @@ function HeroCopyOverlay({
         }}
       >
         {(product.tags?.length ? product.tags.slice(0, 2) : ['NEW']).map((tag) => (
-          <LinearGradient
-            key={tag}
-            colors={['#E8DBC9', '#DFCEB8', '#D5BCA1']}
-            locations={[0, 0.55, 1]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={{
-              minHeight: 20,
-              paddingHorizontal: 9,
-              paddingVertical: 3,
-              borderRadius: theme.radii.pill,
-            }}
-          >
-            <AppText
-              variant="eyebrow"
-              style={{ color: '#B91C1C', fontFamily: theme.fonts.manropeBold, fontSize: 9.5, lineHeight: 12, letterSpacing: 1 }}
-            >
-              {tag}
-            </AppText>
-          </LinearGradient>
+          <CategoryOfferBadge key={tag} label={tag} homeGrid inline />
         ))}
       </Animated.View>
 
@@ -406,9 +388,8 @@ function HeroCopyOverlay({
 
       <Animated.View style={{ opacity: ctaOpacity, transform: [{ translateY: ctaY }] }}>
         <AppButton
-          variant="hero"
+          variant="primary"
           size="sm"
-          style={{ shadowColor: '#000000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.22, shadowRadius: 12, elevation: 5 }}
           onPress={onShop}
           accessibilityLabel={`Shop ${product.name}`}
         >

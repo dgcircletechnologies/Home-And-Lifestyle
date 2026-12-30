@@ -6,13 +6,13 @@ import { AppText } from './AppText';
 
 export type PasswordFieldProps = Omit<TextInputProps, 'value' | 'onChangeText' | 'secureTextEntry'> & {
   label: string; value: string; onChangeText: (value: string) => void; error?: string | null; hint?: string; compact?: boolean;
-  fieldHeight?: number; labelFontSize?: number; inputFontSize?: number; labelGap?: number;
+  fieldHeight?: number; labelFontSize?: number; inputFontSize?: number; labelGap?: number; labelWeight?: 'medium' | 'semibold';
 };
-export function PasswordField({ label, value, onChangeText, error, hint, compact = false, fieldHeight, labelFontSize, inputFontSize, labelGap, ...props }: PasswordFieldProps) {
+export function PasswordField({ label, value, onChangeText, error, hint, compact = false, fieldHeight, labelFontSize, inputFontSize, labelGap, labelWeight = 'semibold', ...props }: PasswordFieldProps) {
   const [visible, setVisible] = useState(false);
   const [focused, setFocused] = useState(false);
   return <View style={{ gap: labelGap ?? (compact ? 4 : 6) }}>
-    <AppText variant="navLabel" style={{ fontFamily: theme.fonts.manropeSemiBold, ...(labelFontSize && { fontSize: labelFontSize, lineHeight: labelFontSize * 1.2 }) }}>{label}</AppText>
+    <AppText variant="navLabel" style={{ fontFamily: labelWeight === 'medium' ? theme.fonts.manropeMedium : theme.fonts.manropeSemiBold, ...(labelFontSize && { fontSize: labelFontSize, lineHeight: labelFontSize * 1.2 }) }}>{label}</AppText>
     <View style={{ minHeight: fieldHeight ?? (compact ? 42 : 48), height: fieldHeight, flexDirection: 'row', alignItems: 'center',
       borderRadius: theme.radii.md, borderWidth: 1, borderColor: error ? theme.colors.error
         : focused ? theme.colors.accent : theme.colors.borderStrong,

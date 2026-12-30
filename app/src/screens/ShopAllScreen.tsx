@@ -45,10 +45,10 @@ export function ShopAllScreen() {
   const cardWidth = (width - 44) / 2;
   const active = Object.values(browse.filters).some(value => value !== undefined && value !== false && value !== '');
   return <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-    <BreadcrumbHeader title={title} items={[{ label: title }]} />
+    <BreadcrumbHeader title={title} items={[{ label: title }]} compact />
     <View style={{ flex: 1 }}><AmbientBackdrop variant="quiet" />
-      <View style={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 5 }}>
-        <AppText variant="pageHeading" accessibilityRole="header">{title}</AppText>
+      <View style={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 2 }}>
+        <AppText variant="pageHeading" accessibilityRole="header" style={{ lineHeight: 44 }}>{title}</AppText>
       </View>
       <BrowseToolbar filters={browse.filters} sort={browse.sort} facets={browse.page?.filters}
         shown={browse.items.length} total={browse.page?.total ?? 0} onOpenFilters={() => setFilterOpen(true)}

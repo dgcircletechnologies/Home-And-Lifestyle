@@ -1,5 +1,6 @@
 'use client';
 
+import { useBodyScrollLock } from '../../lib/scroll-lock';
 import { useEffect, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, X } from 'lucide-react';
@@ -22,12 +23,11 @@ export function CancelOrderModal({ orderId, paidPaise, onClose, onCancelled }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   useEffect(() => {
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape' && !busy) onClose(); };
     document.addEventListener('keydown', onKey);
-    return () => { document.body.style.overflow = previous; document.removeEventListener('keydown', onKey); };
+    return () => { document.removeEventListener('keydown', onKey); };
   }, [busy, onClose]);
+  useBodyScrollLock(true);
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setBusy(true); setError('');

@@ -1,5 +1,6 @@
 'use client';
 
+import { useBodyScrollLock } from '../lib/scroll-lock';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -49,13 +50,12 @@ export function StoreSearchOverlay({ open, onClose }: { open: boolean; onClose: 
 
   useEffect(() => {
     if (!open) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    requestAnimationFrame(() => input.current?.focus());
+    const frame = requestAnimationFrame(() => input.current?.focus());
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); };
     document.addEventListener('keydown', onKey);
-    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = previous; };
+    return () => { document.removeEventListener('keydown', onKey); cancelAnimationFrame(frame); };
   }, [open, onClose]);
+  useBodyScrollLock(open);
 
   useEffect(() => {
     if (!open || featuredProducts.length > 0) return;

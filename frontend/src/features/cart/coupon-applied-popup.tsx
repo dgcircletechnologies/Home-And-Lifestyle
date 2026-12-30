@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { rupees } from '../store/catalog';
+import { useBodyScrollLock } from '../../lib/scroll-lock';
 
 export type AppliedCoupon = { code: string; savingsPaise: number; description?: string };
 
@@ -15,6 +16,7 @@ export function CouponAppliedPopup({ coupon, onClose }: { coupon: AppliedCoupon;
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const exitTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
+  useBodyScrollLock(visible);
 
   const pause = useCallback(() => {
     if (timer.current) {
@@ -56,7 +58,7 @@ export function CouponAppliedPopup({ coupon, onClose }: { coupon: AppliedCoupon;
     };
   }, [close, resume]);
 
-  return createPortal(<div className={`coupon-applied-backdrop fixed inset-0 z-[110] flex items-center justify-center bg-[#25221F]/35 p-4 backdrop-blur-[2px] ${visible ? 'is-visible' : ''}`}
+  return createPortal(<div className={`coupon-applied-backdrop fixed inset-0 z-[110] flex items-center justify-center bg-[#25221F]/35 p-4 backdrop-blur-[2px] ${visible ? 'is-visible' : 'pointer-events-none'}`}
     onClick={event => { if (event.target === event.currentTarget) close(); }}>
     <div role="dialog" aria-modal="true" aria-label="Coupon applied" data-popup-blocking="true"
       onMouseEnter={pause} onMouseLeave={resume} onFocusCapture={pause}

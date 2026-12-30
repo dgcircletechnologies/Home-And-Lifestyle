@@ -44,12 +44,12 @@ export function CollectionProductsScreen() {
   const title = detail?.name ?? titleCase(slug);
   const cardWidth = (width - 44) / 2;
   return <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-    <BreadcrumbHeader title={title} items={[{ label: title }]} />
+    <BreadcrumbHeader title={title} items={[{ label: title }]} compact />
     <View style={{ flex: 1 }}><AmbientBackdrop variant="quiet" />
       {detailError ? <ErrorState title="Unable to load collection" message={detailError}
         onRetry={() => setRevision(value => value + 1)} /> : <>
-        <View style={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8 }}>
-          <AppText variant="pageHeading" accessibilityRole="header">{title}</AppText>
+        <View style={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 2 }}>
+          <AppText variant="pageHeading" accessibilityRole="header" style={{ lineHeight: 44 }}>{title}</AppText>
           {detail?.description ? <AppText variant="body" numberOfLines={3} style={{ fontSize: 14, lineHeight: 21 }}>
             {detail.description}</AppText> : null}
         </View>

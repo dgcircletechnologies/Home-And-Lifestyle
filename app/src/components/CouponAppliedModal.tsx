@@ -14,24 +14,40 @@ export function CouponAppliedModal({ coupon, onClose }: { coupon: AppliedCoupon 
   const opacity = useRef(new Animated.Value(0)).current;
   const scale = useRef(new Animated.Value(0.85)).current;
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closing = useRef(false);
+  const couponRef = useRef(coupon);
+  const onCloseRef = useRef(onClose);
+  couponRef.current = coupon;
+  onCloseRef.current = onClose;
 
   const close = useCallback(() => {
-    if (closing.current || !coupon) return;
+    if (closing.current || !couponRef.current) return;
     closing.current = true;
     if (timer.current) clearTimeout(timer.current);
+    const finish = () => {
+      if (!closing.current) return;
+      if (closeTimer.current) clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+      setMounted(false);
+      onCloseRef.current();
+    };
+    closeTimer.current = setTimeout(finish, 320);
     Animated.parallel([
       Animated.timing(opacity, { toValue: 0, duration: 220, useNativeDriver: true }),
       Animated.timing(scale, { toValue: 0.94, duration: 220, useNativeDriver: true }),
-    ]).start(({ finished }) => {
-      if (!finished) return;
-      setMounted(false);
-      onClose();
-    });
-  }, [coupon, opacity, scale, onClose]);
+    ]).start(({ finished }) => { if (finished) finish(); });
+  }, [opacity, scale]);
 
   useEffect(() => {
-    if (!coupon) return;
+    if (!coupon) {
+      opacity.stopAnimation(); scale.stopAnimation();
+      if (closeTimer.current) clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+      closing.current = false;
+      setMounted(false);
+      return;
+    }
     closing.current = false;
     opacity.setValue(0);
     scale.setValue(0.85);
@@ -41,7 +57,12 @@ export function CouponAppliedModal({ coupon, onClose }: { coupon: AppliedCoupon 
       Animated.spring(scale, { toValue: 1, friction: 6, tension: 80, useNativeDriver: true }),
     ]).start();
     timer.current = setTimeout(close, 3500);
-    return () => { if (timer.current) clearTimeout(timer.current); };
+    return () => {
+      if (timer.current) clearTimeout(timer.current);
+      if (closeTimer.current) clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+      opacity.stopAnimation(); scale.stopAnimation();
+    };
   }, [coupon, opacity, scale, close]);
 
   return <Modal transparent visible={mounted} animationType="none" statusBarTranslucent onRequestClose={close}>

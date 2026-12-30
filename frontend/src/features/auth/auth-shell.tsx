@@ -3,7 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 export function AuthShell({ children, eyebrow = 'Home & Lifestyle', title, intro, editorialTitle = false, compact = false, signup = false }: { children: React.ReactNode; eyebrow?: string; title: React.ReactNode; intro: string; editorialTitle?: boolean; compact?: boolean; signup?: boolean }) {
-  return <div className={`auth-shell w-full ${compact ? 'auth-shell-compact' : ''}${signup ? ' auth-shell-signup min-h-[100dvh]' : ''}`}>
+  return <div className={`auth-shell w-full ${compact ? 'auth-shell-compact' : ''}${signup ? ' auth-shell-signup' : ''}`}>
     <div className="auth-shell-frame mx-auto grid min-h-[calc(100svh-9rem)] w-full max-w-[1440px] overflow-hidden border-y border-[var(--hl-border)] bg-[var(--hl-surface)] lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[46%_54%] lg:border-x">
       <aside className="relative hidden min-h-full overflow-hidden lg:block" aria-label="Home and Lifestyle inspiration">
         <Image src="/images/auth-interior.png" alt="A warmly lit living space with a table lamp, ceramics, and greenery" fill priority sizes="(min-width: 1024px) 46vw, 0px" className="object-cover object-center" />

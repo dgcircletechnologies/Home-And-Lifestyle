@@ -80,10 +80,9 @@ export function useReportPageLoading(isLoading: boolean) {
 }
 
 /**
- * Full-screen Suspense fallback for route segments so a bare text fallback
- * never flashes below the navbar.
+ * Keep route Suspense loading inside the page so shared navigation remains usable.
  */
 export function FullScreenSuspenseFallback() {
   useReportPageLoading(true);
-  return <BrandedLoader fullScreen />;
+  return <div className="flex min-h-[50dvh] items-center justify-center"><BrandedLoader /></div>;
 }

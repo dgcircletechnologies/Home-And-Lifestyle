@@ -1,4 +1,5 @@
 "use client";
+import { useBodyScrollLock } from '../../lib/scroll-lock';
 
 import Link from 'next/link';
 import { ChevronDown, LogOut, Menu, UserRound, X } from 'lucide-react';
@@ -39,7 +40,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   }, []);
   useEffect(() => {
     if (!drawerOpen || desktop) return;
-    const previous = document.body.style.overflow; const menuTrigger = trigger.current; document.body.style.overflow = 'hidden';
+    const menuTrigger = trigger.current;
     const focusFirst = window.setTimeout(() => drawer.current?.querySelector<HTMLElement>('[data-drawer-close]')?.focus(), 0);
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') { closeDrawer(); return; }
@@ -51,8 +52,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     };
     document.addEventListener('keydown', onKeyDown);
-    return () => { window.clearTimeout(focusFirst); document.body.style.overflow = previous; document.removeEventListener('keydown', onKeyDown); menuTrigger?.focus(); };
+    return () => { window.clearTimeout(focusFirst); document.removeEventListener('keydown', onKeyDown); menuTrigger?.focus(); };
   }, [drawerOpen, desktop]);
+  useBodyScrollLock(drawerOpen && !desktop);
   useEffect(() => {
     if (!profileOpen) return;
     const outside = (event: MouseEvent) => { if (!profile.current?.contains(event.target as Node)) closeProfile(); };

@@ -5,6 +5,7 @@ import { ArrowRight } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { rupees, type HeroSlide } from './catalog';
 import { HeroRevealTitle } from './home-hero-carousel';
+import { CategoryOfferBadge } from './storefront-ui';
 
 const SLIDE_INTERVAL_MS = 5000;
 
@@ -162,7 +163,7 @@ export function EditorialHeroCarousel({ slides }: { slides: HeroSlide[] }) {
       <div className="store-hero-overlay">
         <div key={`${activeSlide.id}-${logicalIndex}`} className="store-hero-carousel-copy is-revealing">
           <div className="store-hero-tags store-hero-reveal-tags">
-            <span className="store-hero-new">{activeSlide.tag || 'THE HOME & LIFESTYLE EDIT'}</span>
+            <CategoryOfferBadge label={activeSlide.tag || 'THE HOME & LIFESTYLE EDIT'} />
           </div>
           <HeroRevealTitle as="h1" id="home-title" text={activeSlide.title} />
           {activeSlide.description && <p className="store-hero-description store-hero-reveal-desc">{activeSlide.description}</p>}
@@ -171,7 +172,7 @@ export function EditorialHeroCarousel({ slides }: { slides: HeroSlide[] }) {
               <span className="store-price-amount">{rupees(activeSlide.pricePaise)}</span>
             </p>
           )}
-          <Link className="store-home-cta store-hero-reveal-cta" href={activeSlide.ctaHref}>
+          <Link className="store-home-cta btn-primary-gradient store-hero-reveal-cta" href={activeSlide.ctaHref}>
             {activeSlide.ctaLabel} <ArrowRight size={16} />
           </Link>
         </div>

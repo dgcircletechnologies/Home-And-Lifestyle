@@ -9,6 +9,7 @@ import { useAuth } from '../auth/provider';
 import { api, ApiError } from '../../lib/api';
 import { catalog, type StoreOffer } from './catalog';
 import { offerHref } from './home-offers';
+import { useBodyScrollLock } from '../../lib/scroll-lock';
 
 type PopupCoupon = { id: string; code: string; title: string; discountType: 'FIXED' | 'PERCENTAGE'; discountValue: number; minOrderAmount: number | null; expiresAt: string | null };
 type PopupItem = { type: 'coupon'; data: PopupCoupon } | { type: 'offer'; data: StoreOffer };
@@ -65,7 +66,8 @@ function Popup({ item, guest, onDone }: { item: PopupItem; guest: boolean; onDon
   const [email, setEmail] = useState(''); const [error, setError] = useState(''); const [busy, setBusy] = useState(false); const [revealed, setRevealed] = useState(false); const [copied, setCopied] = useState(false);
   const dialog = useRef<HTMLDivElement>(null); const close = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (!expires(item)) return; const id = window.setInterval(() => { if (!isValid(item)) onDone(); }, 1000); return () => window.clearInterval(id); }, [item, onDone]);
-  useEffect(() => { const previous = document.activeElement as HTMLElement | null; const overflow = document.body.style.overflow; document.body.style.overflow = 'hidden'; close.current?.focus(); const key = (event: KeyboardEvent) => { if (event.key === 'Escape') onDone(); if (event.key !== 'Tab') return; const controls = [...dialog.current?.querySelectorAll<HTMLElement>('button:not([disabled]),input:not([disabled]),a[href]') ?? []]; if (!controls.length) return; if (event.shiftKey && document.activeElement === controls[0]) { event.preventDefault(); controls.at(-1)?.focus(); } else if (!event.shiftKey && document.activeElement === controls.at(-1)) { event.preventDefault(); controls[0].focus(); } }; document.addEventListener('keydown', key); return () => { document.body.style.overflow = overflow; document.removeEventListener('keydown', key); previous?.focus(); }; }, [onDone]);
+  useBodyScrollLock(true);
+  useEffect(() => { const previous = document.activeElement as HTMLElement | null; close.current?.focus(); const key = (event: KeyboardEvent) => { if (event.key === 'Escape') onDone(); if (event.key !== 'Tab') return; const controls = [...dialog.current?.querySelectorAll<HTMLElement>('button:not([disabled]),input:not([disabled]),a[href]') ?? []]; if (!controls.length) return; if (event.shiftKey && document.activeElement === controls[0]) { event.preventDefault(); controls.at(-1)?.focus(); } else if (!event.shiftKey && document.activeElement === controls.at(-1)) { event.preventDefault(); controls[0].focus(); } }; document.addEventListener('keydown', key); return () => { document.removeEventListener('keydown', key); previous?.focus(); }; }, [onDone]);
   async function subscribe(event: FormEvent) { event.preventDefault(); if (item.type !== 'coupon' || busy) return; const normalized = email.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) { setError('Enter a valid email address.'); return; } setBusy(true); setError(''); try { await api('newsletter/subscribe', { method: 'POST', body: { email: normalized, source: 'web' } }); setRevealed(true); } catch (cause) { if (cause instanceof ApiError && (cause.status === 409 || cause.code === 'ALREADY_SUBSCRIBED')) setRevealed(true); else setError(cause instanceof ApiError ? cause.message : 'Could not subscribe. Please try again.'); } finally { setBusy(false); } }
   const title = item.type === 'coupon' ? item.data.title || `Your ${discount(item)} discount is waiting.` : `${discount(item)} off on ${item.data.targetName}`;
   const actionClass = 'offer-popup-action btn-primary-gradient w-full rounded-lg py-2 text-xs font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B5E3C] disabled:opacity-60 sm:text-[13px] md:py-2.5 md:text-sm';
@@ -138,6 +140,8 @@ export function OfferPopupManager() {
   useEffect(() => { if (!hasQueue || current || suppressed) return; tick.current = Date.now(); const id = window.setInterval(() => { const now = Date.now(); const elapsed = now - tick.current; tick.current = now; if (!isClear() || document.hidden) return; setRemaining(value => Math.max(0, value - elapsed)); setPulse(value => value + 1); }, 250); return () => window.clearInterval(id); }, [hasQueue, current, suppressed]);
   useEffect(() => { if (remaining > 0 || current || suppressed || !isClear()) return; const next = queue.find(item => isValid(item) && !sessionStorage.getItem(seenKey(item))); if (next) setCurrent(next); }, [remaining, current, suppressed, queue, pulse]);
   const done = useCallback(() => { if (!current) return; sessionStorage.setItem(seenKey(current), '1'); setCurrent(null); setQueue(items => items.filter(item => item.data.id !== current.data.id)); setRemaining(45000); }, [current]);
+  const previousPath = useRef(path);
+  useEffect(() => { if (previousPath.current === path) return; previousPath.current = path; if (current) done(); }, [path, current, done]);
   if (suppressed || !current) return null;
   return <Popup key={`${current.type}-${current.data.id}`} item={current} guest={guest} onDone={done}/>;
 }

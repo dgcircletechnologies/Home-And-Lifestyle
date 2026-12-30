@@ -1,5 +1,6 @@
 'use client';
 
+import { useBodyScrollLock } from '../../lib/scroll-lock';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -143,17 +144,15 @@ export function CouponsOffersDrawer({
 
   useEffect(() => {
     if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     document.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = prev;
       document.removeEventListener('keydown', onKey);
     };
   }, [open, onClose]);
+  useBodyScrollLock(open);
 
   if (!open) return null;
 

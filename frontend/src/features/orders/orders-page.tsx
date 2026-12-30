@@ -1,4 +1,5 @@
 'use client';
+import { useMobileBodyScrollLock } from '../../lib/scroll-lock';
 
 import { StoreItalicLastWord } from '../../components/editorial-heading';
 import { CopyValueButton } from '../../components/payment-status';
@@ -102,6 +103,7 @@ export function OrdersPage() {
   const [returnsByOrder, setReturnsByOrder] = useState<Record<string, OrderReturnsResponse>>({});
   const [cancelOrder, setCancelOrder] = useState<CustomerOrder | null>(null);
   const [returnOrder, setReturnOrder] = useState<CustomerOrder | null>(null);
+  useMobileBodyScrollLock(sortOpen);
 
   useEffect(() => {
     if (!sortOpen) return;

@@ -100,19 +100,23 @@ export function ProductCard({product,shop=false,video=false,similar=false}:{prod
     </div>
   </article>;
 }
+export function CategoryOfferBadge({ label }: { label: string }) {
+  return <span className="store-category-offer-badge">{label}</span>;
+}
+
 export function CategoryTile({category,offerLabel,showCta=true,homeMobileGrid=false}:{category:StoreCategory;offerLabel?:string;showCta?:boolean;homeMobileGrid?:boolean}) {
   return <Link className={`store-category-tile rounded-xl overflow-hidden${homeMobileGrid?' store-category-home-grid-card':''}`} href={categoryHref(category)}>
     {homeMobileGrid && <div className="store-category-mobile-card">
       <div className="store-category-mobile-photo">
         <StorePhoto url={category.primaryImage?.url ?? category.image?.url} alt=""/>
-        {offerLabel && <span className="store-category-offer-badge">{offerLabel}</span>}
+        {offerLabel && <CategoryOfferBadge label={offerLabel} />}
       </div>
       <div className="store-category-mobile-label"><span>{category.name}</span></div>
     </div>}
     <div className="store-category-photo aspect-[3/4]">
       <StorePhoto url={category.primaryImage?.url ?? category.image?.url} alt={category.name}/>
       {category.secondaryImage && <img className="store-category-alt" src={category.secondaryImage.url} alt="" loading="lazy"/>}
-      {offerLabel && <span className="store-category-offer-badge">{offerLabel}</span>}
+      {offerLabel && <CategoryOfferBadge label={offerLabel} />}
       <div className="store-category-scrim" aria-hidden="true"/>
       <div className={`store-category-content ${showCta?'':'store-category-content-no-cta'}`}>
         <h3 className="store-category-name font-sans font-bold text-[22px] sm:text-[24px] text-white text-center">{category.name}</h3>

@@ -1,4 +1,5 @@
 'use client';
+import { useBodyScrollLock } from '../../lib/scroll-lock';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -50,6 +51,7 @@ export function PromotionsPage() {
       setSharingLoading(false);
     }
   };
+  useBodyScrollLock(sharingOffer !== null);
   return <section className="min-w-0"><AdminPageHeader eyebrow="Marketing / Offers" title="Promotions" description="See the value, eligibility, schedule, and current usability of every offer." action={<Link href="/admin/promotions/new" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--hl-primary)] px-5 text-sm font-bold text-white"><Plus size={18}/> Create promotion</Link>}/><nav aria-label="Promotion types" className="mt-6 flex gap-2">{[['AUTOMATIC','Automatic discounts'],['COUPON','Coupon codes']].map(([v,label])=><button key={v} onClick={()=>update('type',v)} aria-current={type===v?'page':undefined} className={`min-h-11 rounded-full border px-5 text-sm font-bold ${type===v?'border-[var(--hl-primary)] bg-[var(--hl-primary)] text-white':'border-[var(--hl-border)] bg-white'}`}>{label}</button>)}</nav>
     {toast && <div role="status" className="mt-4 rounded-xl border border-[#b8dfc4] bg-[#eaf5ee] p-4 text-sm font-semibold text-[#28613a] shadow-sm">{toast}</div>}
     <div className="mt-4 grid gap-3 rounded-[var(--hl-radius)] border border-[var(--hl-border)] bg-white p-4 sm:grid-cols-[minmax(0,1fr)_15rem]"><label className="grid gap-1 text-xs font-bold">Search name or code<input type="search" value={search} onChange={e=>update('search',e.target.value)} className="border p-2 text-sm font-normal"/></label><label className="grid gap-1 text-xs font-bold">Effective status<select value={status} onChange={e=>update('status',e.target.value)} className="border p-2 text-sm font-normal"><option value="">All statuses</option>{['DRAFT','SCHEDULED','ACTIVE','PAUSED','ENDED','EXPIRED','USAGE_LIMIT_REACHED'].map(v=><option key={v} value={v}>{v.replaceAll('_',' ')}</option>)}</select></label></div>

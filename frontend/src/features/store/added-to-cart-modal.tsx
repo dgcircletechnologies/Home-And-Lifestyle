@@ -4,6 +4,7 @@ import { StoreItalicLastWord } from '../../components/editorial-heading';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
+import { useBodyScrollLock } from '../../lib/scroll-lock';
 
 type AddedToCartModalProps = {
   onClose: () => void;
@@ -26,6 +27,7 @@ export function AddedToCartModal({
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const closingRef = useRef(false);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useBodyScrollLock(visible);
 
   const finishClose = useCallback(() => {
     if (closeTimerRef.current) {
@@ -77,7 +79,7 @@ export function AddedToCartModal({
 
   return (
     <div
-      className="fixed inset-0 z-[95] flex items-center justify-center p-4"
+      className={`fixed inset-0 z-[95] flex items-center justify-center p-4 ${visible ? '' : 'pointer-events-none'}`}
       onClick={event => {
         if (event.target === event.currentTarget) requestClose();
       }}
@@ -86,7 +88,7 @@ export function AddedToCartModal({
         aria-hidden="true"
         onClick={requestClose}
         className={`fixed inset-0 bg-black/40 backdrop-blur-[2px] transition-opacity duration-200 ease-out motion-reduce:transition-none ${
-          visible ? 'opacity-100' : 'opacity-0'
+          visible ? 'opacity-100' : 'opacity-0 pointer-events-none'
         }`}
       />
       <div
