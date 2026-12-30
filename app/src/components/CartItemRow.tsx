@@ -46,21 +46,23 @@ export function CartItemRow({ item, busy = false, onQuantity, onRemove,
           fontSize: 11, lineHeight: 17, marginTop: 3 }}>{attrs}</AppText> : null}
       </View>
     </View>
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline',
-      gap: 8, marginTop: 12 }}>
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <PriceDisplay price={item.effectiveUnitPricePaise} originalPrice={item.effectiveUnitPricePaise < item.unitPricePaise
-          ? item.unitPricePaise : null} />
-        <AppText variant="navLabel" style={{ color: theme.colors.inkMuted, fontSize: 11 }}>each</AppText>
-      </View>
-      <View style={{ alignItems: 'flex-end', flexShrink: 0 }}>
-        <AppText variant="navLabel" style={{ color: theme.colors.inkMuted, fontSize: 11 }}>Line total</AppText>
-        <AppText variant="price" style={{ fontVariant: ['tabular-nums', 'lining-nums'] }}>
+    <View style={{ alignItems: 'flex-end', marginTop: 10 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+        {item.effectiveUnitPricePaise < item.unitPricePaise ? <AppText variant="startsFrom"
+          style={{ fontSize: 11, color: theme.colors.priceOriginalStrike,
+            textDecorationLine: 'line-through', textDecorationColor: theme.colors.priceOriginalStrike,
+            fontVariant: ['tabular-nums', 'lining-nums'] }}>
+          {formatInr(item.unitPricePaise * item.quantity)}</AppText> : null}
+        <AppText variant="price" style={{ color: '#4C341E', fontVariant: ['tabular-nums', 'lining-nums'] }}>
           {formatInr(item.effectiveUnitPricePaise * item.quantity)}
         </AppText>
       </View>
+      {item.quantity > 1 ? <AppText variant="navLabel"
+        style={{ fontSize: 11, color: theme.colors.inkMuted, fontVariant: ['tabular-nums', 'lining-nums'] }}>
+        {formatInr(item.effectiveUnitPricePaise)} × {item.quantity}
+      </AppText> : null}
     </View>
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 13 }}>
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 10 }}>
       <View accessibilityLabel={`Quantity for ${product?.name ?? 'item'}`} style={{ flexDirection: 'row',
         alignItems: 'center', borderWidth: 1, borderColor: theme.colors.borderStrong,
         borderRadius: theme.radii.pill, backgroundColor: theme.colors.surface }}>

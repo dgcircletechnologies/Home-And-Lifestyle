@@ -110,7 +110,7 @@ function Popup({ item, guest, onDone }: { item: PopupItem; guest: boolean; onDon
 export function OfferPopupManager() {
   const path = usePathname(); const auth = useAuth(); const guest = auth.status === 'unauthenticated';
   const [queue, setQueue] = useState<PopupItem[]>([]); const [current, setCurrent] = useState<PopupItem | null>(null);
-  const [remaining, setRemaining] = useState(10000); const [pulse, setPulse] = useState(0); const tick = useRef(Date.now());
+  const [remaining, setRemaining] = useState(25000); const [pulse, setPulse] = useState(0); const tick = useRef(Date.now());
   const suppressed = blocked(path) || auth.status === 'initializing' || auth.status === 'error' || auth.user?.role === 'ADMIN';
   useEffect(() => {
     if (suppressed) return;

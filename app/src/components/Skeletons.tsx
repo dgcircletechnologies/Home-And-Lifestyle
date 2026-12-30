@@ -101,27 +101,41 @@ export function OrderCardSkeleton() {
         overflow: 'hidden',
       }}
     >
-      <View style={{ backgroundColor: theme.colors.cream, padding: 14, gap: 10, borderBottomWidth: 1, borderBottomColor: theme.colors.softBeige }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+      <View style={{ backgroundColor: theme.colors.cream, padding: 14, gap: 8, borderBottomWidth: 1, borderBottomColor: theme.colors.softBeige }}>
+        <View style={{ gap: 6 }}>
+          <SkeletonBox style={{ height: 10, width: 52 }} />
           <SkeletonBox style={{ height: 16, width: 120 }} />
-          <SkeletonBox style={{ height: 22, width: 78, borderRadius: 999 }} />
         </View>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <SkeletonBox style={{ height: 12, width: 96 }} />
-          <SkeletonBox style={{ height: 14, width: 64 }} />
+        <View style={{ flexDirection: 'row', gap: 6 }}>
+          <SkeletonBox style={{ height: 22, width: 72, borderRadius: 999 }} />
+          <SkeletonBox style={{ height: 22, width: 64, borderRadius: 999 }} />
+        </View>
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: 2 }}>
+          <View style={{ flex: 1, gap: 4 }}>
+            <SkeletonBox style={{ height: 10, width: 38 }} />
+            <SkeletonBox style={{ height: 13, width: 74 }} />
+          </View>
+          <View style={{ flex: 1, gap: 4 }}>
+            <SkeletonBox style={{ height: 10, width: 38 }} />
+            <SkeletonBox style={{ height: 13, width: 60 }} />
+          </View>
+          <View style={{ flex: 1, gap: 4 }}>
+            <SkeletonBox style={{ height: 10, width: 38 }} />
+            <SkeletonBox style={{ height: 13, width: 56 }} />
+          </View>
         </View>
       </View>
       <View style={{ padding: 14, gap: 12 }}>
         <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-          <SkeletonBox style={{ width: 56, height: 56, borderRadius: 12 }} />
+          <SkeletonBox style={{ width: 68, height: 68, borderRadius: 12 }} />
           <View style={{ flex: 1, gap: 6 }}>
             <SkeletonBox style={{ height: 14, width: '75%' }} />
             <SkeletonBox style={{ height: 12, width: '45%' }} />
           </View>
         </View>
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <SkeletonBox style={{ flex: 1, height: 34, borderRadius: 999 }} />
-          <SkeletonBox style={{ flex: 1, height: 34, borderRadius: 999 }} />
+          <SkeletonBox style={{ flex: 1, height: 36, borderRadius: 999 }} />
+          <SkeletonBox style={{ flex: 1, height: 36, borderRadius: 999 }} />
         </View>
       </View>
     </View>

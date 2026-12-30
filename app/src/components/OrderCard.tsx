@@ -1,5 +1,5 @@
 import React from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { theme } from '../config/theme';
 import type { Order } from '../types';
 import { AppButton } from './AppButton';
@@ -9,60 +9,260 @@ import { StorefrontImage } from './StorefrontVisuals';
 import { OrderStatusBadge } from './OrderStatusBadge';
 import { canRetryPayment, formatIst } from './orderDisplay';
 
-export type OrderCardProps = { order: Order; onView: (order: Order) => void;
-  onRetry?: (order: Order) => void; retryBusy?: boolean;
-  canReturn?: boolean; onCancel?: (order: Order) => void; onReturn?: (order: Order) => void };
-const actionContent = { minHeight: 34, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 9 };
-const actionText = { fontSize: 12, lineHeight: 16, fontFamily: theme.fonts.manropeSemiBold };
-export function OrderCard({ order, onView, onRetry, retryBusy = false, canReturn = false, onCancel, onReturn }: OrderCardProps) {
-  return <View style={{ backgroundColor: theme.colors.surface, overflow: 'hidden',
-    borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radii.xl,
-    ...theme.shadows.card }}>
-    <View style={{ flexDirection: 'row', gap: 10, justifyContent: 'space-between',
-      padding: 16, backgroundColor: theme.colors.cream }}>
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <AppText variant="navLabel" style={{ color: theme.colors.inkMuted,
-          fontVariant: ['tabular-nums', 'lining-nums'] }}>Placed {formatIst(order.createdAt)}</AppText>
-        <AppText variant="cardTitle" selectable style={{ fontVariant: ['tabular-nums', 'lining-nums'],
-          flexShrink: 1, marginTop: 2 }}>{order.orderNumber}</AppText>
-      </View>
-      <AppText variant="price" style={{ flexShrink: 0, fontVariant: ['tabular-nums', 'lining-nums'] }}>
-        {formatInr(order.totalPaise)}</AppText>
-    </View>
-    <View style={{ paddingHorizontal: 16, paddingBottom: 16 }}>
-    <AppText variant="navLabel" style={{ marginTop: 10, color: theme.colors.softGrey,
-      fontVariant: ['tabular-nums', 'lining-nums'] }}>{order.lines.reduce((sum, line) => sum + line.quantity, 0)} pieces</AppText>
-    <View style={{ gap: 9, marginTop: 14 }}>
-      {order.lines.slice(0, 3).map(line => <View key={line.id} style={{ flexDirection: 'row',
-        alignItems: 'center', gap: 10 }}>
-        <StorefrontImage image={line.image} alt={line.productName}
-          style={{ width: 52, height: 52, aspectRatio: 1, borderRadius: theme.radii.sm }} />
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <AppText variant="navLabel" numberOfLines={2} style={{ fontFamily: theme.fonts.manropeSemiBold }}>
-            {line.productName}</AppText>
-          <AppText variant="navLabel" style={{ color: theme.colors.inkMuted, fontSize: 11,
-            fontVariant: ['tabular-nums', 'lining-nums'] }}>SKU {line.sku} · Qty {line.quantity}</AppText>
+export type OrderCardProps = {
+  order: Order;
+  onView: (order: Order) => void;
+  onRetry?: (order: Order) => void;
+  retryBusy?: boolean;
+  canReturn?: boolean;
+  onCancel?: (order: Order) => void;
+  onReturn?: (order: Order) => void;
+};
+
+const actionContent = { minHeight: 36, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999 };
+const actionText = { fontSize: 12.5, lineHeight: 16, fontFamily: theme.fonts.manropeMedium };
+
+export function OrderCard({
+  order,
+  onView,
+  onRetry,
+  retryBusy = false,
+  canReturn = false,
+  onCancel,
+  onReturn,
+}: OrderCardProps) {
+  const pieceCount = order.lines.reduce((sum, line) => sum + line.quantity, 0);
+  const showRetry = Boolean(onRetry && canRetryPayment(order));
+  const showCancel = Boolean(order.canCancel && onCancel);
+  const showReturn = Boolean(canReturn && onReturn);
+
+  return (
+    <View
+      style={{
+        backgroundColor: theme.colors.surface,
+        overflow: 'hidden',
+        borderWidth: 1,
+        borderColor: theme.colors.border,
+        borderRadius: theme.radii.xl,
+        ...theme.shadows.card,
+      }}
+    >
+      <View style={{ padding: 14, backgroundColor: theme.colors.cream, borderBottomWidth: 1, borderBottomColor: theme.colors.border }}>
+        <View style={{ minWidth: 0 }}>
+          <AppText
+            variant="navLabel"
+            style={{ fontSize: 10.5, lineHeight: 14, letterSpacing: 1.4, textTransform: 'uppercase', color: '#887D70' }}
+          >
+            Order ID
+          </AppText>
+          <AppText
+            variant="cardTitle"
+            selectable
+            style={{
+              fontFamily: theme.fonts.manropeSemiBold,
+              fontSize: 15.5,
+              lineHeight: 20,
+              color: '#25221F',
+              fontVariant: ['tabular-nums', 'lining-nums'],
+              marginTop: 2,
+            }}
+          >
+            {order.orderNumber}
+          </AppText>
         </View>
-      </View>)}
-      {order.lines.length > 3 ? <AppText variant="navLabel" style={{ color: theme.colors.inkMuted }}>
-        +{order.lines.length - 3} more pieces</AppText> : null}
+
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+          <OrderStatusBadge status={order.status} />
+          <OrderStatusBadge status={order.paymentStatus} payment />
+        </View>
+
+        <View
+          style={{
+            flexDirection: 'row',
+            gap: 8,
+            marginTop: 10,
+          }}
+        >
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <AppText style={{ fontFamily: theme.fonts.manropeMedium, fontSize: 11, lineHeight: 14, color: '#887D70', textTransform: 'uppercase' }}>
+              Date
+            </AppText>
+            <AppText
+              numberOfLines={1}
+              style={{
+                fontFamily: theme.fonts.manropeMedium,
+                fontSize: 12.5,
+                lineHeight: 17,
+                color: '#25221F',
+                fontVariant: ['tabular-nums', 'lining-nums'],
+                marginTop: 2,
+              }}
+            >
+              {formatIst(order.createdAt)}
+            </AppText>
+          </View>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <AppText style={{ fontFamily: theme.fonts.manropeMedium, fontSize: 11, lineHeight: 14, color: '#887D70', textTransform: 'uppercase' }}>
+              Total
+            </AppText>
+            <AppText
+              numberOfLines={1}
+              style={{
+                fontFamily: theme.fonts.manropeSemiBold,
+                fontSize: 13,
+                lineHeight: 17,
+                color: '#4C341E',
+                fontVariant: ['tabular-nums', 'lining-nums'],
+                marginTop: 2,
+              }}
+            >
+              {formatInr(order.totalPaise)}
+            </AppText>
+          </View>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <AppText style={{ fontFamily: theme.fonts.manropeMedium, fontSize: 11, lineHeight: 14, color: '#887D70', textTransform: 'uppercase' }}>
+              Items
+            </AppText>
+            <AppText
+              numberOfLines={1}
+              style={{
+                fontFamily: theme.fonts.manropeMedium,
+                fontSize: 12.5,
+                lineHeight: 17,
+                color: '#25221F',
+                fontVariant: ['tabular-nums', 'lining-nums'],
+                marginTop: 2,
+              }}
+            >
+              {pieceCount} {pieceCount === 1 ? 'piece' : 'pieces'}
+            </AppText>
+          </View>
+        </View>
+      </View>
+
+      <View style={{ padding: 14 }}>
+        {order.lines.length <= 1 ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            {order.lines[0] ? (
+              <StorefrontImage
+                image={order.lines[0].image}
+                alt={order.lines[0].productName}
+                style={{ width: 68, height: 68, aspectRatio: 1, borderRadius: 12 }}
+              />
+            ) : null}
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <AppText variant="navLabel" numberOfLines={2} style={{ fontSize: 14, lineHeight: 19, fontFamily: theme.fonts.manropeSemiBold, color: '#25221F' }}>
+                {order.lines[0]?.productName ?? 'Order details'}
+              </AppText>
+              {order.lines[0] ? (
+                <AppText
+                  variant="navLabel"
+                  style={{ color: '#887D70', fontSize: 12, lineHeight: 17, marginTop: 2, fontVariant: ['tabular-nums', 'lining-nums'] }}
+                >
+                  SKU {order.lines[0].sku} · Qty {order.lines[0].quantity}
+                </AppText>
+              ) : null}
+            </View>
+          </View>
+        ) : (
+          <View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              {order.lines.slice(0, 4).map((line, index) => {
+                const hiddenCount = order.lines.length - 4;
+                const showOverlay = index === 3 && hiddenCount > 0;
+                return (
+                  <View key={line.id} style={{ position: 'relative', width: 64, height: 64, borderRadius: 12, overflow: 'hidden', backgroundColor: '#EFE5D8' }}>
+                    <StorefrontImage
+                      image={line.image}
+                      alt={line.productName}
+                      style={{ width: 64, height: 64, aspectRatio: 1 }}
+                    />
+                    {showOverlay ? (
+                      <View style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(37, 34, 31, 0.65)', alignItems: 'center', justifyContent: 'center' }}>
+                        <AppText style={{ color: '#FFFFFF', fontSize: 12, fontFamily: theme.fonts.manropeSemiBold, fontVariant: ['tabular-nums', 'lining-nums'] }}>
+                          +{hiddenCount}
+                        </AppText>
+                      </View>
+                    ) : null}
+                  </View>
+                );
+              })}
+            </View>
+            <View style={{ marginTop: 10 }}>
+              <AppText variant="navLabel" numberOfLines={1} style={{ fontSize: 14, lineHeight: 19, fontFamily: theme.fonts.manropeSemiBold, color: '#25221F' }}>
+                {order.lines[0].productName}
+              </AppText>
+              <AppText
+                variant="navLabel"
+                style={{ color: '#887D70', fontSize: 12, lineHeight: 17, marginTop: 2, fontVariant: ['tabular-nums', 'lining-nums'] }}
+              >
+                Qty {order.lines[0].quantity} · +{order.lines.length - 1} more {order.lines.length - 1 === 1 ? 'item' : 'items'}
+              </AppText>
+            </View>
+          </View>
+        )}
+
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
+          <AppButton
+            variant="primary"
+            size="sm"
+            style={{ flex: 1 }}
+            contentStyle={actionContent}
+            textStyle={{ ...actionText, color: theme.colors.white }}
+            onPress={() => onView(order)}
+          >
+            View Details
+          </AppButton>
+          {showRetry ? (
+            <AppButton
+              variant="outline"
+              size="sm"
+              style={{ flex: 1 }}
+              contentStyle={actionContent}
+              textStyle={actionText}
+              loading={retryBusy}
+              onPress={() => onRetry?.(order)}
+            >
+              Retry Payment
+            </AppButton>
+          ) : null}
+        </View>
+
+        {showCancel || showReturn ? (
+          <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 18, marginTop: 10 }}>
+            {showCancel ? (
+              <Pressable accessibilityRole="button" hitSlop={8} onPress={() => onCancel?.(order)}>
+                <AppText
+                  style={{
+                    fontFamily: theme.fonts.manropeMedium,
+                    fontSize: 12.5,
+                    lineHeight: 16,
+                    color: '#DC2626',
+                    textDecorationLine: 'underline',
+                  }}
+                >
+                  Cancel Order
+                </AppText>
+              </Pressable>
+            ) : null}
+            {showReturn ? (
+              <Pressable accessibilityRole="button" hitSlop={8} onPress={() => onReturn?.(order)}>
+                <AppText
+                  style={{
+                    fontFamily: theme.fonts.manropeMedium,
+                    fontSize: 12.5,
+                    lineHeight: 16,
+                    color: '#887D70',
+                    textDecorationLine: 'underline',
+                  }}
+                >
+                  Return Items
+                </AppText>
+              </Pressable>
+            ) : null}
+          </View>
+        ) : null}
+      </View>
     </View>
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 14 }}>
-      <OrderStatusBadge status={order.status} />
-      <OrderStatusBadge status={order.paymentStatus} payment />
-    </View>
-    <View style={{ flexDirection: 'row', gap: 8, marginTop: 15 }}>
-      <AppButton variant="outline" size="sm" style={{ flex: 1 }} contentStyle={actionContent} textStyle={actionText}
-        onPress={() => onView(order)}>View Details</AppButton>
-      {onRetry && canRetryPayment(order) ? <AppButton variant="accent" size="sm" style={{ flex: order.canCancel ? 1.16 : 1 }} contentStyle={actionContent} textStyle={actionText}
-        loading={retryBusy} onPress={() => onRetry(order)}>Retry Payment</AppButton> : null}
-      {order.canCancel && onCancel ? <AppButton variant="outline" size="sm" style={{ flex: onRetry && canRetryPayment(order) ? 0.84 : 1 }}
-        contentStyle={{ ...actionContent, borderColor: 'rgba(229,72,77,0.5)', backgroundColor: theme.colors.white }}
-        textStyle={{ ...actionText, color: '#DC2626' }} onPress={() => onCancel(order)}>Cancel</AppButton> : null}
-      {canReturn && onReturn ? <AppButton variant="outline" size="sm" style={{ flex: 1 }}
-        contentStyle={{ ...actionContent, borderColor: theme.colors.sand, backgroundColor: theme.colors.cream }}
-        textStyle={{ ...actionText, color: '#4C341E' }} onPress={() => onReturn(order)}>Return</AppButton> : null}
-    </View>
-    </View>
-  </View>;
+  );
 }

@@ -43,23 +43,23 @@ export function OrderSummaryCard({ summary, hasStockIssues, checkingOut = false,
           lineHeight: 16, color: theme.colors.ink }}>{summary.itemCount} {summary.itemCount === 1 ? 'item' : 'items'}</AppText>
       </View>
     </View>
-    <Line label={`Subtotal (${summary.itemCount} ${summary.itemCount === 1 ? 'item' : 'items'})`}
+    <Line label={`Item Total (${summary.itemCount} ${summary.itemCount === 1 ? 'item' : 'items'})`}
       value={formatInr(summary.subtotalPaise)} />
-    {summary.automaticDiscountPaise > 0 ? <Line label="Product savings"
+    {summary.automaticDiscountPaise > 0 ? <Line label="Product Discount"
       value={`−${formatInr(summary.automaticDiscountPaise)}`} accent /> : null}
-    {summary.couponDiscountPaise > 0 ? <Line label="Coupon savings"
+    {summary.couponDiscountPaise > 0 ? <Line label={summary.coupon?.code ? `Coupon (${summary.coupon.code})` : 'Coupon'}
       value={`−${formatInr(summary.couponDiscountPaise)}`} accent /> : null}
-    {summary.items.some(item => item.giftWrapSelected) ? <Line label="Gift Wrapping"
+    {summary.giftWrapTotalPaise > 0 ? <Line label="Gift Wrapping"
       value={formatInr(summary.giftWrapTotalPaise)} /> : null}
-    <Line label="Shipping" value="Included" accent />
-    <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.borderSubtle,
+    <Line label="Shipping" value="Free" accent />
+    <View style={{ borderTopWidth: 1, borderTopColor: '#E5D6C4',
       marginTop: 8, paddingTop: 12, flexDirection: 'row', alignItems: 'center',
       justifyContent: 'space-between', gap: 10 }}>
       <AppText style={{ flex: 1, fontFamily: theme.fonts.manropeSemiBold,
-        fontSize: 16, lineHeight: 22, color: theme.colors.charcoal }}>Estimated Total</AppText>
+        fontSize: 16, lineHeight: 22, color: '#4C341E' }}>Estimated Total</AppText>
       <AppText style={{ flexShrink: 0, fontFamily: theme.fonts.manropeBold,
         fontSize: 19, lineHeight: 25, fontVariant: ['tabular-nums', 'lining-nums'],
-        color: theme.colors.price }}>{formatInr(summary.estimatedTotalPaise)}</AppText>
+        color: '#4C341E' }}>{formatInr(summary.estimatedTotalPaise)}</AppText>
     </View>
     {showCoupon ? <View style={{ marginTop: 14 }}><CartCouponTicket summary={summary} onApplied={onCouponApplied} onOpenOffers={onViewOffers} /></View> : null}
     {hasStockIssues ? <AppText variant="navLabel" style={{ color: theme.colors.error,

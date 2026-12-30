@@ -426,7 +426,7 @@ export function HomeHeroCarousel({ heroProducts }: HomeHeroCarouselProps) {
   const focused = useIsFocused();
   const reducedMotion = useReducedMotion();
   const { width, height: screenHeight } = useWindowDimensions();
-  const heroHeight = Math.round(Math.min(320, Math.max(290, screenHeight * 0.365)));
+  const heroHeight = Math.round(Math.min(387, Math.max(351, screenHeight * 0.44165)));
   const slides = useMemo(() => {
     const pictured = heroProducts.filter((product) => (product.primaryImage ?? product.image)?.url);
     const curated = pictured.filter((product) => product.showInHeroCarousel);

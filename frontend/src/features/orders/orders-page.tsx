@@ -165,25 +165,24 @@ export function OrdersPage() {
         <span aria-hidden="true">/</span>
         <span aria-current="page">My Orders</span>
       </nav>
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="store-flow-heading !mb-0">
+      <div className="mb-5 flex items-end justify-between gap-3">
+        <div className="store-flow-heading !mb-0 min-w-0">
           <p className="store-kicker">Your collection</p>
           <h1 className="store-editorial-title">My <em>Orders</em></h1>
-          <p>See your pieces, payment progress, and delivery status together.</p>
+          <p className="mt-1 !text-[13px] !leading-[1.35] !text-[#887D70] md:!text-[14px]">See your pieces, payment progress, and delivery status together.</p>
         </div>
         {orders.length > 0 && (
-          <div ref={sortRef} className="relative self-start sm:self-end">
+          <div ref={sortRef} className="relative shrink-0 self-end">
             <button
               type="button"
+              aria-label={`Sort orders, ${activeSortLabel} selected`}
               aria-haspopup="listbox"
               aria-expanded={sortOpen}
               onClick={() => setSortOpen(open => !open)}
-              className="store-orders-sort-trigger inline-flex items-center gap-2 rounded-xl border border-[#D5BCA1] bg-white px-3.5 py-2 text-xs font-medium text-[#25221F] shadow-xs transition-colors hover:border-[#8B5E3C] sm:text-sm"
+              className="store-orders-sort-trigger inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#E5D6C4] bg-white px-3 text-[12.5px] font-medium text-[#25221F] transition-colors hover:border-[#8B5E3C]"
             >
               <ArrowUpDown className="h-3.5 w-3.5 shrink-0 text-[#734D30]" aria-hidden="true" />
-              <span className="text-[#887D70]">Sort by:</span>
-              <span className="font-semibold text-[#25221F]">{activeSortLabel}</span>
-              <ChevronDown className={`h-3.5 w-3.5 shrink-0 text-[#887D70] transition-transform ${sortOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+              <span>Sort</span>
             </button>
             {sortOpen && (
               <>
@@ -244,59 +243,26 @@ export function OrdersPage() {
             const extraLines = Math.max(0, order.lines.length - 1);
             const payStatus = effectivePaymentStatus(order);
 
+            const canReturn = canStartReturn(returnsByOrder[order.id]);
+            const hasSecondaryLinks = Boolean(order.canCancel || canReturn);
+
             return (
               <article className="store-orders-card" key={order.id}>
                 <div className="store-orders-card-head">
-                  <div className="store-orders-card-meta">
-                    <div className="store-orders-meta-item store-orders-meta-with-icon md:border-r md:border-[#E5D6C4]/80 md:pr-6">
-                      <div className="flex items-center gap-3">
-                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F3E6D6]" aria-hidden="true">
-                          <ShoppingBag className="h-6 w-6 text-[#734D30]" />
-                        </span>
-                        <div className="min-w-0">
-                          <span className="store-orders-meta-label">Order ID</span>
-                          <div className="mt-0.5 flex items-center gap-2">
-                            <h2 className="tabular-nums">{order.orderNumber}</h2>
-                            <CopyValueButton label="Order ID" value={order.orderNumber} />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="store-orders-meta-item store-orders-meta-with-icon md:border-r md:border-[#E5D6C4]/80 md:pr-6">
-                      <div className="flex items-center gap-2.5">
-                        <Calendar className="h-4 w-4 shrink-0 text-[#734D30]" aria-hidden="true" />
-                        <div>
-                          <span className="store-orders-meta-label">Date</span>
-                          <time className="mt-0.5 tabular-nums" dateTime={order.createdAt}>
-                            {new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
-                          </time>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="store-orders-meta-item store-orders-meta-with-icon md:border-r md:border-[#E5D6C4]/80 md:pr-6">
-                      <div className="flex items-center gap-2.5">
-                        <IndianRupee className="h-4 w-4 shrink-0 text-[#734D30]" aria-hidden="true" />
-                        <div>
-                          <span className="store-orders-meta-label">Total</span>
-                          <strong className="mt-0.5 font-sans tabular-nums lining-nums">{rupees(order.totalPaise)}</strong>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="store-orders-meta-item store-orders-meta-with-icon">
-                      <div className="flex items-center gap-2.5">
-                        <Package className="h-4 w-4 shrink-0 text-[#734D30]" aria-hidden="true" />
-                        <div>
-                          <span className="store-orders-meta-label">Items</span>
-                          <strong className="mt-0.5 tabular-nums">{pieceCount} {pieceCount === 1 ? 'piece' : 'pieces'}</strong>
-                        </div>
+                  <div className="store-orders-row-id flex min-w-0 items-center gap-2.5">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F3E6D6]" aria-hidden="true">
+                      <ShoppingBag className="h-5 w-5 text-[#734D30]" />
+                    </span>
+                    <div className="min-w-0">
+                      <span className="block text-[10.5px] font-medium uppercase tracking-[0.14em] text-[#887D70] leading-tight">Order ID</span>
+                      <div className="mt-0.5 flex items-center gap-1.5">
+                        <h2 className="m-0 font-sans !text-[15px] md:!text-[16px] !font-semibold tracking-tight text-[#25221F] tabular-nums leading-tight">{order.orderNumber}</h2>
+                        <CopyValueButton label="Order ID" value={order.orderNumber} />
                       </div>
                     </div>
                   </div>
 
-                  <div className="store-orders-card-status md:ml-auto">
+                  <div className="store-orders-card-status store-orders-row-status">
                     <OrderStatusPill value={order.status} />
                     {payStatus && (
                       <>
@@ -304,43 +270,86 @@ export function OrdersPage() {
                         <StatusBadge value={payStatus} payment />
                       </>
                     )}
-                    {order.refundStatus === 'PENDING' && <span className="font-sans text-sm font-semibold text-[#334155]">Refund pending</span>}
-                    {order.refundStatus === 'PROCESSED' && <span className="font-sans text-sm font-semibold text-[#4A6343]">Refunded</span>}
+                    {order.refundStatus === 'PENDING' && <span className="font-sans text-xs font-semibold text-[#334155]">Refund pending</span>}
+                    {order.refundStatus === 'PROCESSED' && <span className="font-sans text-xs font-semibold text-[#4A6343]">Refunded</span>}
+                  </div>
+
+                  <div className="store-orders-row-meta mt-2.5 grid grid-cols-3 gap-2">
+                    <div className="min-w-0">
+                      <span className="block text-[11px] font-medium uppercase tracking-wider text-[#887D70] leading-tight">Date</span>
+                      <time className="mt-0.5 block truncate text-[12.5px] sm:text-[13px] font-medium text-[#25221F] tabular-nums" dateTime={order.createdAt}>
+                        {new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      </time>
+                    </div>
+                    <div className="min-w-0">
+                      <span className="block text-[11px] font-medium uppercase tracking-wider text-[#887D70] leading-tight">Total</span>
+                      <strong className="mt-0.5 block truncate font-sans text-[13px] font-semibold text-[#4C341E] tabular-nums lining-nums">{rupees(order.totalPaise)}</strong>
+                    </div>
+                    <div className="min-w-0">
+                      <span className="block text-[11px] font-medium uppercase tracking-wider text-[#887D70] leading-tight">Items</span>
+                      <strong className="mt-0.5 block truncate font-sans text-[12.5px] sm:text-[13px] font-medium text-[#25221F] tabular-nums">{pieceCount} {pieceCount === 1 ? 'piece' : 'pieces'}</strong>
+                    </div>
                   </div>
                 </div>
 
                 <div className="store-orders-card-body">
-                  <div className="store-orders-card-preview">
+                  <div className={`store-orders-card-preview ${order.lines.length > 1 ? 'store-orders-card-preview--multi' : ''}`}>
                     {order.lines.length > 0 && (
                       <div className="store-orders-thumbnails">
-                        {order.lines.slice(0, 3).map(line => (
-                          <div className="store-order-photo store-orders-thumbnail h-16 w-16 rounded-xl bg-[#EFE5D8] sm:h-20 sm:w-20" key={line.id}>
-                            <StorePhoto url={line.image?.url} alt={line.image?.altText || line.productName} />
-                          </div>
-                        ))}
-                        {order.lines.length > 3 && (
-                          <span className="store-orders-more-thumbnails tabular-nums">+{order.lines.length - 3}</span>
-                        )}
+                        {order.lines.slice(0, 4).map((line, index) => {
+                          const hiddenCount = order.lines.length - 4;
+                          const showMoreOverlay = index === 3 && hiddenCount > 0;
+                          return (
+                            <div
+                              className={`store-order-photo store-orders-thumbnail relative overflow-hidden rounded-xl bg-[#EFE5D8] ${
+                                order.lines.length > 1 ? 'h-16 w-16 sm:h-[72px] sm:w-[72px]' : 'h-[72px] w-[72px] sm:h-[84px] sm:w-[84px]'
+                              }`}
+                              key={line.id}
+                            >
+                              <StorePhoto url={line.image?.url} alt={line.image?.altText || line.productName} />
+                              {showMoreOverlay && (
+                                <span className="absolute inset-0 flex items-center justify-center bg-[#25221F]/65 font-sans text-xs font-semibold text-white tabular-nums">
+                                  +{hiddenCount}
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })}
                       </div>
                     )}
                     <div className="store-orders-item-summary">
-                      <strong>{firstLine ? firstLine.productName : 'Order details'}</strong>
+                      <strong className="line-clamp-1">{firstLine ? firstLine.productName : 'Order details'}</strong>
                       {firstLine && (
                         <small>
-                          SKU {firstLine.sku} · Qty {firstLine.quantity}
-                          {extraLines > 0 ? ` · +${extraLines} more ${extraLines === 1 ? 'item' : 'items'}` : ''}
+                          {order.lines.length > 1
+                            ? `Qty ${firstLine.quantity} · +${extraLines} more ${extraLines === 1 ? 'item' : 'items'}`
+                            : `SKU ${firstLine.sku} · Qty ${firstLine.quantity}`}
                         </small>
                       )}
                     </div>
                   </div>
 
                   <div className="store-orders-card-actions">
-                    <Link href={`/account/orders/${order.id}`} className="btn-primary-gradient store-orders-view-details inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold">
-                      View Details <ArrowRight size={14} aria-hidden="true" className="hidden sm:block" />
-                    </Link>
-                    <RetryPayment order={order} onError={setError} className="store-orders-retry" />
-                    {order.canCancel && <button type="button" className="store-orders-cancel" onClick={() => setCancelOrder(order)}>Cancel</button>}
-                    {canStartReturn(returnsByOrder[order.id]) && <button type="button" className="store-orders-return" onClick={() => setReturnOrder(order)}>Return</button>}
+                    <div className="store-orders-primary-actions">
+                      <Link href={`/account/orders/${order.id}`} className="btn-primary-gradient store-orders-view-details inline-flex h-9 items-center justify-center gap-1 whitespace-nowrap rounded-full px-4 text-[12.5px] font-medium md:text-[13px]">
+                        View Details <ArrowRight size={14} aria-hidden="true" className="hidden sm:block" />
+                      </Link>
+                      <RetryPayment order={order} onError={setError} className="store-orders-retry" />
+                    </div>
+                    {hasSecondaryLinks && (
+                      <div className="store-orders-secondary-links">
+                        {order.canCancel && (
+                          <button type="button" className="store-orders-text-link store-orders-text-link-danger" onClick={() => setCancelOrder(order)}>
+                            Cancel Order
+                          </button>
+                        )}
+                        {canReturn && (
+                          <button type="button" className="store-orders-text-link" onClick={() => setReturnOrder(order)}>
+                            Return Items
+                          </button>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
               </article>

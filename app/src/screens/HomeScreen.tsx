@@ -24,6 +24,7 @@ import { NewsletterSection } from '../components/NewsletterSection';
 import { BlogCard } from '../components/BlogCard';
 import { HomeSectionFrame, HomeSectionHeader } from '../components/HomeSectionLayout';
 import { HomeFaqSection } from '../components/HomeFaqSection';
+import { OfferPopupManager } from '../components/OfferPopupManager';
 import { useTabBarClearance } from '../components/TabBar';
 import { useInitialLoad } from '../state/InitialLoadContext';
 
@@ -173,5 +174,6 @@ export function HomeScreen() {
         <HomeFaqSection />
         <AppFooter />
       </ScrollView> : <LoadingState />}
+    {content ? <OfferPopupManager offers={content.offers} /> : null}
   </View>;
 }

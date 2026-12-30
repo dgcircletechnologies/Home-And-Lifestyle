@@ -99,19 +99,21 @@ export function OrderListScreen() {
                   refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { void load(true); }}
                     tintColor={theme.colors.accent} colors={[theme.colors.accent]} />}
                   contentContainerStyle={{ padding: 16, paddingBottom: tabBarClearance, flexGrow: 1 }}>
-                  <EditorialHeading title="My Orders" />
-                  <AppText variant="body" style={{ fontSize: 14, marginBottom: 12 }}>
-                    See your pieces, payment progress, and delivery status together.</AppText>
-                  {orders.length ? <Pressable accessibilityRole="button" accessibilityLabel={`Sort orders: ${activeSortLabel}`}
-                    onPress={() => setSortOpen(true)} style={{ alignSelf: 'flex-start', flexDirection: 'row',
-                      alignItems: 'center', gap: 6, marginBottom: 16, paddingHorizontal: 12, paddingVertical: 8,
-                      borderRadius: 12, borderWidth: 1, borderColor: '#D5BCA1', backgroundColor: '#FFFFFF' }}>
-                    <ArrowsDownUp color="#734D30" size={14} weight="regular" />
-                    <AppText variant="navLabel" style={{ color: '#887D70', fontSize: 12 }}>Sort by:</AppText>
-                    <AppText variant="navLabel" style={{ color: '#25221F', fontSize: 12, fontFamily: theme.fonts.manropeSemiBold }}>
-                      {activeSortLabel}</AppText>
-                    <CaretDown color="#887D70" size={13} weight="regular" />
-                  </Pressable> : null}
+                  <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, marginBottom: 14 }}>
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <EditorialHeading title="My Orders" size={28} />
+                      <AppText variant="body" style={{ fontSize: 13, lineHeight: 18, color: '#887D70', marginTop: 4 }}>
+                        See your pieces, payment progress, and delivery status together.</AppText>
+                    </View>
+                    {orders.length ? <Pressable accessibilityRole="button" accessibilityLabel={`Sort orders, ${activeSortLabel} selected`}
+                      onPress={() => setSortOpen(true)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6,
+                        height: 32, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: '#E5D6C4',
+                        backgroundColor: '#FFFFFF', flexShrink: 0 }}>
+                      <ArrowsDownUp color="#734D30" size={14} weight="regular" />
+                      <AppText variant="navLabel" style={{ color: '#25221F', fontSize: 12.5, lineHeight: 16, fontFamily: theme.fonts.manropeMedium }}>
+                        Sort</AppText>
+                    </Pressable> : null}
+                  </View>
                   {error || retry.error ? <AppText variant="navLabel" accessibilityRole="alert"
                     style={{ color: theme.colors.error, marginBottom: 10 }}>{retry.error || error}</AppText> : null}
                   {sortedOrders.length ? <View style={{ gap: 14 }}>

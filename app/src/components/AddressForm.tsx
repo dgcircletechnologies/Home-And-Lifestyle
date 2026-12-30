@@ -80,17 +80,23 @@ export function AddressForm({ initial, title = 'Add a new address', onSave, onCa
       autoComplete="postal-code" error={errors.pinCode}
       onChangeText={text => change('pinCode', text.replace(/\D/g, '').slice(0, 6))} />
     <View>
-      <AppText variant="navLabel" style={{ fontFamily: theme.fonts.manropeSemiBold, marginBottom: 8 }}>Label</AppText>
-      <View style={{ flexDirection: 'row', gap: 8 }}>
-        {(['Home', 'Office', 'Other'] as const).map(label => <Pressable key={label}
-          accessibilityRole="radio" accessibilityState={{ checked: value.label === label }}
-          onPress={() => change('label', label)} style={{ paddingVertical: 10, paddingHorizontal: 16,
-            borderRadius: theme.radii.pill, borderWidth: 1,
-            borderColor: value.label === label ? theme.colors.ink : theme.colors.borderStrong,
-            backgroundColor: value.label === label ? theme.colors.ink : theme.colors.surface }}>
-          <AppText variant="navLabel" style={{ color: value.label === label ? theme.colors.white : theme.colors.ink }}>
-            {label}</AppText>
-        </Pressable>)}
+      <AppText variant="navLabel" style={{ fontFamily: theme.fonts.manropeSemiBold, marginBottom: 8 }}>Save as</AppText>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {(['Home', 'Office', 'Other'] as const).map(label => {
+          const selected = value.label === label;
+          return <Pressable key={label}
+            accessibilityRole="radio" accessibilityState={{ checked: selected }}
+            onPress={() => change('label', label)} style={{ height: 40, paddingHorizontal: 16,
+              alignItems: 'center', justifyContent: 'center',
+              borderRadius: theme.radii.pill, borderWidth: 1,
+              borderColor: selected ? '#4C341E' : '#E5D6C4',
+              backgroundColor: selected ? '#4C341E' : '#FFFFFF' }}>
+            <AppText variant="navLabel" style={{ fontSize: 13,
+              fontFamily: selected ? theme.fonts.manropeSemiBold : theme.fonts.manropeMedium,
+              color: selected ? '#FFFFFF' : '#25221F' }}>
+              {label}</AppText>
+          </Pressable>;
+        })}
       </View>
     </View>
     <View style={{ flexDirection: 'row',

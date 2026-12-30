@@ -45,40 +45,44 @@ export function OrderCardSkeleton() {
       aria-hidden="true"
       className="store-orders-card overflow-hidden rounded-2xl border border-[#E5D6C4] bg-white"
     >
-      <div className="border-b border-[#E5D6C4]/80 bg-[#FAF6F1] px-4 py-4 sm:px-6">
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:items-center">
-          <div className="flex items-center gap-3">
-            <div className="skeleton-shimmer h-11 w-11 shrink-0 rounded-xl" />
-            <div className="flex-1 space-y-1.5">
-              <div className="skeleton-shimmer h-3 w-14 rounded" />
-              <div className="skeleton-shimmer h-4 w-24 rounded" />
-            </div>
-          </div>
+      <div className="border-b border-[#E5D6C4]/80 bg-[#FAF6F1] px-4 py-3.5 sm:px-6">
+        <div className="flex items-center gap-2.5">
+          <div className="skeleton-shimmer h-10 w-10 shrink-0 rounded-xl" />
           <div className="space-y-1.5">
-            <div className="skeleton-shimmer h-3 w-12 rounded" />
-            <div className="skeleton-shimmer h-4 w-24 rounded" />
+            <div className="skeleton-shimmer h-2.5 w-14 rounded" />
+            <div className="skeleton-shimmer h-4 w-28 rounded" />
           </div>
-          <div className="space-y-1.5">
-            <div className="skeleton-shimmer h-3 w-12 rounded" />
-            <div className="skeleton-shimmer h-4 w-20 rounded" />
+        </div>
+        <div className="mt-2 flex items-center gap-2">
+          <div className="skeleton-shimmer h-6 w-20 rounded-full" />
+          <div className="skeleton-shimmer h-6 w-16 rounded-full" />
+        </div>
+        <div className="mt-2.5 grid grid-cols-3 gap-2">
+          <div className="space-y-1">
+            <div className="skeleton-shimmer h-2.5 w-10 rounded" />
+            <div className="skeleton-shimmer h-3.5 w-20 rounded" />
           </div>
-          <div className="flex items-center gap-2 md:justify-end">
-            <div className="skeleton-shimmer h-6 w-20 rounded-full" />
-            <div className="skeleton-shimmer h-6 w-16 rounded-full" />
+          <div className="space-y-1">
+            <div className="skeleton-shimmer h-2.5 w-10 rounded" />
+            <div className="skeleton-shimmer h-3.5 w-16 rounded" />
+          </div>
+          <div className="space-y-1">
+            <div className="skeleton-shimmer h-2.5 w-10 rounded" />
+            <div className="skeleton-shimmer h-3.5 w-16 rounded" />
           </div>
         </div>
       </div>
       <div className="flex flex-col gap-4 px-4 py-4 sm:px-6 md:flex-row md:items-center md:justify-between">
-        <div className="flex items-center gap-3.5">
-          <div className="skeleton-shimmer h-16 w-16 shrink-0 rounded-xl" />
+        <div className="flex items-center gap-3">
+          <div className="skeleton-shimmer h-[72px] w-[72px] shrink-0 rounded-xl sm:h-[84px] sm:w-[84px]" />
           <div className="space-y-2">
             <div className="skeleton-shimmer h-4 w-44 rounded" />
             <div className="skeleton-shimmer h-3 w-28 rounded" />
           </div>
         </div>
-        <div className="flex gap-2.5">
-          <div className="skeleton-shimmer h-9 w-28 rounded-full" />
-          <div className="skeleton-shimmer h-9 w-24 rounded-full" />
+        <div className="flex gap-2">
+          <div className="skeleton-shimmer h-9 flex-1 rounded-full md:w-28 md:flex-none" />
+          <div className="skeleton-shimmer h-9 flex-1 rounded-full md:w-28 md:flex-none" />
         </div>
       </div>
     </article>

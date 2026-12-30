@@ -21,7 +21,7 @@ test('empty queue stays empty at desktop and mobile widths', async ({ page }) =>
 });
 test('guest reveals coupon and the next offer follows without overlap', async ({ page }) => {
   await mock(page, [coupon], offers); await page.setViewportSize({ width: 375, height: 800 }); await page.addInitScript(() => sessionStorage.clear()); await page.goto('/');
-  await expect(page.getByRole('button', { name: 'Get my discount' })).toBeVisible({ timeout: 15000 });
+  await expect(page.getByRole('button', { name: 'Get my discount' })).toBeVisible({ timeout: 30000 });
   const mobileCard = page.locator('.offer-popup-enter');
   const mobileContent = mobileCard.locator('[data-popup-panel=content]');
   const mobilePhoto = mobileCard.locator('[data-popup-panel=photo]');
@@ -51,7 +51,7 @@ test('guest reveals coupon and the next offer follows without overlap', async ({
 });
 test('signed-in customer skips coupon and offer uses marquee route', async ({ page }) => {
   await mock(page, [coupon], offers, true); await page.setViewportSize({ width: 1280, height: 800 }); await page.addInitScript(() => sessionStorage.clear()); await page.goto('/');
-  await expect(page.getByRole('button', { name: 'Click here to avail' })).toBeVisible({ timeout: 15000 }); await expect(page.getByPlaceholder('Enter your email address')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Click here to avail' })).toBeVisible({ timeout: 30000 }); await expect(page.getByPlaceholder('Enter your email address')).toHaveCount(0);
   const desktopCard = page.locator('.offer-popup-enter');
   const desktopContent = desktopCard.locator('[data-popup-panel=content]');
   const desktopPhoto = desktopCard.locator('[data-popup-panel=photo]');
@@ -70,18 +70,18 @@ test('signed-in customer skips coupon and offer uses marquee route', async ({ pa
 });
 test('backdrop and Escape dismiss the popup', async ({ page }) => {
   await mock(page, [coupon], []); await page.setViewportSize({ width: 375, height: 800 }); await page.goto('/about');
-  await expect(page.locator('.offer-popup-enter')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.offer-popup-enter')).toBeVisible({ timeout: 30000 });
   await page.mouse.click(1, 1);
   await expect(page.locator('.offer-popup-enter')).toHaveCount(0);
   await page.evaluate(() => sessionStorage.clear());
   await page.reload();
-  await expect(page.locator('.offer-popup-enter')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.offer-popup-enter')).toBeVisible({ timeout: 30000 });
   await page.keyboard.press('Escape');
   await expect(page.locator('.offer-popup-enter')).toHaveCount(0);
 });
 test('revealed coupon shops through the storefront route', async ({ page }) => {
   await mock(page, [coupon], []); await page.setViewportSize({ width: 375, height: 800 }); await page.goto('/about');
-  await page.getByPlaceholder('Enter your email address').fill('guest@example.com', { timeout: 15000 });
+  await page.getByPlaceholder('Enter your email address').fill('guest@example.com', { timeout: 30000 });
   await page.getByRole('button', { name: 'Get my discount' }).click();
   await page.getByRole('link', { name: 'Shop and save' }).click();
   await expect(page).toHaveURL(/\/shop$/);
@@ -103,13 +103,13 @@ test('refreshes an initially empty popup queue on storefront navigation', async 
   await expect(page.locator('.offer-popup-enter')).toHaveCount(0);
   eligible = true;
   await page.goto('/');
-  await expect(page.getByRole('button', { name: 'Get my discount' })).toBeVisible({ timeout: 18000 });
+  await expect(page.getByRole('button', { name: 'Get my discount' })).toBeVisible({ timeout: 33000 });
   expect(await page.evaluate(() => Object.keys(sessionStorage).filter(key => key.startsWith('hl_popup_seen_')))).toEqual([]);
 });
 test('stops decorative motion when reduced motion is requested', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await mock(page, [coupon], []); await page.goto('/about');
-  await expect(page.locator('.offer-popup-enter')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.offer-popup-enter')).toBeVisible({ timeout: 30000 });
   expect(await page.locator('.offer-popup-marquee-track').first().evaluate(element => getComputedStyle(element).animationName)).toBe('none');
   expect(await page.locator('.offer-popup-photo').evaluate(element => getComputedStyle(element).animationName)).toBe('none');
   expect(await page.locator('.offer-popup-headline').evaluate(element => getComputedStyle(element).animationName)).toBe('none');

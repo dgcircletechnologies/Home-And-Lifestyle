@@ -1,10 +1,43 @@
 'use client';
-import { ChevronDown } from 'lucide-react';
+import { Briefcase, Home, MapPin } from 'lucide-react';
 import { useState } from 'react';
 import { ApiError } from '../../lib/api';
 import { StoreCTA } from '../store/store-cta';
 import type { Address, AddressInput } from './addresses-api';
 
+const ADDRESS_TYPES: { value: NonNullable<AddressInput['label']>; Icon: typeof Home }[] = [
+  { value: 'Home', Icon: Home },
+  { value: 'Office', Icon: Briefcase },
+  { value: 'Other', Icon: MapPin },
+];
+
+function AddressTypeSelector({ value, onChange }: { value: AddressInput['label']; onChange: (next: NonNullable<AddressInput['label']>) => void }) {
+  const active = value ?? 'Other';
+  return (
+    <div role="radiogroup" aria-label="Save as" className="flex flex-wrap gap-2">
+      {ADDRESS_TYPES.map(({ value: option, Icon }) => {
+        const selected = active === option;
+        return (
+          <button
+            key={option}
+            type="button"
+            role="radio"
+            aria-checked={selected}
+            onClick={() => onChange(option)}
+            className={`store-address-type-pill inline-flex h-10 items-center justify-center gap-1.5 rounded-full border px-4 text-[13px] transition-colors !outline-none !outline-offset-0 focus-visible:!outline-none focus-visible:ring-2 focus-visible:ring-[#8B5E3C]/25 ${
+              selected
+                ? 'is-selected border-[#4C341E] bg-[#4C341E] font-semibold text-white'
+                : 'border-[#E5D6C4] bg-white font-medium text-[#25221F] hover:border-[#8B5E3C]/60'
+            }`}
+          >
+            <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{option}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 const blank: AddressInput = { fullName: '', phone: '', line1: '', line2: '', city: '', state: '', pinCode: '', label: 'Home', isDefault: false };
 type Field = keyof AddressInput;
 const validate = (value: AddressInput) => {
@@ -28,7 +61,7 @@ export function AddressForm({ initial, onSave, onCancel, title = 'Add New Addres
     catch (reason) { if (reason instanceof ApiError && reason.fields) setErrors(Object.fromEntries(Object.entries(reason.fields).map(([key, messages]) => [key, messages[0]]))); setError(reason instanceof Error ? reason.message : 'Could not save this address.'); }
     finally { setBusy(false); }
   };
-  const modalInputClass = 'w-full rounded-xl bg-white border border-[#D5BCA1] px-4 py-2.5 text-[14.5px] text-[#25221F] placeholder:text-[#887D70] outline-none transition-colors focus:border-[#8B5E3C] focus:ring-2 focus:ring-[#8B5E3C]/15 aria-[invalid=true]:border-[#a53e34]';
+  const modalInputClass = 'store-address-modal-input w-full rounded-xl bg-white border border-[#D5BCA1] px-4 py-2.5 text-[14.5px] text-[#25221F] placeholder:text-[#887D70] !outline-none !outline-offset-0 transition-colors focus:border-[#8B5E3C] focus:ring-2 focus:ring-[#8B5E3C]/15 focus-visible:!outline-none focus-visible:!outline-offset-0 aria-[invalid=true]:border-[#a53e34]';
   const modalLabelClass = 'mb-1.5 block text-[12px] font-medium uppercase tracking-[0.06em] text-[#6E655B]';
   if (inModal) {
     return (
@@ -68,17 +101,10 @@ export function AddressForm({ initial, onSave, onCancel, title = 'Add New Addres
             <input type="text" className={modalInputClass} value={value.pinCode} onChange={event => change('pinCode', event.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="postal-code" maxLength={6} aria-invalid={!!errors.pinCode} />
             {errors.pinCode && <small role="alert" className="mt-1 block text-xs text-[#a53e34]">{errors.pinCode}</small>}
           </label>
-          <label className="block min-w-0">
+          <div className="block min-w-0 sm:col-span-2">
             <span className={modalLabelClass}>Save as</span>
-            <div className="relative">
-              <select className={`${modalInputClass} appearance-none pr-10`} value={value.label ?? 'Other'} onChange={event => change('label', event.target.value as AddressInput['label'])}>
-                <option>Home</option>
-                <option>Office</option>
-                <option>Other</option>
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E655B]" aria-hidden="true" />
-            </div>
-          </label>
+            <AddressTypeSelector value={value.label} onChange={next => change('label', next)} />
+          </div>
           <div className="my-1 pt-1 pb-2 sm:col-span-2">
             <label className="store-address-default !my-0 inline-flex items-center gap-3 py-1.5 cursor-pointer select-none">
               <input type="checkbox" className="h-4 w-4 shrink-0 m-0 rounded border-[#D5BCA1] accent-[#4C341E] cursor-pointer" checked={value.isDefault} onChange={event => change('isDefault', event.target.checked)} />
@@ -106,6 +132,6 @@ export function AddressForm({ initial, onSave, onCancel, title = 'Add New Addres
     <label>City <span>*</span><input value={value.city} onChange={event => change('city', event.target.value)} autoComplete="address-level2" maxLength={100} aria-invalid={!!errors.city}/>{errors.city && <small role="alert">{errors.city}</small>}</label>
     <label>State <span>*</span><input value={value.state} onChange={event => change('state', event.target.value)} autoComplete="address-level1" maxLength={100} aria-invalid={!!errors.state}/>{errors.state && <small role="alert">{errors.state}</small>}</label>
     <label>PIN code <span>*</span><input value={value.pinCode} onChange={event => change('pinCode', event.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="postal-code" maxLength={6} aria-invalid={!!errors.pinCode}/>{errors.pinCode && <small role="alert">{errors.pinCode}</small>}</label>
-    <label>Save as <div className="relative mt-[7px]"><select className="!mt-0 appearance-none pl-4 pr-10" value={value.label ?? 'Other'} onChange={event => change('label', event.target.value as AddressInput['label'])}><option>Home</option><option>Office</option><option>Other</option></select><ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E655B]" aria-hidden="true" /></div></label>
+    <div className="store-field-wide min-w-0"><span className="mb-2 block text-[0.905rem] font-extrabold text-[#4c4541]">Save as</span><AddressTypeSelector value={value.label} onChange={next => change('label', next)} /></div>
   </div><div className="my-2 pt-1 pb-2"><label className="store-address-default !my-0 inline-flex items-center gap-3 py-1.5 cursor-pointer select-none"><input type="checkbox" className="h-4 w-4 shrink-0 m-0 rounded border-[#D5BCA1] accent-[#4C341E] cursor-pointer" checked={value.isDefault} onChange={event => change('isDefault', event.target.checked)}/><span className="text-sm leading-snug text-[#25221F]">Make this my default address</span></label></div>{error && <p className="store-form-error" role="alert">{error}</p>}<div className="store-address-form-actions"><StoreCTA type="submit" className="btn-primary-gradient" disabled={busy}>{busy ? 'Saving…' : 'Save address'}</StoreCTA><StoreCTA variant="secondary" onClick={onCancel} disabled={busy}>Cancel</StoreCTA></div></form>;
 }

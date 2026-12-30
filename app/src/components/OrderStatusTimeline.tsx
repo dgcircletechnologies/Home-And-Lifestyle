@@ -15,24 +15,24 @@ export function OrderStatusTimeline({ order }: OrderStatusTimelineProps) {
   return <View accessibilityLabel="Order status history" style={{ padding: 17,
     backgroundColor: theme.colors.surface, borderRadius: theme.radii.xl,
     borderWidth: 1, borderColor: theme.colors.border, ...theme.shadows.card }}>
-    <AppText variant="sectionHeading" style={{ fontSize: 28, lineHeight: 33, marginBottom: 14 }}>
+    <AppText variant="sectionHeading" style={{ fontSize: 18, lineHeight: 23, marginBottom: 12 }}>
       Order Status History</AppText>
     {events.map((event, index) => {
       const current = index === events.length - 1;
-      return <View key={event.id} style={{ flexDirection: 'row', minHeight: current ? 56 : 76 }}>
-        <View style={{ width: 20, alignItems: 'center' }}>
-          <View style={{ width: 13, height: 13, borderRadius: 7, borderWidth: current ? 3 : 1,
+      return <View key={event.id} style={{ flexDirection: 'row', minHeight: current ? 40 : 54 }}>
+        <View style={{ width: 16, alignItems: 'center' }}>
+          <View style={{ width: 9, height: 9, borderRadius: 5, marginTop: 4, borderWidth: current ? 2.5 : 1,
             borderColor: current ? theme.colors.accent : theme.colors.price,
             backgroundColor: current ? theme.colors.surface : theme.colors.price }} />
           {!current ? <View style={{ width: 1, flex: 1, backgroundColor: theme.colors.borderStrong }} /> : null}
         </View>
-        <View style={{ flex: 1, minWidth: 0, paddingLeft: 10, paddingBottom: current ? 0 : 15 }}>
-          <AppText variant="cardTitle" style={{ color: current ? theme.colors.accent : theme.colors.ink }}>
-            {event.label}</AppText>
-          <AppText variant="navLabel" style={{ color: theme.colors.inkMuted, fontSize: 11,
-            fontVariant: ['tabular-nums', 'lining-nums'] }}>{formatIst(event.createdAt, true)}</AppText>
-          {event.note ? <AppText variant="navLabel" style={{ color: theme.colors.inkSecondary,
-            marginTop: 3 }}>{event.note}</AppText> : null}
+        <View style={{ flex: 1, minWidth: 0, paddingLeft: 10, paddingBottom: current ? 0 : 12 }}>
+          <AppText variant="cardTitle" style={{ fontSize: 13, lineHeight: 18, fontFamily: theme.fonts.manropeSemiBold,
+            color: current ? theme.colors.accent : theme.colors.ink }}>{event.label}</AppText>
+          <AppText variant="navLabel" style={{ color: theme.colors.inkMuted, fontSize: 11.5, lineHeight: 16,
+            marginTop: 2, fontVariant: ['tabular-nums', 'lining-nums'] }}>{formatIst(event.createdAt, true)}</AppText>
+          {event.note ? <AppText variant="navLabel" style={{ color: theme.colors.inkMuted, fontSize: 11.5,
+            lineHeight: 16, marginTop: 3 }}>{event.note}</AppText> : null}
         </View>
       </View>;
     })}

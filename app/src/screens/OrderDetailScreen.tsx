@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import { Linking, RefreshControl, ScrollView, View } from 'react-native';
+import { Gift } from 'phosphor-react-native';
 import { useFocusEffect, useNavigation, useRoute, type NavigationProp, type RouteProp } from '@react-navigation/native';
 import { theme } from '../config/theme';
 import type { StoreStackParams } from '../navigation';
@@ -38,7 +39,8 @@ function DetailRow({ label, value, saving = false }: { label: string; value: str
 function AddressBlock({ title, snapshot }: { title: string; snapshot: unknown }) {
   const address = addressSnapshot(snapshot);
   return <View style={card}>
-    <AppText variant="sectionHeading" style={{ fontSize: 26, lineHeight: 31, marginBottom: 8 }}>{title}</AppText>
+    <AppText variant="sectionHeading" style={{ fontSize: 22, lineHeight: 27, paddingBottom: 8, marginBottom: 10,
+      borderBottomWidth: 1, borderBottomColor: theme.colors.border }}>{title}</AppText>
     {address ? <>
       {address.name ? <AppText variant="cardTitle">{address.name}</AppText> : null}
       {address.lines.map((line, index) => <AppText key={`${line}-${index}`} variant="navLabel"
@@ -104,11 +106,24 @@ export function OrderDetailScreen() {
                       {order.orderNumber}</AppText>
                     <AppText variant="navLabel" style={{ color: theme.colors.inkMuted,
                       fontVariant: ['tabular-nums', 'lining-nums'] }}>Placed {formatIst(order.createdAt)}</AppText>
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 18, marginTop: 10 }}>
-                      <View><AppText variant="navLabel" style={{ color: theme.colors.softGrey }}>Order Status</AppText>
-                        <OrderStatusBadge status={order.status} /></View>
-                      <View><AppText variant="navLabel" style={{ color: theme.colors.softGrey }}>Payment Status</AppText>
-                        <OrderStatusBadge status={order.paymentStatus} payment /></View>
+                    <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginTop: 14 }}>
+                      <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+                        <AppText variant="navLabel" style={{ fontSize: 11, lineHeight: 14, color: theme.colors.softGrey }}>
+                          Order Status</AppText>
+                        <OrderStatusBadge status={order.status} />
+                      </View>
+                      <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+                        <AppText variant="navLabel" style={{ fontSize: 11, lineHeight: 14, color: theme.colors.softGrey }}>
+                          Payment Status</AppText>
+                        <OrderStatusBadge status={order.paymentStatus} payment />
+                      </View>
+                      <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+                        <AppText variant="navLabel" style={{ fontSize: 11, lineHeight: 14, color: theme.colors.softGrey }}>
+                          Order Total</AppText>
+                        <AppText variant="navLabel" style={{ fontSize: 13.5, lineHeight: 18,
+                          fontFamily: theme.fonts.manropeBold, color: '#4C341E',
+                          fontVariant: ['tabular-nums', 'lining-nums'] }}>{formatInr(order.totalPaise)}</AppText>
+                      </View>
                     </View>
                   </View>
                   {error || retry.error ? <AppText variant="navLabel" accessibilityRole="alert"
@@ -119,7 +134,7 @@ export function OrderDetailScreen() {
                   {order.canCancel ? <AppButton variant="outline" onPress={() => setCancelOpen(true)}>Cancel Order</AppButton> : null}
                   <OrderStatusTimeline order={order} />
                   {tracking.map(shipment => <View key={shipment.id} style={{ ...card,
-                    backgroundColor: theme.colors.surfaceMuted }}>
+                    backgroundColor: '#FFFFFF', borderColor: '#DFD0BC' }}>
                     <AppText variant="sectionHeading" style={{ fontSize: 26, lineHeight: 31 }}>
                       Tracking & Courier</AppText>
                     {shipment.carrier ? <DetailRow label="Courier" value={shipment.carrier} /> : null}
@@ -149,22 +164,49 @@ export function OrderDetailScreen() {
                             style={{ color: theme.colors.inkSecondary, fontSize: 11 }}>
                             {line.attributes.filter(pair => pair.title && pair.value)
                               .map(pair => `${pair.title}: ${pair.value}`).join(' · ')}</AppText> : null}
-                          <View style={{ flexDirection: 'row', alignItems: 'baseline', flexWrap: 'nowrap' }}>
-                            <PriceDisplay price={line.effectiveUnitPricePaise}
-                              originalPrice={line.unitPricePaise > line.effectiveUnitPricePaise
-                                ? line.unitPricePaise : null} />
-                            <AppText numberOfLines={1} style={{ marginLeft: 4, fontSize: 12, color: theme.colors.softGrey }}>each</AppText>
+                        </View>
+                        <View style={{ alignItems: 'flex-end', flexShrink: 0 }}>
+                          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
+                            {line.unitPricePaise > line.effectiveUnitPricePaise ? <AppText variant="startsFrom"
+                              style={{ fontSize: 11, color: theme.colors.priceOriginalStrike,
+                                textDecorationLine: 'line-through', textDecorationColor: theme.colors.priceOriginalStrike,
+                                fontVariant: ['tabular-nums', 'lining-nums'] }}>
+                              {formatInr(line.unitPricePaise * line.quantity)}</AppText> : null}
+                            <AppText variant="price" style={{ textAlign: 'right', color: '#4C341E',
+                              fontVariant: ['tabular-nums', 'lining-nums'] }}>
+                              {formatInr(line.effectiveUnitPricePaise * line.quantity)}</AppText>
+                          </View>
+                          {line.quantity > 1 ? <AppText variant="navLabel"
+                            style={{ fontSize: 11, color: theme.colors.inkMuted,
+                              fontVariant: ['tabular-nums', 'lining-nums'] }}>
+                            {formatInr(line.effectiveUnitPricePaise)} × {line.quantity}</AppText> : null}
+                        </View>
+                      </View>
+                      {line.giftWrapEnabled ? <View style={{ marginTop: 10, padding: 12,
+                        borderRadius: 12, borderWidth: 1, borderColor: '#E5D6C4',
+                        borderLeftWidth: 4, borderLeftColor: '#8B5E3C', backgroundColor: '#FBF8F3' }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1, minWidth: 0 }}>
+                            <View style={{ width: 32, height: 32, borderRadius: 8, backgroundColor: '#F4EFE6',
+                              alignItems: 'center', justifyContent: 'center' }}>
+                              <Gift size={18} weight="regular" color="#8B5E3C" />
+                            </View>
+                            <AppText variant="cardTitle" style={{ fontSize: 14, lineHeight: 18,
+                              fontFamily: theme.fonts.manropeSemiBold, color: '#25221F' }}>Gift Wrapping</AppText>
+                          </View>
+                          <View style={{ paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, backgroundColor: '#F4EFE6' }}>
+                            <AppText variant="navLabel" style={{ fontSize: 12, fontFamily: theme.fonts.manropeSemiBold,
+                              color: '#4C341E', fontVariant: ['tabular-nums', 'lining-nums'] }}>
+                              {line.giftWrapFeePaise > 0 ? formatInr(line.giftWrapFeePaise) : 'Added'}
+                            </AppText>
                           </View>
                         </View>
-                        <AppText variant="price" style={{ flexShrink: 1, textAlign: 'right',
-                          fontVariant: ['tabular-nums', 'lining-nums'] }}>{formatInr(line.totalPaise)}</AppText>
-                      </View>
-                      {line.giftWrapEnabled ? <View style={{ marginTop: 9, padding: 10,
-                        borderRadius: theme.radii.md, backgroundColor: theme.colors.surfaceMuted }}>
-                        <AppText variant="navLabel" style={{ color: theme.colors.accent,
-                          fontFamily: theme.fonts.manropeSemiBold }}>Gift Wrapped · {formatInr(line.giftWrapFeePaise)}</AppText>
-                        {line.giftMessage ? <AppText variant="navLabel" style={{ marginTop: 4 }}>
-                          Custom Gift Message: {line.giftMessage}</AppText> : null}
+                        {line.giftMessage ? <View style={{ marginTop: 8, paddingTop: 8, borderTopWidth: 1,
+                          borderTopColor: 'rgba(229, 214, 196, 0.7)' }}>
+                          <AppText variant="navLabel" style={{ fontSize: 12.5, lineHeight: 17, color: '#6E6459' }}>
+                            “{line.giftMessage}”
+                          </AppText>
+                        </View> : null}
                       </View> : null}
                     </View>)}
                   </View>
@@ -176,19 +218,19 @@ export function OrderDetailScreen() {
                   <View style={card}>
                     <AppText variant="sectionHeading" style={{ fontSize: 26, lineHeight: 31,
                       marginBottom: 8 }}>Price Details</AppText>
-                    <DetailRow label="Subtotal" value={formatInr(order.subtotalPaise)} />
+                    <DetailRow label="Item Total" value={formatInr(order.subtotalPaise)} />
                     {order.automaticDiscountPaise > 0 ? <DetailRow label="Product Discount"
                       value={`−${formatInr(order.automaticDiscountPaise)}`} saving /> : null}
                     {order.couponDiscountPaise > 0 ? <DetailRow
-                      label={`Coupon Discount${order.couponCode ? ` · ${order.couponCode}` : ''}`}
+                      label={order.couponCode ? `Coupon (${order.couponCode})` : 'Coupon'}
                       value={`−${formatInr(order.couponDiscountPaise)}`} saving /> : null}
                     {order.discountPaise > 0 && !order.automaticDiscountPaise && !order.couponDiscountPaise
                       ? <DetailRow label="Discount" value={`−${formatInr(order.discountPaise)}`} saving /> : null}
                     {order.giftFeePaise > 0 ? <DetailRow label="Gift Wrapping"
                       value={formatInr(order.giftFeePaise)} /> : null}
-                    <DetailRow label="Shipping" value="Shipping included in cost" />
-                    <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border, marginTop: 8, paddingTop: 9 }}>
-                      <DetailRow label={order.paymentStatus === 'PAID' ? 'Total Paid' : 'Total'}
+                    <DetailRow label="Shipping" value={order.shippingPaise > 0 ? formatInr(order.shippingPaise) : 'Free'} />
+                    <View style={{ borderTopWidth: 1, borderTopColor: '#E5D6C4', marginTop: 8, paddingTop: 9 }}>
+                      <DetailRow label={order.paymentStatus === 'PAID' ? 'Total Paid' : 'Order Total'}
                         value={formatInr(order.totalPaise)} />
                     </View>
                   </View>

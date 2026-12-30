@@ -326,7 +326,7 @@ function EditorialCopyOverlay({
 
 export function EditorialHeroCarousel({ slides }: { slides: HeroSlide[] }) {
   const { width, height: screenHeight } = useWindowDimensions();
-  const height = Math.round(Math.min(320, Math.max(290, screenHeight * 0.365)));
+  const height = Math.round(Math.min(387, Math.max(351, screenHeight * 0.44165)));
   const focused = useIsFocused();
   const reducedMotion = useReducedMotion();
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
