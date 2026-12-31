@@ -9,6 +9,7 @@ import { OfferPopupManager } from '../features/store/offer-popup-manager';
 import { NavigationLoader } from './navigation-loader';
 import { ScrollRestorationManager } from './scroll-restoration';
 import { ScrollLockSafetyGuard } from './scroll-lock-safety-guard';
+import { FloatingWhatsappButton } from './floating-whatsapp-button';
 
 export function AppFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -28,6 +29,7 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
       <NavigationLoader />
       <ScrollRestorationManager />
       <OfferPopupManager />
+      <FloatingWhatsappButton />
       <ScrollLockSafetyGuard />
     </div>
   );

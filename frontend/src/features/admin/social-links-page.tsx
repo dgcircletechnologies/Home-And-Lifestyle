@@ -74,11 +74,12 @@ export function SocialLinksPage() {
           setLoading(false);
         }
       });
-    useBodyScrollLock(modalOpen || confirmDelete !== null);
-  return () => {
+    return () => {
       live = false;
     };
   }, []);
+
+  useBodyScrollLock(modalOpen || confirmDelete !== null);
 
   const openCreate = () => {
     setEditing(null);

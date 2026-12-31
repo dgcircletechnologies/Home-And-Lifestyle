@@ -44,7 +44,7 @@ export function PaymentStatusIcon({ status, focal = false }: { status: PaymentOu
   if (!focal) {
     return status === 'failed'
       ? <AlertTriangle className="h-6 w-6 shrink-0 text-[#DC2626]" strokeWidth={2.2} aria-hidden="true" />
-      : <CheckCircle2 className="h-6 w-6 shrink-0 text-[#4A6343]" strokeWidth={2.2} aria-hidden="true" />;
+      : <CheckCircle2 className="h-6 w-6 shrink-0 text-[#16A34A]" strokeWidth={2.2} aria-hidden="true" />;
   }
 
   return (
@@ -63,11 +63,11 @@ export function PaymentStatusIcon({ status, focal = false }: { status: PaymentOu
 export function PaymentStatusBanner({ status, title, description, className = '' }: { status: PaymentOutcome; title?: string; description?: ReactNode; className?: string }) {
   const success = status === 'success';
   return (
-    <div role={success ? 'status' : 'alert'} className={`payment-status-banner flex min-w-0 items-start gap-3.5 rounded-xl border px-4 py-3.5 sm:items-center sm:px-5 sm:py-4 ${success ? 'border-[#7C8F74]/75 bg-[#F2F6F0]' : 'border-[#E5484D]/80 bg-[#FFF1F0]'} ${className}`}>
+    <div role={success ? 'status' : 'alert'} className={`payment-status-banner flex min-w-0 items-start gap-3.5 rounded-xl border px-4 py-3.5 sm:items-center sm:px-5 sm:py-4 ${success ? 'border-[#86D99A] bg-[#E6F6EA]' : 'border-[#E5484D]/80 bg-[#FFF1F0]'} ${className}`}>
       <PaymentStatusIcon status={status} />
       <div className="min-w-0 flex-1">
-        <strong className="block text-[15px] font-semibold leading-snug text-[#25221F] sm:text-[16px]">{title ?? (success ? 'Payment successful.' : 'Payment failed.')}</strong>
-        {description && <p className="mt-1 !mb-0 break-words text-[13.5px] leading-relaxed text-[#5E564E] sm:text-[14px]">{description}</p>}
+        <strong className={`block text-[15px] font-semibold leading-snug sm:text-[16px] ${success ? 'text-[#14532D]' : 'text-[#25221F]'}`}>{title ?? (success ? 'Payment successful.' : 'Payment failed.')}</strong>
+        {description && <p className={`mt-1 !mb-0 break-words text-[13.5px] leading-relaxed sm:text-[14px] ${success ? 'text-[#166534]/85' : 'text-[#5E564E]'}`}>{description}</p>}
       </div>
     </div>
   );

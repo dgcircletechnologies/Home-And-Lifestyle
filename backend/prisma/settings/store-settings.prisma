@@ -6,6 +6,7 @@ model StoreSettings {
   supportPhone             String?
   publicAddress            String?
   businessHours            String?
+  whatsappUrl              String?
   storeVersion             Int      @default(0)
   shippingVersion          Int      @default(0)
   giftingVersion           Int      @default(0)

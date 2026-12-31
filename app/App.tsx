@@ -6,6 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { View } from 'react-native';
 import { AppNavigation } from './src/navigation';
 import { BrandedLoader } from './src/components/BrandedLoader';
+import { FloatingWhatsappButton } from './src/components/FloatingWhatsappButton';
 import { FontAvailabilityContext } from './src/components/AppText';
 import { AuthProvider } from './src/state/AuthContext';
 import { CartProvider } from './src/state/CartContext';
@@ -21,6 +22,7 @@ function RootShell({ fontsLoaded }: { fontsLoaded: boolean }) {
   return (
     <View style={{ flex: 1 }}>
       <AppNavigation fontsLoaded={fontsLoaded} />
+      <FloatingWhatsappButton />
       <BrandedLoader visible={!initialReady} />
     </View>
   );

@@ -10,7 +10,21 @@ const pin = z.string().regex(/^[1-9][0-9]{5}$/, 'Use a six-digit Indian PIN code
 const paise = z.number().int().min(0).max(100_000_000);
 const optionalNumber = z.number().int().min(0).max(1_000_000).nullable().default(null);
 const days = z.number().int().min(0).max(365).nullable().default(null);
-const store = z.object({ version, storeName: z.string().trim().min(1).max(100), supportEmail: emailSchema.nullable(), supportPhone: z.string().trim().regex(/^\+?[0-9()\s-]{7,25}$/).nullable(), publicAddress: z.string().trim().max(500).nullable(), businessHours: z.string().trim().max(250).nullable() }).strict();
+const whatsappUrl = z
+  .string()
+  .trim()
+  .max(500, 'WhatsApp URL must be 500 characters or fewer.')
+  .refine((value) => {
+    try {
+      const parsed = new URL(value);
+      return (parsed.protocol === 'http:' || parsed.protocol === 'https:') && Boolean(parsed.hostname);
+    } catch {
+      return false;
+    }
+  }, 'Enter a valid http:// or https:// WhatsApp URL.')
+  .nullable()
+  .optional();
+const store = z.object({ version, storeName: z.string().trim().min(1).max(100), supportEmail: emailSchema.nullable(), supportPhone: z.string().trim().regex(/^\+?[0-9()\s-]{7,25}$/).nullable(), publicAddress: z.string().trim().max(500).nullable(), businessHours: z.string().trim().max(250).nullable(), whatsappUrl }).strict();
 const gifting = z.object({ version, giftWrapDefaultEligible: z.boolean(), giftMessagesAvailable: z.boolean(), giftReceiptsAvailable: z.boolean(), giftWrapFeePaise: paise }).strict();
 const shipping = z.object({ version, thresholdBasis: z.enum(['BEFORE_DISCOUNTS', 'AFTER_DISCOUNTS']), waiveHandlingOnFree: z.boolean() }).strict();
 const blockPin = z.object({ version, pinCode: pin, reason: z.string().trim().max(250).nullable().optional() }).strict();
