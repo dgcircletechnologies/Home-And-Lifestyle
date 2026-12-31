@@ -50,13 +50,14 @@ export function AuthForm({ register = false }: { register?: boolean }) {
   const showPasswordSuggestions = register && isPasswordFocused && !allPasswordRulesMet;
   const passwordsMatch = confirmValue === passwordValue;
   const showConfirmMatch = register && confirmValue.length > 0 && (isConfirmFocused || confirmValue !== passwordValue);
-  return <AuthShell compact={register} signup={register} title={register ? 'Make Yourself At Home.' : 'Welcome Back'} editorialTitle={!register} intro={register ? 'Create your account to begin. We’ll email you an activation link before you sign in.' : 'Sign in to continue making yourself at home.'}>
-    <form className={register ? 'signup-form' : 'grid gap-5'} noValidate onSubmit={submit}>
+  return <AuthShell register={register} hideBrand title={register ? 'Make Yourself At Home.' : 'Welcome Back'} intro={register ? 'Create your account to begin. We’ll email you an activation link before you sign in.' : 'Sign in to continue making yourself at home.'}>
+    <form className={`grid gap-5 ${register ? 'lg:!gap-3' : ''}`} noValidate onSubmit={submit}>
       {register ? (
         <>
-          <div className="signup-fields flex flex-col gap-3.5">
+          <div className="signup-fields grid gap-[18px] lg:gap-3">
             <FormField id="name" name="name" label="Full name" type="text" required maxLength={100} autoComplete="name" error={fields.name?.join(' ')} />
             <FormField id="email" name="email" label="Email address" type="email" required maxLength={254} autoComplete="email" inputMode="email" error={fields.email?.join(' ')} />
+            <div className="grid grid-cols-1 gap-[18px] md:grid-cols-2 md:gap-3.5">
             <PasswordField
               id="password"
               name="password"
@@ -84,18 +85,19 @@ export function AuthForm({ register = false }: { register?: boolean }) {
               onFocus={() => setIsConfirmFocused(true)}
               onBlur={() => setIsConfirmFocused(false)}
             />
+            </div>
           </div>
           {showPasswordSuggestions && (
             <div
               aria-live="polite"
-              className="signup-password-rules mt-2 grid grid-cols-1 gap-x-3 gap-y-1 rounded-xl border border-[#E5D6C4]/70 bg-[#FAF6F1] px-3 py-2 text-[12px] sm:grid-cols-2"
+              className="signup-password-rules mt-2 grid grid-cols-1 gap-x-3 gap-y-1 rounded-xl border border-[#E5D6C4]/70 bg-[#FAF6F1] px-3 py-2 text-[12px] sm:grid-cols-2 lg:!mt-1.5 lg:!gap-y-0.5 lg:!px-2.5 lg:!py-1 lg:!text-[11px] lg:!leading-[1.3]"
             >
               {passwordRules.map((rule) => (
-                <div key={rule.label} className="flex items-center gap-1.5">
+                <div key={rule.label} className="flex items-center gap-1.5 lg:gap-1">
                   {rule.met ? (
-                    <Check className="h-3.5 w-3.5 shrink-0 text-[#4A6343]" aria-hidden="true" />
+                    <Check className="h-3.5 w-3.5 shrink-0 text-[#4A6343] lg:h-3 lg:w-3" aria-hidden="true" />
                   ) : (
-                    <X className="h-3.5 w-3.5 shrink-0 text-[#DC2626]" aria-hidden="true" />
+                    <X className="h-3.5 w-3.5 shrink-0 text-[#DC2626] lg:h-3 lg:w-3" aria-hidden="true" />
                   )}
                   <span className={rule.met ? 'font-medium text-[#4A6343]' : 'text-[#6E655B]'}>
                     {rule.label}
@@ -137,8 +139,8 @@ export function AuthForm({ register = false }: { register?: boolean }) {
       {error && <div ref={errorSummary} tabIndex={-1} className="outline-none"><StatusMessage>{error.message}</StatusMessage></div>}
       {error?.code === 'EMAIL_NOT_VERIFIED' && <Link className="-mt-2 text-sm font-semibold text-[var(--hl-primary)]" href="/check-email">Resend activation email</Link>}
       {error?.code === 'EMAIL_ALREADY_REGISTERED' && <Link className="text-sm font-semibold text-[var(--hl-primary)]" href="/check-email">Need a verification email?</Link>}
-      <Button type="submit" busy={busy} className={register ? 'w-full' : 'mt-1 w-full'}>{busy ? (register ? 'Creating account…' : 'Signing in…') : (register ? 'Create account' : 'Sign in')}</Button>
+      <Button type="submit" busy={busy} className={`mt-1 w-full ${register ? 'lg:mt-0' : ''}`}>{busy ? (register ? 'Creating account…' : 'Signing in…') : (register ? 'Create account' : 'Sign in')}</Button>
     </form>
-    <p className={`${register ? 'signup-login-row' : 'mt-8 pt-6'} border-t border-[var(--hl-border)] text-sm text-[var(--hl-muted)]`}>{register ? 'Already have an account?' : 'New to Home & Lifestyle?'} <Link className="font-semibold text-[var(--hl-primary)]" href={(register ? '/login' : '/register') + returnQuery}>{register ? 'Sign in' : 'Create an account'}</Link></p>
+    <p className={`mt-8 border-t border-[var(--hl-border)] pt-6 text-sm text-[var(--hl-muted)] ${register ? 'lg:mt-3 lg:pt-3' : ''}`}>{register ? 'Already have an account?' : 'New to Home & Lifestyle?'} <Link className="font-semibold text-[var(--hl-primary)]" href={(register ? '/login' : '/register') + returnQuery}>{register ? 'Sign in' : 'Create an account'}</Link></p>
   </AuthShell>;
 }

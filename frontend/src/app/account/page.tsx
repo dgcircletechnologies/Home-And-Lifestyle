@@ -1,5 +1,6 @@
 'use client';
 import { StoreItalicLastWord } from '../../components/editorial-heading';
+import { StoreBreadcrumb } from '../../components/store-breadcrumb';
 
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Heart, LogOut, MapPin, ShoppingBag, UserRound } from 'lucide-react';
@@ -32,11 +33,7 @@ export default function Account() {
   if (!auth.user) return <div className="store-account-page store-account-hub max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12"><ProfileCardSkeleton /></div>;
   return (
     <div className="store-account-page store-account-hub max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-      <nav className="store-breadcrumb" aria-label="Breadcrumb">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">My Account</span>
-      </nav>
+      <StoreBreadcrumb current="My Account" />
       <header className="store-flow-heading">
         <p className="store-kicker">Your space</p>
         <h1 className="store-editorial-title"><StoreItalicLastWord text="My Account"/></h1>

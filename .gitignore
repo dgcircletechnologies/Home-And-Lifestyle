@@ -19,3 +19,6 @@ app/.env
 
 playwright-report/
 test-results/
+
+# Local UI/UX design references
+/reference/

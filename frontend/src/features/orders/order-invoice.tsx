@@ -64,7 +64,7 @@ export function OrderInvoice({ id }: { id: string }) {
   const paymentId = order.payments.find(p => p.providerPaymentId)?.providerPaymentId;
 
   return (
-    <div className="store-order-page mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="store-order-page store-order-invoice-page mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 lg:px-8">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <Link
           href={`/account/orders/${order.id}`}
@@ -84,7 +84,7 @@ export function OrderInvoice({ id }: { id: string }) {
       </div>
 
       <article className="rounded-2xl border border-[#E5D6C4] bg-white p-6 shadow-[0_6px_24px_rgba(37,34,31,0.06)] sm:p-10 print:border-0 print:p-0 print:shadow-none">
-        <header className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E5D6C4] pb-6">
+        <header className="invoice-header flex flex-wrap items-start justify-between gap-4 border-b border-[#E5D6C4] pb-6">
           <div>
             <p className="store-kicker mb-1">Home &amp; Lifestyle India</p>
             <h1 className="font-serif text-[28px] font-semibold leading-tight text-[#25221F] sm:text-[32px]">

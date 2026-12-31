@@ -12,8 +12,8 @@ import { AmbientBackdrop } from '../components/AmbientBackdrop';
 import { AppButton } from '../components/AppButton';
 import { AppText } from '../components/AppText';
 import { BreadcrumbHeader } from '../components/BreadcrumbHeader';
+import { BrandedLoader } from '../components/BrandedLoader';
 import { ErrorState } from '../components/ErrorState';
-import { LoadingState } from '../components/LoadingState';
 import { useTabBarClearance } from '../components/TabBar';
 import { OrderStatusBadge } from '../components/OrderStatusBadge';
 import { OrderStatusTimeline } from '../components/OrderStatusTimeline';
@@ -63,6 +63,7 @@ export function OrderDetailScreen() {
   const [cancelOpen, setCancelOpen] = useState(false);
   const [invoiceOpen, setInvoiceOpen] = useState(false);
   const customer = auth.user?.role === 'CUSTOMER';
+  const initialLoading = auth.isRestoring || (customer && loading && !order);
   const load = useCallback(async (refresh = false) => {
     if (!customer) return;
     if (refresh) setRefreshing(true); else setLoading(true);
@@ -108,15 +109,14 @@ export function OrderDetailScreen() {
       { label: order?.orderNumber ?? 'Order Details' },
     ]} />
     <View style={{ flex: 1 }}><AmbientBackdrop variant="quiet" />
-      {auth.isRestoring ? <LoadingState label="Loading your order…" />
+      {initialLoading ? null
         : !customer ? <View style={{ padding: 16, gap: 12 }}>
             <AppText variant="sectionHeading">Sign in to view this order</AppText>
             <AppButton variant="primary" onPress={() => navigation.navigate('Login',
               { returnTo: { screen: 'OrderDetail', params: { orderId: route.params.orderId } } })}>
               Sign In</AppButton>
           </View>
-          : loading && !order ? <LoadingState label="Loading your order…" />
-            : error && !order ? <ErrorState title="Unable to load order" message={error}
+          : error && !order ? <ErrorState title="Unable to load order" message={error}
                 onRetry={() => { void load(); }} />
               : order ? <ScrollView showsVerticalScrollIndicator={false}
                   refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { void load(true); }}
@@ -299,6 +299,12 @@ export function OrderDetailScreen() {
                       </View> : null}
                 </ScrollView> : null}
     </View>
+    {initialLoading ? <Modal visible animationType="none" statusBarTranslucent
+      onRequestClose={() => navigation.goBack()}>
+      <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+        <BrandedLoader visible />
+      </View>
+    </Modal> : null}
     <RazorpayCheckoutModal launch={retry.launch} onEvent={event => { void retry.onEvent(event); }} />
     {cancelOpen && order ? <CancelOrderModal orderId={order.id} paidPaise={order.paidAmountPaise ?? 0}
       onClose={() => setCancelOpen(false)} onCancelled={async () => { await load(true); }} /> : null}

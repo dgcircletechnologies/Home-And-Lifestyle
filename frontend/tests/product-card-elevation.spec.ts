@@ -96,20 +96,24 @@ test.describe('Product card elevated 3D design and hover lift', () => {
     const priceMarginTop = await card.locator('.store-price').evaluate(el => parseFloat(getComputedStyle(el).marginTop));
     expect(priceMarginTop).toBeLessThanOrEqual(8);
 
-    // Verify product name has 1-line truncation and title attribute
+    // The complete name stays accessible while the card reserves two text lines.
     const titleEl = card.locator('.store-product-name');
     await expect(titleEl).toHaveAttribute('title', productWithAlt.name);
+    await expect(titleEl).toHaveAttribute('aria-label', productWithAlt.name);
     const titleStyles = await titleEl.evaluate(el => {
       const cs = getComputedStyle(el);
       return {
         whiteSpace: cs.whiteSpace,
         overflow: cs.overflow,
-        textOverflow: cs.textOverflow,
+        lineClamp: cs.webkitLineClamp,
+        height: el.getBoundingClientRect().height,
+        lineHeight: Number.parseFloat(cs.lineHeight),
       };
     });
-    expect(titleStyles.whiteSpace).toBe('nowrap');
+    expect(titleStyles.whiteSpace).toBe('normal');
     expect(titleStyles.overflow).toBe('hidden');
-    expect(titleStyles.textOverflow).toBe('ellipsis');
+    expect(titleStyles.lineClamp).toBe('2');
+    expect(titleStyles.height).toBeCloseTo(titleStyles.lineHeight * 2, 0);
 
     // Verify photo top rounded corners seamlessly match card
     const photoRadius = await card.locator('.store-product-photo').evaluate(el => {

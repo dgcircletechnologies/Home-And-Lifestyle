@@ -1,8 +1,8 @@
 'use client';
 import { useBodyScrollLock } from '../../lib/scroll-lock';
 import { StoreItalicLastWord } from '../../components/editorial-heading';
+import { StoreBreadcrumb } from '../../components/store-breadcrumb';
 import { Pencil, Trash2, X } from 'lucide-react';
-import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AddressForm } from './address-form';
@@ -42,7 +42,7 @@ export function AddressesPage() {
   }, [editing]);
   useBodyScrollLock(Boolean(editing));
   return <div className="store-address-page">
-    <nav className="store-breadcrumb" aria-label="Breadcrumb"><Link href="/account">My Account</Link><span aria-hidden="true">/</span><span aria-current="page">Manage addresses</span></nav>
+    <StoreBreadcrumb current="Manage Addresses" parent={{ label: 'My Account', href: '/account' }} />
     <div className="store-address-header">
       <div className="store-flow-heading"><p className="store-kicker">Your details</p><h1 className="store-editorial-title"><StoreItalicLastWord text="Manage Addresses"/></h1><p>Keep your favourite destinations close at hand.</p></div>
       {!loading && <StoreCTA onClick={() => { setEditing('new'); setNotice(''); }} className="btn-primary-gradient store-add-address">+ Add New Address</StoreCTA>}

@@ -201,7 +201,7 @@ export function ProductPage({ slug }: { slug: string }) {
                         )}
                       </div>
                       <div className="px-2.5 py-2">
-                        <p title={item.name} className="truncate whitespace-nowrap text-[11.5px] sm:text-[12px] !font-medium text-[#25221F] !leading-tight group-hover:text-[#8B5E3C] transition-colors">
+                        <p title={item.name} aria-label={item.name} className="store-pdp-similar-title text-[11.5px] sm:text-[12px] !font-medium text-[#25221F] !leading-tight group-hover:text-[#8B5E3C] transition-colors">
                           {item.name}
                         </p>
                         {item.minPricePaise !== null && (

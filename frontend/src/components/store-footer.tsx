@@ -54,7 +54,7 @@ export function StoreFooter() {
   const email = store?.supportEmail?.trim();
   const address = store?.publicAddress?.trim();
 
-  return <footer className="store-footer mt-0">
+  return <footer className="store-footer mt-0 print:hidden">
     <div className="store-footer-inner">
       <div className="store-footer-columns">
         <nav aria-label="Information footer links" className="store-footer-links store-footer-primary-links">

@@ -67,11 +67,11 @@ export function BlogDetailPage({ slug }: { slug: string }) {
               {post.category}
             </span>
           )}
-          <h1 className="store-product-title mt-3 font-[family-name:var(--font-display)] text-4xl font-bold not-italic leading-tight text-store-charcoal sm:text-5xl">
+          <h1 className="store-product-title mt-3 font-[family-name:var(--font-display)] text-[36px] font-bold not-italic leading-[1.12] text-store-charcoal sm:text-[40px] md:text-[46px] lg:text-[50px]">
             {post.title}
           </h1>
-          <p className="mt-3 text-base leading-relaxed text-[#5d5650]">{post.excerpt}</p>
-          <p className="mt-4 text-xs font-medium tracking-wide text-[#766d66] tabular-nums">
+          <p className="store-type-body-lg mt-3 text-[#5d5650]">{post.excerpt}</p>
+          <p className="store-type-caption mt-4 font-medium tracking-wide text-[#766d66] tabular-nums">
             <span>{post.authorName}</span>
             {post.publishedAt && <span> · {formatBlogDate(post.publishedAt)}</span>}
             <span> · {post.readTimeMinutes} min read</span>

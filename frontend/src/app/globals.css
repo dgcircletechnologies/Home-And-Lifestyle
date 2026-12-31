@@ -107,31 +107,10 @@ small, [role=alert] { color: #a12f26; }
 .public-shell #main:has(.auth-shell) { display:block; width:100%; padding:0; }
 .public-shell #main:has(.store-unsubscribe-page) { display:block; width:100%; padding:0; }
 
-/* Registration alone occupies the available dynamic viewport below the sticky header. */
-.public-shell:has(.auth-shell-signup) { --signup-header-height:65px; }
-@media (min-width:701px) { .public-shell:has(.auth-shell-signup) { --signup-header-height:76px; } }
-.public-shell #main:has(.auth-shell-signup),
-.auth-shell-signup,
-.auth-shell-signup .auth-shell-frame { min-height:calc(100dvh - var(--signup-header-height)); }
-.auth-shell-signup .auth-shell-frame { height:auto; }
-.auth-shell-signup section { padding-block:24px; }
-.auth-shell-signup .signup-card { min-width:0; padding:16px; }
-.auth-shell-signup .signup-brand { margin-bottom:8px; font-size:16px; }
-.public-shell #main .auth-shell-signup #auth-title { font-size:clamp(26px,3.2dvh,32px)!important; line-height:1.15!important; margin:0; }
-.auth-shell-signup #auth-title + p { margin-top:6px; font-size:14px; line-height:20px; }
-.auth-shell-signup .signup-card > div { margin-top:20px; }
-.public-shell .auth-shell-signup .signup-form { display:block; gap:0; }
-.auth-shell-signup .signup-fields { display:flex; flex-direction:column; gap:14px; }
-.auth-shell-signup .signup-fields > div { display:flex; flex-direction:column; gap:6px; }
-.auth-shell-signup .signup-fields label { margin:0; color:#25221F; font-size:13px; font-weight:500; line-height:16px; }
-.auth-shell-signup .signup-fields .hl-input { height:44px; min-height:44px; padding:0 12px; border-radius:12px; font-size:14px; }
-.auth-shell-signup .signup-fields .hl-input:focus { border-color:#8B5E3C; outline:none; box-shadow:0 0 0 2px rgb(139 94 60 / .12); }
-.public-shell .auth-shell-signup .auth-submit-button { height:44px; min-height:44px; margin-top:20px; padding-block:0; border-radius:9999px; font-size:14px; }
-.auth-shell-signup .signup-login-row { margin-top:20px; padding-top:16px; border-color:#E5D6C4; font-size:14px; line-height:20px; }
-.auth-shell-signup .signup-password-rules { margin-top:clamp(.3rem,.8dvh,.5rem); padding-block:clamp(.3rem,.7dvh,.5rem); font-size:clamp(.7rem,1.45dvh,.75rem); line-height:1.2; animation:signup-rules-in 160ms ease-out; }
-@media (min-width:768px) { .auth-shell-signup section { padding-block:16px; } }
+/* Password guidance keeps its entrance without changing the shared auth layout. */
+.auth-shell .signup-password-rules { margin-top:clamp(.3rem,.8dvh,.5rem); padding-block:clamp(.3rem,.7dvh,.5rem); font-size:clamp(.7rem,1.45dvh,.75rem); line-height:1.2; animation:signup-rules-in 160ms ease-out; }
 @keyframes signup-rules-in { from { opacity:0; transform:translateY(-3px); } to { opacity:1; transform:translateY(0); } }
-@media (prefers-reduced-motion:reduce) { .auth-shell-signup .signup-password-rules { animation:none; } }
+@media (prefers-reduced-motion:reduce) { .auth-shell .signup-password-rules { animation:none; } }
 
 /* Admin workspace: isolated from the storefront and account experience. */
 .admin-workspace {
@@ -213,7 +192,59 @@ small, [role=alert] { color: #a12f26; }
 @media (prefers-reduced-motion: reduce) { .admin-workspace .admin-draw { animation: none; stroke-dasharray: none; } }
 
 /* Customer storefront; admin variables and surfaces remain scoped to .admin-workspace. */
-.public-shell { --store-ivory:#F4EFE6; --store-beige:#E5D6C4; --store-sand:#D5BCA1; --store-caramel:#8B5E3C; --store-caramel-hover:#734D30; --store-taupe:#AAA093; --store-charcoal:#25221F; --store-grey:#887D70; --store-white:#FFFFFF; --store-ink:var(--store-charcoal); --store-muted:var(--store-grey); --store-price:var(--store-caramel); --store-price-old:#C2413B; --store-cream:var(--store-ivory); --store-paper:var(--store-ivory); --store-blush:var(--store-sand); --store-sage:var(--store-beige); --store-butter:var(--store-sand); --store-line:rgba(170,160,147,.35); --store-plum:var(--store-caramel); --store-lilac:var(--store-beige); display:flex; min-height:100vh; min-height:100svh; flex-direction:column; color:var(--store-ink); background:var(--store-ivory); }
+.public-shell {
+  --store-ivory:#F4EFE6; --store-beige:#E5D6C4; --store-sand:#D5BCA1; --store-caramel:#8B5E3C; --store-caramel-hover:#734D30; --store-taupe:#AAA093; --store-charcoal:#25221F; --store-grey:#887D70; --store-white:#FFFFFF; --store-ink:var(--store-charcoal); --store-muted:var(--store-grey); --store-price:var(--store-caramel); --store-price-old:#C2413B; --store-cream:var(--store-ivory); --store-paper:var(--store-ivory); --store-blush:var(--store-sand); --store-sage:var(--store-beige); --store-butter:var(--store-sand); --store-line:rgba(170,160,147,.35); --store-plum:var(--store-caramel); --store-lilac:var(--store-beige);
+  /* Global spacing rhythm (4, 8, 12, 16, 24, 32, 48, 64px) */
+  --store-space-1:4px; --store-space-2:8px; --store-space-3:12px; --store-space-4:16px;
+  --store-space-6:24px; --store-space-8:32px; --store-space-12:48px; --store-space-16:64px;
+  --store-gutter:16px;
+  --store-section-gap:40px;
+  --store-container-max:1440px;
+  /* Global responsive typography scale */
+  --store-font-hero:clamp(28px,7.4vw,34px);
+  --store-font-h1:36px;
+  --store-font-h2:clamp(25px,6.8vw,30px);
+  --store-font-h3:clamp(22px,4.5vw,24px);
+  --store-font-h4:18px;
+  --store-font-body-lg:17px;
+  --store-font-body:14px;
+  --store-font-body-sm:13px;
+  --store-font-eyebrow:11px;
+  --store-font-caption:12px;
+  --store-font-helper:12px;
+  display:flex; min-height:100vh; min-height:100svh; flex-direction:column; color:var(--store-ink); background:var(--store-ivory);
+}
+@media (min-width:640px) {
+  .public-shell {
+    --store-gutter:24px;
+    --store-font-h1:40px;
+    --store-font-body-lg:18px;
+    --store-font-body:15px;
+    --store-font-body-sm:14px;
+    --store-font-eyebrow:12px;
+    --store-font-caption:13px;
+    --store-font-helper:13px;
+  }
+}
+@media (min-width:768px) {
+  .public-shell {
+    --store-section-gap:48px;
+    --store-font-hero:clamp(48px,4vw,56px);
+    --store-font-h1:46px;
+    --store-font-h2:clamp(34px,3vw,40px);
+    --store-font-h3:clamp(26px,2.2vw,30px);
+    --store-font-h4:20px;
+    --store-font-body:16px;
+  }
+}
+@media (min-width:1024px) {
+  .public-shell {
+    --store-gutter:32px;
+    --store-section-gap:64px;
+    --store-font-h1:50px;
+    --store-font-h4:22px;
+  }
+}
 .public-shell {
   font-size:18px;
   --text-xs:.875rem; --text-sm:1rem; --text-base:1.125rem; --text-lg:1.25rem;
@@ -2226,7 +2257,7 @@ small, [role=alert] { color: #a12f26; }
 }
 @keyframes offerFadePulse {
   0%,100% { opacity:1; }
-  50% { opacity:.25; }
+  50% { opacity:.85; }
 }
 .offer-fade-pulse { animation:offerFadePulse 1.8s ease-in-out infinite!important; }
 @media (prefers-reduced-motion:reduce) {
@@ -2673,4 +2704,132 @@ small, [role=alert] { color: #a12f26; }
   .public-shell #main .store-shop nav.store-breadcrumb { margin-bottom:6px!important; }
   .public-shell #main .store-shop .store-browse-intro { margin-bottom:8px; }
   .public-shell #main .store-shop .store-browse-intro h1.store-editorial-title { margin:0 0 6px!important; line-height:1.15!important; }
+}
+
+/* Homepage editorial alignment. All surfaces and state colours come from the existing theme. */
+.store-home { --home-gutter:32px; --home-section-space:64px; }
+.store-home > section > .store-section { padding-block:var(--home-section-space); padding-inline:var(--home-gutter); }
+.store-home > section > .store-section.store-categories { padding-inline:var(--home-gutter); }
+.store-home .store-section-heading { align-items:center; gap:16px; margin:4px 0 24px; }
+.store-home .store-editorial-section-title { margin:0; line-height:1.08; }
+.public-shell #main .store-home h2.store-editorial-section-title { font-size:clamp(34px,3vw,40px)!important; }
+.store-home .store-kicker { line-height:1.3; }
+.store-home :is(.store-arrivals,.store-home-category-row) .store-product-grid { gap:20px; }
+.store-home :is(.store-arrivals,.store-home-category-row) .store-product-photo { aspect-ratio:1; }
+.store-home :is(.store-arrivals,.store-home-category-row) .store-product-photo img { object-position:center; }
+.store-home :is(.store-arrivals,.store-home-category-row) .store-product-copy { gap:4px; padding:12px 14px 14px; }
+.public-shell .store-home :is(.store-arrivals,.store-home-category-row) .store-product-name,
+.public-shell .store-home .store-motion-copy .store-product-name { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; white-space:normal; overflow:hidden; text-overflow:ellipsis; overflow-wrap:anywhere; margin:2px 0 0; font-size:15px!important; line-height:1.35!important; }
+.store-home :is(.store-arrivals,.store-home-category-row,.store-motion) .store-product-price-row { margin:2px 0 0; gap:8px; }
+.store-home :is(.store-arrivals,.store-home-category-row) .store-product-view { margin-top:auto; padding-top:8px; }
+.store-home .store-motion-copy { gap:4px; padding:30px 12px 14px; }
+.store-home .store-motion-thumb { width:48px; height:48px; margin-top:-24px; }
+.store-home .store-motion-media { aspect-ratio:3/4; }
+.store-home .store-category-grid { gap:16px; }
+.store-home .store-category-grid > .store-category-tile { scroll-snap-align:start; }
+.store-home .store-category-photo { aspect-ratio:4/5; }
+.store-home .store-category-content { padding-inline:16px; }
+.store-home .store-gifting { gap:40px; }
+.store-home .store-gifting > div:first-child p:not(.store-kicker) { max-width:42ch; }
+.store-home .store-gifting-pieces { gap:16px; }
+.store-home .store-gifting-pieces span { margin-top:12px; }
+.store-home .store-home-faq .store-section { gap:48px; }
+.store-home .store-home-faq .store-faq-accordion button { min-height:60px; }
+.store-home .store-journal .store-section { padding-bottom:0; }
+@media (min-width:768px) {
+  .store-home .store-hero-carousel-copy { width:min(100%,540px); }
+  .store-home .store-hero-title { font-size:clamp(48px,4vw,56px); line-height:1.04; margin:16px 0 10px; }
+  .store-home .store-hero-description { max-width:42ch; margin-bottom:12px; }
+  .store-home .store-hero-price { margin-bottom:20px; }
+  .store-home .store-offers-inner { display:flex; align-items:center; gap:32px; padding:12px var(--home-gutter); }
+  .store-home .store-offers-heading { flex:none; margin-bottom:0; }
+  .public-shell #main .store-home .store-offers h2 { font-size:20px!important; line-height:1.2; }
+  .store-home .store-offers-window { min-width:0; }
+}
+@media (min-width:768px) and (max-width:1023px) {
+  .store-home { --home-gutter:24px; --home-section-space:48px; }
+  .store-home .store-category-grid > .store-category-tile { flex-basis:calc((100% - 32px)/3); min-width:0; }
+}
+@media (max-width:767px) {
+  .store-home { --home-gutter:16px; --home-section-space:40px; }
+  .store-home > section > .store-section.store-categories { padding-top:26px; }
+  .store-home .store-section-heading { gap:8px; margin:4px 0 20px; }
+  .public-shell #main .store-home h2.store-editorial-section-title { font-size:clamp(25px,6.8vw,30px)!important; line-height:1.1!important; }
+  .store-home .store-hero-title { font-size:clamp(28px,7.4vw,34px); line-height:1.04; margin:8px 0 6px; }
+  .store-home .store-hero-carousel-copy { max-width:min(100%,420px); }
+  .store-home .store-hero-overlay { padding-inline:var(--home-gutter); padding-bottom:40px; }
+  .store-home .store-hero-price { margin:8px 0 12px; }
+  .store-home .store-offers-inner { padding-block:8px; }
+  .store-home .store-offers-heading { padding-inline:var(--home-gutter); }
+  .store-home .store-category-grid { gap:16px 12px; padding-inline:0; }
+  .store-home :is(.store-arrivals,.store-home-category-row) .store-product-grid { gap:14px; }
+  .store-home :is(.store-arrivals,.store-home-category-row) .store-product-photo { aspect-ratio:1!important; }
+  .store-home :is(.store-arrivals,.store-home-category-row) .store-product-copy { padding:12px!important; }
+  .public-shell .store-home :is(.store-arrivals,.store-home-category-row) .store-product-name,
+  .public-shell .store-home .store-motion-copy .store-product-name { font-size:13px!important; line-height:1.3!important; }
+  .store-home .store-motion .store-product-grid { gap:12px; }
+  .store-home .store-gifting { gap:24px; }
+  .store-home .store-gifting-pieces { gap:12px; }
+  .store-home .store-home-faq .store-section { gap:20px; }
+  .store-home .store-home-faq .store-faq-accordion button { min-height:52px; padding-block:14px; }
+  .store-home .store-journal .store-section { padding-bottom:0; }
+}
+@media (max-width:359px) {
+  .store-home .store-section-heading { gap:6px; }
+  .public-shell #main .store-home h2.store-editorial-section-title { font-size:25px!important; }
+}
+
+/* The shared ProductCard reserves two of its own title line boxes on every surface. */
+.public-shell .store-product-card .store-product-name,
+.public-shell .store-wishlist-page .store-wishlist-title,
+.public-shell .store-pdp-similar-title {
+  display:-webkit-box!important;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  block-size:2lh;
+  white-space:normal!important;
+  overflow:hidden;
+  overflow-wrap:anywhere;
+}
+.public-shell .store-product-card .store-product-category { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+/* Website-wide semantic typography utilities & consistent storefront alignment. */
+.public-shell .store-type-h1 { font-family:var(--font-display); font-size:var(--store-font-h1); font-weight:700; line-height:1.12; letter-spacing:0; }
+.public-shell .store-type-h2 { font-family:var(--font-display); font-size:var(--store-font-h2); font-weight:700; line-height:1.15; letter-spacing:0; }
+.public-shell .store-type-h3 { font-family:var(--font-display); font-size:var(--store-font-h3); font-weight:600; line-height:1.25; letter-spacing:0; }
+.public-shell .store-type-h4 { font-family:var(--font-display); font-size:var(--store-font-h4); font-weight:600; line-height:1.3; letter-spacing:0; }
+.public-shell .store-type-body-lg { font-family:var(--font-sans); font-size:var(--store-font-body-lg); font-weight:400; line-height:1.65; }
+.public-shell .store-type-body { font-family:var(--font-sans); font-size:var(--store-font-body); font-weight:400; line-height:1.6; }
+.public-shell .store-type-body-sm { font-family:var(--font-sans); font-size:var(--store-font-body-sm); font-weight:400; line-height:1.5; }
+.public-shell .store-type-eyebrow { font-family:var(--font-sans); font-size:var(--store-font-eyebrow); font-weight:500; letter-spacing:.18em; text-transform:uppercase; }
+.public-shell .store-type-caption { font-family:var(--font-sans); font-size:var(--store-font-caption); font-weight:400; line-height:1.4; }
+.public-shell .store-type-helper { font-family:var(--font-sans); font-size:var(--store-font-helper); font-weight:400; line-height:1.4; }
+.public-shell .store-type-num { font-family:var(--font-sans); font-variant-numeric:lining-nums tabular-nums; }
+
+/* Consistent inner-page editorial headings, breadcrumbs, and section alignment. */
+.public-shell #main .store-order-page.store-orders-page .store-flow-heading h1.store-editorial-title {
+  font-size:var(--store-font-h1)!important;
+  font-weight:700!important;
+  line-height:1.12!important;
+  letter-spacing:0!important;
+}
+.public-shell .store-policy-section h2.store-section-emphasis {
+  font-size:var(--store-font-h3);
+  line-height:1.25;
+}
+.public-shell .store-policy-page { padding-inline:var(--store-gutter); }
+.public-shell .store-account-page { padding-inline:var(--store-gutter); }
+.public-shell .store-empty h2.store-section-emphasis,
+.public-shell .store-empty h2.store-major-heading { line-height:1.2; }
+
+/* Invoice print isolation: retain the invoice header, remove storefront chrome. */
+@media print {
+  html:has(.store-order-invoice-page),
+  body:has(.store-order-invoice-page) { margin:0!important; padding:0!important; background:#FFFFFF!important; overflow:visible!important; }
+  body:has(.store-order-invoice-page) #initial-splash { display:none!important; }
+  .public-shell:has(.store-order-invoice-page) { display:block!important; min-height:0!important; background:#FFFFFF!important; overflow:visible!important; }
+  .public-shell:has(.store-order-invoice-page) :is(footer,nav,header:not(.invoice-header),button,dialog,[role="dialog"],.store-drawer,.shop-filter-layer,.offer-popup-layer,.store-ambient-backdrop,.branded-loader,[data-navigation-loader]) { display:none!important; }
+  .public-shell:has(.store-order-invoice-page) #main { display:block!important; width:100%!important; min-height:0!important; padding:0!important; margin:0!important; overflow:visible!important; }
+  .public-shell:has(.store-order-invoice-page) .store-order-invoice-page { width:100%!important; max-width:none!important; margin:0!important; padding:0!important; background:#FFFFFF!important; }
+  .public-shell:has(.store-order-invoice-page) .store-order-invoice-page article { border:0!important; border-radius:0!important; box-shadow:none!important; padding:0!important; background:#FFFFFF!important; }
 }

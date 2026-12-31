@@ -13,6 +13,18 @@ import { useBodyScrollLock } from '../../lib/scroll-lock';
 
 type PopupCoupon = { id: string; code: string; title: string; discountType: 'FIXED' | 'PERCENTAGE'; discountValue: number; minOrderAmount: number | null; expiresAt: string | null };
 type PopupItem = { type: 'coupon'; data: PopupCoupon } | { type: 'offer'; data: StoreOffer };
+type PopupSchedule = { shownCount: number; nextEligibleAt: number | null };
+const INITIAL_DELAY_MS = 30_000;
+const SCHEDULE_KEY = 'hl_popup_schedule';
+const getNextDelayMs = (shownCount: number) => Math.min(Number.MAX_SAFE_INTEGER, INITIAL_DELAY_MS * Math.pow(2, shownCount));
+const readSchedule = (): PopupSchedule => {
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(SCHEDULE_KEY) || 'null') as Partial<PopupSchedule> | null;
+    if (stored && Number.isSafeInteger(stored.shownCount) && stored.shownCount! >= 0 && (stored.nextEligibleAt === null || (typeof stored.nextEligibleAt === 'number' && Number.isFinite(stored.nextEligibleAt)))) return stored as PopupSchedule;
+  } catch { /* A blocked storage API still allows an in-memory schedule. */ }
+  return { shownCount: 0, nextEligibleAt: null };
+};
+const writeSchedule = (schedule: PopupSchedule) => { try { sessionStorage.setItem(SCHEDULE_KEY, JSON.stringify(schedule)); } catch { /* Keep the in-memory schedule. */ } };
 const seenKey = (item: PopupItem) => `hl_popup_seen_${item.type}_${item.data.id}`;
 const blocked = (path: string) => path === '/admin' || path.startsWith('/admin/') || ['/checkout', '/cart', '/login', '/register', '/signup', '/newsletter/unsubscribe'].some(route => path === route || path.startsWith(`${route}/`));
 const discount = (item: PopupItem) => item.data.discountType === 'FIXED' ? `₹${new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(item.data.discountValue)}` : `${item.data.discountValue}%`;
@@ -77,7 +89,7 @@ function Popup({ item, guest, onDone }: { item: PopupItem; guest: boolean; onDon
         <button ref={close} type="button" aria-label="Close offer" onClick={onDone} className="offer-popup-close absolute right-2.5 top-8 z-30 inline-flex !h-7 !min-h-[28px] !w-7 !min-w-[28px] !items-center !justify-center !rounded-full !border-0 !bg-[#AAA093]/75 !p-0 !text-white outline-none ring-0 transition-colors hover:!bg-[#25221F] focus:outline-none focus:ring-0 md:right-3.5 md:top-10 md:!h-8 md:!min-h-[32px] md:!w-8 md:!min-w-[32px]"><X className="pointer-events-none !m-0 block h-3.5 w-3.5 md:h-4 md:w-4" aria-hidden="true"/></button>
         <PopupMarquee />
         <div data-popup-panel="content" className="flex min-w-0 flex-col justify-center bg-white p-4 sm:p-5 md:p-8">
-          <h2 className="m-0 flex flex-col"><span className="font-[family-name:var(--font-display)] text-[22px] font-semibold leading-none text-[#887D70] sm:text-[26px] md:text-[34px]">Save</span><span className="offer-popup-headline offer-fade-pulse mt-1 flex items-end gap-1.5 py-0.5 pr-2 md:gap-2 md:py-1"><span className="font-sans text-[40px] font-bold leading-[0.95] tracking-[-0.04em] tabular-nums text-[#8B5E3C] sm:text-[46px] md:text-[70px]">{discount(item)}</span><span className="offer-popup-off mb-0.5 font-sans text-[14px] font-bold tracking-[0.12em] text-[#8B5E3C] sm:text-[15px] md:mb-2 md:text-[18px]">OFF</span></span></h2>
+          <h2 className="m-0 flex flex-col"><span className="font-[family-name:var(--font-display)] text-[22px] font-semibold leading-none text-[#887D70] sm:text-[26px] md:text-[34px]">Save</span><span className="offer-popup-headline offer-fade-pulse mt-1 flex items-end gap-1.5 py-0.5 pr-2 md:gap-2 md:py-1"><span className="font-sans text-[40px] font-bold leading-[0.95] tracking-[-0.04em] tabular-nums text-[#B91C1C] sm:text-[46px] md:text-[70px]">{discount(item)}</span><span className="offer-popup-off mb-0.5 font-sans text-[14px] font-bold tracking-[0.12em] text-[#B91C1C] sm:text-[15px] md:mb-2 md:text-[18px]">OFF</span></span></h2>
           <p className="mt-2 text-[12.5px] font-medium leading-snug text-[#887D70] sm:text-[13px] md:mt-3 md:text-[15.5px] md:leading-relaxed">{item.type === 'coupon' ? revealed ? <>Save on your next order with code <strong className="text-[#25221F]">{item.data.code}</strong>.</> : 'Thank you for visiting. Enter your email to unlock your welcome code.' : `${item.data.title || 'Limited-time savings'} on ${item.data.targetName}. Applied on qualifying pieces.`}</p>
           {item.type === 'coupon' && item.data.minOrderAmount && <p className="mt-1 text-[11px] text-[#887D70] md:text-xs">On orders above ₹{item.data.minOrderAmount}.</p>}
           <Countdown end={expires(item)}/>
@@ -112,7 +124,8 @@ function Popup({ item, guest, onDone }: { item: PopupItem; guest: boolean; onDon
 export function OfferPopupManager() {
   const path = usePathname(); const auth = useAuth(); const guest = auth.status === 'unauthenticated';
   const [queue, setQueue] = useState<PopupItem[]>([]); const [current, setCurrent] = useState<PopupItem | null>(null);
-  const [remaining, setRemaining] = useState(25000); const [pulse, setPulse] = useState(0); const tick = useRef(Date.now());
+  const schedule = useRef<PopupSchedule | null>(null);
+  const closedItem = useRef<string | null>(null);
   const suppressed = blocked(path) || auth.status === 'initializing' || auth.status === 'error' || auth.user?.role === 'ADMIN';
   useEffect(() => {
     if (suppressed) return;
@@ -137,9 +150,53 @@ export function OfferPopupManager() {
     return () => { live = false; window.clearInterval(interval); };
   }, [guest, suppressed, path]);
   const hasQueue = queue.length > 0;
-  useEffect(() => { if (!hasQueue || current || suppressed) return; tick.current = Date.now(); const id = window.setInterval(() => { const now = Date.now(); const elapsed = now - tick.current; tick.current = now; if (!isClear() || document.hidden) return; setRemaining(value => Math.max(0, value - elapsed)); setPulse(value => value + 1); }, 250); return () => window.clearInterval(id); }, [hasQueue, current, suppressed]);
-  useEffect(() => { if (remaining > 0 || current || suppressed || !isClear()) return; const next = queue.find(item => isValid(item) && !sessionStorage.getItem(seenKey(item))); if (next) setCurrent(next); }, [remaining, current, suppressed, queue, pulse]);
-  const done = useCallback(() => { if (!current) return; sessionStorage.setItem(seenKey(current), '1'); setCurrent(null); setQueue(items => items.filter(item => item.data.id !== current.data.id)); setRemaining(45000); }, [current]);
+  useEffect(() => {
+    if (!hasQueue || current || suppressed) return;
+    let timer: number | undefined;
+    let lastTick = Date.now();
+    const check = () => {
+      const now = Date.now();
+      const active = schedule.current ?? readSchedule();
+      schedule.current = active;
+      if (!isClear() || document.hidden) {
+        if (active.nextEligibleAt !== null) {
+          schedule.current = { ...active, nextEligibleAt: active.nextEligibleAt + Math.max(0, now - lastTick) };
+          writeSchedule(schedule.current);
+        }
+      } else {
+        if (active.nextEligibleAt === null) {
+          schedule.current = { ...active, nextEligibleAt: now + getNextDelayMs(active.shownCount) };
+          writeSchedule(schedule.current);
+        }
+        if (now >= schedule.current.nextEligibleAt!) {
+          const next = queue.find(item => isValid(item) && !sessionStorage.getItem(seenKey(item)));
+          if (next) {
+            schedule.current = { ...schedule.current, nextEligibleAt: null };
+            writeSchedule(schedule.current);
+            closedItem.current = null;
+            setCurrent(next);
+            return;
+          }
+        }
+      }
+      lastTick = now;
+      const wait = schedule.current.nextEligibleAt !== null && schedule.current.nextEligibleAt > now ? Math.min(250, schedule.current.nextEligibleAt - now) : 250;
+      timer = window.setTimeout(check, wait);
+    };
+    check();
+    return () => { if (timer !== undefined) window.clearTimeout(timer); };
+  }, [hasQueue, current, suppressed, queue]);
+  const done = useCallback(() => {
+    if (!current || closedItem.current === seenKey(current)) return;
+    closedItem.current = seenKey(current);
+    sessionStorage.setItem(seenKey(current), '1');
+    const active = schedule.current ?? readSchedule();
+    const shownCount = active.shownCount + 1;
+    schedule.current = { shownCount, nextEligibleAt: Date.now() + getNextDelayMs(shownCount) };
+    writeSchedule(schedule.current);
+    setCurrent(null);
+    setQueue(items => items.filter(item => item.data.id !== current.data.id));
+  }, [current]);
   const previousPath = useRef(path);
   useEffect(() => { if (previousPath.current === path) return; previousPath.current = path; if (current) done(); }, [path, current, done]);
   if (suppressed || !current) return null;

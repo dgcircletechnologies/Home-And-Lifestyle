@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { AppState, Modal, Pressable, TextInput, View } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Animated, AppState, Easing, Modal, Pressable, TextInput, View } from 'react-native';
 import { useIsFocused, useNavigation, type NavigationProp } from '@react-navigation/native';
 import { X } from 'lucide-react-native';
 import { theme } from '../config/theme';
@@ -11,11 +11,20 @@ import type { StoreStackParams } from '../navigation';
 import type { Promotion } from '../types';
 import { AppButton } from './AppButton';
 import { AppText } from './AppText';
+import { useReducedMotion } from './StorefrontVisuals';
 
 type PopupCoupon = { id: string; code: string; title: string; discountType: 'FIXED' | 'PERCENTAGE'; discountValue: number; minOrderAmount: number | null; expiresAt: string | null };
 type PopupItem = { type: 'coupon'; data: PopupCoupon } | { type: 'offer'; data: Promotion };
-const INITIAL_DELAY_MS = 25_000;
-const NEXT_DELAY_MS = 45_000;
+type PopupSchedule = { shownCount: number; nextEligibleAt: number | null };
+const INITIAL_DELAY_MS = 30_000;
+const getNextDelayMs = (shownCount: number) => Math.min(Number.MAX_SAFE_INTEGER, INITIAL_DELAY_MS * Math.pow(2, shownCount));
+let schedule: PopupSchedule = { shownCount: 0, nextEligibleAt: null };
+let backgroundedAt: number | null = null;
+const resumeSchedule = () => {
+  if (backgroundedAt === null) return;
+  if (schedule.nextEligibleAt !== null) schedule = { ...schedule, nextEligibleAt: schedule.nextEligibleAt + Date.now() - backgroundedAt };
+  backgroundedAt = null;
+};
 const seen = new Set<string>();
 const key = (item: PopupItem) => `${item.type}:${item.data.id}`;
 const expiry = (item: PopupItem) => item.type === 'coupon' ? item.data.expiresAt : item.data.endDate;
@@ -29,24 +38,54 @@ export function OfferPopupManager({ offers }: { offers: Promotion[] }) {
   const { initialReady } = useInitialLoad();
   const focused = useIsFocused();
   const navigation = useNavigation<NavigationProp<StoreStackParams>>();
+  const reducedMotion = useReducedMotion();
+  const offerPulse = useRef(new Animated.Value(1)).current;
   const [coupons, setCoupons] = useState<PopupCoupon[]>([]);
   const [current, setCurrent] = useState<PopupItem | null>(null);
-  const [remaining, setRemaining] = useState(INITIAL_DELAY_MS);
   const [appActive, setAppActive] = useState(AppState.currentState === 'active');
   const [email, setEmail] = useState('');
   const [revealed, setRevealed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [clock, setClock] = useState(Date.now());
-  const lastTick = useRef(Date.now());
+  const closedItem = useRef<string | null>(null);
   const guest = !user;
   const queue: PopupItem[] = [
     ...(guest ? coupons.map(data => ({ type: 'coupon' as const, data })) : []),
     ...(user?.role === 'ADMIN' ? [] : offers.map(data => ({ type: 'offer' as const, data }))),
   ].filter(item => valid(item) && !seen.has(key(item)));
+  const dismiss = useCallback(() => {
+    if (!current || closedItem.current === key(current)) return;
+    closedItem.current = key(current);
+    seen.add(key(current));
+    const shownCount = schedule.shownCount + 1;
+    schedule = { shownCount, nextEligibleAt: Date.now() + getNextDelayMs(shownCount) };
+    setCurrent(null);
+    setEmail(''); setRevealed(false); setError(''); setBusy(false);
+  }, [current]);
 
   useEffect(() => {
-    const listener = AppState.addEventListener('change', state => setAppActive(state === 'active'));
+    if (!current || reducedMotion || !focused || !appActive) {
+      offerPulse.stopAnimation();
+      offerPulse.setValue(1);
+      return;
+    }
+    const pulse = Animated.loop(Animated.sequence([
+      Animated.timing(offerPulse, { toValue: 0.85, duration: 900, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+      Animated.timing(offerPulse, { toValue: 1, duration: 900, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+    ]));
+    pulse.start();
+    return () => pulse.stop();
+  }, [appActive, current, focused, offerPulse, reducedMotion]);
+
+  useEffect(() => {
+    if (AppState.currentState === 'active') resumeSchedule();
+    const listener = AppState.addEventListener('change', state => {
+      const active = state === 'active';
+      if (!active && backgroundedAt === null) backgroundedAt = Date.now();
+      if (active) resumeSchedule();
+      setAppActive(active);
+    });
     return () => listener.remove();
   }, []);
   useEffect(() => {
@@ -59,17 +98,25 @@ export function OfferPopupManager({ offers }: { offers: Promotion[] }) {
   }, [guest, isRestoring]);
   useEffect(() => {
     if (!initialReady || isRestoring || !focused || !appActive || !queue.length || current) return;
-    lastTick.current = Date.now();
-    const timer = setInterval(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const check = () => {
       const now = Date.now();
-      setRemaining(value => Math.max(0, value - (now - lastTick.current)));
-      lastTick.current = now;
-    }, 250);
-    return () => clearInterval(timer);
-  }, [initialReady, isRestoring, focused, appActive, queue.length, current]);
-  useEffect(() => {
-    if (remaining === 0 && initialReady && focused && appActive && !current && queue.length) setCurrent(queue[0]);
-  }, [remaining, initialReady, focused, appActive, current, queue]);
+      const nextEligibleAt = schedule.nextEligibleAt ?? now + getNextDelayMs(schedule.shownCount);
+      if (schedule.nextEligibleAt === null) schedule = { ...schedule, nextEligibleAt };
+      if (now >= nextEligibleAt) {
+        const next = queue.find(item => valid(item) && !seen.has(key(item)));
+        if (next) {
+          schedule = { ...schedule, nextEligibleAt: null };
+          closedItem.current = null;
+          setCurrent(next);
+          return;
+        }
+      }
+      timer = setTimeout(check, nextEligibleAt > now ? Math.min(250, nextEligibleAt - now) : 250);
+    };
+    check();
+    return () => { if (timer !== undefined) clearTimeout(timer); };
+  }, [initialReady, isRestoring, focused, appActive, queue.length, queue[0]?.data.id, current]);
   useEffect(() => {
     if (!current) return;
     const timer = setInterval(() => setClock(Date.now()), 1000);
@@ -77,18 +124,8 @@ export function OfferPopupManager({ offers }: { offers: Promotion[] }) {
   }, [current]);
   useEffect(() => {
     if (!current || (valid(current) && !(current.type === 'coupon' && !guest))) return;
-    seen.add(key(current));
-    setCurrent(null);
-    setRemaining(NEXT_DELAY_MS);
-  }, [clock, current, guest]);
-
-  const dismiss = () => {
-    if (!current) return;
-    seen.add(key(current));
-    setCurrent(null);
-    setRemaining(NEXT_DELAY_MS);
-    setEmail(''); setRevealed(false); setError(''); setBusy(false);
-  };
+    dismiss();
+  }, [clock, current, guest, dismiss]);
   const subscribe = async () => {
     if (!current || current.type !== 'coupon' || busy) return;
     const normalized = email.trim().toLowerCase();
@@ -119,7 +156,7 @@ export function OfferPopupManager({ offers }: { offers: Promotion[] }) {
         <AppText style={{ color: theme.colors.caramelBrown, fontFamily: theme.fonts.manropeBold,
           fontSize: 11, letterSpacing: 1.2 }}>LIMITED TIME OFFER</AppText>
         <AppText style={{ fontFamily: theme.fonts.cormorantBold, fontSize: 32, lineHeight: 36,
-          color: theme.colors.charcoal }}>Save {discount(current)} on something lovely.</AppText>
+          color: theme.colors.charcoal }}>Save <Animated.Text style={{ color: '#B91C1C', opacity: offerPulse }}>{discount(current)}</Animated.Text> on something lovely.</AppText>
         <AppText style={{ color: theme.colors.muted, fontSize: 14, lineHeight: 21 }}>
           {current.type === 'coupon' ? revealed ? `Use code ${current.data.code} on your next order.`
             : 'Enter your email to unlock your welcome code.'

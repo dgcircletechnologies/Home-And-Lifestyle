@@ -80,7 +80,7 @@ export function ProductCard({product,shop=false,video=false,similar=false}:{prod
     </Link>{heart}<ProductRatingBadge product={product} /></div>
     <Link className="store-motion-thumb" href={productHref(product)} aria-label={`View ${product.name}`}><StorePhoto url={product.primaryImage?.url ?? product.image?.url} alt=""/></Link>
     <div className="store-motion-copy flex flex-col gap-0.5">
-      <Link href={productHref(product)} className="store-product-name truncate block text-[13px] md:text-[1.125rem] font-semibold leading-tight md:leading-snug" title={product.name}>{product.name}</Link>
+      <Link href={productHref(product)} className="store-product-name truncate block text-[13px] md:text-[1.125rem] font-semibold leading-tight md:leading-snug" title={product.name} aria-label={product.name}>{product.name}</Link>
       <div className="store-price store-product-price-row flex flex-nowrap items-baseline gap-2 whitespace-nowrap min-w-0 overflow-hidden tabular-nums"><StorePrice pricePaise={product.minPricePaise} compareAtPricePaise={savingPaise > 0 ? product.compareAtPricePaise : null}/></div>
     </div>
   </article>;
@@ -93,7 +93,7 @@ export function ProductCard({product,shop=false,video=false,similar=false}:{prod
     </Link>{heart}<ProductRatingBadge product={product} /></div>
     <div className="store-product-copy flex flex-1 flex-col gap-1 px-2.5 py-3 md:p-4">
       {!similar && <p className="store-product-category text-[10px] md:text-[.775rem] leading-tight">{product.categories[0]?.name??'The collection'}</p>}
-      <Link href={productHref(product)} className="store-product-name mt-0.5 mb-0.5 md:my-0 truncate block text-[13px] md:text-[1.125rem] font-semibold leading-tight md:leading-snug" title={product.name}>{product.name}</Link>
+      <Link href={productHref(product)} className="store-product-name mt-0.5 mb-0.5 md:my-0 truncate block text-[13px] md:text-[1.125rem] font-semibold leading-tight md:leading-snug" title={product.name} aria-label={product.name}>{product.name}</Link>
       <div className="store-price store-product-price-row flex flex-nowrap items-baseline gap-2 whitespace-nowrap min-w-0 overflow-hidden tabular-nums"><StorePrice pricePaise={product.minPricePaise} compareAtPricePaise={savingPaise > 0 ? product.compareAtPricePaise : null}/></div>
       {!product.available && <p className="store-product-unavailable text-[11px] md:text-sm leading-tight">Sold out</p>}
       {!similar && <Link className="store-product-view mt-auto pt-1 md:mt-2 md:pt-0 text-[11px] md:text-[.875rem] leading-tight" href={productHref(product)}>View piece <ArrowRight size={13} className="md:w-[15px] md:h-[15px]"/></Link>}

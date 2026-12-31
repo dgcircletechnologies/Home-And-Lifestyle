@@ -9,7 +9,8 @@ import { useCart } from '../cart/cart-provider';
 import { rupees } from '../store/catalog';
 import { StorePhoto } from '../store/storefront-ui';
 import { StoreCTA } from '../store/store-cta';
-import { OrderDetailSkeleton } from '../../components/Skeletons';
+import { BrandLoader } from '../../components/branded-loader';
+import { useReportPageLoading } from '../../components/page-load-context';
 import { openPayment } from './razorpay-checkout';
 import { canStartReturn, ordersApi, type CustomerOrder, type OrderReturnsResponse } from './orders-api';
 import { ReturnModal } from './return-modal';
@@ -151,7 +152,8 @@ export function OrderDetails({ id, result = false }: { id: string; result?: bool
   }, [id]);
 
   useEffect(() => { if (!result || !['PENDING', 'FAILED'].includes(order?.paymentStatus ?? '')) return; const timer = window.setInterval(() => { void ordersApi.detail(id).then(setOrder).catch(() => undefined); }, 4000); return () => window.clearInterval(timer); }, [id, order?.paymentStatus, result]);
-  if (loading) return <OrderDetailSkeleton />;
+  useReportPageLoading(loading && !order);
+  if (loading && !order) return <BrandLoader fullScreen />;
   if (!order) return <div className="store-order-page"><h1 className="store-editorial-title"><StoreItalicLastWord text="We Couldn’t Find This Order."/></h1><p role="alert">{error}</p><Link href="/account/orders" className="btn-primary-gradient inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 py-2.5 text-sm font-semibold">View My Orders</Link></div>;
   const canReturn = canStartReturn(returnsData);
   const canDownloadInvoice = order.paymentStatus === 'PAID' || ['CONFIRMED', 'ACCEPTED', 'PROCESSING', 'READY_TO_SHIP', 'SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED'].includes(order.status);
