@@ -41,21 +41,19 @@ export function Homepage() {
   const hasCategories = categories.length > 0;
   const hasMotion = Boolean(data.videoProducts?.length);
   const editProduct = edit?.products?.[0];
-  const hasEdit = Boolean(edit && editProduct?.image);
   // Hero is Warm Ivory (#F4EFE6); Offers is Sand (#D5BCA1). Alternate Band A (#F4EFE6) and Band B (#E5D6C4) from there.
   let currentTone: BandTone = offers.length > 0 ? 'peach' : 'cream';
   const categoriesTone: BandTone = hasCategories ? (currentTone = flipTone(currentTone)) : currentTone;
   const motionTone: BandTone = hasMotion ? (currentTone = flipTone(currentTone)) : currentTone;
   const featuredTone: BandTone = (currentTone = flipTone(currentTone));
-  if (hasEdit) currentTone = flipTone(currentTone);
-  const categoryRowTones: BandTone[] = categoryRows.map(() => (currentTone = flipTone(currentTone)));
-  const giftingTone: BandTone = giftProducts.length > 0 ? (currentTone = flipTone(currentTone)) : currentTone;
+  // Shop The Edit outer band is Warm Ivory (#F4EFE6), so the first dynamic category row starts on Soft Beige (#E5D6C4).
+  const categoryRowTones: BandTone[] = categoryRows.map((_, idx) => (idx % 2 === 0 ? flipTone(featuredTone) : featuredTone));
   return <div className="store-home">{data.heroSlides?.length ? <EditorialHeroCarousel slides={data.heroSlides}/> : <HomeHeroCarousel products={data.heroProducts ?? data.latest.filter(product => product.primaryImage ?? product.image).slice(0,4)}/>}
     <HomeOffersStrip offers={offers}/>
     {hasCategories&&<section className={`${bandClass(categoriesTone)} relative w-full overflow-hidden`} aria-labelledby="categories-title"><SectionAmbientAccents variant={0}/><div className="store-section mx-auto w-full max-w-[1440px] px-3 sm:px-5 lg:px-8 store-categories relative z-10"><div className="mb-1"><p className="store-kicker">Find your corner</p></div><div className="store-section-heading flex flex-wrap items-center justify-between gap-x-3 gap-y-2"><div className="min-w-0 flex-1"><EditorialSectionHeading id="categories-title" lead="Shop By" emphasis="Category" /></div><Link href="/categories" className="store-text-link store-home-cta store-home-section-cta shrink-0 whitespace-nowrap"><span className="md:hidden">Explore</span><span className="hidden md:inline">Explore all categories</span> <ArrowRight size={17}/></Link></div><div className="store-category-grid" role="region" aria-label="Shop By Category cards" tabIndex={0}>{categories.map(category=><CategoryTile key={category.id} category={category} homeMobileGrid offerLabel={categoryOffers.get(category.id)?offerBadge(categoryOffers.get(category.id)!):undefined}/>)}</div></div></section>}
     {hasMotion&&<section className={`${bandClass(motionTone)} relative w-full overflow-hidden`} aria-labelledby="motion-title"><SectionAmbientAccents variant={1}/><div className="store-section mx-auto w-full max-w-[1440px] px-3 sm:px-5 lg:px-8 store-motion relative z-10"><div className="mb-1"><p className="store-kicker">See it in your space</p></div><div className="store-section-heading flex flex-wrap items-center justify-between gap-x-3 gap-y-2"><div className="min-w-0 flex-1"><EditorialSectionHeading id="motion-title" lead="Shop In" emphasis="Motion" /></div><Link href="/shop" className="store-text-link store-home-cta store-home-section-cta shrink-0 whitespace-nowrap">Shop All <ArrowRight size={17}/></Link></div><div className="store-product-grid" role="region" aria-label="Shop In Motion products" tabIndex={0}>{data.videoProducts!.map(product=><ProductCard key={product.id} product={product} video/>)}</div></div></section>}
     <HomeProductSection id="arrivals-title" className="store-arrivals" kicker="The current edit" lead="Featured" emphasis="Pieces" ctaHref="/shop" ctaLabel="Shop Featured" products={products} accentVariant={2} bandTone={featuredTone} emptyMessage="Pieces are on their way. Browse the categories above for inspiration."/>
-    {edit && editProduct?.image && <section className="relative w-full overflow-hidden bg-[#FAF6F1] px-4 py-6 md:px-6 md:py-10 lg:px-8 lg:py-12" aria-labelledby="edit-title">
+    {edit && editProduct?.image && <section className="relative w-full overflow-hidden bg-[#F4EFE6] px-4 py-6 md:px-6 md:py-10 lg:px-8 lg:py-12" aria-labelledby="edit-title">
       <div className="mx-auto w-full max-w-[1440px]">
         <div className="group relative h-[320px] w-full overflow-hidden rounded-2xl shadow-[0_8px_28px_rgba(37,34,31,0.10)] sm:h-[340px] md:h-[420px] md:rounded-3xl lg:h-[480px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -81,7 +79,7 @@ export function Homepage() {
       </div>
     </section>}
     {categoryRows.map(({category,products}, idx)=><HomeProductSection key={category.id} id={`home-category-${category.id}`} className="store-home-category-row" kicker="Explore the collection" lead="Shop" emphasis={category.name} badge={categoryOffers.get(category.id)?offerBadge(categoryOffers.get(category.id)!):undefined} ctaHref={`/categories/${category.slug}`} ctaLabel="Shop All" products={products} accentVariant={idx + 3} bandTone={categoryRowTones[idx]}/>)}
-    {giftProducts.length > 0 && <section className={`${bandClass(giftingTone)} relative w-full overflow-hidden`} aria-labelledby="gifting-title">
+    {giftProducts.length > 0 && <section className="store-band-cream relative w-full overflow-hidden" aria-labelledby="gifting-title">
       <SectionAmbientAccents variant={1} />
       <div className="store-section store-gifting relative z-10 mx-auto grid w-full max-w-[1440px] grid-cols-1 items-center gap-8 px-3 sm:px-5 lg:grid-cols-2 lg:gap-12 lg:px-8">
         <div className="flex min-w-0 flex-col items-start justify-center text-left">

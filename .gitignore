@@ -22,3 +22,6 @@ test-results/
 
 # Local UI/UX design references
 /reference/
+
+# Local catalogue image audit, backup, and approval artifacts
+/backend/refresh-backups/

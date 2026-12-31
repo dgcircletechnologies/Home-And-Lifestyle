@@ -2,9 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowRight, CheckCircle2, Loader2, Mail } from 'lucide-react';
-import { BotanicalLeafSvg } from '../../components/storefront-ambient-backdrop';
 import { api, ApiError } from '../../lib/api';
-import { EditorialSectionHeading } from './editorial-section-heading';
 
 type SubscribeResponse = {
   subscribed: boolean;
@@ -23,7 +21,7 @@ function NewsletterEnvelopeArt() {
       <circle className="store-newsletter-dot store-newsletter-dot-1" cx="45" cy="83" r="2" fill="rgba(255,255,255,.6)" />
       <circle className="store-newsletter-dot store-newsletter-dot-2" cx="315" cy="83" r="2" fill="rgba(255,255,255,.6)" />
     </svg>
-    <svg aria-hidden="true" className="store-newsletter-envelope relative mx-auto block w-[210px] drop-shadow-[0_8px_15px_rgba(37,34,31,0.08)]" viewBox="0 0 220 180" fill="none">
+    <svg aria-hidden="true" className="store-newsletter-envelope relative block h-full w-full drop-shadow-[0_5px_8px_rgba(37,34,31,0.10)]" viewBox="0 0 220 180" fill="none">
       <path d="M25 77L110 18L195 77V150H25V77Z" fill="#FFFFFF" stroke="#E5D6C4" strokeWidth="1.5" />
       <rect x="48" y="53" width="112" height="95" rx="5" fill="#E5D6C4" transform="rotate(-6 48 53)" />
       <rect x="60" y="43" width="112" height="100" rx="5" fill="#F4EFE6" transform="rotate(5 60 43)" />
@@ -32,6 +30,9 @@ function NewsletterEnvelopeArt() {
       <path d="M91 72H145M68 94H151M68 107H139M68 120H146" stroke="#AAA093" strokeOpacity=".3" strokeWidth="2" strokeLinecap="round" />
       <path d="M25 78L110 131L195 78V151C195 155 192 158 188 158H32C28 158 25 155 25 151V78Z" fill="#FFFFFF" stroke="#E5D6C4" strokeWidth="1.5" />
       <path d="M25 153L110 101L195 153" fill="#FFFFFF" stroke="#E5D6C4" strokeWidth="1.5" strokeLinejoin="round" />
+      <circle cx="110" cy="129" r="13" fill="#D5BCA1" stroke="#8B5E3C" strokeOpacity=".55" strokeWidth="1.5" />
+      <circle cx="110" cy="129" r="8" fill="none" stroke="#FFFFFF" strokeOpacity=".75" strokeWidth="1" />
+      <circle cx="174" cy="41" r="18" fill="none" stroke="#D5BCA1" strokeWidth="1.5" />
     </svg>
   </>;
 }
@@ -131,46 +132,39 @@ export function NewsletterSection() {
   return (
     <section
       ref={sectionRef}
-      aria-labelledby="newsletter-heading"
-      className="store-newsletter-section relative w-full overflow-hidden bg-[#EFE5D8] py-[clamp(2.75rem,4.95vw,4.675rem)] md:py-20 lg:py-24"
+      aria-label="Newsletter"
+      className="store-newsletter-section relative w-full overflow-hidden bg-[#F4EFE6] py-7 md:py-20 lg:py-24"
     >
-      {/* Translucent botanical leaf silhouettes anchored at far-left and far-right edges */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden select-none md:hidden">
-        <span className="absolute left-0 -bottom-6 h-48 w-36 sm:h-64 sm:w-48 text-store-taupe opacity-[0.12] rotate-12"><BotanicalLeafSvg /></span>
-        <span className="absolute right-0 -top-6 h-48 w-36 sm:h-64 sm:w-48 text-store-taupe opacity-[0.12] -scale-x-100 -rotate-12"><BotanicalLeafSvg /></span>
-      </div>
-
-      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-3 sm:px-5 lg:px-8">
-        <div className="store-newsletter-mobile-card mx-auto max-w-[360px] overflow-hidden rounded-3xl border border-store-taupe/20 bg-white shadow-[0_14px_38px_rgba(37,34,31,0.10)] md:hidden">
-          <div className="store-newsletter-mobile-hero relative overflow-hidden pt-10 pb-2">
-            <NewsletterEnvelopeArt />
-            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-white via-white/85 to-transparent" />
+      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-4 sm:px-5 lg:px-8">
+        <div className="store-newsletter-mobile-card md:hidden">
+          <div className="store-newsletter-mobile-intro">
+            <div className="min-w-0">
+              <p className="store-newsletter-mobile-eyebrow">The Studio Note</p>
+              <h2 id="newsletter-heading-mobile" style={staggerStyle(0)} className="store-newsletter-mobile-heading motion-reduce:!opacity-100 motion-reduce:!transform-none">Join Our <em>Newsletter</em></h2>
+              <p style={staggerStyle(90)} className="store-newsletter-mobile-description motion-reduce:!opacity-100 motion-reduce:!transform-none">Get curated updates on new arrivals, exclusive offers and stories from our studio.</p>
+            </div>
+            <div className="store-newsletter-mobile-art" aria-hidden="true"><NewsletterEnvelopeArt /></div>
           </div>
-          <div className="relative z-10 -mt-10 px-6 pb-7 text-center">
-            <EditorialSectionHeading id="newsletter-heading-mobile" lead="The Studio" emphasis="Note"
-              style={staggerStyle(0)}
-              className="m-0 pr-0.5 text-store-charcoal motion-reduce:!opacity-100 motion-reduce:!transform-none" />
-            <p style={staggerStyle(90)} className="mx-auto mt-2 mb-0 max-w-[260px] font-sans text-sm leading-relaxed text-store-grey motion-reduce:!opacity-100 motion-reduce:!transform-none">
-              Get new arrivals and styling ideas in your inbox.
-            </p>
-            <div style={staggerStyle(180)} className="mt-5 motion-reduce:!opacity-100 motion-reduce:!transform-none">
+          <div style={staggerStyle(180)} className="store-newsletter-mobile-action motion-reduce:!opacity-100 motion-reduce:!transform-none">
               {confirmation ? <div role="status" aria-live="polite" className="store-newsletter-confirm flex items-center justify-center gap-2 rounded-xl border border-store-taupe/30 bg-store-beige px-4 py-3 text-sm font-semibold text-store-charcoal">
                 <CheckCircle2 size={18} className="shrink-0" aria-hidden="true" /><span>{confirmation}</span>
-              </div> : <form onSubmit={handleSubmit} noValidate className="w-full">
+              </div> : <form onSubmit={handleSubmit} noValidate className="store-newsletter-mobile-form w-full">
                 <label htmlFor="newsletter-email-mobile" className="sr-only">Email address</label>
-                <input id="newsletter-email-mobile" type="email" inputMode="email" autoComplete="email"
-                  value={email} disabled={submitting} onChange={(event) => { setEmail(event.target.value); if (error) setError(''); }}
-                  placeholder="Your email" aria-invalid={Boolean(error)} aria-describedby={error ? 'newsletter-error-mobile' : undefined}
-                  className="store-newsletter-mobile-input w-full rounded-xl border border-store-taupe/50 bg-white px-4 py-3 font-sans text-sm text-store-charcoal placeholder:text-store-grey focus:border-store-caramel focus:outline-none focus:ring-2 focus:ring-store-caramel/20 disabled:opacity-60" />
+                <div className="store-newsletter-mobile-field">
+                  <Mail size={17} strokeWidth={1.7} aria-hidden="true" />
+                  <input id="newsletter-email-mobile" type="email" inputMode="email" autoComplete="email"
+                    value={email} disabled={submitting} onChange={(event) => { setEmail(event.target.value); if (error) setError(''); }}
+                    placeholder="Your email" aria-invalid={Boolean(error)} aria-describedby={error ? 'newsletter-error-mobile' : undefined}
+                    className="store-newsletter-mobile-input" />
+                </div>
                 <button type="submit" disabled={submitting}
-                  className="btn-primary-gradient store-newsletter-mobile-submit mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl py-3 font-sans text-sm font-semibold text-white shadow-[0_8px_20px_rgba(139,94,60,0.28)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-store-charcoal disabled:opacity-70">
-                  {submitting ? <><Loader2 size={16} className="animate-spin" aria-hidden="true" /><span>Subscribing…</span></> : <span>Subscribe</span>}
+                  className="store-newsletter-mobile-submit">
+                  {submitting ? <><Loader2 size={16} className="animate-spin" aria-hidden="true" /><span>Subscribing…</span></> : <><span>Subscribe</span><ArrowRight size={15} aria-hidden="true" /></>}
                 </button>
-                {error && <p id="newsletter-error-mobile" role="alert" className="mt-2.5 mb-0 text-left font-sans text-[15px] font-medium text-[#B91C1C]">{error}</p>}
+                {error && <p id="newsletter-error-mobile" role="alert" className="store-newsletter-mobile-error">{error}</p>}
               </form>}
-            </div>
-            <p className="mt-3.5 mb-0 font-sans text-[13px] text-store-grey/85">No spam. Unsubscribe anytime.</p>
           </div>
+          <p className="store-newsletter-mobile-note">No spam. Unsubscribe anytime.</p>
         </div>
       </div>
         <div className="store-newsletter-desktop-banner relative hidden w-full flex-col items-center overflow-hidden px-6 md:-my-20 md:flex md:py-20 lg:-my-24 lg:py-24">
