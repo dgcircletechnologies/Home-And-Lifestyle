@@ -80,10 +80,10 @@ export function CouponsOffersCard({
               <TicketPercent className="h-4 w-4" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[13px] font-semibold leading-tight text-[#25221F]">
+              <span className="block truncate text-[15px] font-semibold leading-tight text-[#25221F]">
                 Coupons &amp; Offers
               </span>
-              <span className="mt-0.5 block truncate text-[11px] leading-tight text-[#887D70]">
+              <span className="mt-0.5 block truncate text-[12px] leading-tight text-[#887D70]">
                 View available offers
               </span>
             </span>

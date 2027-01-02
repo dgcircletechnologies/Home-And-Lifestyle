@@ -75,7 +75,7 @@ export function OrderSummaryCard({ summary, hasStockIssues, checkingOut = false,
       gap: 6, marginTop: 10 }}>
       <View style={{ marginTop: 2 }}><ShieldCheck size={14} weight="regular" color={theme.colors.inkSecondary} /></View>
       <AppText style={{ flexShrink: 1, textAlign: 'left', fontFamily: theme.fonts.manropeRegular,
-        fontSize: 11, lineHeight: 16, color: theme.colors.inkSecondary }}>
+        fontSize: 10.5, lineHeight: 15, color: theme.colors.inkSecondary }}>
         Prices &amp; stock verified at checkout · Secure Razorpay payment
       </AppText>
     </View> : summary.note ? <AppText variant="navLabel" style={{ color: theme.colors.inkMuted,

@@ -63,24 +63,24 @@ export function AddressForm({ initial, title = 'Add a new address', onSave, onCa
   return <View style={{ padding: 18, borderRadius: theme.radii.xl, backgroundColor: theme.colors.surface,
     borderWidth: 1, borderColor: theme.colors.border, ...theme.shadows.card, gap: 15 }}>
     <AppText variant="sectionHeading" style={{ fontSize: 30, lineHeight: 35 }}>{title}</AppText>
-    <FormField label="Full Name" value={value.fullName} maxLength={100} autoComplete="name"
+    <FormField label="Full name *" value={value.fullName} maxLength={100} autoComplete="name"
       error={errors.fullName} onChangeText={text => change('fullName', text)} />
-    <FormField label="Phone Number" value={value.phone} keyboardType="phone-pad" maxLength={10}
+    <FormField label="Phone number *" value={value.phone} keyboardType="phone-pad" maxLength={10}
       autoComplete="tel-national" error={errors.phone}
       onChangeText={text => change('phone', text.replace(/\D/g, '').slice(0, 10))} />
-    <FormField label="Address Line 1" value={value.line1} maxLength={200}
+    <FormField label="Address line 1 *" value={value.line1} maxLength={200}
       autoComplete="street-address" error={errors.line1} onChangeText={text => change('line1', text)} />
-    <FormField label="Address Line 2 / Landmark (optional)" value={value.line2} maxLength={200}
+    <FormField label="Address line 2 / landmark" hint="Optional" value={value.line2} maxLength={200}
       error={errors.line2} onChangeText={text => change('line2', text)} />
-    <FormField label="City" value={value.city} maxLength={100}
+    <FormField label="City *" value={value.city} maxLength={100}
       error={errors.city} onChangeText={text => change('city', text)} />
-    <FormField label="State" value={value.state} maxLength={100}
+    <FormField label="State *" value={value.state} maxLength={100}
       error={errors.state} onChangeText={text => change('state', text)} />
-    <FormField label="PIN Code" value={value.pinCode} keyboardType="number-pad" maxLength={6}
+    <FormField label="PIN code *" value={value.pinCode} keyboardType="number-pad" maxLength={6}
       autoComplete="postal-code" error={errors.pinCode}
       onChangeText={text => change('pinCode', text.replace(/\D/g, '').slice(0, 6))} />
     <View>
-      <AppText variant="navLabel" style={{ fontFamily: theme.fonts.manropeSemiBold, marginBottom: 8 }}>Save as</AppText>
+      <AppText variant="navLabel" style={{ fontFamily: theme.fonts.manropeSemiBold, letterSpacing: 0, marginBottom: 6 }}>Save as</AppText>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {(['Home', 'Office', 'Other'] as const).map(label => {
           const selected = value.label === label;
@@ -102,8 +102,8 @@ export function AddressForm({ initial, title = 'Add a new address', onSave, onCa
     <View style={{ flexDirection: 'row',
         alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 6, minHeight: 48 }}>
       <Pressable accessibilityRole="button" onPress={() => change('isDefault', !value.isDefault)} style={{ flex: 1 }}>
-        <AppText variant="navLabel" style={{ fontFamily: theme.fonts.manropeSemiBold }}>
-          Set as default address</AppText>
+        <AppText variant="navLabel" style={{ fontFamily: theme.fonts.manropeSemiBold, letterSpacing: 0 }}>
+          Make this my default address</AppText>
       </Pressable>
       <Switch value={value.isDefault} onValueChange={next => change('isDefault', next)}
         trackColor={{ false: theme.colors.surfaceMuted, true: theme.colors.accent }}

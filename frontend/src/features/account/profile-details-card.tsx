@@ -161,7 +161,7 @@ export function ProfileDetailsCard() {
 
   const inputClass =
     'w-full rounded-xl border border-[#D5BCA1] bg-white px-4 py-2.5 text-[14.5px] text-[#25221F] placeholder:text-[#887D70] outline-none transition-colors focus:border-[#8B5E3C] focus:ring-2 focus:ring-[#8B5E3C]/15';
-  const labelClass = 'mb-1.5 block text-[12px] font-medium uppercase tracking-[0.06em] text-[#6E655B]';
+  const labelClass = 'store-form-label store-form-label--stacked block';
 
   return (
     <section
@@ -304,7 +304,7 @@ export function ProfileDetailsCard() {
             <form onSubmit={e => void handleSaveProfile(e)} noValidate className="space-y-4">
               <div>
                 <label htmlFor="edit-profile-name" className={labelClass}>
-                  Full Name <span className="text-[#A53737]">*</span>
+                  Full name <span className="text-[#A53737]">*</span>
                 </label>
                 <input
                   id="edit-profile-name"
@@ -319,7 +319,7 @@ export function ProfileDetailsCard() {
 
               <div>
                 <label htmlFor="edit-profile-email" className={labelClass}>
-                  Email Address
+                  Email address
                 </label>
                 <input
                   id="edit-profile-email"
@@ -334,7 +334,7 @@ export function ProfileDetailsCard() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor="edit-profile-phone" className={labelClass}>
-                    Phone Number
+                    Phone number
                   </label>
                   <input
                     id="edit-profile-phone"
@@ -372,7 +372,7 @@ export function ProfileDetailsCard() {
 
               <div>
                 <label htmlFor="edit-profile-dob" className={labelClass}>
-                  Date of Birth
+                  Date of birth
                 </label>
                 <input
                   id="edit-profile-dob"

@@ -62,7 +62,7 @@ export function AddressForm({ initial, onSave, onCancel, title = 'Add New Addres
     finally { setBusy(false); }
   };
   const modalInputClass = 'store-address-modal-input w-full rounded-xl bg-white border border-[#D5BCA1] px-4 py-2.5 text-[14.5px] text-[#25221F] placeholder:text-[#887D70] !outline-none !outline-offset-0 transition-colors focus:border-[#8B5E3C] focus:ring-2 focus:ring-[#8B5E3C]/15 focus-visible:!outline-none focus-visible:!outline-offset-0 aria-[invalid=true]:border-[#a53e34]';
-  const modalLabelClass = 'mb-1.5 block text-[12px] font-medium uppercase tracking-[0.06em] text-[#6E655B]';
+  const modalLabelClass = 'store-form-label store-form-label--stacked block';
   if (inModal) {
     return (
       <form onSubmit={submit} noValidate>
@@ -83,7 +83,7 @@ export function AddressForm({ initial, onSave, onCancel, title = 'Add New Addres
             {errors.line1 && <small role="alert" className="mt-1 block text-xs text-[#a53e34]">{errors.line1}</small>}
           </label>
           <label className="block min-w-0 sm:col-span-2">
-            <span className={modalLabelClass}>Address line 2 / landmark <em className="ml-1 font-normal normal-case tracking-normal text-[#887D70]">Optional</em></span>
+            <span className={modalLabelClass}>Address line 2 / landmark <em className="ml-1 text-sm font-normal not-italic text-[#887D70]">Optional</em></span>
             <input type="text" className={modalInputClass} value={value.line2 ?? ''} onChange={event => change('line2', event.target.value)} autoComplete="address-line2" maxLength={200} />
           </label>
           <label className="block min-w-0">
@@ -108,7 +108,7 @@ export function AddressForm({ initial, onSave, onCancel, title = 'Add New Addres
           <div className="my-1 pt-1 pb-2 sm:col-span-2">
             <label className="store-address-default !my-0 inline-flex items-center gap-3 py-1.5 cursor-pointer select-none">
               <input type="checkbox" className="h-4 w-4 shrink-0 m-0 rounded border-[#D5BCA1] accent-[#4C341E] cursor-pointer" checked={value.isDefault} onChange={event => change('isDefault', event.target.checked)} />
-              <span className="text-sm leading-snug text-[#25221F]">Make this my default address</span>
+              <span className="store-form-label">Make this my default address</span>
             </label>
           </div>
         </div>
@@ -125,13 +125,13 @@ export function AddressForm({ initial, onSave, onCancel, title = 'Add New Addres
     );
   }
   return <form className="store-address-form" onSubmit={submit} noValidate><h3>{title}</h3><div className="store-address-fields">
-    <label>Full name <span>*</span><input value={value.fullName} onChange={event => change('fullName', event.target.value)} autoComplete="name" maxLength={100} aria-invalid={!!errors.fullName}/>{errors.fullName && <small role="alert">{errors.fullName}</small>}</label>
-    <label>Phone number <span>*</span><input value={value.phone} onChange={event => change('phone', event.target.value.replace(/\D/g, '').slice(0, 10))} inputMode="tel" autoComplete="tel-national" maxLength={10} aria-invalid={!!errors.phone}/>{errors.phone && <small role="alert">{errors.phone}</small>}</label>
-    <label className="store-field-wide">Address line 1 <span>*</span><input value={value.line1} onChange={event => change('line1', event.target.value)} autoComplete="address-line1" maxLength={200} aria-invalid={!!errors.line1}/>{errors.line1 && <small role="alert">{errors.line1}</small>}</label>
-    <label className="store-field-wide">Address line 2 / landmark <em>Optional</em><input value={value.line2 ?? ''} onChange={event => change('line2', event.target.value)} autoComplete="address-line2" maxLength={200}/></label>
-    <label>City <span>*</span><input value={value.city} onChange={event => change('city', event.target.value)} autoComplete="address-level2" maxLength={100} aria-invalid={!!errors.city}/>{errors.city && <small role="alert">{errors.city}</small>}</label>
-    <label>State <span>*</span><input value={value.state} onChange={event => change('state', event.target.value)} autoComplete="address-level1" maxLength={100} aria-invalid={!!errors.state}/>{errors.state && <small role="alert">{errors.state}</small>}</label>
-    <label>PIN code <span>*</span><input value={value.pinCode} onChange={event => change('pinCode', event.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="postal-code" maxLength={6} aria-invalid={!!errors.pinCode}/>{errors.pinCode && <small role="alert">{errors.pinCode}</small>}</label>
-    <div className="store-field-wide min-w-0"><span className="mb-2 block text-[0.905rem] font-extrabold text-[#4c4541]">Save as</span><AddressTypeSelector value={value.label} onChange={next => change('label', next)} /></div>
-  </div><div className="my-2 pt-1 pb-2"><label className="store-address-default !my-0 inline-flex items-center gap-3 py-1.5 cursor-pointer select-none"><input type="checkbox" className="h-4 w-4 shrink-0 m-0 rounded border-[#D5BCA1] accent-[#4C341E] cursor-pointer" checked={value.isDefault} onChange={event => change('isDefault', event.target.checked)}/><span className="text-sm leading-snug text-[#25221F]">Make this my default address</span></label></div>{error && <p className="store-form-error" role="alert">{error}</p>}<div className="store-address-form-actions"><StoreCTA type="submit" className="btn-primary-gradient" disabled={busy}>{busy ? 'Saving…' : 'Save address'}</StoreCTA><StoreCTA variant="secondary" onClick={onCancel} disabled={busy}>Cancel</StoreCTA></div></form>;
+    <label className="store-form-label">Full name <span>*</span><input value={value.fullName} onChange={event => change('fullName', event.target.value)} autoComplete="name" maxLength={100} aria-invalid={!!errors.fullName}/>{errors.fullName && <small role="alert">{errors.fullName}</small>}</label>
+    <label className="store-form-label">Phone number <span>*</span><input value={value.phone} onChange={event => change('phone', event.target.value.replace(/\D/g, '').slice(0, 10))} inputMode="tel" autoComplete="tel-national" maxLength={10} aria-invalid={!!errors.phone}/>{errors.phone && <small role="alert">{errors.phone}</small>}</label>
+    <label className="store-field-wide store-form-label">Address line 1 <span>*</span><input value={value.line1} onChange={event => change('line1', event.target.value)} autoComplete="address-line1" maxLength={200} aria-invalid={!!errors.line1}/>{errors.line1 && <small role="alert">{errors.line1}</small>}</label>
+    <label className="store-field-wide store-form-label">Address line 2 / landmark <em>Optional</em><input value={value.line2 ?? ''} onChange={event => change('line2', event.target.value)} autoComplete="address-line2" maxLength={200}/></label>
+    <label className="store-form-label">City <span>*</span><input value={value.city} onChange={event => change('city', event.target.value)} autoComplete="address-level2" maxLength={100} aria-invalid={!!errors.city}/>{errors.city && <small role="alert">{errors.city}</small>}</label>
+    <label className="store-form-label">State <span>*</span><input value={value.state} onChange={event => change('state', event.target.value)} autoComplete="address-level1" maxLength={100} aria-invalid={!!errors.state}/>{errors.state && <small role="alert">{errors.state}</small>}</label>
+    <label className="store-form-label">PIN code <span>*</span><input value={value.pinCode} onChange={event => change('pinCode', event.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="postal-code" maxLength={6} aria-invalid={!!errors.pinCode}/>{errors.pinCode && <small role="alert">{errors.pinCode}</small>}</label>
+    <div className="store-field-wide min-w-0"><span className="store-form-label store-form-label--stacked block">Save as</span><AddressTypeSelector value={value.label} onChange={next => change('label', next)} /></div>
+  </div><div className="my-2 pt-1 pb-2"><label className="store-address-default !my-0 inline-flex items-center gap-3 py-1.5 cursor-pointer select-none"><input type="checkbox" className="h-4 w-4 shrink-0 m-0 rounded border-[#D5BCA1] accent-[#4C341E] cursor-pointer" checked={value.isDefault} onChange={event => change('isDefault', event.target.checked)}/><span className="store-form-label">Make this my default address</span></label></div>{error && <p className="store-form-error" role="alert">{error}</p>}<div className="store-address-form-actions"><StoreCTA type="submit" className="btn-primary-gradient" disabled={busy}>{busy ? 'Saving…' : 'Save address'}</StoreCTA><StoreCTA variant="secondary" onClick={onCancel} disabled={busy}>Cancel</StoreCTA></div></form>;
 }

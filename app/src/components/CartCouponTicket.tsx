@@ -159,13 +159,13 @@ export function CartCouponTicket({
         <View style={{ flex: 1, minWidth: 0 }}>
           <AppText
             numberOfLines={1}
-            style={{ fontFamily: theme.fonts.manropeSemiBold, fontSize: 13, lineHeight: 17, color: '#25221F' }}
+            style={{ fontFamily: theme.fonts.manropeSemiBold, fontSize: 15, lineHeight: 19, color: '#25221F' }}
           >
             Coupons &amp; Offers
           </AppText>
           <AppText
             numberOfLines={1}
-            style={{ fontFamily: theme.fonts.manropeRegular, fontSize: 11, lineHeight: 15, color: '#887D70' }}
+            style={{ fontFamily: theme.fonts.manropeRegular, fontSize: 12, lineHeight: 16, color: '#887D70' }}
           >
             View available offers
           </AppText>

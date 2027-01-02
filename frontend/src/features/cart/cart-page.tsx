@@ -124,7 +124,7 @@ export function CartPage() {
           onOpenDrawer={() => setDrawerOpen(true)}
         />
         {summary.canCheckout ? <Link href="/checkout" className="btn-primary-gradient store-flow-cta store-flow-cta-primary store-cart-checkout whitespace-nowrap py-3.5 text-[16px] font-semibold sm:text-[17px]" onClick={event => { event.preventDefault(); void cart.flushGiftWrites().then(() => router.push('/checkout')).catch(reason => setNotice(reason instanceof Error ? reason.message : 'Gift options could not be saved.')); }}>Proceed to Checkout <ArrowRight size={17} aria-hidden="true" /></Link> : <StoreCTA disabled className="btn-primary-gradient store-cart-checkout whitespace-nowrap py-3.5 text-[16px] font-semibold sm:text-[17px]">Proceed to Checkout <ArrowRight size={17} aria-hidden="true" /></StoreCTA>}
-        <p className="store-cart-note"><ShieldCheck size={14} aria-hidden="true" /><span>Prices &amp; stock verified at checkout · Secure Razorpay payment</span></p>
+        <p className="store-cart-note"><ShieldCheck size={14} className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /><span>Prices &amp; stock verified at checkout · Secure Razorpay payment</span></p>
       </aside>
     </div>}
     {(notice || cart.error) && <p className="store-cart-page-notice" role="status">{notice || cart.error}</p>}
