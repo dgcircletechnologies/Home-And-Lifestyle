@@ -122,7 +122,7 @@ export function ProductCard({ product, style, similar = false }: ProductCardProp
       borderWidth: 0, opacity: pressed ? 0.92 : 1,
       ...theme.shadows.card }, style]}>
     <View style={{ position: 'relative' }}>
-      <View style={{ aspectRatio: similar ? 3 / 2 : 4 / 3, width: '100%', position: 'relative', overflow: 'hidden',
+      <View style={{ aspectRatio: similar ? 5 / 4 : 4 / 3, width: '100%', position: 'relative', overflow: 'hidden',
         borderTopLeftRadius: theme.radii.lg, borderTopRightRadius: theme.radii.lg, backgroundColor: theme.colors.backgroundAlt }}>
         <StorefrontImage image={product.primaryImage ?? product.image} alt={product.name}
           style={{ flex: 1, borderTopLeftRadius: theme.radii.lg, borderTopRightRadius: theme.radii.lg }} />

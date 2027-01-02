@@ -183,7 +183,7 @@ export function ProductPage({ slug }: { slug: string }) {
                       href={`/products/${item.slug}`}
                       className="w-[156px] xl:w-[168px] shrink-0 snap-start group rounded-2xl overflow-hidden bg-[#FFFFFF] p-0 border border-[#AAA093]/20 shadow-[0_6px_18px_rgba(37,34,31,0.09)] transform-gpu origin-center transition-all duration-300 ease-out hover:scale-[1.03] hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(37,34,31,0.16)] motion-reduce:hover:scale-100 motion-reduce:hover:translate-y-0 no-underline"
                     >
-                      <div className="relative aspect-[3/2] w-full overflow-hidden bg-[#E5D6C4]">
+                      <div className="relative aspect-[5/4] w-full overflow-hidden bg-[#E5D6C4]">
                         {thumb ? (
                           <img
                             src={thumb}

@@ -1191,6 +1191,7 @@ small, [role=alert] { color: #a12f26; }
 .store-pdp-feature-preview { display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:6px; color:#605954; font-size:.925rem; }
 .store-pdp-actions { display:grid; grid-template-columns:1fr 1fr; gap:11px; margin-top:8px; }
 .public-shell .store-pdp-button { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:46px; width:100%; padding:10px 16px; border:1px solid var(--store-plum); border-radius:999px; font:800 .975rem/1.2 Arial,Helvetica,sans-serif; text-align:center; text-decoration:none; cursor:pointer; transition:background-color 180ms ease,color 180ms ease,transform 180ms ease; }
+@media (min-width:768px) { .public-shell .store-pdp-actions .store-pdp-button { font-weight:500; } }
 .public-shell .store-pdp-button-primary { background:var(--store-plum); color:var(--store-paper); }.public-shell .store-pdp-button-primary:hover:not(:disabled) { background:var(--pdp-hover); transform:translateY(-1px); }.public-shell .store-pdp-button-primary:active:not(:disabled) { background:var(--pdp-active); transform:none; }
 .public-shell .store-pdp-button-secondary { background:#FFFFFF; color:#8B5E3C; border:1px solid #8B5E3C; }.public-shell .store-pdp-button-secondary:hover:not(:disabled) { background:#E5D6C4; border-color:#25221F; color:#25221F; transform:translateY(-1px); }.public-shell .store-pdp-button-secondary:active:not(:disabled) { background:#ead6c9; transform:none; }
 .public-shell .store-pdp-mobile-bar .store-pdp-button-solid-outline { background:#FFFFFF; color:#8B5E3C; border:1px solid #8B5E3C; }
@@ -2655,7 +2656,7 @@ small, [role=alert] { color: #a12f26; }
 /* PDP Similar Pieces has its own compact card proportions. */
 .public-shell #main h2.store-major-heading.store-similar-heading { font-size:20px!important; line-height:1.25!important; }
 @media (min-width:640px) { .public-shell #main h2.store-major-heading.store-similar-heading { font-size:24px!important; } }
-.public-shell .store-product-card.store-product-card-similar .store-product-photo { aspect-ratio:3/2!important; }
+.public-shell .store-product-card.store-product-card-similar .store-product-photo { aspect-ratio:5/4!important; }
 .public-shell .store-product-card.store-product-card-similar .store-product-copy { flex:1 1 auto; gap:4px!important; padding:10px 10px 8px!important; }
 .public-shell .store-product-card.store-product-card-similar .store-product-name { margin:0!important; font-size:11.5px!important; font-weight:500!important; line-height:1.25!important; }
 .public-shell .store-product-card.store-product-card-similar .store-product-price-row { margin:4px 0 0; }
